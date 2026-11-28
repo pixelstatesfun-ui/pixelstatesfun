@@ -2,13 +2,11 @@ import { memo } from 'preact/compat';
 import { useSelector } from '../../store/react-redux/index.js';
 import { t } from 'ttag';
 
-import { MdPerson } from 'react-icons/md';
-import {
-  FaFire,
-  FaNewspaper,
-  FaPaintRoller,
-  FaShieldAlt,
-} from 'react-icons/fa';
+import MdPerson from '../../icons/MdPerson.svg';
+import FaFire from '../../icons/icons-flame.svg';
+import FaNewspaper from '../../icons/FaFlipboard.svg';
+import FaPaintRoller from '../../icons/FaPaintRoller.svg';
+import FaShieldAlt from '../../icons/FaShieldAlt.svg';
 import useLink from '../hooks/link.js';
 
 const QuickAccessButtons = () => {

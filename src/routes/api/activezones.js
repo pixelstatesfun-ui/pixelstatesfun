@@ -48,7 +48,7 @@ export default async function activeZones(req, res) {
   const zones = await getActivePixelZones(canvasId);
   res.json({
     zones: zones.map(({
-      cellX, cellY, count, minCellX, minCellY, maxCellX, maxCellY,
+      cellX, cellY, count, users, minCellX, minCellY, maxCellX, maxCellY,
     }) => ({
       x: ((cellX + 0.5) * ACTIVITY_CELL_SIZE) - canvas.size / 2,
       y: ((cellY + 0.5) * ACTIVITY_CELL_SIZE) - canvas.size / 2,
@@ -57,6 +57,7 @@ export default async function activeZones(req, res) {
       maxX: ((maxCellX + 1) * ACTIVITY_CELL_SIZE) - canvas.size / 2,
       maxY: ((maxCellY + 1) * ACTIVITY_CELL_SIZE) - canvas.size / 2,
       count,
+      users: Number.isSafeInteger(users) && users > 0 ? users : 1,
     })),
   });
 }

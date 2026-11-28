@@ -374,7 +374,7 @@ const FactionSystemTab = ({
     setError('');
     setMessage('');
     try {
-      if (allianceAvatar && allianceBanner) {
+      if (allianceAvatar || allianceBanner) {
         const form = new FormData();
         form.append('factionId', String(resolvedFaction?.id));
         form.append('name', allianceName);
@@ -382,8 +382,8 @@ const FactionSystemTab = ({
         form.append('terms', JSON.stringify(parsedTerms));
         form.append('allianceType', allianceType);
         if (allianceType === 'coalition') form.append('targetFactionId', allianceTarget);
-        form.append('avatar', allianceAvatar);
-        form.append('banner', allianceBanner);
+        if (allianceAvatar) form.append('avatar', allianceAvatar);
+        if (allianceBanner) form.append('banner', allianceBanner);
         await factionRequest('/alliances/create', { method: 'POST', body: form });
       } else {
         await factionRequest('/alliances/create', {
@@ -410,6 +410,8 @@ const FactionSystemTab = ({
       setAllianceTag('');
       setAllianceTerms('');
       setAllianceTarget('');
+      setAllianceAvatar(null);
+      setAllianceBanner(null);
       setAllianceView('home');
       setRefresh((value) => value + 1);
     } catch (requestError) {
@@ -512,6 +514,12 @@ const FactionSystemTab = ({
       setAllianceView('home');
     }
   }, [tab, allianceFactionId, hasAlliance, publicDirectory]);
+
+  useEffect(() => {
+    if (hasPrimaryBloc && allianceType !== 'alliance') {
+      setAllianceType('alliance');
+    }
+  }, [hasPrimaryBloc, allianceType]);
   const visibleAlliances = (data.alliances || []).filter(
     (entry) => {
       const matchesCategory = allianceFilter === 'all'
@@ -713,6 +721,9 @@ const FactionSystemTab = ({
                   <TerritorySelector
                     value={napTerritory}
                     onChange={setNapTerritory}
+                    activeTemplate={templates.find(
+                      (tpl) => String(tpl.id) === String(napTemplate),
+                    ) || null}
                   />
                   <TreatyTermsBuilder
                     terms={napTerms}

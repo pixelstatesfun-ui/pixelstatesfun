@@ -10,9 +10,10 @@
 /* eslint-disable max-len */
 
 import {
-  useCallback, useEffect, useRef, useState,
+  useCallback, useEffect, useMemo, useRef, useState,
 } from 'preact/hooks';
 import { t } from 'ttag';
+import { useSelector } from '../../store/react-redux/index.js';
 
 function simplifyPoints(pts, minDist = 6) {
   if (pts.length <= 3) return pts;
@@ -56,10 +57,42 @@ const TerritorySelector = ({
   onChange,
   activeTemplate = null,
 }) => {
+  const reduxCanvases = useSelector((state) => state?.canvas?.canvases);
+  const reduxCanvasId = useSelector((state) => state?.canvas?.canvasId);
+  const canvasOptions = useMemo(() => {
+    const raw = (reduxCanvases && Object.keys(reduxCanvases).length > 0)
+      ? reduxCanvases
+      : (typeof window !== 'undefined' && window.ssv?.canvases)
+        || { 0: { title: 'Earth', ident: 'd' } };
+    const options = Object.entries(raw)
+      .filter(([, cfg]) => cfg && !cfg.v)
+      .map(([id, cfg]) => ({
+        id: Number(id),
+        title: cfg.title || `Canvas #${id}`,
+        ident: cfg.ident || '',
+      }))
+      .filter((entry) => Number.isFinite(entry.id))
+      .sort((a, b) => a.id - b.id);
+    return options.length ? options : [{ id: 0, title: 'Earth', ident: 'd' }];
+  }, [reduxCanvases]);
+
+  const initialCanvasId = useMemo(() => {
+    if (value?.canvasId !== undefined && Number.isFinite(Number(value.canvasId))) {
+      return Number(value.canvasId);
+    }
+    if (activeTemplate?.canvasId !== undefined && Number.isFinite(Number(activeTemplate.canvasId))) {
+      return Number(activeTemplate.canvasId);
+    }
+    if (reduxCanvasId !== undefined && Number.isFinite(Number(reduxCanvasId))) {
+      return Number(reduxCanvasId);
+    }
+    return canvasOptions[0]?.id ?? 0;
+  }, [value?.canvasId, activeTemplate?.canvasId, reduxCanvasId, canvasOptions]);
+
   const canvasRef = useRef(null);
   const imgRef = useRef(null);
   const [tool, setTool] = useState('polygon');
-  const [canvasId, setCanvasId] = useState(Number(activeTemplate?.canvasId) || 0);
+  const [canvasId, setCanvasId] = useState(initialCanvasId);
   const [originX, setOriginX] = useState(Number(activeTemplate?.x) || 0);
   const [originY, setOriginY] = useState(Number(activeTemplate?.y) || 0);
   const [previewSrc, setPreviewSrc] = useState(activeTemplate?.templateUrl || null);
@@ -71,6 +104,33 @@ const TerritorySelector = ({
   const [autoMaskInfo, setAutoMaskInfo] = useState(null);
   const [hasLoadedImage, setHasLoadedImage] = useState(false);
   const [statusNote, setStatusNote] = useState('');
+
+  useEffect(() => {
+    if (activeTemplate && activeTemplate.canvasId !== undefined) {
+      const nextCid = Number(activeTemplate.canvasId);
+      if (Number.isFinite(nextCid)) setCanvasId(nextCid);
+      if (Number.isFinite(Number(activeTemplate.x))) setOriginX(Number(activeTemplate.x));
+      if (Number.isFinite(Number(activeTemplate.y))) setOriginY(Number(activeTemplate.y));
+      if (activeTemplate.templateUrl) setPreviewSrc(activeTemplate.templateUrl);
+    }
+  }, [activeTemplate?.id, activeTemplate?.canvasId, activeTemplate?.x, activeTemplate?.y, activeTemplate?.templateUrl]);
+
+  const handleCanvasSelectChange = useCallback((nextIdRaw) => {
+    const nextId = Number(nextIdRaw);
+    if (!Number.isFinite(nextId)) return;
+    setCanvasId(nextId);
+    if (value) {
+      onChange({
+        ...value,
+        canvasId: nextId,
+      });
+    }
+  }, [value, onChange]);
+
+  const selectedCanvasMeta = canvasOptions.find((entry) => entry.id === Number(canvasId));
+  const selectedCanvasLabel = selectedCanvasMeta
+    ? `#${selectedCanvasMeta.id} ${selectedCanvasMeta.title}`
+    : `#${canvasId}`;
 
   const toWorldCoords = useCallback((pt, canvas) => {
     const scaleX = imgMeta.width / canvas.width;
@@ -263,8 +323,9 @@ const TerritorySelector = ({
       templateHeight: height,
     };
     setAutoMaskInfo({ opaqueCount, width, height });
+    const opaqueCountLabel = opaqueCount.toLocaleString();
     setStatusNote(
-      t`Auto-protected ${opaqueCount.toLocaleString()} opaque template pixels at Canvas #${cId} (${ox}, ${oy}).`,
+      t`Auto-protected ${opaqueCountLabel} opaque template pixels at Canvas #${cId} (${ox}, ${oy}).`,
     );
     onChange(selection);
   }, [onChange]);
@@ -402,6 +463,8 @@ const TerritorySelector = ({
     }
   };
 
+  const ptsCount = polygonPts.length;
+
   return (
     <div className="faction-system-section territory-selector">
       <div className="faction-alliance-tabs territory-tool-bar" role="toolbar" aria-label={t`Territory selection tools`}>
@@ -438,11 +501,17 @@ const TerritorySelector = ({
       <div className="territory-coords-bar">
         <label>
           <span>{t`Canvas`}</span>
-          <input
-            type="number"
-            value={canvasId}
-            onInput={(e) => setCanvasId(Number(e.currentTarget.value) || 0)}
-          />
+          <select
+            aria-label={t`Canvas`}
+            value={String(canvasId)}
+            onChange={(e) => handleCanvasSelectChange(e.currentTarget.value)}
+          >
+            {canvasOptions.map((entry) => (
+              <option key={entry.id} value={String(entry.id)}>
+                #{entry.id} — {entry.title}{entry.ident ? ` (${entry.ident})` : ''}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           <span>{t`Origin X`}</span>
@@ -484,11 +553,16 @@ const TerritorySelector = ({
               {t`Re-scan Template Pixels`}
             </button>
           )}
-          {autoMaskInfo && (
-            <small className="territory-mask-summary">
-              {t`Detected ${autoMaskInfo.opaqueCount.toLocaleString()} exact template pixels (${autoMaskInfo.width}×${autoMaskInfo.height}).`}
-            </small>
-          )}
+          {autoMaskInfo && (() => {
+            const detectedCount = autoMaskInfo.opaqueCount.toLocaleString();
+            const detectedW = autoMaskInfo.width;
+            const detectedH = autoMaskInfo.height;
+            return (
+              <small className="territory-mask-summary">
+                {t`Detected ${detectedCount} exact template pixels (${detectedW}×${detectedH}).`}
+              </small>
+            );
+          })()}
         </div>
       )}
 
@@ -505,17 +579,17 @@ const TerritorySelector = ({
       </div>
 
       <div className="territory-actions-row">
-        {tool === 'polygon' && polygonPts.length > 0 && (
+        {tool === 'polygon' && ptsCount > 0 && (
           <>
             <button
               type="button"
-              disabled={polygonPts.length < 3}
+              disabled={ptsCount < 3}
               onClick={() => {
                 commitPolygon(polygonPts, 'polygon');
                 setPolygonPts([]);
               }}
             >
-              {t`Close Polygon (${polygonPts.length} pts)`}
+              {t`Close Polygon (${ptsCount} pts)`}
             </button>
             <button
               type="button"
@@ -544,7 +618,7 @@ const TerritorySelector = ({
       {value && (
         <div className="territory-selected-readout">
           <strong>{t`Protected Area`}:</strong>{' '}
-          Canvas #{value.canvasId} · [{value.x1}, {value.y1}]–[{value.x2}, {value.y2}]
+          Canvas {selectedCanvasLabel} · [{value.x1}, {value.y1}]–[{value.x2}, {value.y2}]
           {value.mode === 'template_mask' && value.pixelCount
             ? ` · ${t`Exact Template Mask`} (${value.pixelCount.toLocaleString()} px)`
             : value.polygon?.length

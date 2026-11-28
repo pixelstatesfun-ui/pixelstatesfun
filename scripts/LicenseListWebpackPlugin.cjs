@@ -333,8 +333,8 @@ class LicenseListWebpackPlugin {
         ...buildObj,
         scripts: [...buildObj.scripts]
           .sort(
-            (a, b) => a.name.split('.').length - b.name.split('.').length 
-              || a.name.localeCompare(b.name),
+            (a, b) => (a?.name || '').split('.').length - (b?.name || '').split('.').length 
+              || (a?.name || '').localeCompare(b?.name || ''),
           ).map((scriptObj) => {
             const sources = [];
             const licenses = [];

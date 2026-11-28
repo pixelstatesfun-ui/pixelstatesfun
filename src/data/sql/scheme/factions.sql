@@ -325,11 +325,14 @@ ON DUPLICATE KEY UPDATE
 CREATE TABLE IF NOT EXISTS FactionAlliances (
   id bigint unsigned NOT NULL AUTO_INCREMENT,
   name varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  tag varchar(8) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
   terms longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   allianceType enum('alliance','coalition','union') NOT NULL DEFAULT 'alliance',
   targetFactionId bigint unsigned DEFAULT NULL,
   avatarFileName varchar(128) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
   bannerFileName varchar(128) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+  sharedCoordinationEnabled tinyint(1) NOT NULL DEFAULT 1,
+  coordinationDrawMode varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'all_members',
   status enum('active','disbanded') NOT NULL DEFAULT 'active',
   createdBy int unsigned NOT NULL,
   founderFactionId bigint unsigned NOT NULL,
@@ -348,7 +351,7 @@ CREATE TABLE IF NOT EXISTS FactionAllianceMembers (
   joinedBy int unsigned NOT NULL,
   joinedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (allianceId, factionId),
-  UNIQUE KEY alliance_faction_membership (factionId),
+  KEY alliance_faction_lookup (factionId),
   CONSTRAINT FactionAllianceMembers_ibfk_1 FOREIGN KEY (allianceId) REFERENCES FactionAlliances (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT FactionAllianceMembers_ibfk_2 FOREIGN KEY (factionId) REFERENCES Factions (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT FactionAllianceMembers_ibfk_3 FOREIGN KEY (joinedBy) REFERENCES Users (id) ON DELETE CASCADE ON UPDATE CASCADE
@@ -394,6 +397,28 @@ CREATE TABLE IF NOT EXISTS FactionCoordinationMarks (
   CONSTRAINT FactionCoordinationMarks_faction FOREIGN KEY (factionId)
     REFERENCES Factions (id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT FactionCoordinationMarks_author FOREIGN KEY (authorId)
+    REFERENCES Users (id) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS FactionUnionCoordinationMarks (
+  id bigint unsigned NOT NULL AUTO_INCREMENT,
+  allianceId bigint unsigned NOT NULL,
+  factionId bigint unsigned NOT NULL,
+  canvasId int unsigned NOT NULL,
+  authorId int unsigned NOT NULL,
+  tool enum('brush','arrow') NOT NULL,
+  color char(7) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  width tinyint unsigned NOT NULL,
+  opacity tinyint unsigned NOT NULL DEFAULT 100,
+  points longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY FactionUnionCoordinationMarks_canvas (allianceId, canvasId, id),
+  CONSTRAINT FactionUnionCoordinationMarks_alliance FOREIGN KEY (allianceId)
+    REFERENCES FactionAlliances (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT FactionUnionCoordinationMarks_faction FOREIGN KEY (factionId)
+    REFERENCES Factions (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT FactionUnionCoordinationMarks_author FOREIGN KEY (authorId)
     REFERENCES Users (id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 

@@ -19,6 +19,7 @@ import {
   getPixelFromChunkOffset,
   getMaxTiledZoom,
   clamp,
+  worldToScreen,
 } from '../core/utils.js';
 
 import {
@@ -35,6 +36,7 @@ import ChunkLoader from './ChunkLoader2D.js';
 import {
   getActivePixelZonesVersion,
   hasActivePixelActivity,
+  registerZoneSnapshotProvider,
   renderActivePixelZones,
 } from './ActivePixelZones.js';
 import pixelNotify from './PixelNotify.js';
@@ -89,9 +91,12 @@ class Renderer2D extends Renderer {
     // --
     this.updateCanvasData(store.getState());
     this.controls = new PixelPainterControls(this, this.viewport, store);
+    this.captureActiveZoneSnapshot = this.captureActiveZoneSnapshot.bind(this);
+    registerZoneSnapshotProvider(this.captureActiveZoneSnapshot);
   }
 
   destructor() {
+    registerZoneSnapshotProvider(null);
     this.controls.dispose();
     window.removeEventListener('resize', this.onWindowResize);
     window.visualViewport?.removeEventListener(
@@ -99,6 +104,130 @@ class Renderer2D extends Renderer {
     );
     this.viewport.remove();
     super.destructor();
+  }
+
+  captureActiveZoneSnapshot(targetCanvasId, bounds) {
+    if (
+      Number(targetCanvasId) !== Number(this.canvasId)
+      || !this.viewport
+      || !this.viewport.width
+      || !this.viewport.height
+      || !bounds
+    ) {
+      return null;
+    }
+    const outW = 280;
+    const outH = 148;
+    try {
+      const [sx1, sy1] = worldToScreen(
+        this.viewport,
+        this._view,
+        this.viewscale,
+        [bounds.minX, bounds.minY],
+      );
+      const [sx2, sy2] = worldToScreen(
+        this.viewport,
+        this._view,
+        this.viewscale,
+        [bounds.maxX, bounds.maxY],
+      );
+      const minSx = Math.min(sx1, sx2);
+      const maxSx = Math.max(sx1, sx2);
+      const minSy = Math.min(sy1, sy2);
+      const maxSy = Math.max(sy1, sy2);
+      const overlapsViewport = (
+        maxSx >= 0
+        && minSx <= this.viewport.width
+        && maxSy >= 0
+        && minSy <= this.viewport.height
+      );
+
+      if (overlapsViewport) {
+        const padX = Math.max(28, Math.round((maxSx - minSx) * 0.3));
+        const padY = Math.max(20, Math.round((maxSy - minSy) * 0.3));
+        const cropX = Math.max(0, Math.floor(minSx - padX));
+        const cropY = Math.max(0, Math.floor(minSy - padY));
+        const cropW = Math.max(
+          32,
+          Math.min(this.viewport.width - cropX, Math.ceil(maxSx - minSx + padX * 2)),
+        );
+        const cropH = Math.max(
+          24,
+          Math.min(this.viewport.height - cropY, Math.ceil(maxSy - minSy + padY * 2)),
+        );
+        const offscreen = document.createElement('canvas');
+        offscreen.width = outW;
+        offscreen.height = outH;
+        const ctx = offscreen.getContext('2d');
+        if (!ctx) return null;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(
+          this.viewport,
+          cropX,
+          cropY,
+          cropW,
+          cropH,
+          0,
+          0,
+          outW,
+          outH,
+        );
+        return offscreen.toDataURL('image/png');
+      }
+
+      // Off-screen fallback: compose from cached chunk tiles if already loaded in memory
+      if (!this.chunkLoader) return null;
+      const state = this.store.getState();
+      const { canvasSize } = state.canvas;
+      if (!canvasSize) return null;
+      const half = canvasSize / 2;
+      const padWorld = Math.max(24, Math.round(Math.max(bounds.width, bounds.height) * 0.25));
+      const wx1 = clamp(Math.floor(bounds.minX - padWorld), -half, half - 1);
+      const wy1 = clamp(Math.floor(bounds.minY - padWorld), -half, half - 1);
+      const wx2 = clamp(Math.ceil(bounds.maxX + padWorld), -half, half - 1);
+      const wy2 = clamp(Math.ceil(bounds.maxY + padWorld), -half, half - 1);
+      const worldW = Math.max(16, wx2 - wx1 + 1);
+      const worldH = Math.max(16, wy2 - wy1 + 1);
+
+      const cx1 = Math.floor((wx1 + half) / TILE_SIZE);
+      const cy1 = Math.floor((wy1 + half) / TILE_SIZE);
+      const cx2 = Math.floor((wx2 + half) / TILE_SIZE);
+      const cy2 = Math.floor((wy2 + half) / TILE_SIZE);
+
+      const offscreen = document.createElement('canvas');
+      offscreen.width = outW;
+      offscreen.height = outH;
+      const ctx = offscreen.getContext('2d');
+      if (!ctx) return null;
+      ctx.fillStyle = BACKGROUND_CLR_HEX;
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.imageSmoothingEnabled = false;
+
+      let drewAnyChunk = false;
+      for (let cx = cx1; cx <= cx2; cx += 1) {
+        for (let cy = cy1; cy <= cy2; cy += 1) {
+          const chunk = this.chunkLoader.getChunk(
+            this.canvasMaxTiledZoom,
+            cx,
+            cy,
+            false,
+          );
+          if (chunk) {
+            const chunkWorldX = cx * TILE_SIZE - half;
+            const chunkWorldY = cy * TILE_SIZE - half;
+            const dx = ((chunkWorldX - wx1) / worldW) * outW;
+            const dy = ((chunkWorldY - wy1) / worldH) * outH;
+            const dw = (TILE_SIZE / worldW) * outW;
+            const dh = (TILE_SIZE / worldH) * outH;
+            ctx.drawImage(chunk, dx, dy, dw, dh);
+            drewAnyChunk = true;
+          }
+        }
+      }
+      return drewAnyChunk ? offscreen.toDataURL('image/png') : null;
+    } catch {
+      return null;
+    }
   }
 
   getViewport() {

@@ -30,8 +30,70 @@ import {
   notifyNapBroken,
   updateFactionTerritory,
 } from '../../core/factionTerritory.js';
+import {
+  canFactionJoinOrCreateAlliance,
+  formatDiplomaticNewsItem,
+  normalizeAllianceTag,
+  normalizeAllianceType,
+  normalizeTerritoryPayload,
+  normalizeTreatyTerms,
+} from '../../utils/diplomacyRules.js';
 
 const router = express.Router();
+
+let diplomacySchemaPromise = null;
+function ensureDiplomacySchema() {
+  if (diplomacySchemaPromise) return diplomacySchemaPromise;
+  diplomacySchemaPromise = (async () => {
+    const safeAlter = async (sql) => {
+      try {
+        await pool.query(sql);
+      } catch {
+        // Ignore benign migration errors (column/index already migrated)
+      }
+    };
+    await safeAlter(
+      'ALTER TABLE FactionAlliances '
+      + 'ADD COLUMN IF NOT EXISTS tag varchar(8) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL AFTER name',
+    );
+    await safeAlter(
+      'ALTER TABLE FactionAlliances '
+      + 'ADD COLUMN IF NOT EXISTS sharedCoordinationEnabled tinyint(1) NOT NULL DEFAULT 1 AFTER bannerFileName',
+    );
+    await safeAlter(
+      'ALTER TABLE FactionAlliances '
+      + 'ADD COLUMN IF NOT EXISTS coordinationDrawMode varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'all_members\' AFTER sharedCoordinationEnabled',
+    );
+    // Allow multiple bilateral pacts alongside a Union/Coalition by replacing unique factionId index
+    await safeAlter(
+      'ALTER TABLE FactionAllianceMembers ADD KEY alliance_faction_lookup (factionId)',
+    );
+    await safeAlter(
+      'ALTER TABLE FactionAllianceMembers DROP INDEX alliance_faction_membership',
+    );
+    await safeAlter(
+      'CREATE TABLE IF NOT EXISTS FactionUnionCoordinationMarks ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'allianceId bigint unsigned NOT NULL,'
+      + 'factionId bigint unsigned NOT NULL,'
+      + 'canvasId int unsigned NOT NULL,'
+      + 'authorId int unsigned NOT NULL,'
+      + 'tool enum(\'brush\',\'arrow\') NOT NULL,'
+      + 'color char(7) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'width tinyint unsigned NOT NULL,'
+      + 'opacity tinyint unsigned NOT NULL DEFAULT 100,'
+      + 'points longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY FactionUnionCoordinationMarks_canvas (allianceId, canvasId, id),'
+      + 'CONSTRAINT FactionUnionCoordinationMarks_alliance FOREIGN KEY (allianceId) REFERENCES FactionAlliances (id) ON DELETE CASCADE ON UPDATE CASCADE,'
+      + 'CONSTRAINT FactionUnionCoordinationMarks_faction FOREIGN KEY (factionId) REFERENCES Factions (id) ON DELETE CASCADE ON UPDATE CASCADE,'
+      + 'CONSTRAINT FactionUnionCoordinationMarks_author FOREIGN KEY (authorId) REFERENCES Users (id) ON DELETE CASCADE ON UPDATE CASCADE'
+      + ')',
+    );
+  })();
+  return diplomacySchemaPromise;
+}
 const getFactionRankingEntities = async () => (
   populateFactionRankEntities(await getAllFactionRanks())
 );
@@ -102,37 +164,6 @@ function validateString(value, field, min, max) {
   return normalized;
 }
 
-function validateNapTerms(value) {
-  const allowedTypes = new Set([
-    'abandon_territory',
-    'cease_activity',
-    'sever_ally',
-    'surrender_restrictions',
-  ]);
-  failIf(!Array.isArray(value) || value.length < 1 || value.length > 10, 400, 'NAP terms must contain 1 to 10 clauses.');
-  return value.map((term) => {
-    failIf(!term || typeof term !== 'object' || Array.isArray(term), 400, 'Invalid NAP term.');
-    failIf(!allowedTypes.has(term.type), 400, 'Unsupported NAP term type.');
-    if (term.type === 'abandon_territory' || term.type === 'cease_activity') {
-      return {
-        type: term.type,
-        templateId: parseId(term.templateId, 'templateId'),
-        description: validateString(term.description, 'description', 1, 300),
-      };
-    }
-    if (term.type === 'sever_ally') {
-      return {
-        type: term.type,
-        allyFactionId: parseId(term.allyFactionId, 'allyFactionId'),
-        description: validateString(term.description, 'description', 1, 300),
-      };
-    }
-    return {
-      type: term.type,
-      restrictions: validateString(term.restrictions, 'restrictions', 1, 1000),
-    };
-  });
-}
 
 function validateAllianceTerms(value) {
   failIf(!Array.isArray(value) || value.length < 1 || value.length > 20, 400, 'Alliance terms must contain 1 to 20 clauses.');
@@ -205,9 +236,6 @@ function clipToFactionTerritory(requested, factionTerritory) {
     : null;
 }
 
-function formatTerritoryBBox(bbox) {
-  return `canvas ${bbox.canvasId}, [${bbox.x1}, ${bbox.y1}]–[${bbox.x2}, ${bbox.y2}]`;
-}
 
 function requireNapsEnabled() {
   failIf(
@@ -699,6 +727,30 @@ router.get('/list', async (req, res) => {
   res.json(result);
 });
 
+router.get('/diplomatic-news', async (req, res) => {
+  await ensureDiplomacySchema();
+  const limitRaw = Number(req.query.limit);
+  const limit = Number.isFinite(limitRaw)
+    ? Math.max(1, Math.min(200, Math.round(limitRaw)))
+    : 100;
+  const rows = await pool.query(
+    'SELECT l.id, l.factionA, l.factionB, l.allianceId, l.napId, l.eventType, '
+    + 'l.terms, l.createdAt, '
+    + 'a.tag AS tagA, a.title AS nameA, '
+    + 'b.tag AS tagB, b.title AS nameB, '
+    + 'al.name AS allianceName, al.allianceType '
+    + 'FROM FactionDiplomacyLogs l '
+    + 'INNER JOIN Factions a ON a.id = l.factionA '
+    + 'INNER JOIN Factions b ON b.id = l.factionB '
+    + 'LEFT JOIN FactionAlliances al ON al.id = l.allianceId '
+    + 'ORDER BY l.createdAt DESC, l.id DESC LIMIT ?',
+    [limit],
+  );
+  res.json({
+    news: rows.map((row) => formatDiplomaticNewsItem(row)),
+  });
+});
+
 router.get('/:id/profile', async (req, res) => {
   const factionId = parseId(req.params.id, 'factionId');
   const row = await getFactionDetails(factionId);
@@ -861,7 +913,7 @@ router.get('/:id/naps', ensureAuthenticated, async (req, res) => {
 });
 
 function parseNapDate(value, field) {
-  if (value == null || value === '') return null;
+  if (value === null || value === undefined || value === '') return null;
   failIf(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value),
     400, 'Invalid ' + field + '.');
   const date = new Date(value + 'T00:00:00Z');
@@ -906,7 +958,7 @@ async function proposeNap(req, res) {
   const membership = await getFactionForRequest(req, factionId);
   requirePermission(membership, 'manageNaps');
   let target = req.body?.targetFactionId ?? req.body?.otherFactionId;
-  if (target == null && req.body?.otherTag) {
+  if ((target === null || target === undefined) && req.body?.otherTag) {
     const tag = validateTag(req.body.otherTag);
     const [row] = await pool.query('SELECT id FROM Factions WHERE tag = ?', [tag]);
     failIf(!row, 404, 'Target faction not found.');
@@ -918,9 +970,8 @@ async function proposeNap(req, res) {
   const endDate = parseNapDate(req.body?.endDate, 'endDate');
   failIf(endDate && (endDate < Date.now() || (startDate && endDate < startDate)),
     400, 'Choose an end date after the start date that has not passed.');
-  const requested = validateTerritoryPayload(req.body?.territory);
-  failIf(requested && !requested.myTerritory && !requested.targetTerritory,
-    400, 'Select a territory on one of the two faction templates.');
+
+  const customTerritory = normalizeTerritoryPayload(req.body?.territory);
 
   const napId = await transaction(async (connection) => {
     const ids = [factionId, otherFactionId].sort((a, b) => a - b);
@@ -929,16 +980,28 @@ async function proposeNap(req, res) {
     );
     failIf(factions.length !== 2, 404, 'Target faction not found.');
     requirePermission(await requireMembership(req.user.id, factionId, connection), 'manageNaps');
-    const territory = await getNapTerritories(factionId, otherFactionId, requested, connection);
-    const templateId = territory.myTerritory.templateId;
-    failIf(req.body?.templateId != null && parseId(req.body.templateId, 'templateId') !== templateId,
-      400, 'Choose your active faction template.');
-    const terms = validateNapTerms(req.body?.terms ?? [{
-      type: 'cease_activity', templateId, description: 'Protect the agreed areas.',
-    }]);
-    const templateIds = [territory.myTerritory.templateId, territory.targetTerritory.templateId];
-    failIf(terms.some((term) => term.templateId && !templateIds.includes(term.templateId)),
-      400, 'NAP terms must reference an active template of the two factions.');
+
+    let territory = customTerritory;
+    let templateId = req.body?.templateId !== null
+      && req.body?.templateId !== undefined
+      && req.body.templateId !== ''
+      ? parseId(req.body.templateId, 'templateId')
+      : null;
+
+    if (!territory) {
+      const legacyRequested = validateTerritoryPayload(req.body?.territory);
+      const mine = await updateFactionTerritory(factionId, connection);
+      const targetArea = await updateFactionTerritory(otherFactionId, connection);
+      if (mine && targetArea) {
+        territory = await getNapTerritories(factionId, otherFactionId, legacyRequested, connection);
+        if (templateId === null || templateId === undefined) {
+          templateId = territory.myTerritory?.templateId ?? null;
+        }
+      }
+    }
+
+    const terms = normalizeTreatyTerms(req.body?.terms);
+    failIf(!terms.length, 400, 'Add at least one NAP or treaty term.');
     const allyIds = [...new Set(terms.filter((term) => term.allyFactionId).map((term) => term.allyFactionId))];
     failIf(allyIds.some((id) => ids.includes(id)), 400, 'A severed ally must be a third faction.');
     if (allyIds.length) {
@@ -946,7 +1009,7 @@ async function proposeNap(req, res) {
       failIf(allies.length !== allyIds.length, 404, 'Referenced ally faction not found.');
     }
     const serializedTerms = JSON.stringify(terms);
-    failIf(Array.from(serializedTerms).length > 2000, 400, 'NAP terms are too long.');
+    failIf(Array.from(serializedTerms).length > 4000, 400, 'NAP terms are too long.');
     const existing = await connection.query(
       'SELECT id FROM FactionNaps WHERE (status = \'pending\' OR '
       + '(status = \'active\' AND (endDate IS NULL OR endDate >= NOW()))) '
@@ -959,7 +1022,7 @@ async function proposeNap(req, res) {
       'INSERT INTO FactionNaps (factionA, factionB, status, requestedBy, templateId, terms, territory, startDate, endDate) '
       + 'VALUES (?, ?, \'pending\', ?, ?, ?, ?, ?, ?)',
       [factionId, otherFactionId, req.user.id, templateId, serializedTerms,
-        JSON.stringify(territory), startDate, endDate],
+        territory ? JSON.stringify(territory) : null, startDate, endDate],
     );
     await connection.query(
       'INSERT INTO FactionDiplomacyLogs (factionA, factionB, napId, actorId, eventType, terms) '
@@ -969,7 +1032,7 @@ async function proposeNap(req, res) {
     await writeAudit(connection, factionId, req.user.id, 'nap.propose', result.insertId, { otherFactionId });
     return result.insertId;
   });
-  await notifyFactionNapUpdate(factionId, otherFactionId, 'NAP proposal submitted for moderator review.');
+  await notifyFactionNapUpdate(factionId, otherFactionId, 'NAP proposal submitted.');
   res.status(201).json({ success: true, napId });
 }
 
@@ -979,11 +1042,7 @@ router.post('/:id/naps/request', ensureAuthenticated, proposeNap);
 router.post('/naps/:id/approve', ensureAuthenticated, async (req, res) => {
   requireNapsEnabled();
   req.tickRateLimiter?.(2000);
-  failIf(
-    !(Number(req.user.userlvl) >= USERLVL.MOD),
-    403,
-    'Only game moderators can approve NAP proposals.',
-  );
+  const isModerator = Number(req.user.userlvl) >= USERLVL.MOD;
   const napId = parseId(req.params.id, 'napId');
   const nap = await transaction(async (connection) => {
     const rows = await connection.query(
@@ -992,18 +1051,14 @@ router.post('/naps/:id/approve', ensureAuthenticated, async (req, res) => {
     );
     failIf(!rows.length || rows[0].status !== 'pending', 404, 'Pending NAP proposal not found.');
     const proposal = rows[0];
-    const terms = validateNapTerms(parseJson(proposal.terms, null));
+    if (!isModerator) {
+      const targetMembership = await getFactionMembership(req.user.id, proposal.factionB, connection);
+      failIf(!targetMembership, 403, 'Only game moderators or the target faction leader can approve NAP proposals.');
+      requirePermission(targetMembership, 'manageNaps');
+    }
+    const terms = normalizeTreatyTerms(parseJson(proposal.terms, []));
     failIf(proposal.endDate && new Date(proposal.endDate) < Date.now(),
       409, 'The proposed NAP has expired.');
-    const requested = parseJson(proposal.territory, null);
-    failIf(!requested?.myTerritory || !requested?.targetTerritory,
-      409, 'The proposal is missing its protected areas. Submit a new proposal.');
-    const territory = await getNapTerritories(proposal.factionA, proposal.factionB, requested, connection);
-    const sameArea = (left, right) => ['templateId', 'canvasId', 'x1', 'y1', 'x2', 'y2']
-      .every((key) => left[key] === right[key]);
-    failIf(!sameArea(requested.myTerritory, territory.myTerritory)
-      || !sameArea(requested.targetTerritory, territory.targetTerritory),
-    409, 'An active template changed. Submit a new proposal.');
     await connection.query(
       'UPDATE FactionNaps SET status = \'active\', approvedByA = ?, approvedAtA = NOW(), '
       + 'startDate = COALESCE(startDate, NOW()), decidedAt = NOW() WHERE id = ? AND status = \'pending\'',
@@ -1019,18 +1074,14 @@ router.post('/naps/:id/approve', ensureAuthenticated, async (req, res) => {
     });
     return proposal;
   });
-  await notifyFactionNapUpdate(nap.factionA, nap.factionB, 'NAP approved by a moderator.');
+  await notifyFactionNapUpdate(nap.factionA, nap.factionB, 'NAP approved and enacted.');
   res.json({ success: true });
 });
 
 router.post('/naps/:id/reject', ensureAuthenticated, async (req, res) => {
   requireNapsEnabled();
   req.tickRateLimiter?.(2000);
-  failIf(
-    !(Number(req.user.userlvl) >= USERLVL.MOD),
-    403,
-    'Only game moderators can reject NAP proposals.',
-  );
+  const isModerator = Number(req.user.userlvl) >= USERLVL.MOD;
   const napId = parseId(req.params.id, 'napId');
   const nap = await transaction(async (connection) => {
     const rows = await connection.query(
@@ -1039,6 +1090,13 @@ router.post('/naps/:id/reject', ensureAuthenticated, async (req, res) => {
     );
     failIf(!rows.length || rows[0].status !== 'pending', 404, 'Pending NAP proposal not found.');
     const proposal = rows[0];
+    if (!isModerator) {
+      const memberA = await getFactionMembership(req.user.id, proposal.factionA, connection);
+      const memberB = await getFactionMembership(req.user.id, proposal.factionB, connection);
+      const actorMembership = memberB || memberA;
+      failIf(!actorMembership, 403, 'Only game moderators or participating faction leaders can reject NAP proposals.');
+      requirePermission(actorMembership, 'manageNaps');
+    }
     await connection.query(
       'UPDATE FactionNaps SET status = \'rejected\', approvedByA = ?, approvedAtA = NOW(), '
       + 'decidedAt = NOW() WHERE id = ? AND status = \'pending\'',
@@ -1054,43 +1112,73 @@ router.post('/naps/:id/reject', ensureAuthenticated, async (req, res) => {
     });
     return proposal;
   });
-  await notifyFactionNapUpdate(nap.factionA, nap.factionB, 'NAP rejected by a moderator.');
+  await notifyFactionNapUpdate(nap.factionA, nap.factionB, 'NAP proposal rejected.');
   res.json({ success: true });
 });
 
 router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
   requireWarsEnabled();
   req.tickRateLimiter?.(3000);
-  const upload = await readAllianceMultipart(req);
-  const factionId = parseId(upload.fields.factionId, 'factionId');
+  await ensureDiplomacySchema();
+
+  const contentType = String(req.headers['content-type'] || '').toLowerCase();
+  const isMultipart = contentType.includes('multipart/form-data');
+  let fields;
+  let avatarUpload = null;
+  let bannerUpload = null;
+  if (isMultipart) {
+    const upload = await readAllianceMultipart(req);
+    fields = upload.fields;
+    avatarUpload = upload.avatar || null;
+    bannerUpload = upload.banner || null;
+  } else {
+    fields = req.body && typeof req.body === 'object' ? req.body : {};
+  }
+
+  const factionId = parseId(fields.factionId, 'factionId');
   const leaderMembership = await getFactionForRequest(req, factionId);
   requireFactionLeader(leaderMembership);
-  const name = validateString(upload.fields.name, 'name', 2, 64);
-  const terms = validateAllianceTerms(parseJson(upload.fields.terms, null));
-  const allianceType = upload.fields.allianceType;
-  failIf(
-    !['alliance', 'coalition', 'union'].includes(allianceType),
-    400,
-    'Choose a valid alliance category.',
-  );
+  const name = validateString(fields.name, 'name', 2, 64);
+  const parsedTag = normalizeAllianceTag(fields.tag);
+  if (parsedTag && typeof parsedTag === 'object' && parsedTag.error) {
+    throw httpError(400, parsedTag.error);
+  }
+  const tag = parsedTag || null;
+  const rawTerms = Array.isArray(fields.terms)
+    ? fields.terms
+    : parseJson(fields.terms, []);
+  const terms = validateAllianceTerms(rawTerms);
+  const allianceType = normalizeAllianceType(fields.allianceType);
+  failIf(!allianceType, 400, 'Choose a valid alliance category.');
   const targetFactionId = allianceType === 'coalition'
-    ? parseId(upload.fields.targetFactionId, 'targetFactionId') : null;
+    ? parseId(fields.targetFactionId, 'targetFactionId') : null;
   failIf(
     targetFactionId === factionId,
     400,
     'A coalition cannot target its own founding faction.',
   );
-  failIf(!upload.avatar || !upload.banner, 400, 'Choose both an alliance avatar and banner.');
-  const avatar = await convertAllianceImage(upload.avatar, 'avatar');
-  const banner = await convertAllianceImage(upload.banner, 'banner');
-  await mkdir(FACTION_ALLIANCES_DIR, { recursive: true });
-  const avatarFileName = `alliance-${randomUUID()}-avatar.webp`;
-  const bannerFileName = `alliance-${randomUUID()}-banner.webp`;
-  const avatarPath = path.join(FACTION_ALLIANCES_DIR, avatarFileName);
-  const bannerPath = path.join(FACTION_ALLIANCES_DIR, bannerFileName);
+
+  let avatarFileName = null;
+  let bannerFileName = null;
+  let avatarPath = null;
+  let bannerPath = null;
+  if (avatarUpload || bannerUpload) {
+    await mkdir(FACTION_ALLIANCES_DIR, { recursive: true });
+  }
   try {
-    await writeFile(avatarPath, avatar, { flag: 'wx' });
-    await writeFile(bannerPath, banner, { flag: 'wx' });
+    if (avatarUpload) {
+      const avatarBuf = await convertAllianceImage(avatarUpload, 'avatar');
+      avatarFileName = `alliance-${randomUUID()}-avatar.webp`;
+      avatarPath = path.join(FACTION_ALLIANCES_DIR, avatarFileName);
+      await writeFile(avatarPath, avatarBuf, { flag: 'wx' });
+    }
+    if (bannerUpload) {
+      const bannerBuf = await convertAllianceImage(bannerUpload, 'banner');
+      bannerFileName = `alliance-${randomUUID()}-banner.webp`;
+      bannerPath = path.join(FACTION_ALLIANCES_DIR, bannerFileName);
+      await writeFile(bannerPath, bannerBuf, { flag: 'wx' });
+    }
+
     const allianceId = await transaction(async (connection) => {
       const membership = await requireMembership(req.user.id, factionId, connection);
       requireFactionLeader(membership);
@@ -1105,22 +1193,23 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
         404,
         'Faction or coalition target not found.',
       );
-      const existingMembership = await connection.query(
-        'SELECT allianceId FROM FactionAllianceMembers WHERE factionId = ?',
+      const existingMemberships = await connection.query(
+        'SELECT am.allianceId, a.allianceType '
+        + 'FROM FactionAllianceMembers am '
+        + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+        + 'WHERE am.factionId = ? AND a.status = \'active\' FOR UPDATE',
         [factionId],
       );
-      failIf(
-        existingMembership.length,
-        409,
-        'This faction already belongs to an alliance or pact.',
-      );
+      const eligibility = canFactionJoinOrCreateAlliance(existingMemberships, allianceType);
+      failIf(!eligibility.ok, eligibility.status, eligibility.error);
+
       const created = await connection.query(
         'INSERT INTO FactionAlliances '
-        + '(name, terms, allianceType, targetFactionId, avatarFileName, '
+        + '(name, tag, terms, allianceType, targetFactionId, avatarFileName, '
         + 'bannerFileName, createdBy, founderFactionId) '
-        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
-          name, JSON.stringify(terms), allianceType, targetFactionId,
+          name, tag, JSON.stringify(terms), allianceType, targetFactionId,
           avatarFileName, bannerFileName, req.user.id, factionId,
         ],
       );
@@ -1131,7 +1220,7 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
       await connection.query(
         'INSERT INTO FactionDiplomacyLogs (factionA, factionB, allianceId, actorId, eventType, terms) '
         + 'VALUES (?, ?, ?, ?, \'alliance_created\', ?)',
-        [factionId, factionId, created.insertId, req.user.id, JSON.stringify(terms)],
+        [factionId, targetFactionId || factionId, created.insertId, req.user.id, JSON.stringify(terms)],
       );
       await writeAudit(connection, factionId, req.user.id, 'alliance.create', created.insertId);
       return created.insertId;
@@ -1146,12 +1235,14 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
 
 router.get('/alliances', async (req, res) => {
   requireWarsEnabled();
+  await ensureDiplomacySchema();
   const category = typeof req.query.category === 'string'
     && ['alliance', 'coalition', 'union'].includes(req.query.category)
     ? req.query.category : '';
   const rows = await pool.query(
-    'SELECT a.id, a.name, a.terms, a.allianceType, a.targetFactionId, '
+    'SELECT a.id, a.name, a.tag, a.terms, a.allianceType, a.targetFactionId, '
     + 'a.avatarFileName, a.bannerFileName, '
+    + 'a.sharedCoordinationEnabled, a.coordinationDrawMode, '
     + 'a.founderFactionId, '
     + '(SELECT COUNT(*) FROM FactionAllianceMembers am WHERE am.allianceId = a.id) AS memberCount '
     + 'FROM FactionAlliances a WHERE a.status = \'active\' '
@@ -1175,12 +1266,18 @@ router.get('/alliances', async (req, res) => {
     membersByAlliance.set(Number(member.allianceId), members);
   }
   res.json({
-    alliances: rows.map((row) => ({
-      ...row,
-      terms: parseJson(row.terms, []),
-      memberCount: Number(row.memberCount) || 0,
-      members: membersByAlliance.get(Number(row.id)) || [],
-    })),
+    alliances: rows.map((row) => {
+      const members = membersByAlliance.get(Number(row.id)) || [];
+      return {
+        ...row,
+        sharedCoordinationEnabled: row.sharedCoordinationEnabled !== 0,
+        coordinationDrawMode: row.coordinationDrawMode || 'all_members',
+        terms: parseJson(row.terms, []),
+        memberCount: Number(row.memberCount) || 0,
+        members,
+        memberFactionIds: members.map((m) => m.factionId),
+      };
+    }),
   });
 });
 
@@ -1260,6 +1357,7 @@ async function lockActiveAlliance(connection, id) {
 }
 
 async function ensureCanJoinAlliance(connection, alliance, factionId) {
+  await ensureDiplomacySchema();
   failIf(
     alliance.allianceType === 'coalition' && Number(alliance.targetFactionId) === factionId,
     409, 'The coalition target cannot join the coalition.',
@@ -1270,10 +1368,18 @@ async function ensureCanJoinAlliance(connection, alliance, factionId) {
   );
   failIf(!factions.length, 404, 'Faction not found.');
   const memberships = await connection.query(
-    'SELECT allianceId FROM FactionAllianceMembers WHERE factionId = ? FOR UPDATE',
+    'SELECT am.allianceId, a.allianceType '
+    + 'FROM FactionAllianceMembers am '
+    + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+    + 'WHERE am.factionId = ? AND a.status = \'active\' FOR UPDATE',
     [factionId],
   );
-  failIf(memberships.length, 409, 'This faction already belongs to an alliance or pact.');
+  const eligibility = canFactionJoinOrCreateAlliance(
+    memberships,
+    alliance.allianceType,
+    alliance.id,
+  );
+  failIf(!eligibility.ok, eligibility.status, eligibility.error);
   if (alliance.allianceType === 'alliance') {
     const members = await connection.query(
       'SELECT factionId FROM FactionAllianceMembers WHERE allianceId = ? LIMIT 2 FOR UPDATE',
@@ -1549,22 +1655,141 @@ router.delete('/alliances/:id/leave', ensureAuthenticated, async (req, res) => {
   res.json({ success: true });
 });
 
+router.patch('/alliances/:id/settings', ensureAuthenticated, async (req, res) => {
+  requireWarsEnabled();
+  await ensureDiplomacySchema();
+  const allianceId = parseId(req.params.id, 'allianceId');
+  const factionId = parseId(req.body?.factionId, 'factionId');
+  const name = validateString(req.body?.name, 'name', 2, 64);
+  const parsedTag = normalizeAllianceTag(req.body?.tag);
+  if (parsedTag && typeof parsedTag === 'object' && parsedTag.error) {
+    throw httpError(400, parsedTag.error);
+  }
+  const tag = parsedTag || null;
+  const terms = Array.isArray(req.body?.terms) && req.body.terms.length
+    ? validateAllianceTerms(req.body.terms)
+    : [];
+  const sharedCoordinationEnabled = req.body?.sharedCoordinationEnabled !== false ? 1 : 0;
+  const rawDrawMode = String(req.body?.coordinationDrawMode || 'all_members');
+  const coordinationDrawMode = ['all_members', 'officers_only', 'founders_only'].includes(rawDrawMode)
+    ? rawDrawMode : 'all_members';
+
+  await transaction(async (connection) => {
+    const alliance = await lockActiveAlliance(connection, allianceId);
+    const membership = await requireMembership(req.user.id, factionId, connection);
+    requireFactionLeader(membership);
+    failIf(
+      Number(alliance.founderFactionId) !== factionId,
+      403,
+      'Only the founding faction leader can modify Union or Coalition settings.',
+    );
+    await connection.query(
+      'UPDATE FactionAlliances SET name = ?, tag = ?, terms = ?, '
+      + 'sharedCoordinationEnabled = ?, coordinationDrawMode = ? WHERE id = ?',
+      [name, tag, JSON.stringify(terms), sharedCoordinationEnabled, coordinationDrawMode, allianceId],
+    );
+    await writeAudit(connection, factionId, req.user.id, 'alliance.settings', allianceId);
+  });
+  res.json({ success: true });
+});
+
+router.post('/alliances/:id/transfer-leadership', ensureAuthenticated, async (req, res) => {
+  requireWarsEnabled();
+  await ensureDiplomacySchema();
+  const allianceId = parseId(req.params.id, 'allianceId');
+  const factionId = parseId(req.body?.factionId, 'factionId');
+  const newLeaderFactionId = parseId(req.body?.newLeaderFactionId, 'newLeaderFactionId');
+  await transaction(async (connection) => {
+    const alliance = await lockActiveAlliance(connection, allianceId);
+    const membership = await requireMembership(req.user.id, factionId, connection);
+    requireFactionLeader(membership);
+    failIf(Number(alliance.founderFactionId) !== factionId, 403, 'Only the current pact leader can transfer leadership.');
+    const targetMember = await connection.query(
+      'SELECT factionId FROM FactionAllianceMembers WHERE allianceId = ? AND factionId = ? FOR UPDATE',
+      [allianceId, newLeaderFactionId],
+    );
+    failIf(!targetMember.length, 404, 'Target faction is not a member of this pact.');
+    await connection.query(
+      'UPDATE FactionAlliances SET founderFactionId = ? WHERE id = ?',
+      [newLeaderFactionId, allianceId],
+    );
+    await writeAudit(connection, factionId, req.user.id, 'alliance.transfer_leadership', allianceId, {
+      newLeaderFactionId,
+    });
+  });
+  res.json({ success: true });
+});
+
+router.delete('/alliances/:id/members/:memberFactionId', ensureAuthenticated, async (req, res) => {
+  requireWarsEnabled();
+  await ensureDiplomacySchema();
+  const allianceId = parseId(req.params.id, 'allianceId');
+  const memberFactionId = parseId(req.params.memberFactionId, 'memberFactionId');
+  const factionId = parseId(req.body?.factionId, 'factionId');
+  await transaction(async (connection) => {
+    const alliance = await lockActiveAlliance(connection, allianceId);
+    const membership = await requireMembership(req.user.id, factionId, connection);
+    requireFactionLeader(membership);
+    failIf(Number(alliance.founderFactionId) !== factionId, 403, 'Only the pact leader can remove member factions.');
+    failIf(memberFactionId === factionId, 400, 'Use Dissolve Pact to disband as the founding faction.');
+    const removed = await connection.query(
+      'DELETE FROM FactionAllianceMembers WHERE allianceId = ? AND factionId = ?',
+      [allianceId, memberFactionId],
+    );
+    failIf(!removed.affectedRows, 404, 'Member faction not found in this pact.');
+    await connection.query(
+      'INSERT INTO FactionDiplomacyLogs (factionA, factionB, allianceId, actorId, eventType) '
+      + 'VALUES (?, ?, ?, ?, \'alliance_left\')',
+      [factionId, memberFactionId, allianceId, req.user.id],
+    );
+    await writeAudit(connection, factionId, req.user.id, 'alliance.remove_member', allianceId, { memberFactionId });
+  });
+  res.json({ success: true });
+});
+
+router.delete('/alliances/:id', ensureAuthenticated, async (req, res) => {
+  requireWarsEnabled();
+  await ensureDiplomacySchema();
+  const allianceId = parseId(req.params.id, 'allianceId');
+  const factionId = parseId(req.body?.factionId, 'factionId');
+  await transaction(async (connection) => {
+    const alliance = await lockActiveAlliance(connection, allianceId);
+    const membership = await requireMembership(req.user.id, factionId, connection);
+    requireFactionLeader(membership);
+    failIf(Number(alliance.founderFactionId) !== factionId, 403, 'Only the founding faction leader can dissolve this pact.');
+    await connection.query('UPDATE FactionAlliances SET status = \'disbanded\' WHERE id = ?', [allianceId]);
+    await connection.query('DELETE FROM FactionAllianceMembers WHERE allianceId = ?', [allianceId]);
+    await connection.query('DELETE FROM FactionAllianceRequests WHERE allianceId = ?', [allianceId]);
+    await connection.query('DELETE FROM FactionAllianceInvites WHERE allianceId = ?', [allianceId]);
+    const eventType = alliance.allianceType === 'coalition' ? 'coalition_dissolved' : 'alliance_disbanded';
+    await connection.query(
+      'INSERT INTO FactionDiplomacyLogs (factionA, factionB, allianceId, actorId, eventType) '
+      + 'VALUES (?, ?, ?, ?, ?)',
+      [factionId, alliance.targetFactionId || factionId, allianceId, req.user.id, eventType],
+    );
+    await writeAudit(connection, factionId, req.user.id, 'alliance.dissolve', allianceId);
+  });
+  res.json({ success: true });
+});
+
 router.get('/:id/diplomacy', ensureAuthenticated, async (req, res) => {
   requireWarsEnabled();
+  await ensureDiplomacySchema();
   const factionId = parseId(req.params.id, 'factionId');
   await getFactionForRequest(req, factionId);
   const [events, alliances, wars] = await Promise.all([
     pool.query(
       'SELECT l.id, l.factionA, l.factionB, l.allianceId, l.napId, l.eventType, '
-      + 'l.terms, l.createdAt, a.tag AS tagA, b.tag AS tagB '
+      + 'l.terms, l.createdAt, a.tag AS tagA, a.title AS nameA, b.tag AS tagB, b.title AS nameB '
       + 'FROM FactionDiplomacyLogs l INNER JOIN Factions a ON a.id = l.factionA '
       + 'INNER JOIN Factions b ON b.id = l.factionB '
       + 'WHERE l.factionA = ? OR l.factionB = ? ORDER BY l.createdAt DESC, l.id DESC LIMIT 100',
       [factionId, factionId],
     ),
     pool.query(
-      'SELECT a.id, a.name, a.terms, a.allianceType, a.targetFactionId, '
-      + 'a.founderFactionId, am.factionId, f.tag, f.title AS factionName '
+      'SELECT a.id, a.name, a.tag, a.terms, a.allianceType, a.targetFactionId, '
+      + 'a.sharedCoordinationEnabled, a.coordinationDrawMode, '
+      + 'a.founderFactionId, am.factionId, f.tag AS memberTag, f.title AS factionName '
       + 'FROM FactionAllianceMembers am INNER JOIN FactionAlliances a ON a.id = am.allianceId '
       + 'INNER JOIN Factions f ON f.id = am.factionId '
       + 'WHERE a.status = \'active\' AND am.allianceId IN ('
@@ -1573,7 +1798,7 @@ router.get('/:id/diplomacy', ensureAuthenticated, async (req, res) => {
       [factionId],
     ),
     pool.query(
-      'SELECT l.factionA, l.factionB, a.tag AS tagA, b.tag AS tagB, l.createdAt '
+      'SELECT l.id, l.factionA, l.factionB, a.tag AS tagA, a.title AS nameA, b.tag AS tagB, b.title AS nameB, l.createdAt '
       + 'FROM FactionDiplomacyLogs l INNER JOIN Factions a ON a.id = l.factionA '
       + 'INNER JOIN Factions b ON b.id = l.factionB '
       + 'WHERE l.eventType = \'war_declared\' AND (l.factionA = ? OR l.factionB = ?) '
@@ -1585,10 +1810,42 @@ router.get('/:id/diplomacy', ensureAuthenticated, async (req, res) => {
       [factionId, factionId],
     ),
   ]);
+  const parsedEvents = events.map((row) => ({ ...row, terms: parseJson(row.terms, null) }));
+  const treaties = parsedEvents
+    .filter((ev) => ev.eventType === 'peace_treaty')
+    .map((ev) => {
+      const payload = ev.terms;
+      const termArr = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.terms)
+          ? payload.terms
+          : [];
+      const notes = typeof payload?.notes === 'string'
+        ? payload.notes
+        : (typeof payload?.terms === 'string' ? payload.terms : '');
+      return {
+        id: ev.id,
+        factionA: ev.factionA,
+        factionB: ev.factionB,
+        tagA: ev.tagA,
+        tagB: ev.tagB,
+        createdAt: ev.createdAt,
+        terms: termArr,
+        notes,
+      };
+    });
   res.json({
-    events: events.map((row) => ({ ...row, terms: parseJson(row.terms, null) })),
-    alliances: alliances.map((row) => ({ ...row, terms: parseJson(row.terms, []) })),
+    events: parsedEvents,
+    alliances: alliances.map((row) => ({
+      ...row,
+      tag: row.memberTag,
+      allianceTag: row.tag,
+      sharedCoordinationEnabled: row.sharedCoordinationEnabled !== 0,
+      coordinationDrawMode: row.coordinationDrawMode || 'all_members',
+      terms: parseJson(row.terms, []),
+    })),
     wars,
+    treaties,
   });
 });
 
@@ -1670,9 +1927,12 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
 
 router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
   requireWarsEnabled();
+  await ensureDiplomacySchema();
   const factionId = parseId(req.body?.factionId, 'factionId');
   const otherFactionId = parseId(req.body?.targetFactionId, 'targetFactionId');
-  const terms = validateString(req.body?.terms, 'terms', 1, 2000);
+  const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 1000) : '';
+  const terms = normalizeTreatyTerms(req.body?.terms, notes);
+  failIf(!terms.length && !notes, 400, 'Add at least one peace treaty condition or note.');
   failIf(factionId === otherFactionId, 400, 'A faction cannot make peace with itself.');
   await transaction(async (connection) => {
     const membership = await requireMembership(req.user.id, factionId, connection);
@@ -1690,11 +1950,65 @@ router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
       [factionId, otherFactionId, otherFactionId, factionId],
     );
     failIf(currentWarStatus[0]?.eventType !== 'war_declared', 409, 'These factions are not currently at war.');
+    const serializedPeace = JSON.stringify({ terms, notes });
     await connection.query(
       'INSERT INTO FactionDiplomacyLogs (factionA, factionB, actorId, eventType, terms) '
       + 'VALUES (?, ?, ?, \'peace_treaty\', ?)',
-      [factionId, otherFactionId, req.user.id, JSON.stringify({ terms })],
+      [factionId, otherFactionId, req.user.id, serializedPeace],
     );
+
+    // Enforce sever_coalition and sever_bilateral treaty clauses
+    for (const clause of terms) {
+      if (clause.type === 'sever_coalition' && clause.targetPactId) {
+        // eslint-disable-next-line no-await-in-loop
+        const targetBlocs = await connection.query(
+          'SELECT id, founderFactionId, allianceType FROM FactionAlliances '
+          + 'WHERE id = ? AND status = \'active\' FOR UPDATE',
+          [clause.targetPactId],
+        );
+        if (targetBlocs.length) {
+          const bloc = targetBlocs[0];
+          const isLeaderInvolved = Number(bloc.founderFactionId) === factionId
+            || Number(bloc.founderFactionId) === otherFactionId;
+          if (bloc.allianceType === 'coalition' && isLeaderInvolved) {
+            // Forced Coalition Dissolution
+            // eslint-disable-next-line no-await-in-loop
+            await connection.query('UPDATE FactionAlliances SET status = \'disbanded\' WHERE id = ?', [bloc.id]);
+            // eslint-disable-next-line no-await-in-loop
+            await connection.query('DELETE FROM FactionAllianceMembers WHERE allianceId = ?', [bloc.id]);
+            // eslint-disable-next-line no-await-in-loop
+            await connection.query('DELETE FROM FactionAllianceRequests WHERE allianceId = ?', [bloc.id]);
+            // eslint-disable-next-line no-await-in-loop
+            await connection.query('DELETE FROM FactionAllianceInvites WHERE allianceId = ?', [bloc.id]);
+            // eslint-disable-next-line no-await-in-loop
+            await connection.query(
+              'INSERT INTO FactionDiplomacyLogs (factionA, factionB, allianceId, actorId, eventType, terms) '
+              + 'VALUES (?, ?, ?, ?, \'coalition_dissolved\', ?)',
+              [factionId, otherFactionId, bloc.id, req.user.id, JSON.stringify([clause])],
+            );
+          } else {
+            // eslint-disable-next-line no-await-in-loop
+            await connection.query(
+              'DELETE FROM FactionAllianceMembers WHERE allianceId = ? AND factionId = ?',
+              [bloc.id, otherFactionId],
+            );
+          }
+        }
+      } else if (clause.type === 'sever_bilateral' && clause.targetPactId) {
+        // eslint-disable-next-line no-await-in-loop
+        await connection.query(
+          'DELETE FROM FactionAllianceMembers WHERE allianceId = ? AND factionId = ?',
+          [clause.targetPactId, otherFactionId],
+        );
+        // eslint-disable-next-line no-await-in-loop
+        await connection.query(
+          'INSERT INTO FactionDiplomacyLogs (factionA, factionB, allianceId, actorId, eventType, terms) '
+          + 'VALUES (?, ?, ?, ?, \'pact_severed\', ?)',
+          [factionId, otherFactionId, clause.targetPactId, req.user.id, JSON.stringify([clause])],
+        );
+      }
+    }
+
     const coalition = await connection.query(
       'SELECT a.id FROM FactionAllianceMembers am '
       + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
@@ -1747,9 +2061,173 @@ router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
         );
       }
     }
-    await writeAudit(connection, factionId, req.user.id, 'diplomacy.peace', otherFactionId, { terms });
+    await writeAudit(connection, factionId, req.user.id, 'diplomacy.peace', otherFactionId, { terms, notes });
   });
   res.status(201).json({ success: true });
+});
+
+async function requireUnionCoordinationAccess(req, allianceId, requireDraw = false) {
+  await ensureDiplomacySchema();
+  const alliances = await pool.query(
+    'SELECT id, name, allianceType, founderFactionId, sharedCoordinationEnabled, coordinationDrawMode '
+    + 'FROM FactionAlliances WHERE id = ? AND status = \'active\'',
+    [allianceId],
+  );
+  failIf(!alliances.length || alliances[0].allianceType !== 'union', 404, 'Active Union not found.');
+  const union = alliances[0];
+  failIf(union.sharedCoordinationEnabled === 0, 403, 'Shared Union Coordination is disabled by the Union leader.');
+
+  const memberRows = await pool.query(
+    'SELECT uf.fid AS factionId, uf.`role`, uf.permissions, f.ownerId '
+    + 'FROM UserFactions uf '
+    + 'INNER JOIN Factions f ON f.id = uf.fid '
+    + 'INNER JOIN FactionAllianceMembers am ON am.factionId = uf.fid '
+    + 'WHERE uf.uid = ? AND am.allianceId = ? LIMIT 1',
+    [req.user.id, allianceId],
+  );
+  failIf(!memberRows.length, 403, 'You do not belong to a member faction of this Union.');
+  const member = memberRows[0];
+  const role = Number(member.ownerId) === Number(req.user.id) ? 'owner' : member.role;
+  const perms = getPermissions(role, member.permissions);
+  if (requireDraw) {
+    failIf(!perms.drawCoordination, 403, 'You lack coordination drawing permission in your faction.');
+    if (union.coordinationDrawMode === 'officers_only') {
+      failIf(!['officer', 'deputy', 'leader', 'owner'].includes(role), 403, 'Only officers and leaders can draw on this Union layer.');
+    } else if (union.coordinationDrawMode === 'founders_only') {
+      failIf(Number(member.factionId) !== Number(union.founderFactionId), 403, 'Only the Union Leader faction can draw on this shared layer.');
+    }
+  }
+  return { union, factionId: Number(member.factionId), role };
+}
+
+router.get('/coordination/union/:allianceId', ensureAuthenticated, async (req, res) => {
+  const allianceId = parseId(req.params.allianceId, 'allianceId');
+  const canvasId = parseCanvasId(req.query.canvasId ?? 0);
+  await requireUnionCoordinationAccess(req, allianceId, false);
+  const rows = await pool.query(
+    'SELECT id, canvasId, tool, color, width, opacity, points, authorId, createdAt '
+    + 'FROM FactionUnionCoordinationMarks WHERE allianceId = ? AND canvasId = ? ORDER BY id ASC LIMIT 500',
+    [allianceId, canvasId],
+  );
+  res.json({
+    marks: rows.map((row) => ({
+      id: Number(row.id),
+      canvasId: Number(row.canvasId),
+      tool: row.tool,
+      color: row.color,
+      width: Number(row.width),
+      opacity: Number(row.opacity ?? 100),
+      points: parseJson(row.points, []),
+      authorId: Number(row.authorId),
+      createdAt: row.createdAt,
+    })),
+  });
+});
+
+router.post('/coordination/union/:allianceId', ensureAuthenticated, async (req, res) => {
+  req.tickRateLimiter?.(750);
+  const allianceId = parseId(req.params.allianceId, 'allianceId');
+  const { factionId } = await requireUnionCoordinationAccess(req, allianceId, true);
+  const canvasId = parseCanvasId(req.body?.canvasId ?? 0);
+  const tool = req.body?.tool;
+  failIf(tool !== 'brush' && tool !== 'arrow', 400, 'Unknown coordination tool.');
+  const color = validateColor(req.body?.color);
+  const width = parseOptionalInt(req.body?.width, 'width', 1, 32);
+  const opacity = parseOptionalInt(req.body?.opacity ?? 100, 'opacity', 0, 100);
+  const points = req.body?.points;
+  failIf(!Array.isArray(points) || points.length < 2 || points.length > 400, 400, 'Invalid coordination path.');
+  failIf(tool === 'arrow' && points.length !== 2, 400, 'An arrow needs exactly two points.');
+  const normalizedPoints = points.map((point) => {
+    failIf(!Array.isArray(point) || point.length !== 2, 400, 'Invalid coordination point.');
+    return [
+      parseOptionalInt(point[0], 'x', -5000000, 5000000),
+      parseOptionalInt(point[1], 'y', -5000000, 5000000),
+    ];
+  });
+  const countRows = await pool.query(
+    'SELECT COUNT(*) AS count FROM FactionUnionCoordinationMarks WHERE allianceId = ? AND canvasId = ?',
+    [allianceId, canvasId],
+  );
+  failIf(Number(countRows[0].count) >= 500, 409, 'This Union canvas has reached the coordination mark limit.');
+  const result = await pool.query(
+    'INSERT INTO FactionUnionCoordinationMarks '
+    + '(allianceId, factionId, canvasId, authorId, tool, color, width, opacity, points) '
+    + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [allianceId, factionId, canvasId, req.user.id, tool, color, width, opacity, JSON.stringify(normalizedPoints)],
+  );
+  res.status(201).json({ success: true, id: Number(result.insertId), opacity });
+});
+
+router.patch('/coordination/union/:allianceId/marks', ensureAuthenticated, async (req, res) => {
+  req.tickRateLimiter?.(750);
+  const allianceId = parseId(req.params.allianceId, 'allianceId');
+  const { factionId } = await requireUnionCoordinationAccess(req, allianceId, true);
+  const canvasId = parseCanvasId(req.body?.canvasId ?? 0);
+  const changes = req.body?.changes;
+  failIf(!Array.isArray(changes) || !changes.length || changes.length > 200, 400, 'Invalid coordination erase request.');
+  const groups = await transaction(async (connection) => {
+    const out = [];
+    for (let idx = 0; idx < changes.length; idx += 1) {
+      const change = changes[idx];
+      const removeIds = Array.isArray(change?.removeIds)
+        ? [...new Set(change.removeIds.map((id) => parseId(id, 'markId')))]
+        : [];
+      const addMarks = Array.isArray(change?.addMarks) ? change.addMarks : [];
+      if (removeIds.length) {
+        // eslint-disable-next-line no-await-in-loop
+        await connection.query(
+          'DELETE FROM FactionUnionCoordinationMarks WHERE allianceId = ? AND canvasId = ? AND id IN (?)',
+          [allianceId, canvasId, removeIds],
+        );
+      }
+      const created = [];
+      for (const mark of addMarks) {
+        const tool = mark?.tool === 'arrow' ? 'arrow' : 'brush';
+        const color = validateColor(mark?.color);
+        const width = parseOptionalInt(mark?.width, 'width', 1, 32);
+        const opacity = parseOptionalInt(mark?.opacity ?? 100, 'opacity', 0, 100);
+        const pts = Array.isArray(mark?.points) ? mark.points : [];
+        if (pts.length < 2) continue;
+        // eslint-disable-next-line no-await-in-loop
+        const ins = await connection.query(
+          'INSERT INTO FactionUnionCoordinationMarks '
+          + '(allianceId, factionId, canvasId, authorId, tool, color, width, opacity, points) '
+          + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [allianceId, factionId, canvasId, req.user.id, tool, color, width, opacity, JSON.stringify(pts)],
+        );
+        created.push({ id: Number(ins.insertId), canvasId, tool, color, width, opacity, points: pts });
+      }
+      out.push({ sourceId: removeIds[0] ?? idx, marks: created });
+    }
+    return out;
+  });
+  res.json({ success: true, groups });
+});
+
+router.delete('/coordination/union/:allianceId/marks/:markId', ensureAuthenticated, async (req, res) => {
+  req.tickRateLimiter?.(750);
+  const allianceId = parseId(req.params.allianceId, 'allianceId');
+  const markId = parseId(req.params.markId, 'markId');
+  const canvasId = parseCanvasId(req.query.canvasId ?? 0);
+  await requireUnionCoordinationAccess(req, allianceId, true);
+  const result = await pool.query(
+    'DELETE FROM FactionUnionCoordinationMarks WHERE id = ? AND allianceId = ? AND canvasId = ?',
+    [markId, allianceId, canvasId],
+  );
+  failIf(!result.affectedRows, 404, 'Coordination mark not found.');
+  res.json({ success: true });
+});
+
+router.delete('/coordination/union/:allianceId', ensureAuthenticated, async (req, res) => {
+  req.tickRateLimiter?.(2000);
+  const allianceId = parseId(req.params.allianceId, 'allianceId');
+  const canvasId = parseCanvasId(req.query.canvasId ?? 0);
+  await requireUnionCoordinationAccess(req, allianceId, true);
+  await pool.query(
+    'DELETE FROM FactionUnionCoordinationMarks WHERE allianceId = ? AND canvasId = ?',
+    [allianceId, canvasId],
+  );
+  res.json({ success: true });
 });
 
 router.get('/coordination/:id', ensureAuthenticated, async (req, res) => {
@@ -2911,7 +3389,7 @@ function readAllianceMultipart(req) {
         headers: req.headers,
         limits: {
           files: 2,
-          fields: 6,
+          fields: 10,
           fileSize: 8 * 1024 * 1024,
           fieldSize: 4096,
         },
@@ -2928,7 +3406,7 @@ function readAllianceMultipart(req) {
     let invalidFields = false;
     parser.on('field', (name, value, info) => {
       if (info.valueTruncated || ![
-        'factionId', 'name', 'terms', 'allianceType', 'targetFactionId',
+        'factionId', 'name', 'tag', 'terms', 'allianceType', 'targetFactionId',
       ].includes(name) || Object.hasOwn(fields, name)) {
         invalidFields = true;
         return;

@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import {
-  MdClose,
-  MdDragIndicator,
-  MdRedo,
-  MdUndo,
-  MdVisibility,
-  MdVisibilityOff,
-} from 'react-icons/md';
+import TbPencil from '../icons/TbPencil.svg';
 import { shallowEqual, useSelector } from '../store/react-redux/index.js';
 import { CANVAS_TYPES } from '../core/constants.js';
 import { t } from 'ttag';
@@ -713,17 +706,7 @@ const FactionCoordination = () => {
             aria-label={t`Union & Faction Coordination Tool`}
             onClick={() => setEnabled((value) => !value)}
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25Zm17.71-10.04a1 1 0 0 0 0-1.42l-2.5-2.5a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 2-1.66Z"
-              />
-            </svg>
+            <TbPencil aria-hidden="true" />
           </button>
 
           {enabled && (
@@ -747,9 +730,7 @@ const FactionCoordination = () => {
                 onPointerCancel={stopPanelDrag}
                 title={t`Drag to move`}
               >
-                <span className="faction-coordination-grip" aria-hidden="true">
-                  <MdDragIndicator />
-                </span>
+                <span className="faction-coordination-grip" aria-hidden="true">⋮⋮</span>
                 <strong className="faction-coordination-title">
                   {coordScope === 'union' && unionInfo
                     ? unionInfo.name
@@ -765,27 +746,27 @@ const FactionCoordination = () => {
                     disabled={!undoStack.length}
                     aria-label={t`Undo`}
                     title={t`Undo`}
-                  ><MdUndo /></button>
+                  >↶</button>
                   <button
                     type="button"
                     onClick={redo}
                     disabled={!redoStack.length}
                     aria-label={t`Redo`}
                     title={t`Redo`}
-                  ><MdRedo /></button>
+                  >↷</button>
                   <button
                     type="button"
                     className={!marksVisible ? 'active' : ''}
                     onClick={() => setMarksVisible((v) => !v)}
                     aria-label={marksVisible ? t`Hide marks` : t`Show marks`}
                     title={marksVisible ? t`Hide marks` : t`Show marks`}
-                  >{marksVisible ? <MdVisibility /> : <MdVisibilityOff />}</button>
+                  >{marksVisible ? '👁' : '◌'}</button>
                   <button
                     type="button"
                     onClick={() => setEnabled(false)}
                     aria-label={t`Close coordination toolbar`}
                     title={t`Done`}
-                  ><MdClose /></button>
+                  >✕</button>
                 </div>
               </div>
 

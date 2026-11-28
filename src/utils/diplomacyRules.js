@@ -1,0 +1,405 @@
+/*
+ * Pure diplomacy, territory, news formatting, and active pixel zone rules.
+ * Shared across production MariaDB routes, UI helpers, and preview server.
+ */
+
+export const ALLOWED_TREATY_TERM_TYPES = new Set([
+  'cease_activity',
+  'withdraw_territory',
+  'cede_territory',
+  'sever_coalition',
+  'sever_bilateral',
+  'join_coalition',
+  'custom',
+  'protect_area',
+  'no_attack',
+  'border_agreement',
+]);
+
+export function normalizeAllianceType(raw) {
+  const value = String(raw || '').trim().toLowerCase();
+  if (value === 'alliance' || value === 'bilateral') return 'alliance';
+  if (value === 'union') return 'union';
+  if (value === 'coalition') return 'coalition';
+  return null;
+}
+
+export function normalizeAllianceTag(raw) {
+  if (raw === undefined || raw === null) return null;
+  const cleaned = String(raw).trim().toUpperCase();
+  if (!cleaned) return null;
+  if (!/^[A-Z0-9_-]{2,5}$/.test(cleaned)) {
+    return { error: 'Pact tag must be 2 to 5 uppercase letters or numbers.' };
+  }
+  return cleaned;
+}
+
+/**
+ * Checks whether a faction can create or join an alliance of targetAllianceType.
+ * Rules:
+ * - Multiple Bilateral Pacts ('alliance') are always allowed, even if already
+ *   in a Union, Coalition, or other Bilateral Pacts.
+ * - A faction can belong to at most ONE active Union or Coalition at a time.
+ * - Cannot join the same alliance twice.
+ */
+export function canFactionJoinOrCreateAlliance(
+  existingMemberships,
+  targetAllianceType,
+  targetAllianceId = null,
+) {
+  const normalizedTarget = normalizeAllianceType(targetAllianceType);
+  if (!normalizedTarget) {
+    return { ok: false, status: 400, error: 'Choose a valid alliance category.' };
+  }
+
+  const list = Array.isArray(existingMemberships) ? existingMemberships : [];
+  if (targetAllianceId !== null && targetAllianceId !== undefined) {
+    const alreadyInThis = list.some(
+      (entry) => Number(entry.allianceId ?? entry.id) === Number(targetAllianceId),
+    );
+    if (alreadyInThis) {
+      return { ok: false, status: 409, error: 'This faction is already a member of this pact.' };
+    }
+  }
+
+  if (normalizedTarget === 'alliance') {
+    return { ok: true };
+  }
+
+  const hasPrimaryBloc = list.some((entry) => {
+    const type = normalizeAllianceType(entry.allianceType);
+    return type === 'union' || type === 'coalition';
+  });
+  if (hasPrimaryBloc) {
+    return {
+      ok: false,
+      status: 409,
+      error: 'This faction already belongs to a Union or Coalition. You may still form Bilateral Pacts.',
+    };
+  }
+  return { ok: true };
+}
+
+function clampInt(val, min, max, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+function sanitizePolygonPoints(rawPolygon) {
+  if (!Array.isArray(rawPolygon) || rawPolygon.length < 3) return null;
+  const pts = [];
+  const limit = Math.min(rawPolygon.length, 500);
+  for (let i = 0; i < limit; i += 1) {
+    const pt = rawPolygon[i];
+    if (Array.isArray(pt) && pt.length >= 2) {
+      const x = Number(pt[0]);
+      const y = Number(pt[1]);
+      if (Number.isFinite(x) && Number.isFinite(y)) {
+        pts.push([
+          clampInt(x, -5000000, 5000000, 0),
+          clampInt(y, -5000000, 5000000, 0),
+        ]);
+      }
+    }
+  }
+  return pts.length >= 3 ? pts : null;
+}
+
+export function sanitizeSingleTerritory(raw, fallbackCanvasId = 0) {
+  if (!raw || typeof raw !== 'object') return null;
+  const canvasId = clampInt(raw.canvasId ?? fallbackCanvasId, 0, 255, 0);
+  const polygon = sanitizePolygonPoints(raw.polygon);
+
+  let x1 = raw.x1 !== undefined ? clampInt(raw.x1, -5000000, 5000000, 0) : null;
+  let y1 = raw.y1 !== undefined ? clampInt(raw.y1, -5000000, 5000000, 0) : null;
+  let x2 = raw.x2 !== undefined ? clampInt(raw.x2, -5000000, 5000000, 0) : null;
+  let y2 = raw.y2 !== undefined ? clampInt(raw.y2, -5000000, 5000000, 0) : null;
+
+  if (polygon && (x1 === null || y1 === null || x2 === null || y2 === null)) {
+    const xs = polygon.map((p) => p[0]);
+    const ys = polygon.map((p) => p[1]);
+    x1 = Math.min(...xs);
+    y1 = Math.min(...ys);
+    x2 = Math.max(...xs);
+    y2 = Math.max(...ys);
+  }
+
+  if (x1 === null || y1 === null || x2 === null || y2 === null) {
+    return null;
+  }
+
+  const mode = ['polygon', 'freehand', 'rect', 'template_mask'].includes(raw.mode)
+    ? raw.mode
+    : (polygon ? 'polygon' : 'rect');
+
+  const out = {
+    mode,
+    canvasId,
+    x1: Math.min(x1, x2),
+    y1: Math.min(y1, y2),
+    x2: Math.max(x1, x2),
+    y2: Math.max(y1, y2),
+  };
+
+  if (polygon) out.polygon = polygon;
+  if (Number.isFinite(Number(raw.pixelCount)) && Number(raw.pixelCount) > 0) {
+    out.pixelCount = Math.round(Number(raw.pixelCount));
+  }
+  if (Number.isFinite(Number(raw.templateWidth)) && Number(raw.templateWidth) > 0) {
+    out.templateWidth = Math.round(Number(raw.templateWidth));
+  }
+  if (Number.isFinite(Number(raw.templateHeight)) && Number(raw.templateHeight) > 0) {
+    out.templateHeight = Math.round(Number(raw.templateHeight));
+  }
+  if (raw.templateId !== undefined && raw.templateId !== null) {
+    const tid = Number(raw.templateId);
+    if (Number.isSafeInteger(tid) && tid > 0) out.templateId = tid;
+  }
+  return out;
+}
+
+export function normalizeTerritoryPayload(raw, fallbackCanvasId = 0) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (raw.myTerritory || raw.targetTerritory) {
+    const myTerritory = sanitizeSingleTerritory(raw.myTerritory, fallbackCanvasId);
+    const targetTerritory = sanitizeSingleTerritory(raw.targetTerritory, fallbackCanvasId);
+    if (!myTerritory && !targetTerritory) return null;
+    const primary = myTerritory || targetTerritory;
+    return {
+      canvasId: primary.canvasId,
+      x1: primary.x1,
+      y1: primary.y1,
+      x2: primary.x2,
+      y2: primary.y2,
+      mode: primary.mode,
+      ...(primary.polygon ? { polygon: primary.polygon } : {}),
+      myTerritory,
+      targetTerritory,
+    };
+  }
+  return sanitizeSingleTerritory(raw, fallbackCanvasId);
+}
+
+export function normalizeTreatyTerms(rawTerms, fallbackNotes = '') {
+  const notes = typeof fallbackNotes === 'string' ? fallbackNotes.trim().slice(0, 1000) : '';
+  if (typeof rawTerms === 'string') {
+    const trimmed = rawTerms.trim();
+    if (!trimmed) {
+      return notes ? [{ type: 'custom', description: notes }] : [];
+    }
+    return [{ type: 'custom', description: trimmed.slice(0, 1000) }];
+  }
+  if (!Array.isArray(rawTerms)) {
+    return notes ? [{ type: 'custom', description: notes }] : [];
+  }
+  const normalized = [];
+  for (const item of rawTerms.slice(0, 20)) {
+    if (typeof item === 'string') {
+      const text = item.trim();
+      if (text) normalized.push({ type: 'custom', description: text.slice(0, 500) });
+      continue;
+    }
+    if (!item || typeof item !== 'object') continue;
+    const rawType = String(item.type || 'custom').trim();
+    const type = ALLOWED_TREATY_TERM_TYPES.has(rawType) ? rawType : 'custom';
+    const clean = { type };
+    if (typeof item.description === 'string' && item.description.trim()) {
+      clean.description = item.description.trim().slice(0, 500);
+    }
+    if (typeof item.restrictions === 'string' && item.restrictions.trim()) {
+      clean.restrictions = item.restrictions.trim().slice(0, 500);
+    }
+    if (item.templateId !== undefined && item.templateId !== null && item.templateId !== '') {
+      const tid = Number(item.templateId);
+      if (Number.isSafeInteger(tid) && tid > 0) clean.templateId = tid;
+    }
+    if (item.allyFactionId !== undefined && item.allyFactionId !== null && item.allyFactionId !== '') {
+      const aid = Number(item.allyFactionId);
+      if (Number.isSafeInteger(aid) && aid > 0) clean.allyFactionId = aid;
+    }
+    if (item.targetPactId !== undefined && item.targetPactId !== null && item.targetPactId !== '') {
+      const pid = Number(item.targetPactId);
+      if (Number.isSafeInteger(pid) && pid > 0) clean.targetPactId = pid;
+    }
+    if (typeof item.targetPactName === 'string' && item.targetPactName.trim()) {
+      clean.targetPactName = item.targetPactName.trim().slice(0, 80);
+    }
+    if (item.forcesCoalitionDissolution) {
+      clean.forcesCoalitionDissolution = true;
+    }
+    if (item.coords && typeof item.coords === 'object') {
+      clean.coords = sanitizeSingleTerritory(item.coords) || undefined;
+    }
+    normalized.push(clean);
+  }
+  if (!normalized.length && notes) {
+    normalized.push({ type: 'custom', description: notes });
+  }
+  return normalized;
+}
+
+function summarizeTerm(term) {
+  if (typeof term === 'string') return { label: 'Clause', summary: term };
+  if (!term || typeof term !== 'object') return null;
+  const labels = new Map([
+    ['cease_activity', 'Cease Activity'],
+    ['withdraw_territory', 'Withdraw From Area'],
+    ['cede_territory', 'Cede Territory'],
+    ['sever_coalition', 'Sever Coalition'],
+    ['sever_bilateral', 'Sever Bilateral Pact'],
+    ['join_coalition', 'Join Coalition'],
+    ['custom', 'Treaty Clause'],
+  ]);
+  const parts = [];
+  if (term.targetPactName) parts.push(term.targetPactName);
+  if (term.description) parts.push(term.description);
+  if (term.restrictions) parts.push(term.restrictions);
+  if (term.forcesCoalitionDissolution) parts.push('Forces Coalition Dissolution');
+  return {
+    type: term.type || 'custom',
+    label: labels.get(term.type) || 'Treaty Clause',
+    summary: parts.join(' — '),
+  };
+}
+
+export function formatDiplomaticNewsItem(row) {
+  const tagA = row.tagA ? `[${row.tagA}]` : '';
+  const nameA = row.nameA || row.titleA || row.tagA || `Faction #${row.factionA}`;
+  const tagB = row.tagB ? `[${row.tagB}]` : '';
+  const nameB = row.nameB || row.titleB || row.tagB || `Faction #${row.factionB}`;
+  const labelA = tagA ? `${tagA} ${nameA}` : nameA;
+  const labelB = tagB ? `${tagB} ${nameB}` : nameB;
+
+  const factions = [];
+  if (row.factionA) {
+    factions.push({ id: Number(row.factionA), tag: row.tagA || '', name: nameA, title: nameA });
+  }
+  if (row.factionB && Number(row.factionB) !== Number(row.factionA)) {
+    factions.push({ id: Number(row.factionB), tag: row.tagB || '', name: nameB, title: nameB });
+  }
+
+  let parsedTerms = row.terms;
+  if (typeof parsedTerms === 'string') {
+    try {
+      parsedTerms = JSON.parse(parsedTerms);
+    } catch {
+      parsedTerms = parsedTerms ? [parsedTerms] : [];
+    }
+  }
+  let termList = [];
+  let notes = '';
+  if (Array.isArray(parsedTerms)) {
+    termList = parsedTerms.map(summarizeTerm).filter(Boolean);
+  } else if (parsedTerms && typeof parsedTerms === 'object') {
+    if (Array.isArray(parsedTerms.terms)) {
+      termList = parsedTerms.terms.map(summarizeTerm).filter(Boolean);
+    } else if (typeof parsedTerms.terms === 'string' && parsedTerms.terms.trim()) {
+      notes = parsedTerms.terms.trim();
+    }
+    if (typeof parsedTerms.notes === 'string' && parsedTerms.notes.trim()) {
+      notes = parsedTerms.notes.trim();
+    }
+  }
+
+  const allianceName = row.allianceName || (row.allianceId ? `Pact #${row.allianceId}` : 'Pact');
+  const allianceType = normalizeAllianceType(row.allianceType) || 'alliance';
+
+  let type = 'nap_signed';
+  let headline = `${labelA} and ${labelB} diplomatic update`;
+  let summary = notes || '';
+
+  switch (row.eventType) {
+    case 'war_declared':
+      type = 'war_declared';
+      headline = `${labelA} declared war on ${labelB}`;
+      summary = summary || 'Hostilities have officially begun between the two factions.';
+      break;
+    case 'peace_treaty':
+    case 'peace_signed':
+      type = 'peace_signed';
+      headline = `${labelA} and ${labelB} signed a Peace Treaty`;
+      summary = summary || 'Active war status concluded under formal treaty terms.';
+      break;
+    case 'nap_proposed':
+      type = 'nap_proposed';
+      headline = `${labelA} proposed a Non-Aggression Pact to ${labelB}`;
+      summary = summary || 'Awaiting review and ratification.';
+      break;
+    case 'nap_approved':
+    case 'nap_signed':
+      type = 'nap_signed';
+      headline = `${labelA} and ${labelB} enacted a Non-Aggression Pact`;
+      summary = summary || 'Protected territory and mutual non-aggression terms are now active.';
+      break;
+    case 'alliance_created':
+      if (allianceType === 'union') {
+        type = 'union_formed';
+        headline = `${labelA} founded the Union "${allianceName}"`;
+        summary = summary || 'Long-term Union established with shared leaderboard standing and coordination.';
+      } else if (allianceType === 'coalition') {
+        type = 'coalition_formed';
+        headline = `${labelA} formed the Coalition "${allianceName}"`;
+        summary = summary || 'Focused war coalition assembled against its target.';
+      } else {
+        type = 'bilateral_formed';
+        headline = `${labelA} created Bilateral Pact "${allianceName}"`;
+        summary = summary || 'Direct two-faction bilateral pact initiated.';
+      }
+      break;
+    case 'alliance_joined':
+      type = allianceType === 'union'
+        ? 'union_formed'
+        : allianceType === 'coalition'
+          ? 'coalition_formed'
+          : 'bilateral_formed';
+      headline = `${labelB} joined "${allianceName}"`;
+      summary = summary || `Membership ratified alongside ${labelA}.`;
+      break;
+    case 'coalition_dissolved':
+    case 'alliance_disbanded':
+      type = allianceType === 'alliance' ? 'pact_severed' : 'coalition_dissolved';
+      headline = `"${allianceName}" was dissolved`;
+      summary = summary || `Formally disbanded by ${labelA}.`;
+      break;
+    case 'pact_severed':
+    case 'alliance_left':
+      type = 'pact_severed';
+      headline = `${labelB} left "${allianceName}"`;
+      summary = summary || 'Diplomatic pact membership ended.';
+      break;
+    default:
+      type = 'nap_signed';
+      headline = `${labelA} — ${labelB} (${row.eventType})`;
+      break;
+  }
+
+  return {
+    id: Number(row.id) || String(row.id),
+    type,
+    headline,
+    summary,
+    createdAt: row.createdAt,
+    factions,
+    terms: termList,
+  };
+}
+
+export function isZoneExpanded(prevBounds, nextBounds, minDelta = 16) {
+  if (!prevBounds || !nextBounds) return false;
+  const prevWidth = Math.max(0, (prevBounds.maxX ?? 0) - (prevBounds.minX ?? 0));
+  const prevHeight = Math.max(0, (prevBounds.maxY ?? 0) - (prevBounds.minY ?? 0));
+  const nextWidth = Math.max(0, (nextBounds.maxX ?? 0) - (nextBounds.minX ?? 0));
+  const nextHeight = Math.max(0, (nextBounds.maxY ?? 0) - (nextBounds.minY ?? 0));
+
+  const grewBeyond = (
+    (nextBounds.minX ?? 0) < (prevBounds.minX ?? 0) - minDelta
+    || (nextBounds.minY ?? 0) < (prevBounds.minY ?? 0) - minDelta
+    || (nextBounds.maxX ?? 0) > (prevBounds.maxX ?? 0) + minDelta
+    || (nextBounds.maxY ?? 0) > (prevBounds.maxY ?? 0) + minDelta
+  );
+  const areaExpanded = (
+    nextWidth >= prevWidth + minDelta || nextHeight >= prevHeight + minDelta
+  );
+  return grewBeyond || areaExpanded;
+}
