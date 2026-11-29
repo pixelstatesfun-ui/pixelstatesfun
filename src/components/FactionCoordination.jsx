@@ -132,6 +132,8 @@ const FactionCoordination = () => {
   const [unionMarks, setUnionMarks] = useState([]);
   const [factionCanDraw, setFactionCanDraw] = useState(false);
   const [unionCanDraw, setUnionCanDraw] = useState(false);
+  const [unionLoaded, setUnionLoaded] = useState(false);
+  const [unionError, setUnionError] = useState('');
 
   const [marksVisible, setMarksVisible] = useState(true);
   const [enabled, setEnabled] = useState(false);
@@ -278,6 +280,8 @@ const FactionCoordination = () => {
   useEffect(() => {
     setUnionMarks([]);
     setUnionCanDraw(false);
+    setUnionLoaded(false);
+    setUnionError('');
     setUndoStacks((prev) => ({ ...prev, union: [] }));
     setRedoStacks((prev) => ({ ...prev, union: [] }));
   }, [canvasId, unionInfo?.id]);
@@ -341,7 +345,11 @@ const FactionCoordination = () => {
       );
       setUnionCanDraw(Boolean(result.canDraw));
       setUnionMarks(Array.isArray(result.marks) ? result.marks : []);
+      setUnionError('');
+      setUnionLoaded(true);
     } catch (requestError) {
+      setUnionLoaded(true);
+      setUnionError(requestError.message || '');
       if (requestError.status === 401 || requestError.status === 403) {
         setUnionMarks([]);
         setUnionCanDraw(false);
@@ -907,6 +915,7 @@ const FactionCoordination = () => {
                       onClick={() => {
                         setError('');
                         setCoordScope('union');
+                        fetchUnionMarks();
                       }}
                     >
                       {t`Union`}
@@ -929,9 +938,9 @@ const FactionCoordination = () => {
                   </select>
                 )}
 
-                {!activeCanDraw && (
+                {!activeCanDraw && (activeScope !== 'union' || unionLoaded) && (
                   <div className="faction-coordination-readonly" role="status">
-                    {error || t`View-only on this layer.`}
+                    {(activeScope === 'union' ? (error || unionError) : error) || t`View-only on this layer.`}
                   </div>
                 )}
 

@@ -115,6 +115,15 @@ function ensureDiplomacySchema() {
         + ')',
       );
     }
+    // Ensure legacy FactionUnionCoordinationMarks tables have factionId and opacity columns
+    await safeAlter(
+      'ALTER TABLE FactionUnionCoordinationMarks '
+      + 'ADD COLUMN IF NOT EXISTS factionId bigint unsigned NOT NULL DEFAULT 0 AFTER allianceId',
+    );
+    await safeAlter(
+      'ALTER TABLE FactionUnionCoordinationMarks '
+      + 'ADD COLUMN IF NOT EXISTS opacity tinyint unsigned NOT NULL DEFAULT 100 AFTER width',
+    );
   })().catch((err) => {
     diplomacySchemaPromise = null;
     throw err;
@@ -776,6 +785,82 @@ router.get('/diplomatic-news', async (req, res) => {
   res.json({
     news: rows.map((row) => formatDiplomaticNewsItem(row)),
   });
+});
+
+const RECENT_WARS_CACHE_KEY = 'faction:war:recent:feed:v1';
+
+router.get('/diplomacy/recent-wars', async (req, res) => {
+  try {
+    const cached = await redis.get(RECENT_WARS_CACHE_KEY);
+    if (cached) {
+      res.json(JSON.parse(cached));
+      return;
+    }
+  } catch {
+    // Fall back to direct query if Redis is unavailable.
+  }
+  await ensureDiplomacySchema();
+  let rows = [];
+  try {
+    rows = await pool.query(
+      'SELECT l.id, l.factionA, l.factionB, l.createdAt, '
+      + 'a.tag AS tagA, a.title AS titleA, a.flagUrl AS flagUrlA, '
+      + 'CONCAT(ma.shortId, \':\', ma.extension) AS avatarIdA, '
+      + 'rta.title AS rankA, '
+      + 'b.tag AS tagB, b.title AS titleB, b.flagUrl AS flagUrlB, '
+      + 'CONCAT(mb.shortId, \':\', mb.extension) AS avatarIdB, '
+      + 'rtb.title AS rankB '
+      + 'FROM FactionDiplomacyLogs l '
+      + 'INNER JOIN Factions a ON a.id = l.factionA '
+      + 'INNER JOIN Factions b ON b.id = l.factionB '
+      + 'LEFT JOIN Media ma ON ma.id = a.avatar '
+      + 'LEFT JOIN Media mb ON mb.id = b.avatar '
+      + 'LEFT JOIN FactionRankThresholds rta ON rta.rankCode = a.rankCode '
+      + 'LEFT JOIN FactionRankThresholds rtb ON rtb.rankCode = b.rankCode '
+      + 'WHERE l.eventType = \'war_declared\' '
+      + 'AND l.createdAt >= NOW() - INTERVAL 90 SECOND '
+      + 'ORDER BY l.id DESC LIMIT 10',
+    );
+  } catch {
+    rows = await pool.query(
+      'SELECT l.id, l.factionA, l.factionB, l.createdAt, '
+      + 'a.tag AS tagA, a.title AS titleA, b.tag AS tagB, b.title AS titleB '
+      + 'FROM FactionDiplomacyLogs l '
+      + 'INNER JOIN Factions a ON a.id = l.factionA '
+      + 'INNER JOIN Factions b ON b.id = l.factionB '
+      + 'WHERE l.eventType = \'war_declared\' '
+      + 'AND l.createdAt >= NOW() - INTERVAL 90 SECOND '
+      + 'ORDER BY l.id DESC LIMIT 10',
+    );
+  }
+  const payload = {
+    wars: rows.map((row) => ({
+      id: `war-${row.id}`,
+      declaredAt: row.createdAt ? new Date(row.createdAt).getTime() : Date.now(),
+      attacker: {
+        id: Number(row.factionA),
+        tag: row.tagA || '',
+        name: row.titleA || `Faction #${row.factionA}`,
+        rank: row.rankA || 'Chiefdom',
+        flagUrl: row.flagUrlA || null,
+        avatarId: row.avatarIdA || null,
+      },
+      defender: {
+        id: Number(row.factionB),
+        tag: row.tagB || '',
+        name: row.titleB || `Faction #${row.factionB}`,
+        rank: row.rankB || 'Chiefdom',
+        flagUrl: row.flagUrlB || null,
+        avatarId: row.avatarIdB || null,
+      },
+    })),
+  };
+  try {
+    await redis.set(RECENT_WARS_CACHE_KEY, JSON.stringify(payload), { EX: 3 });
+  } catch {
+    // Non-fatal cache write error.
+  }
+  res.json(payload);
 });
 
 router.get('/:id/profile', async (req, res) => {
@@ -1989,7 +2074,7 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
   const factionId = parseId(req.body?.factionId, 'factionId');
   const otherFactionId = parseId(req.body?.targetFactionId, 'targetFactionId');
   failIf(factionId === otherFactionId, 400, 'A faction cannot declare war on itself.');
-  await transaction(async (connection) => {
+  const declaredLogId = await transaction(async (connection) => {
     const membership = await requireMembership(req.user.id, factionId, connection);
     requireFactionLeader(membership);
     const factions = await connection.query(
@@ -2032,6 +2117,7 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
     );
     failIf(activeNap.length, 409, 'An active non-aggression pact prevents this declaration of war.');
     let declared = 0;
+    let primaryLogId = null;
     for (const participantId of participants) {
       // eslint-disable-next-line no-await-in-loop
       const latestStatus = await connection.query(
@@ -2046,16 +2132,20 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
       );
       if (latestStatus[0]?.eventType !== 'war_declared') {
         // eslint-disable-next-line no-await-in-loop
-        await connection.query(
+        const ins = await connection.query(
           'INSERT INTO FactionDiplomacyLogs (factionA, factionB, actorId, eventType) '
           + 'VALUES (?, ?, ?, \'war_declared\')',
           [participantId, otherFactionId, req.user.id],
         );
+        if (participantId === factionId || primaryLogId === null) {
+          primaryLogId = Number(ins.insertId);
+        }
         declared += 1;
       }
     }
     failIf(!declared, 409, 'These factions are already at war.');
     await writeAudit(connection, factionId, req.user.id, 'diplomacy.war', otherFactionId);
+    return primaryLogId;
   });
   let warDeclaration = null;
   try {
@@ -2082,7 +2172,7 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
     const attackerRow = byId.get(factionId) || {};
     const defenderRow = byId.get(otherFactionId) || {};
     warDeclaration = {
-      id: `${factionId}-${otherFactionId}-${Date.now()}`,
+      id: declaredLogId ? `war-${declaredLogId}` : `${factionId}-${otherFactionId}-${Date.now()}`,
       declaredAt: Date.now(),
       attacker: {
         id: factionId,
@@ -2101,6 +2191,7 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
         avatarId: defenderRow.avatarId || null,
       },
     };
+    await redis.del(RECENT_WARS_CACHE_KEY).catch(() => {});
     const encodedEvent = encodeWarDeclarationEvent(warDeclaration);
     if (typeof socketEvents.broadcastAnnouncement === 'function') {
       socketEvents.broadcastAnnouncement(encodedEvent);
@@ -2276,18 +2367,20 @@ async function requireUnionCoordinationAccess(req, allianceId, requireDraw = fal
   );
 
   const memberRows = await pool.query(
-    'SELECT uf.fid AS factionId, uf.`role`, uf.permissions, f.ownerId '
-    + 'FROM UserFactions uf '
-    + 'INNER JOIN Factions f ON f.id = uf.fid '
-    + 'INNER JOIN FactionAllianceMembers am ON am.factionId = uf.fid '
-    + 'WHERE uf.uid = ? AND am.allianceId = ?',
-    [req.user.id, allianceId],
+    'SELECT am.factionId, uf.`role`, uf.permissions, f.ownerId '
+    + 'FROM FactionAllianceMembers am '
+    + 'INNER JOIN Factions f ON f.id = am.factionId '
+    + 'LEFT JOIN UserFactions uf ON uf.fid = am.factionId AND uf.uid = ? '
+    + 'WHERE am.allianceId = ? AND (uf.uid IS NOT NULL OR f.ownerId = ?)',
+    [req.user.id, allianceId, req.user.id],
   );
   failIf(!memberRows.length, 403, 'You do not belong to a member faction of this Union.');
 
   const preferredFactionId = Number(req.query?.factionId ?? req.body?.factionId ?? 0);
   const evaluated = memberRows.map((row) => {
-    const role = Number(row.ownerId) === Number(req.user.id) ? 'owner' : row.role;
+    const role = Number(row.ownerId) === Number(req.user.id)
+      ? 'owner'
+      : (row.role || 'member');
     const perms = getPermissions(role, row.permissions);
     const isFounderFaction = Number(row.factionId) === Number(union.founderFactionId);
     const canDraw = canDrawOnUnionLayer({
@@ -2328,7 +2421,7 @@ router.get('/coordination/union/:allianceId', ensureAuthenticated, async (req, r
   const allianceId = parseId(req.params.allianceId, 'allianceId');
   const canvasId = parseCanvasId(req.query.canvasId ?? 0);
   const { union, canDraw } = await requireUnionCoordinationAccess(req, allianceId, false);
-  const rows = await pool.query(
+  const queryUnionMarks = () => pool.query(
     'SELECT m.id, m.factionId, m.canvasId, m.tool, m.color, m.width, m.opacity, m.points, m.authorId, '
     + 'u.name AS author, f.tag AS factionTag, m.createdAt '
     + 'FROM FactionUnionCoordinationMarks m '
@@ -2337,6 +2430,14 @@ router.get('/coordination/union/:allianceId', ensureAuthenticated, async (req, r
     + 'WHERE m.allianceId = ? AND m.canvasId = ? ORDER BY m.id ASC LIMIT 500',
     [allianceId, canvasId],
   );
+  let rows = [];
+  try {
+    rows = await queryUnionMarks();
+  } catch {
+    diplomacySchemaPromise = null;
+    await ensureDiplomacySchema();
+    rows = await queryUnionMarks();
+  }
   res.json({
     canDraw,
     unionDrawMode: union.coordinationDrawMode || 'all_members',

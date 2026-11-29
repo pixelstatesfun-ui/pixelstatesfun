@@ -76,6 +76,9 @@ const FlagCrest = ({ faction, side }) => {
 const WarDeclarationPopup = () => {
   const [queue, setQueue] = useState([]);
   const audioRef = useRef(null);
+  const seenIdsRef = useRef(new Set());
+  const seenPairsRef = useRef(new Map());
+  const initializedPollRef = useRef(false);
   const [mute, audioVolume, alertVolume] = useSelector((state) => [
     Boolean(state?.gui?.mute),
     state?.gui?.audioVolume ?? 100,
@@ -84,6 +87,23 @@ const WarDeclarationPopup = () => {
 
   const activeDeclaration = queue[0] || null;
   const remainingCount = Math.max(0, queue.length - 1);
+
+  const enqueueDeclaration = useCallback((detail) => {
+    if (!detail || !detail.attacker || !detail.defender) return;
+    const id = String(detail.id || '');
+    const pairKey = `${Number(detail.attacker.id) || 0}->${Number(detail.defender.id) || 0}`;
+    const now = Date.now();
+    const lastPairTs = seenPairsRef.current.get(pairKey) || 0;
+    if ((id && seenIdsRef.current.has(id)) || (now - lastPairTs < 30000)) {
+      return;
+    }
+    if (id) seenIdsRef.current.add(id);
+    seenPairsRef.current.set(pairKey, now);
+    setQueue((prev) => {
+      if (id && prev.some((item) => item.id === id)) return prev;
+      return [...prev, detail];
+    });
+  }, []);
 
   const playWarHorn = useCallback(() => {
     if (mute) return;
@@ -118,18 +138,58 @@ const WarDeclarationPopup = () => {
 
   useEffect(() => {
     const handleWarDeclared = (event) => {
-      const detail = event?.detail;
-      if (!detail || !detail.attacker || !detail.defender) return;
-      setQueue((prev) => {
-        if (prev.some((item) => item.id === detail.id)) return prev;
-        return [...prev, detail];
-      });
+      enqueueDeclaration(event?.detail);
     };
     window.addEventListener('factionwardeclared', handleWarDeclared);
     return () => {
       window.removeEventListener('factionwardeclared', handleWarDeclared);
     };
-  }, []);
+  }, [enqueueDeclaration]);
+
+  // Reliable live polling fallback alongside instant WebSocket announcements so
+  // every active player receives war popups even across WS reconnects or shards.
+  useEffect(() => {
+    let active = true;
+    const pollRecentWars = async () => {
+      if (!active || document.hidden) return;
+      try {
+        const res = await fetch('/api/factions/diplomacy/recent-wars', {
+          credentials: 'same-origin',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const wars = Array.isArray(data?.wars) ? data.wars : [];
+        if (!initializedPollRef.current) {
+          wars.forEach((war) => {
+            if (war?.id) seenIdsRef.current.add(String(war.id));
+            if (war?.attacker && war?.defender) {
+              const pairKey = `${Number(war.attacker.id) || 0}->${Number(war.defender.id) || 0}`;
+              seenPairsRef.current.set(pairKey, war.declaredAt || Date.now());
+            }
+          });
+          initializedPollRef.current = true;
+          return;
+        }
+        wars
+          .slice()
+          .reverse()
+          .forEach((war) => enqueueDeclaration(war));
+      } catch {
+        // Silent retry on next poll tick
+      }
+    };
+    pollRecentWars();
+    const timer = setInterval(pollRecentWars, 5000);
+    const onVisibility = () => {
+      if (!document.hidden) pollRecentWars();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [enqueueDeclaration]);
 
   useEffect(() => {
     if (!activeDeclaration) return;
