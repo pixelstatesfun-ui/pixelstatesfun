@@ -35,7 +35,11 @@ const QuickAccessButtons = () => {
         className="actionbuttons quickaccess-button"
         title={t`Factions`}
         aria-label={t`Factions`}
-        onClick={() => link('FACTIONS', { target: 'parent', reuse: true })}
+        onClick={() => link('MYFACTIONS', {
+          target: 'parent',
+          reuse: true,
+          args: { page: 'list' },
+        })}
       >
         <FaShieldAlt />
       </button>
@@ -46,7 +50,7 @@ const QuickAccessButtons = () => {
         className="actionbuttons quickaccess-button"
         title={t`Diplomatic News`}
         aria-label={t`Diplomatic News`}
-        onClick={() => link('FACTIONS', {
+        onClick={() => link('MYFACTIONS', {
           target: 'parent',
           reuse: true,
           args: { page: 'news' },

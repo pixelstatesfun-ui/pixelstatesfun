@@ -19,7 +19,6 @@ import {
   getPixelFromChunkOffset,
   getMaxTiledZoom,
   clamp,
-  worldToScreen,
 } from '../core/utils.js';
 
 import {
@@ -40,6 +39,54 @@ import {
   renderActivePixelZones,
 } from './ActivePixelZones.js';
 import pixelNotify from './PixelNotify.js';
+import { cdn } from '../utils/utag.js';
+import {
+  computeStrictTwoToOneBox,
+  getIntersectingTiles,
+  selectTileZoomForSpan,
+} from '../utils/canvasSnapshotMath.js';
+
+function loadTileImage(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+async function fetchLiveChunkCanvas(canvasId, cx, cy, palette) {
+  if (!palette?.abgr) return null;
+  try {
+    const response = await fetch(cdn`/chunks/${canvasId}/${cx}/${cy}.bmp`);
+    if (!response.ok) return null;
+    const buffer = await response.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (!bytes.length) return null;
+    const chunkCanvas = document.createElement('canvas');
+    chunkCanvas.width = TILE_SIZE;
+    chunkCanvas.height = TILE_SIZE;
+    const ctx = chunkCanvas.getContext('2d');
+    if (!ctx) return null;
+    const imgData = ctx.createImageData(TILE_SIZE, TILE_SIZE);
+    const out32 = new Uint32Array(imgData.data.buffer);
+    const { abgr } = palette;
+    const fallbackClr = abgr[0] || 0xFFFFE3CA;
+    const len = Math.min(bytes.length, TILE_SIZE * TILE_SIZE);
+    for (let i = 0; i < len; i += 1) {
+      const idx = bytes[i] & 0x3F;
+      out32[i] = abgr[idx] ?? fallbackClr;
+    }
+    for (let i = len; i < TILE_SIZE * TILE_SIZE; i += 1) {
+      out32[i] = fallbackClr;
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return chunkCanvas;
+  } catch {
+    return null;
+  }
+}
 
 class Renderer2D extends Renderer {
   canvasId = null;
@@ -109,110 +156,62 @@ class Renderer2D extends Renderer {
   captureActiveZoneSnapshot(targetCanvasId, bounds) {
     if (
       Number(targetCanvasId) !== Number(this.canvasId)
-      || !this.viewport
-      || !this.viewport.width
-      || !this.viewport.height
       || !bounds
     ) {
       return null;
     }
-    const outW = 280;
-    const outH = 148;
     try {
-      const [sx1, sy1] = worldToScreen(
-        this.viewport,
-        this._view,
-        this.viewscale,
-        [bounds.minX, bounds.minY],
-      );
-      const [sx2, sy2] = worldToScreen(
-        this.viewport,
-        this._view,
-        this.viewscale,
-        [bounds.maxX, bounds.maxY],
-      );
-      const minSx = Math.min(sx1, sx2);
-      const maxSx = Math.max(sx1, sx2);
-      const minSy = Math.min(sy1, sy2);
-      const maxSy = Math.max(sy1, sy2);
-      const overlapsViewport = (
-        maxSx >= 0
-        && minSx <= this.viewport.width
-        && maxSy >= 0
-        && minSy <= this.viewport.height
-      );
-
-      if (overlapsViewport) {
-        const padX = Math.max(28, Math.round((maxSx - minSx) * 0.3));
-        const padY = Math.max(20, Math.round((maxSy - minSy) * 0.3));
-        const cropX = Math.max(0, Math.floor(minSx - padX));
-        const cropY = Math.max(0, Math.floor(minSy - padY));
-        const cropW = Math.max(
-          32,
-          Math.min(this.viewport.width - cropX, Math.ceil(maxSx - minSx + padX * 2)),
-        );
-        const cropH = Math.max(
-          24,
-          Math.min(this.viewport.height - cropY, Math.ceil(maxSy - minSy + padY * 2)),
-        );
-        const offscreen = document.createElement('canvas');
-        offscreen.width = outW;
-        offscreen.height = outH;
-        const ctx = offscreen.getContext('2d');
-        if (!ctx) return null;
-        ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(
-          this.viewport,
-          cropX,
-          cropY,
-          cropW,
-          cropH,
-          0,
-          0,
-          outW,
-          outH,
-        );
-        return offscreen.toDataURL('image/png');
-      }
-
-      // Off-screen fallback: compose from cached chunk tiles if already loaded in memory
-      if (!this.chunkLoader) return null;
       const state = this.store.getState();
-      const { canvasSize } = state.canvas;
+      const { canvasSize, palette } = state.canvas;
       if (!canvasSize) return null;
+
+      const box = computeStrictTwoToOneBox(bounds, canvasSize);
+      const {
+        wx1, wy1, wx2, wy2, worldW, worldH, outW, outH,
+      } = box;
       const half = canvasSize / 2;
-      const padWorld = Math.max(24, Math.round(Math.max(bounds.width, bounds.height) * 0.25));
-      const wx1 = clamp(Math.floor(bounds.minX - padWorld), -half, half - 1);
-      const wy1 = clamp(Math.floor(bounds.minY - padWorld), -half, half - 1);
-      const wx2 = clamp(Math.ceil(bounds.maxX + padWorld), -half, half - 1);
-      const wy2 = clamp(Math.ceil(bounds.maxY + padWorld), -half, half - 1);
-      const worldW = Math.max(16, wx2 - wx1 + 1);
-      const worldH = Math.max(16, wy2 - wy1 + 1);
 
-      const cx1 = Math.floor((wx1 + half) / TILE_SIZE);
-      const cy1 = Math.floor((wy1 + half) / TILE_SIZE);
-      const cx2 = Math.floor((wx2 + half) / TILE_SIZE);
-      const cy2 = Math.floor((wy2 + half) / TILE_SIZE);
+      const cx1 = Math.max(0, Math.floor((wx1 + half) / TILE_SIZE));
+      const cy1 = Math.max(0, Math.floor((wy1 + half) / TILE_SIZE));
+      const cx2 = Math.min(
+        Math.floor(canvasSize / TILE_SIZE) - 1,
+        Math.floor((wx2 - 0.001 + half) / TILE_SIZE),
+      );
+      const cy2 = Math.min(
+        Math.floor(canvasSize / TILE_SIZE) - 1,
+        Math.floor((wy2 - 0.001 + half) / TILE_SIZE),
+      );
 
-      const offscreen = document.createElement('canvas');
-      offscreen.width = outW;
-      offscreen.height = outH;
-      const ctx = offscreen.getContext('2d');
-      if (!ctx) return null;
-      ctx.fillStyle = BACKGROUND_CLR_HEX;
-      ctx.fillRect(0, 0, outW, outH);
-      ctx.imageSmoothingEnabled = false;
-
-      let drewAnyChunk = false;
-      for (let cx = cx1; cx <= cx2; cx += 1) {
-        for (let cy = cy1; cy <= cy2; cy += 1) {
-          const chunk = this.chunkLoader.getChunk(
-            this.canvasMaxTiledZoom,
-            cx,
-            cy,
-            false,
-          );
-          if (chunk) {
+      // Fast synchronous path if every intersecting full-res chunk is already in memory
+      const totalChunks = Math.max(0, (cx2 - cx1 + 1) * (cy2 - cy1 + 1));
+      if (this.chunkLoader && totalChunks > 0 && totalChunks <= 24) {
+        let allCached = true;
+        const cachedChunks = [];
+        for (let cx = cx1; cx <= cx2 && allCached; cx += 1) {
+          for (let cy = cy1; cy <= cy2 && allCached; cy += 1) {
+            const chunk = this.chunkLoader.getChunk(
+              this.canvasMaxTiledZoom,
+              cx,
+              cy,
+              false,
+            );
+            if (!chunk) {
+              allCached = false;
+            } else {
+              cachedChunks.push({ cx, cy, chunk });
+            }
+          }
+        }
+        if (allCached && cachedChunks.length) {
+          const offscreen = document.createElement('canvas');
+          offscreen.width = outW;
+          offscreen.height = outH;
+          const ctx = offscreen.getContext('2d');
+          if (!ctx) return null;
+          ctx.fillStyle = BACKGROUND_CLR_HEX;
+          ctx.fillRect(0, 0, outW, outH);
+          ctx.imageSmoothingEnabled = false;
+          cachedChunks.forEach(({ cx, cy, chunk }) => {
             const chunkWorldX = cx * TILE_SIZE - half;
             const chunkWorldY = cy * TILE_SIZE - half;
             const dx = ((chunkWorldX - wx1) / worldW) * outW;
@@ -220,11 +219,92 @@ class Renderer2D extends Renderer {
             const dw = (TILE_SIZE / worldW) * outW;
             const dh = (TILE_SIZE / worldH) * outH;
             ctx.drawImage(chunk, dx, dy, dw, dh);
-            drewAnyChunk = true;
-          }
+          });
+          return {
+            dataUrl: offscreen.toDataURL('image/png'),
+            outW,
+            outH,
+          };
         }
       }
-      return drewAnyChunk ? offscreen.toDataURL('image/png') : null;
+
+      // Async path for off-screen war zones: load real WebP tiles + live chunks
+      const cid = Number(targetCanvasId);
+      const tileZoom = selectTileZoomForSpan(worldW, canvasSize, outW);
+      const tiles = getIntersectingTiles(wx1, wy1, wx2, wy2, canvasSize, tileZoom);
+
+      return (async () => {
+        const offscreen = document.createElement('canvas');
+        offscreen.width = outW;
+        offscreen.height = outH;
+        const ctx = offscreen.getContext('2d');
+        if (!ctx) return null;
+        ctx.fillStyle = BACKGROUND_CLR_HEX;
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.imageSmoothingEnabled = false;
+
+        let drewAnything = false;
+
+        // 1. Base map from pre-rendered WebP tiles
+        const loadedTiles = await Promise.all(
+          tiles.map(async (tile) => ({
+            tile,
+            img: await loadTileImage(
+              cdn`/tiles/${cid}/${tileZoom}/${tile.tx}/${tile.ty}.webp`,
+            ),
+          })),
+        );
+        loadedTiles.forEach(({ tile, img }) => {
+          if (!img) return;
+          const dx = ((tile.worldX - wx1) / worldW) * outW;
+          const dy = ((tile.worldY - wy1) / worldH) * outH;
+          const dw = (tile.tileWorldSize / worldW) * outW;
+          const dh = (tile.tileWorldSize / worldH) * outH;
+          ctx.drawImage(img, dx, dy, dw, dh);
+          drewAnything = true;
+        });
+
+        // 2. Overlay crisp 1:1 live chunks (cached first, otherwise fetched from /chunks/)
+        if (totalChunks > 0 && totalChunks <= 20) {
+          const chunkCoords = [];
+          for (let cx = cx1; cx <= cx2; cx += 1) {
+            for (let cy = cy1; cy <= cy2; cy += 1) {
+              chunkCoords.push({ cx, cy });
+            }
+          }
+          const resolvedChunks = await Promise.all(
+            chunkCoords.map(async ({ cx, cy }) => {
+              const cached = this.chunkLoader?.getChunk(
+                this.canvasMaxTiledZoom,
+                cx,
+                cy,
+                false,
+              );
+              if (cached) return { cx, cy, img: cached };
+              const fetched = await fetchLiveChunkCanvas(cid, cx, cy, palette);
+              return { cx, cy, img: fetched };
+            }),
+          );
+          resolvedChunks.forEach(({ cx, cy, img }) => {
+            if (!img) return;
+            const chunkWorldX = cx * TILE_SIZE - half;
+            const chunkWorldY = cy * TILE_SIZE - half;
+            const dx = ((chunkWorldX - wx1) / worldW) * outW;
+            const dy = ((chunkWorldY - wy1) / worldH) * outH;
+            const dw = (TILE_SIZE / worldW) * outW;
+            const dh = (TILE_SIZE / worldH) * outH;
+            ctx.drawImage(img, dx, dy, dw, dh);
+            drewAnything = true;
+          });
+        }
+
+        if (!drewAnything) return null;
+        return {
+          dataUrl: offscreen.toDataURL('image/png'),
+          outW,
+          outH,
+        };
+      })();
     } catch {
       return null;
     }

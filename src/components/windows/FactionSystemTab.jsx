@@ -142,6 +142,7 @@ const FactionSystemTab = ({
   const [message, setMessage] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [napTarget, setNapTarget] = useState('');
+  const [napTargetTemplate, setNapTargetTemplate] = useState(null);
   const [napTemplate, setNapTemplate] = useState('');
   const [napTerms, setNapTerms] = useState([]);
   const [napTerritory, setNapTerritory] = useState(null);
@@ -196,6 +197,46 @@ const FactionSystemTab = ({
     });
     return () => { active = false; };
   }, [allianceTab, publicDirectory, faction.id]);
+
+  useEffect(() => {
+    if (tab !== 'diplomacy' || !faction?.id || !napTarget) {
+      setNapTargetTemplate(null);
+      return undefined;
+    }
+    let cancelled = false;
+    let objectUrl = null;
+    const loadTargetTemplate = async () => {
+      try {
+        const res = await fetch(
+          `/api/factions/naps/template-preview?sourceFactionId=${encodeURIComponent(faction.id)}&targetFactionId=${encodeURIComponent(napTarget)}`,
+          { credentials: 'same-origin' },
+        );
+        if (!res.ok) {
+          if (!cancelled) setNapTargetTemplate(null);
+          return;
+        }
+        objectUrl = URL.createObjectURL(await res.blob());
+        if (cancelled) {
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
+        setNapTargetTemplate({
+          templateUrl: objectUrl,
+          canvasId: Number(res.headers.get('X-Template-Canvas-Id')) || 0,
+          x: Number(res.headers.get('X-Template-X')) || 0,
+          y: Number(res.headers.get('X-Template-Y')) || 0,
+          tag: res.headers.get('X-Template-Faction-Tag') || '',
+        });
+      } catch {
+        if (!cancelled) setNapTargetTemplate(null);
+      }
+    };
+    loadTargetTemplate();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [tab, faction?.id, napTarget]);
 
   const reload = useCallback(async (isCurrent) => {
     try {
@@ -723,7 +764,10 @@ const FactionSystemTab = ({
                     onChange={setNapTerritory}
                     activeTemplate={templates.find(
                       (tpl) => String(tpl.id) === String(napTemplate),
-                    ) || null}
+                    ) || templates.find((tpl) => tpl.isActive !== false) || null}
+                    targetTemplate={napTargetTemplate}
+                    factionTag={viewFaction?.tag || faction?.tag || ''}
+                    targetTag={napTargetTemplate?.tag || ''}
                   />
                   <TreatyTermsBuilder
                     terms={napTerms}

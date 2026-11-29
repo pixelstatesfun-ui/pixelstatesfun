@@ -2562,6 +2562,9 @@ const MyFactions = () => {
                       value={advancedTerritory}
                       onChange={setAdvancedTerritory}
                       activeTemplate={activeTemplate}
+                      targetTemplate={targetTemplate}
+                      factionTag={factionTag}
+                      targetTag={napTargetTag}
                     />
                   </div>
 

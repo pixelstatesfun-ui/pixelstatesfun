@@ -270,8 +270,8 @@ const FactionCoordination = () => {
           `${coordBasePath}?canvasId=${encodeURIComponent(canvasId)}`,
         );
         if (active) {
-          setCanDraw(result.canDraw);
-          setMarks(result.marks);
+          setCanDraw(Boolean(result.canDraw));
+          setMarks(Array.isArray(result.marks) ? result.marks : []);
           setError('');
         }
       } catch (requestError) {
@@ -688,9 +688,15 @@ const FactionCoordination = () => {
     '#e50000', '#0083c7', '#02be01', '#e59500', '#820080', '#000000',
   ];
 
+  const showCoordinationUi = Boolean(
+    canDraw
+    || faction?.canDraw
+    || (coordScope === 'union' && unionInfo),
+  );
+
   return (
     <>
-      {canDraw && (
+      {showCoordinationUi && (
         <>
           <button
             type="button"
@@ -805,6 +811,12 @@ const FactionCoordination = () => {
                   </select>
                 )}
 
+                {!canDraw && (
+                  <div className="faction-coordination-readonly" role="status">
+                    {error || t`View-only on this layer.`}
+                  </div>
+                )}
+
                 <div className="faction-coordination-tools-row">
                   <button
                     type="button"
@@ -826,6 +838,7 @@ const FactionCoordination = () => {
                     aria-label={t`Brush`}
                     aria-pressed={tool === 'brush'}
                     title={t`Brush`}
+                    disabled={!canDraw}
                     onClick={() => setTool('brush')}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -840,6 +853,7 @@ const FactionCoordination = () => {
                     aria-label={t`Arrow`}
                     aria-pressed={tool === 'arrow'}
                     title={t`Arrow`}
+                    disabled={!canDraw}
                     onClick={() => setTool('arrow')}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -852,6 +866,7 @@ const FactionCoordination = () => {
                     aria-label={t`Eraser`}
                     aria-pressed={tool === 'eraser'}
                     title={t`Eraser`}
+                    disabled={!canDraw}
                     onClick={() => setTool('eraser')}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -936,7 +951,7 @@ const FactionCoordination = () => {
                     type="button"
                     className="faction-coordination-clear"
                     onClick={clearMarks}
-                    disabled={!marks.length}
+                    disabled={!canDraw || !marks.length}
                   >
                     {t`Clear`}
                   </button>

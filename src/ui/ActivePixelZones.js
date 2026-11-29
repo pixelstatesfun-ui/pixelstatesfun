@@ -21,6 +21,7 @@ const SNAPSHOT_EXPANSION_COOLDOWN_MS = 400;
 const syncedActivityByCanvas = new Map();
 const localZonesByCanvas = new Map();
 const snapshotsByCanvas = new Map();
+const pendingSnapshots = new Set();
 let snapshotProvider = null;
 let zonesVersion = 0;
 let nextLocalZoneId = 1;
@@ -71,49 +72,64 @@ function hasBoundsExpanded(prevBounds, nextBounds) {
   );
 }
 
-function captureFallbackCanvasSnapshot(bounds) {
-  if (typeof document === 'undefined') return null;
-  const sourceCanvas = document.querySelector('canvas.viewport')
-    || document.querySelector('canvas.ps-canvas-backdrop')
-    || document.querySelector('canvas');
-  if (!sourceCanvas || !sourceCanvas.width || !sourceCanvas.height) {
-    return null;
+function normalizeSnapshotPayload(payload) {
+  if (!payload) return null;
+  if (typeof payload === 'string') {
+    return {
+      dataUrl: payload,
+      imageWidth: 1000,
+      imageHeight: 500,
+    };
   }
-  try {
-    const outW = 280;
-    const outH = 148;
-    const offscreen = document.createElement('canvas');
-    offscreen.width = outW;
-    offscreen.height = outH;
-    const ctx = offscreen.getContext('2d');
-    if (!ctx) return null;
-    ctx.imageSmoothingEnabled = false;
-    const pad = 40;
-    const sx = Math.max(
-      0,
-      Math.min(sourceCanvas.width - 1, Math.round(bounds.minX) - pad),
-    );
-    const sy = Math.max(
-      0,
-      Math.min(sourceCanvas.height - 1, Math.round(bounds.minY) - pad),
-    );
-    const sw = Math.max(
-      32,
-      Math.min(sourceCanvas.width - sx, Math.round(bounds.width) + pad * 2),
-    );
-    const sh = Math.max(
-      32,
-      Math.min(sourceCanvas.height - sy, Math.round(bounds.height) + pad * 2),
-    );
-    ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
-    return offscreen.toDataURL('image/png');
-  } catch {
-    return null;
+  if (typeof payload === 'object' && typeof payload.dataUrl === 'string' && payload.dataUrl) {
+    return {
+      dataUrl: payload.dataUrl,
+      imageWidth: Number(payload.outW || payload.imageWidth) || 1000,
+      imageHeight: Number(payload.outH || payload.imageHeight) || 500,
+    };
   }
+  return null;
+}
+
+function commitZoneSnapshot(canvasId, zoneKey, bounds, rawPayload, capturedAt) {
+  const normalized = normalizeSnapshotPayload(rawPayload);
+  if (!normalized) return null;
+  const snapshots = getCanvasSnapshots(canvasId);
+  const existing = snapshots.get(zoneKey);
+  const revision = existing ? existing.revision + 1 : 1;
+  const entry = {
+    dataUrl: normalized.dataUrl,
+    imageWidth: normalized.imageWidth,
+    imageHeight: normalized.imageHeight,
+    capturedAt,
+    bounds,
+    revision,
+    expanded: revision > 1,
+  };
+  const history = existing
+    ? [...existing.history, entry].slice(-MAX_SNAPSHOT_HISTORY)
+    : [entry];
+  const record = {
+    ...entry,
+    history,
+  };
+  snapshots.set(zoneKey, record);
+
+  const synced = syncedActivityByCanvas.get(String(canvasId));
+  if (synced && synced.has(zoneKey)) {
+    const prevEntry = synced.get(zoneKey);
+    synced.set(zoneKey, {
+      ...prevEntry,
+      zone: attachSnapshotFields(prevEntry.zone, record),
+    });
+  }
+  zonesVersion += 1;
+  return record;
 }
 
 function ensureZoneSnapshot(canvasId, zoneKey, zone, now = Date.now()) {
-  const snapshots = getCanvasSnapshots(canvasId);
+  const id = String(canvasId);
+  const snapshots = getCanvasSnapshots(id);
   const existing = snapshots.get(zoneKey);
   const bounds = getBoundsMetrics(zone);
   const expanded = existing ? hasBoundsExpanded(existing.bounds, bounds) : false;
@@ -129,44 +145,50 @@ function ensureZoneSnapshot(canvasId, zoneKey, zone, now = Date.now()) {
     return existing;
   }
 
-  let dataUrl = null;
-  if (typeof snapshotProvider === 'function') {
-    try {
-      dataUrl = snapshotProvider(Number(canvasId), {
-        ...bounds,
-        x: zone.x,
-        y: zone.y,
-        count: zone.count,
-        users: zone.users,
-      });
-    } catch {
-      dataUrl = null;
-    }
-  }
-  if (!dataUrl) {
-    dataUrl = captureFallbackCanvasSnapshot(bounds);
-  }
-  if (!dataUrl) {
+  const inflightKey = `${id}:${zoneKey}`;
+  if (pendingSnapshots.has(inflightKey)) {
     return existing || null;
   }
 
-  const revision = existing ? existing.revision + 1 : 1;
-  const entry = {
-    dataUrl,
-    capturedAt: now,
-    bounds,
-    revision,
-    expanded: revision > 1,
-  };
-  const history = existing
-    ? [...existing.history, entry].slice(-MAX_SNAPSHOT_HISTORY)
-    : [entry];
-  const record = {
-    ...entry,
-    history,
-  };
-  snapshots.set(zoneKey, record);
-  return record;
+  if (typeof snapshotProvider !== 'function') {
+    return existing || null;
+  }
+
+  let result = null;
+  try {
+    result = snapshotProvider(Number(canvasId), {
+      ...bounds,
+      x: zone.x,
+      y: zone.y,
+      count: zone.count,
+      users: zone.users,
+    });
+  } catch {
+    result = null;
+  }
+
+  if (result && typeof result.then === 'function') {
+    pendingSnapshots.add(inflightKey);
+    result
+      .then((asyncPayload) => {
+        if (asyncPayload) {
+          commitZoneSnapshot(id, zoneKey, bounds, asyncPayload, Date.now());
+        }
+      })
+      .catch(() => {
+        // Ignore transient tile/chunk fetch failures
+      })
+      .finally(() => {
+        pendingSnapshots.delete(inflightKey);
+      });
+    return existing || null;
+  }
+
+  if (!result) {
+    return existing || null;
+  }
+
+  return commitZoneSnapshot(id, zoneKey, bounds, result, now);
 }
 
 function attachSnapshotFields(zone, snapshot) {
@@ -176,6 +198,8 @@ function attachSnapshotFields(zone, snapshot) {
     width: bounds.width,
     height: bounds.height,
     screenshot: snapshot ? snapshot.dataUrl : null,
+    screenshotWidth: snapshot ? snapshot.imageWidth : null,
+    screenshotHeight: snapshot ? snapshot.imageHeight : null,
     screenshotUpdatedAt: snapshot ? snapshot.capturedAt : null,
     screenshotRevision: snapshot ? snapshot.revision : 0,
     screenshotExpanded: snapshot ? snapshot.expanded : false,

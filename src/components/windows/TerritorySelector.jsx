@@ -1,11 +1,8 @@
 /*
- * Advanced NAP Territory Protection & Selection Tool.
- * Supports:
- * 1. Point-Click Polygon Lasso (irregular borders via mouse clicks)
- * 2. Freehand Brush / Lasso (drag custom shapes)
- * 3. Classic Rectangle selection
- * 4. Template + Coordinates Auto-Protect (scans non-transparent pixels of
- *    uploaded or active template image and auto-protects only those pixels)
+ * Interactive NAP Territory Protection & Canvas Map Selector.
+ * Renders the REAL selected PixelStates canvas (via live WebP tiles) with
+ * pan/zoom/coordinate jump, and overlays both NAP factions' active templates
+ * at their real world (x, y) coordinates on top of the canvas.
  */
 /* eslint-disable max-len */
 
@@ -14,13 +11,22 @@ import {
 } from 'preact/hooks';
 import { t } from 'ttag';
 import { useSelector } from '../../store/react-redux/index.js';
+import { cdn } from '../../utils/utag.js';
+import {
+  getIntersectingTiles,
+  selectTileZoomForSpan,
+} from '../../utils/canvasSnapshotMath.js';
 
-function simplifyPoints(pts, minDist = 6) {
+const CANVAS_W = 560;
+const CANVAS_H = 320;
+const MIN_WORLD_SPAN = 64;
+
+function simplifyWorldPoints(pts, minDist) {
   if (pts.length <= 3) return pts;
   const out = [pts[0]];
   for (let i = 1; i < pts.length; i += 1) {
     const prev = out[out.length - 1];
-    if (Math.hypot(pts[i].x - prev.x, pts[i].y - prev.y) >= minDist) {
+    if (Math.hypot(pts[i][0] - prev[0], pts[i][1] - prev[1]) >= minDist) {
       out.push(pts[i]);
     }
   }
@@ -52,68 +58,197 @@ function computeConvexHull(points) {
   return lower.concat(upper);
 }
 
+function resolveTemplateSrc(url) {
+  if (!url) return null;
+  if (
+    url.startsWith('http://')
+    || url.startsWith('https://')
+    || url.startsWith('/')
+    || url.startsWith('blob:')
+    || url.startsWith('data:')
+  ) {
+    return url;
+  }
+  return cdn`${url}`;
+}
+
 const TerritorySelector = ({
   value,
   onChange,
   activeTemplate = null,
+  targetTemplate = null,
+  factionTag = '',
+  targetTag = '',
 }) => {
   const reduxCanvases = useSelector((state) => state?.canvas?.canvases);
   const reduxCanvasId = useSelector((state) => state?.canvas?.canvasId);
+
   const canvasOptions = useMemo(() => {
     const raw = (reduxCanvases && Object.keys(reduxCanvases).length > 0)
       ? reduxCanvases
       : (typeof window !== 'undefined' && window.ssv?.canvases)
-        || { 0: { title: 'Earth', ident: 'd' } };
+        || { 0: { title: 'Earth', ident: 'd', size: 65536 } };
     const options = Object.entries(raw)
       .filter(([, cfg]) => cfg && !cfg.v)
       .map(([id, cfg]) => ({
         id: Number(id),
         title: cfg.title || `Canvas #${id}`,
         ident: cfg.ident || '',
+        size: Number(cfg.size) || (Number(id) === 1 ? 512 : Number(id) === 11 ? 8192 : 65536),
       }))
       .filter((entry) => Number.isFinite(entry.id))
       .sort((a, b) => a.id - b.id);
-    return options.length ? options : [{ id: 0, title: 'Earth', ident: 'd' }];
+    return options.length ? options : [{ id: 0, title: 'Earth', ident: 'd', size: 65536 }];
   }, [reduxCanvases]);
 
   const initialCanvasId = useMemo(() => {
     if (value?.canvasId !== undefined && Number.isFinite(Number(value.canvasId))) {
       return Number(value.canvasId);
     }
-    if (activeTemplate?.canvasId !== undefined && Number.isFinite(Number(activeTemplate.canvasId))) {
-      return Number(activeTemplate.canvasId);
-    }
     if (reduxCanvasId !== undefined && Number.isFinite(Number(reduxCanvasId))) {
       return Number(reduxCanvasId);
+    }
+    if (activeTemplate?.canvasId !== undefined && Number.isFinite(Number(activeTemplate.canvasId))) {
+      return Number(activeTemplate.canvasId);
     }
     return canvasOptions[0]?.id ?? 0;
   }, [value?.canvasId, activeTemplate?.canvasId, reduxCanvasId, canvasOptions]);
 
   const canvasRef = useRef(null);
-  const imgRef = useRef(null);
+  const tileCacheRef = useRef(new Map());
+  const ownTemplateImgRef = useRef(null);
+  const targetTemplateImgRef = useRef(null);
+  const customTemplateImgRef = useRef(null);
+  const panStateRef = useRef(null);
+
   const [tool, setTool] = useState('polygon');
   const [canvasId, setCanvasId] = useState(initialCanvasId);
-  const [originX, setOriginX] = useState(Number(activeTemplate?.x) || 0);
-  const [originY, setOriginY] = useState(Number(activeTemplate?.y) || 0);
-  const [previewSrc, setPreviewSrc] = useState(activeTemplate?.templateUrl || null);
-  const [imgMeta, setImgMeta] = useState({ width: 320, height: 220 });
-  const [polygonPts, setPolygonPts] = useState([]);
-  const [freehandPts, setFreehandPts] = useState([]);
-  const [dragRect, setDragRect] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const [renderTick, setRenderTick] = useState(0);
+  const [showTemplates, setShowTemplates] = useState(true);
+
+  const selectedCanvasMeta = useMemo(
+    () => canvasOptions.find((entry) => entry.id === Number(canvasId))
+      || { id: Number(canvasId) || 0, title: `Canvas #${canvasId}`, ident: '', size: 65536 },
+    [canvasOptions, canvasId],
+  );
+  const canvasSize = selectedCanvasMeta.size;
+  const halfWorld = canvasSize / 2;
+
+  const [view, setView] = useState(() => ({
+    centerX: 0,
+    centerY: 0,
+    spanW: canvasSize,
+  }));
+  const [jumpX, setJumpX] = useState(0);
+  const [jumpY, setJumpY] = useState(0);
+  const [customOriginX, setCustomOriginX] = useState(Number(activeTemplate?.x) || 0);
+  const [customOriginY, setCustomOriginY] = useState(Number(activeTemplate?.y) || 0);
+  const [cursorWorld, setCursorWorld] = useState(null);
+
+  // In-progress shapes stored in WORLD coordinates so zoom/pan keeps them aligned
+  const [polygonWorldPts, setPolygonWorldPts] = useState([]);
+  const [freehandWorldPts, setFreehandWorldPts] = useState([]);
+  const [dragWorldRect, setDragWorldRect] = useState(null);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [isPanning, setIsPanning] = useState(false);
   const [autoMaskInfo, setAutoMaskInfo] = useState(null);
-  const [hasLoadedImage, setHasLoadedImage] = useState(false);
+  const [hasCustomImage, setHasCustomImage] = useState(false);
+  const [ownTemplateReady, setOwnTemplateReady] = useState(false);
   const [statusNote, setStatusNote] = useState('');
 
+  const ownOnCanvas = activeTemplate && Number(activeTemplate.canvasId) === Number(canvasId);
+  const targetOnCanvas = targetTemplate && Number(targetTemplate.canvasId) === Number(canvasId);
+
+  const clampView = useCallback((nextCenterX, nextCenterY, nextSpanW) => {
+    const spanW = Math.max(MIN_WORLD_SPAN, Math.min(canvasSize, nextSpanW));
+    const cx = Math.max(-halfWorld, Math.min(halfWorld, nextCenterX));
+    const cy = Math.max(-halfWorld, Math.min(halfWorld, nextCenterY));
+    return { centerX: cx, centerY: cy, spanW };
+  }, [canvasSize, halfWorld]);
+
+  const focusTemplate = useCallback((tpl, img) => {
+    if (!tpl) return;
+    const tx = Number(tpl.x) || 0;
+    const ty = Number(tpl.y) || 0;
+    const tw = img?.naturalWidth || 400;
+    const th = img?.naturalHeight || 300;
+    const desiredSpan = Math.max(tw * 2.2, th * 2.2 * (CANVAS_W / CANVAS_H), 256);
+    setView(clampView(tx + tw / 2, ty + th / 2, desiredSpan));
+    setJumpX(Math.round(tx + tw / 2));
+    setJumpY(Math.round(ty + th / 2));
+  }, [clampView]);
+
+  // Load proposing faction template image when available
   useEffect(() => {
-    if (activeTemplate && activeTemplate.canvasId !== undefined) {
-      const nextCid = Number(activeTemplate.canvasId);
-      if (Number.isFinite(nextCid)) setCanvasId(nextCid);
-      if (Number.isFinite(Number(activeTemplate.x))) setOriginX(Number(activeTemplate.x));
-      if (Number.isFinite(Number(activeTemplate.y))) setOriginY(Number(activeTemplate.y));
-      if (activeTemplate.templateUrl) setPreviewSrc(activeTemplate.templateUrl);
+    ownTemplateImgRef.current = null;
+    setOwnTemplateReady(false);
+    if (!activeTemplate?.templateUrl) {
+      setRenderTick((n) => n + 1);
+      return undefined;
     }
-  }, [activeTemplate?.id, activeTemplate?.canvasId, activeTemplate?.x, activeTemplate?.y, activeTemplate?.templateUrl]);
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      ownTemplateImgRef.current = img;
+      setOwnTemplateReady(true);
+      setRenderTick((n) => n + 1);
+    };
+    img.src = resolveTemplateSrc(activeTemplate.templateUrl);
+    return () => { cancelled = true; };
+  }, [activeTemplate?.templateUrl, activeTemplate?.id]);
+
+  // Load target faction template image when available
+  useEffect(() => {
+    targetTemplateImgRef.current = null;
+    if (!targetTemplate?.templateUrl) {
+      setRenderTick((n) => n + 1);
+      return undefined;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      targetTemplateImgRef.current = img;
+      setRenderTick((n) => n + 1);
+    };
+    img.src = resolveTemplateSrc(targetTemplate.templateUrl);
+    return () => { cancelled = true; };
+  }, [targetTemplate?.templateUrl]);
+
+  // Reset map viewport cleanly whenever the user switches canvas
+  useEffect(() => {
+    const nextMeta = canvasOptions.find((entry) => entry.id === Number(canvasId));
+    const nextSize = nextMeta?.size || 65536;
+    if (activeTemplate && Number(activeTemplate.canvasId) === Number(canvasId)) {
+      const tx = Number(activeTemplate.x) || 0;
+      const ty = Number(activeTemplate.y) || 0;
+      const tw = ownTemplateImgRef.current?.naturalWidth || 512;
+      const th = ownTemplateImgRef.current?.naturalHeight || 384;
+      const desiredSpan = Math.min(nextSize, Math.max(tw * 2.5, th * 2.5 * (CANVAS_W / CANVAS_H), 512));
+      setView({ centerX: tx + tw / 2, centerY: ty + th / 2, spanW: desiredSpan });
+      setJumpX(Math.round(tx + tw / 2));
+      setJumpY(Math.round(ty + th / 2));
+    } else if (targetTemplate && Number(targetTemplate.canvasId) === Number(canvasId)) {
+      const tx = Number(targetTemplate.x) || 0;
+      const ty = Number(targetTemplate.y) || 0;
+      const tw = targetTemplateImgRef.current?.naturalWidth || 512;
+      const th = targetTemplateImgRef.current?.naturalHeight || 384;
+      const desiredSpan = Math.min(nextSize, Math.max(tw * 2.5, th * 2.5 * (CANVAS_W / CANVAS_H), 512));
+      setView({ centerX: tx + tw / 2, centerY: ty + th / 2, spanW: desiredSpan });
+      setJumpX(Math.round(tx + tw / 2));
+      setJumpY(Math.round(ty + th / 2));
+    } else {
+      setView({ centerX: 0, centerY: 0, spanW: nextSize });
+      setJumpX(0);
+      setJumpY(0);
+    }
+    setPolygonWorldPts([]);
+    setFreehandWorldPts([]);
+    setDragWorldRect(null);
+  }, [canvasId, canvasOptions, activeTemplate?.canvasId, activeTemplate?.x, activeTemplate?.y, targetTemplate?.canvasId, targetTemplate?.x, targetTemplate?.y]);
 
   const handleCanvasSelectChange = useCallback((nextIdRaw) => {
     const nextId = Number(nextIdRaw);
@@ -127,105 +262,197 @@ const TerritorySelector = ({
     }
   }, [value, onChange]);
 
-  const selectedCanvasMeta = canvasOptions.find((entry) => entry.id === Number(canvasId));
-  const selectedCanvasLabel = selectedCanvasMeta
-    ? `#${selectedCanvasMeta.id} ${selectedCanvasMeta.title}`
-    : `#${canvasId}`;
+  const spanH = view.spanW * (CANVAS_H / CANVAS_W);
+  const viewMinX = view.centerX - view.spanW / 2;
+  const viewMinY = view.centerY - spanH / 2;
+  const viewMaxX = view.centerX + view.spanW / 2;
+  const viewMaxY = view.centerY + spanH / 2;
 
-  const toWorldCoords = useCallback((pt, canvas) => {
-    const scaleX = imgMeta.width / canvas.width;
-    const scaleY = imgMeta.height / canvas.height;
-    return [
-      Math.round(originX + pt.x * scaleX),
-      Math.round(originY + pt.y * scaleY),
-    ];
-  }, [imgMeta, originX, originY]);
+  const worldToScreenPt = useCallback((worldPt) => ({
+    x: ((worldPt[0] - viewMinX) / view.spanW) * CANVAS_W,
+    y: ((worldPt[1] - viewMinY) / spanH) * CANVAS_H,
+  }), [viewMinX, viewMinY, view.spanW, spanH]);
 
-  const toCanvasCoords = useCallback((worldPt, canvas) => {
-    const scaleX = canvas.width / imgMeta.width;
-    const scaleY = canvas.height / imgMeta.height;
-    return {
-      x: (worldPt[0] - originX) * scaleX,
-      y: (worldPt[1] - originY) * scaleY,
+  const screenToWorldPt = useCallback((pt) => [
+    Math.round(viewMinX + (pt.x / CANVAS_W) * view.spanW),
+    Math.round(viewMinY + (pt.y / CANVAS_H) * spanH),
+  ], [viewMinX, viewMinY, view.spanW, spanH]);
+
+  const getOrLoadTile = useCallback((cid, zoom, tx, ty) => {
+    const key = `${cid}:${zoom}:${tx}:${ty}`;
+    const cache = tileCacheRef.current;
+    const cached = cache.get(key);
+    if (cached) {
+      return cached.loaded ? cached.img : null;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const record = { img, loaded: false, failed: false };
+    cache.set(key, record);
+    // Bound tile cache size cleanly
+    if (cache.size > 220) {
+      const firstKey = cache.keys().next().value;
+      if (firstKey) cache.delete(firstKey);
+    }
+    img.onload = () => {
+      record.loaded = true;
+      setRenderTick((n) => n + 1);
     };
-  }, [imgMeta, originX, originY]);
+    img.onerror = () => {
+      record.failed = true;
+    };
+    img.src = cdn`/tiles/${cid}/${zoom}/${tx}/${ty}.webp`;
+    return null;
+  }, []);
 
   const drawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
+    if (!ctx) return;
 
-    // Neutral classic PixelStates grid backdrop
-    ctx.fillStyle = '#1f1f1f';
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 20) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-      ctx.stroke();
-    }
-    for (let y = 0; y < h; y += 20) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-      ctx.stroke();
-    }
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.fillStyle = '#c4c4c4';
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.imageSmoothingEnabled = false;
 
-    if (imgRef.current) {
-      ctx.drawImage(imgRef.current, 0, 0, w, h);
+    // 1. Render real PixelStates canvas tiles for the selected canvas
+    const tileZoom = selectTileZoomForSpan(view.spanW, canvasSize, CANVAS_W);
+    const tiles = getIntersectingTiles(viewMinX, viewMinY, viewMaxX, viewMaxY, canvasSize, tileZoom);
+
+    // Draw zoom-0 base overview first as instant background while sharper tiles stream in
+    if (tileZoom > 0) {
+      const rootTile = getOrLoadTile(canvasId, 0, 0, 0);
+      if (rootTile) {
+        const dx = ((-halfWorld - viewMinX) / view.spanW) * CANVAS_W;
+        const dy = ((-halfWorld - viewMinY) / spanH) * CANVAS_H;
+        const dw = (canvasSize / view.spanW) * CANVAS_W;
+        const dh = (canvasSize / spanH) * CANVAS_H;
+        ctx.drawImage(rootTile, dx, dy, dw, dh);
+      }
     }
 
-    // Existing saved selection
-    if (value?.polygon && value.polygon.length >= 3) {
+    tiles.forEach((tile) => {
+      const tileImg = getOrLoadTile(canvasId, tileZoom, tile.tx, tile.ty);
+      if (!tileImg) return;
+      const dx = ((tile.worldX - viewMinX) / view.spanW) * CANVAS_W;
+      const dy = ((tile.worldY - viewMinY) / spanH) * CANVAS_H;
+      const dw = (tile.tileWorldSize / view.spanW) * CANVAS_W;
+      const dh = (tile.tileWorldSize / spanH) * CANVAS_H;
+      ctx.drawImage(tileImg, dx, dy, dw, dh);
+    });
+
+    // Subtle canvas world boundary outline
+    const b1 = worldToScreenPt([-halfWorld, -halfWorld]);
+    const b2 = worldToScreenPt([halfWorld, halfWorld]);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(b1.x, b1.y, b2.x - b1.x, b2.y - b1.y);
+    ctx.restore();
+
+    // 2. Overlay NAP faction templates at their exact world (x, y) coordinates on this canvas
+    const drawTemplateOverlay = (tpl, img, color, badgeText) => {
+      if (!tpl || !img || Number(tpl.canvasId) !== Number(canvasId)) return;
+      const tx = Number(tpl.x) || 0;
+      const ty = Number(tpl.y) || 0;
+      const tw = img.naturalWidth || 0;
+      const th = img.naturalHeight || 0;
+      if (!tw || !th) return;
+      const p1 = worldToScreenPt([tx, ty]);
+      const p2 = worldToScreenPt([tx + tw, ty + th]);
+      const sw = p2.x - p1.x;
+      const sh = p2.y - p1.y;
       ctx.save();
-      ctx.beginPath();
-      value.polygon.forEach((wp, idx) => {
-        const cp = toCanvasCoords(wp, canvas);
-        if (idx === 0) ctx.moveTo(cp.x, cp.y);
-        else ctx.lineTo(cp.x, cp.y);
-      });
-      ctx.closePath();
-      ctx.fillStyle = value.mode === 'template_mask'
-        ? 'rgba(16, 185, 129, 0.28)'
-        : 'rgba(59, 130, 246, 0.28)';
-      ctx.strokeStyle = value.mode === 'template_mask' ? '#10b981' : '#38bdf8';
-      ctx.lineWidth = 2.5;
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    } else if (value && Number.isFinite(value.x1) && Number.isFinite(value.x2)) {
-      const p1 = toCanvasCoords([value.x1, value.y1], canvas);
-      const p2 = toCanvasCoords([value.x2, value.y2], canvas);
-      ctx.save();
-      ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
-      ctx.strokeStyle = '#38bdf8';
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(img, p1.x, p1.y, sw, sh);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = color;
       ctx.lineWidth = 2;
-      ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
-      ctx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(p1.x, p1.y, Math.max(4, sw), Math.max(4, sh));
+      ctx.setLineDash([]);
+
+      // Draw crisp label tag if template is inside viewport
+      if (p2.x >= 0 && p1.x <= CANVAS_W && p2.y >= 0 && p1.y <= CANVAS_H) {
+        ctx.font = 'bold 11px sans-serif';
+        const labelW = ctx.measureText(badgeText).width + 10;
+        const lx = Math.max(4, Math.min(CANVAS_W - labelW - 4, p1.x));
+        const ly = Math.max(18, Math.min(CANVAS_H - 6, p1.y - 4));
+        ctx.fillStyle = color;
+        ctx.fillRect(lx, ly - 14, labelW, 16);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(badgeText, lx + 5, ly - 2);
+      }
       ctx.restore();
+    };
+
+    if (showTemplates) {
+      const ownLabel = factionTag ? `[${factionTag}] Template` : 'Your Template';
+      const targetLabel = (targetTemplate?.tag || targetTag)
+        ? `[${targetTemplate?.tag || targetTag}] Template`
+        : 'Target Template';
+      drawTemplateOverlay(activeTemplate, ownTemplateImgRef.current, '#2563eb', ownLabel);
+      drawTemplateOverlay(targetTemplate, targetTemplateImgRef.current, '#dc2626', targetLabel);
+      if (customTemplateImgRef.current) {
+        drawTemplateOverlay(
+          { canvasId, x: customOriginX, y: customOriginY },
+          customTemplateImgRef.current,
+          '#059669',
+          'Uploaded Template',
+        );
+      }
     }
 
-    // In-progress point-click polygon
-    if (polygonPts.length > 0) {
+    // 3. Draw committed NAP territory selection on this canvas
+    if (value && Number(value.canvasId) === Number(canvasId)) {
+      if (value.polygon && value.polygon.length >= 3) {
+        ctx.save();
+        ctx.beginPath();
+        value.polygon.forEach((wp, idx) => {
+          const cp = worldToScreenPt(wp);
+          if (idx === 0) ctx.moveTo(cp.x, cp.y);
+          else ctx.lineTo(cp.x, cp.y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = value.mode === 'template_mask'
+          ? 'rgba(16, 185, 129, 0.30)'
+          : 'rgba(59, 130, 246, 0.30)';
+        ctx.strokeStyle = value.mode === 'template_mask' ? '#10b981' : '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (Number.isFinite(value.x1) && Number.isFinite(value.x2)) {
+        const p1 = worldToScreenPt([value.x1, value.y1]);
+        const p2 = worldToScreenPt([value.x2, value.y2]);
+        ctx.save();
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+        ctx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+        ctx.restore();
+      }
+    }
+
+    // 4. In-progress polygon points
+    if (polygonWorldPts.length > 0) {
       ctx.save();
       ctx.beginPath();
-      polygonPts.forEach((pt, idx) => {
+      const screenPts = polygonWorldPts.map((wp) => worldToScreenPt(wp));
+      screenPts.forEach((pt, idx) => {
         if (idx === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       });
       ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
-      polygonPts.forEach((pt, idx) => {
+      screenPts.forEach((pt, idx) => {
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, idx === 0 ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, idx === 0 ? 6 : 4.5, 0, Math.PI * 2);
         ctx.fillStyle = idx === 0 ? '#22c55e' : '#facc15';
         ctx.fill();
         ctx.strokeStyle = '#0f172a';
@@ -235,11 +462,12 @@ const TerritorySelector = ({
       ctx.restore();
     }
 
-    // In-progress freehand lasso
-    if (freehandPts.length > 1) {
+    // 5. In-progress freehand lasso
+    if (freehandWorldPts.length > 1) {
       ctx.save();
       ctx.beginPath();
-      freehandPts.forEach((pt, idx) => {
+      freehandWorldPts.forEach((wp, idx) => {
+        const pt = worldToScreenPt(wp);
         if (idx === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       });
@@ -249,17 +477,43 @@ const TerritorySelector = ({
       ctx.restore();
     }
 
-    // In-progress drag rectangle
-    if (dragRect) {
+    // 6. In-progress drag rectangle
+    if (dragWorldRect) {
+      const p1 = worldToScreenPt([dragWorldRect.x1, dragWorldRect.y1]);
+      const p2 = worldToScreenPt([dragWorldRect.x2, dragWorldRect.y2]);
       ctx.save();
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.24)';
-      ctx.strokeStyle = '#38bdf8';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.strokeStyle = '#0284c7';
       ctx.lineWidth = 2;
-      ctx.fillRect(dragRect.x1, dragRect.y1, dragRect.x2 - dragRect.x1, dragRect.y2 - dragRect.y1);
-      ctx.strokeRect(dragRect.x1, dragRect.y1, dragRect.x2 - dragRect.x1, dragRect.y2 - dragRect.y1);
+      ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+      ctx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
       ctx.restore();
     }
-  }, [value, polygonPts, freehandPts, dragRect, toCanvasCoords]);
+  }, [
+    canvasId,
+    canvasSize,
+    halfWorld,
+    view.spanW,
+    spanH,
+    viewMinX,
+    viewMinY,
+    viewMaxX,
+    viewMaxY,
+    getOrLoadTile,
+    worldToScreenPt,
+    showTemplates,
+    activeTemplate,
+    targetTemplate,
+    factionTag,
+    targetTag,
+    customOriginX,
+    customOriginY,
+    value,
+    polygonWorldPts,
+    freehandWorldPts,
+    dragWorldRect,
+    renderTick,
+  ]);
 
   useEffect(() => {
     drawCanvas();
@@ -330,54 +584,37 @@ const TerritorySelector = ({
     onChange(selection);
   }, [onChange]);
 
-  const loadTemplateImage = useCallback((src, autoProtect = false) => {
-    if (!src) return;
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      imgRef.current = img;
-      setHasLoadedImage(true);
-      setImgMeta({ width: img.naturalWidth || 320, height: img.naturalHeight || 220 });
-      if (autoProtect) {
-        extractAutoTemplateMask(img, canvasId, originX, originY);
-      } else {
-        drawCanvas();
-      }
-    };
-    img.src = src;
-  }, [canvasId, originX, originY, extractAutoTemplateMask, drawCanvas]);
-
-  useEffect(() => {
-    if (previewSrc) {
-      loadTemplateImage(previewSrc, false);
-    }
-  }, [previewSrc, loadTemplateImage]);
-
   const handleFileChange = (e) => {
     const file = e.currentTarget.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = String(reader.result || '');
-      setPreviewSrc(dataUrl);
-      loadTemplateImage(dataUrl, true);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        customTemplateImgRef.current = img;
+        setHasCustomImage(true);
+        setRenderTick((n) => n + 1);
+        extractAutoTemplateMask(img, canvasId, customOriginX, customOriginY);
+        focusTemplate({ x: customOriginX, y: customOriginY }, img);
+      };
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
   };
 
-  const getPt = (e) => {
+  const getCanvasPt = (e) => {
     const canvas = canvasRef.current;
     const rect = canvas.getBoundingClientRect();
     return {
-      x: Math.max(0, Math.min(canvas.width, ((e.clientX - rect.left) * canvas.width) / rect.width)),
-      y: Math.max(0, Math.min(canvas.height, ((e.clientY - rect.top) * canvas.height) / rect.height)),
+      x: Math.max(0, Math.min(CANVAS_W, ((e.clientX - rect.left) * CANVAS_W) / rect.width)),
+      y: Math.max(0, Math.min(CANVAS_H, ((e.clientY - rect.top) * CANVAS_H) / rect.height)),
     };
   };
 
-  const commitPolygon = (pts, modeName) => {
-    const canvas = canvasRef.current;
-    if (!canvas || pts.length < 3) return;
-    const worldPolygon = pts.map((p) => toWorldCoords(p, canvas));
+  const commitWorldPolygon = (worldPolygon, modeName) => {
+    if (worldPolygon.length < 3) return;
     const xs = worldPolygon.map((p) => p[0]);
     const ys = worldPolygon.map((p) => p[1]);
     onChange({
@@ -389,81 +626,139 @@ const TerritorySelector = ({
       y2: Math.max(...ys),
       polygon: worldPolygon,
     });
+    const ptCount = worldPolygon.length;
     setStatusNote(
       modeName === 'polygon'
-        ? t`Protected polygon with ${worldPolygon.length} vertices.`
-        : t`Protected freehand territory (${worldPolygon.length} border points).`,
+        ? t`Protected polygon with ${ptCount} vertices.`
+        : t`Protected freehand territory (${ptCount} border points).`,
     );
   };
 
+  const handleWheel = (e) => {
+    e.preventDefault();
+    const pt = getCanvasPt(e);
+    const beforeWorld = screenToWorldPt(pt);
+    const zoomFactor = e.deltaY > 0 ? 1.25 : 0.8;
+    const nextSpanW = Math.max(MIN_WORLD_SPAN, Math.min(canvasSize, view.spanW * zoomFactor));
+    const nextSpanH = nextSpanW * (CANVAS_H / CANVAS_W);
+    const relX = pt.x / CANVAS_W - 0.5;
+    const relY = pt.y / CANVAS_H - 0.5;
+    const nextCenterX = beforeWorld[0] - relX * nextSpanW;
+    const nextCenterY = beforeWorld[1] - relY * nextSpanH;
+    setView(clampView(nextCenterX, nextCenterY, nextSpanW));
+  };
+
   const handlePointerDown = (e) => {
-    if (e.button !== 0) return;
-    const pt = getPt(e);
-    if (tool === 'polygon') {
-      // Close polygon if clicking near first vertex with >= 3 points
-      if (polygonPts.length >= 3
-        && Math.hypot(pt.x - polygonPts[0].x, pt.y - polygonPts[0].y) < 12) {
-        commitPolygon(polygonPts, 'polygon');
-        setPolygonPts([]);
-        return;
-      }
-      setPolygonPts((prev) => [...prev, pt]);
+    const pt = getCanvasPt(e);
+    // Pan with middle/right mouse button or Pan tool
+    if (e.button === 1 || e.button === 2 || tool === 'pan') {
+      e.preventDefault();
+      panStateRef.current = {
+        pointerId: e.pointerId,
+        startPt: pt,
+        startView: { ...view },
+      };
+      setIsPanning(true);
+      e.currentTarget.setPointerCapture?.(e.pointerId);
       return;
     }
-    setIsDragging(true);
+    if (e.button !== 0 || tool === 'template') return;
+
+    const worldPt = screenToWorldPt(pt);
+    if (tool === 'polygon') {
+      if (polygonWorldPts.length >= 3) {
+        const firstScreen = worldToScreenPt(polygonWorldPts[0]);
+        if (Math.hypot(pt.x - firstScreen.x, pt.y - firstScreen.y) < 12) {
+          commitWorldPolygon(polygonWorldPts, 'polygon');
+          setPolygonWorldPts([]);
+          return;
+        }
+      }
+      setPolygonWorldPts((prev) => [...prev, worldPt]);
+      return;
+    }
+
+    setIsDrawing(true);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     if (tool === 'rect') {
-      setDragRect({ x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y });
+      setDragWorldRect({ x1: worldPt[0], y1: worldPt[1], x2: worldPt[0], y2: worldPt[1] });
     } else if (tool === 'freehand') {
-      setFreehandPts([pt]);
+      setFreehandWorldPts([worldPt]);
     }
   };
 
   const handlePointerMove = (e) => {
-    if (!isDragging) return;
-    const pt = getPt(e);
-    if (tool === 'rect' && dragRect) {
-      setDragRect((prev) => ({ ...prev, x2: pt.x, y2: pt.y }));
+    const pt = getCanvasPt(e);
+    const worldPt = screenToWorldPt(pt);
+    setCursorWorld(worldPt);
+
+    if (panStateRef.current?.pointerId === e.pointerId) {
+      const { startPt, startView } = panStateRef.current;
+      const startSpanH = startView.spanW * (CANVAS_H / CANVAS_W);
+      const dxWorld = ((pt.x - startPt.x) / CANVAS_W) * startView.spanW;
+      const dyWorld = ((pt.y - startPt.y) / CANVAS_H) * startSpanH;
+      setView(clampView(
+        startView.centerX - dxWorld,
+        startView.centerY - dyWorld,
+        startView.spanW,
+      ));
+      return;
+    }
+
+    if (!isDrawing) return;
+    if (tool === 'rect' && dragWorldRect) {
+      setDragWorldRect((prev) => ({ ...prev, x2: worldPt[0], y2: worldPt[1] }));
     } else if (tool === 'freehand') {
-      setFreehandPts((prev) => [...prev, pt]);
+      setFreehandWorldPts((prev) => [...prev, worldPt]);
     }
   };
 
-  const handlePointerUp = () => {
-    if (!isDragging) return;
-    setIsDragging(false);
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    if (tool === 'rect' && dragRect) {
-      const p1 = toWorldCoords({ x: Math.min(dragRect.x1, dragRect.x2), y: Math.min(dragRect.y1, dragRect.y2) }, canvas);
-      const p2 = toWorldCoords({ x: Math.max(dragRect.x1, dragRect.x2), y: Math.max(dragRect.y1, dragRect.y2) }, canvas);
-      if (Math.abs(p2[0] - p1[0]) >= 2 && Math.abs(p2[1] - p1[1]) >= 2) {
+  const handlePointerUp = (e) => {
+    if (panStateRef.current?.pointerId === e.pointerId) {
+      panStateRef.current = null;
+      setIsPanning(false);
+      return;
+    }
+    if (!isDrawing) return;
+    setIsDrawing(false);
+
+    if (tool === 'rect' && dragWorldRect) {
+      const x1 = Math.min(dragWorldRect.x1, dragWorldRect.x2);
+      const x2 = Math.max(dragWorldRect.x1, dragWorldRect.x2);
+      const y1 = Math.min(dragWorldRect.y1, dragWorldRect.y2);
+      const y2 = Math.max(dragWorldRect.y1, dragWorldRect.y2);
+      if (Math.abs(x2 - x1) >= 2 && Math.abs(y2 - y1) >= 2) {
         onChange({
           mode: 'rect',
           canvasId,
-          x1: p1[0],
-          y1: p1[1],
-          x2: p2[0],
-          y2: p2[1],
+          x1,
+          y1,
+          x2,
+          y2,
           polygon: [
-            [p1[0], p1[1]],
-            [p2[0], p1[1]],
-            [p2[0], p2[1]],
-            [p1[0], p2[1]],
+            [x1, y1],
+            [x2, y1],
+            [x2, y2],
+            [x1, y2],
           ],
         });
         setStatusNote(t`Protected rectangular territory.`);
       }
-      setDragRect(null);
-    } else if (tool === 'freehand' && freehandPts.length >= 3) {
-      const simplified = simplifyPoints(freehandPts, 8);
+      setDragWorldRect(null);
+    } else if (tool === 'freehand' && freehandWorldPts.length >= 3) {
+      const minWorldStep = Math.max(2, (view.spanW / CANVAS_W) * 6);
+      const simplified = simplifyWorldPoints(freehandWorldPts, minWorldStep);
       if (simplified.length >= 3) {
-        commitPolygon(simplified, 'freehand');
+        commitWorldPolygon(simplified, 'freehand');
       }
-      setFreehandPts([]);
+      setFreehandWorldPts([]);
     }
   };
 
-  const ptsCount = polygonPts.length;
+  const selectedCanvasLabel = `#${selectedCanvasMeta.id} ${selectedCanvasMeta.title}`;
+  const ptsCount = polygonWorldPts.length;
+  const ownTagLabel = factionTag || t`Your Faction`;
+  const targetTagLabel = targetTemplate?.tag || targetTag || t`Target`;
 
   return (
     <div className="faction-system-section territory-selector">
@@ -491,6 +786,13 @@ const TerritorySelector = ({
         </button>
         <button
           type="button"
+          className={tool === 'pan' ? 'selected active' : ''}
+          onClick={() => setTool('pan')}
+        >
+          {t`Pan Map`}
+        </button>
+        <button
+          type="button"
           className={tool === 'template' ? 'selected active' : ''}
           onClick={() => setTool('template')}
         >
@@ -514,43 +816,132 @@ const TerritorySelector = ({
           </select>
         </label>
         <label>
-          <span>{t`Origin X`}</span>
+          <span>{t`Go to X`}</span>
           <input
             type="number"
-            value={originX}
-            onInput={(e) => setOriginX(Number(e.currentTarget.value) || 0)}
+            value={jumpX}
+            onInput={(e) => setJumpX(Number(e.currentTarget.value) || 0)}
           />
         </label>
         <label>
-          <span>{t`Origin Y`}</span>
+          <span>{t`Go to Y`}</span>
           <input
             type="number"
-            value={originY}
-            onInput={(e) => setOriginY(Number(e.currentTarget.value) || 0)}
+            value={jumpY}
+            onInput={(e) => setJumpY(Number(e.currentTarget.value) || 0)}
           />
+        </label>
+        <button
+          type="button"
+          className="territory-jump-btn"
+          onClick={() => setView((prev) => clampView(jumpX, jumpY, Math.min(prev.spanW, 2048)))}
+        >
+          {t`Go`}
+        </button>
+      </div>
+
+      <div className="territory-map-controls">
+        <div className="territory-map-zoom-group">
+          <button
+            type="button"
+            title={t`Zoom in`}
+            onClick={() => setView((prev) => clampView(prev.centerX, prev.centerY, prev.spanW * 0.6))}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            title={t`Zoom out`}
+            onClick={() => setView((prev) => clampView(prev.centerX, prev.centerY, prev.spanW * 1.6))}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            onClick={() => setView({ centerX: 0, centerY: 0, spanW: canvasSize })}
+          >
+            {t`Full Canvas`}
+          </button>
+          {ownOnCanvas && (
+            <button
+              type="button"
+              onClick={() => focusTemplate(activeTemplate, ownTemplateImgRef.current)}
+            >
+              {t`Focus ${ownTagLabel}`}
+            </button>
+          )}
+          {targetOnCanvas && (
+            <button
+              type="button"
+              onClick={() => focusTemplate(targetTemplate, targetTemplateImgRef.current)}
+            >
+              {t`Focus ${targetTagLabel}`}
+            </button>
+          )}
+        </div>
+        <label className="territory-template-toggle">
+          <input
+            type="checkbox"
+            checked={showTemplates}
+            onChange={(e) => setShowTemplates(e.currentTarget.checked)}
+          />
+          <span>{t`Show Faction Templates`}</span>
         </label>
       </div>
 
       {tool === 'template' && (
         <div className="territory-template-upload">
+          {ownOnCanvas && ownTemplateReady && (
+            <button
+              type="button"
+              onClick={() => {
+                extractAutoTemplateMask(
+                  ownTemplateImgRef.current,
+                  canvasId,
+                  Number(activeTemplate.x) || 0,
+                  Number(activeTemplate.y) || 0,
+                );
+              }}
+            >
+              {t`Auto-Protect Faction Active Template`}
+            </button>
+          )}
+          <div className="territory-custom-origin-row">
+            <label>
+              <span>{t`Custom X`}</span>
+              <input
+                type="number"
+                value={customOriginX}
+                onInput={(e) => setCustomOriginX(Number(e.currentTarget.value) || 0)}
+              />
+            </label>
+            <label>
+              <span>{t`Custom Y`}</span>
+              <input
+                type="number"
+                value={customOriginY}
+                onInput={(e) => setCustomOriginY(Number(e.currentTarget.value) || 0)}
+              />
+            </label>
+          </div>
           <label>
-            <span>{t`Upload template image (.png / .webp) to auto-protect only its non-transparent pixels:`}</span>
+            <span>{t`Or upload template image (.png / .webp) to auto-protect only its non-transparent pixels:`}</span>
             <input
               type="file"
               accept="image/png,image/webp,image/jpeg"
               onChange={handleFileChange}
             />
           </label>
-          {hasLoadedImage && (
+          {hasCustomImage && (
             <button
               type="button"
               onClick={() => {
-                if (imgRef.current) {
-                  extractAutoTemplateMask(imgRef.current, canvasId, originX, originY);
+                if (customTemplateImgRef.current) {
+                  extractAutoTemplateMask(customTemplateImgRef.current, canvasId, customOriginX, customOriginY);
                 }
               }}
             >
-              {t`Re-scan Template Pixels`}
+              {t`Re-scan Uploaded Template`}
             </button>
           )}
           {autoMaskInfo && (() => {
@@ -569,13 +960,23 @@ const TerritorySelector = ({
       <div className="territory-canvas-wrap">
         <canvas
           ref={canvasRef}
-          width={520}
-          height={280}
-          className="territory-canvas"
+          width={CANVAS_W}
+          height={CANVAS_H}
+          className={`territory-canvas${tool === 'pan' ? (isPanning ? ' grabbing' : ' grab') : ''}`}
+          onWheel={handleWheel}
+          onContextMenu={(e) => e.preventDefault()}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
+          onPointerLeave={() => setCursorWorld(null)}
         />
+        <div className="territory-map-statusbar">
+          <span>
+            {selectedCanvasLabel}
+            {cursorWorld ? ` · (${cursorWorld[0]}, ${cursorWorld[1]})` : ''}
+          </span>
+          <span>{t`Scroll to zoom · Right-drag or Pan tool to move`}</span>
+        </div>
       </div>
 
       <div className="territory-actions-row">
@@ -585,15 +986,15 @@ const TerritorySelector = ({
               type="button"
               disabled={ptsCount < 3}
               onClick={() => {
-                commitPolygon(polygonPts, 'polygon');
-                setPolygonPts([]);
+                commitWorldPolygon(polygonWorldPts, 'polygon');
+                setPolygonWorldPts([]);
               }}
             >
               {t`Close Polygon (${ptsCount} pts)`}
             </button>
             <button
               type="button"
-              onClick={() => setPolygonPts((prev) => prev.slice(0, -1))}
+              onClick={() => setPolygonWorldPts((prev) => prev.slice(0, -1))}
             >
               {t`Undo Point`}
             </button>
@@ -602,9 +1003,9 @@ const TerritorySelector = ({
         <button
           type="button"
           onClick={() => {
-            setPolygonPts([]);
-            setFreehandPts([]);
-            setDragRect(null);
+            setPolygonWorldPts([]);
+            setFreehandWorldPts([]);
+            setDragWorldRect(null);
             setAutoMaskInfo(null);
             setStatusNote('');
             onChange(null);

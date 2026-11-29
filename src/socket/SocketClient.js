@@ -42,6 +42,7 @@ import {
 } from '../store/actions/index.js';
 import { fetchMe, notify } from '../store/actions/thunks.js';
 import detectMalware from '../core/malwareDetection.js';
+import { decodeWarDeclarationEvent } from '../utils/warDeclaration.js';
 
 class SocketClient {
   store = null;
@@ -378,9 +379,17 @@ class SocketClient {
       case 'dcc':
         this.store.dispatch(deleteChannelMessages(val));
         break;
-      case 'an':
-        this.store.dispatch(pAlert('Announcement', val, 'info'));
+      case 'an': {
+        const warDeclaration = decodeWarDeclarationEvent(val);
+        if (warDeclaration) {
+          window.dispatchEvent(new CustomEvent('factionwardeclared', {
+            detail: warDeclaration,
+          }));
+        } else {
+          this.store.dispatch(pAlert('Announcement', val, 'info'));
+        }
         break;
+      }
       case 'cd':
         this.store.dispatch(receiveCooldownUpdate(val));
         break;

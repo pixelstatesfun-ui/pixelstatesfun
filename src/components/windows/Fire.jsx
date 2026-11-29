@@ -7,7 +7,7 @@ import {
   getActivePixelZonesVersion,
 } from '../../ui/ActivePixelZones.js';
 
-const REFRESH_INTERVAL = 2000;
+const REFRESH_INTERVAL = 1000;
 
 const Fire = () => {
   const canvasId = useSelector((state) => state.canvas.canvasId);
@@ -208,6 +208,9 @@ const Fire = () => {
                           : 'Area Snapshot'}
                       </span>
                       <span className="fire-zone-snapshot-meta">
+                        {activeSnap.imageWidth && activeSnap.imageHeight
+                          ? `${activeSnap.imageWidth}×${activeSnap.imageHeight} · `
+                          : ''}
                         {activeSnap.bounds
                           ? `${activeSnap.bounds.width}×${activeSnap.bounds.height} area`
                           : ''}

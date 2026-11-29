@@ -38,6 +38,7 @@ import {
   normalizeTerritoryPayload,
   normalizeTreatyTerms,
 } from '../../utils/diplomacyRules.js';
+import { encodeWarDeclarationEvent } from '../../utils/warDeclaration.js';
 
 const router = express.Router();
 
@@ -1922,6 +1923,45 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
     failIf(!declared, 409, 'These factions are already at war.');
     await writeAudit(connection, factionId, req.user.id, 'diplomacy.war', otherFactionId);
   });
+  try {
+    const infoRows = await pool.query(
+      'SELECT f.id, f.tag, f.name, f.title, f.flagUrl, '
+      + 'CONCAT(m.shortId, \':\', m.extension) AS avatarId, '
+      + 'rt.title AS rankTitle '
+      + 'FROM Factions f '
+      + 'LEFT JOIN Media m ON m.id = f.avatar '
+      + 'LEFT JOIN FactionRankThresholds rt ON rt.rankCode = f.rankCode '
+      + 'WHERE f.id IN (?, ?)',
+      [factionId, otherFactionId],
+    );
+    const byId = new Map(infoRows.map((row) => [Number(row.id), row]));
+    const attackerRow = byId.get(factionId);
+    const defenderRow = byId.get(otherFactionId);
+    if (attackerRow && defenderRow) {
+      socketEvents.broadcastAnnouncement(encodeWarDeclarationEvent({
+        id: `${factionId}-${otherFactionId}-${Date.now()}`,
+        declaredAt: Date.now(),
+        attacker: {
+          id: factionId,
+          tag: attackerRow.tag || '',
+          name: attackerRow.title || attackerRow.name || `Faction #${factionId}`,
+          rank: attackerRow.rankTitle || 'Chiefdom',
+          flagUrl: attackerRow.flagUrl || null,
+          avatarId: attackerRow.avatarId || null,
+        },
+        defender: {
+          id: otherFactionId,
+          tag: defenderRow.tag || '',
+          name: defenderRow.title || defenderRow.name || `Faction #${otherFactionId}`,
+          rank: defenderRow.rankTitle || 'Chiefdom',
+          flagUrl: defenderRow.flagUrl || null,
+          avatarId: defenderRow.avatarId || null,
+        },
+      }));
+    }
+  } catch (broadcastErr) {
+    console.error('Could not broadcast global war declaration:', broadcastErr);
+  }
   res.status(201).json({ success: true });
 });
 
@@ -2089,6 +2129,12 @@ async function requireUnionCoordinationAccess(req, allianceId, requireDraw = fal
   const member = memberRows[0];
   const role = Number(member.ownerId) === Number(req.user.id) ? 'owner' : member.role;
   const perms = getPermissions(role, member.permissions);
+  let canDraw = Boolean(perms.drawCoordination);
+  if (canDraw && union.coordinationDrawMode === 'officers_only') {
+    canDraw = ['officer', 'deputy', 'leader', 'owner'].includes(role);
+  } else if (canDraw && union.coordinationDrawMode === 'founders_only') {
+    canDraw = Number(member.factionId) === Number(union.founderFactionId);
+  }
   if (requireDraw) {
     failIf(!perms.drawCoordination, 403, 'You lack coordination drawing permission in your faction.');
     if (union.coordinationDrawMode === 'officers_only') {
@@ -2097,19 +2143,29 @@ async function requireUnionCoordinationAccess(req, allianceId, requireDraw = fal
       failIf(Number(member.factionId) !== Number(union.founderFactionId), 403, 'Only the Union Leader faction can draw on this shared layer.');
     }
   }
-  return { union, factionId: Number(member.factionId), role };
+  return {
+    union,
+    factionId: Number(member.factionId),
+    role,
+    canDraw,
+  };
 }
 
 router.get('/coordination/union/:allianceId', ensureAuthenticated, async (req, res) => {
   const allianceId = parseId(req.params.allianceId, 'allianceId');
   const canvasId = parseCanvasId(req.query.canvasId ?? 0);
-  await requireUnionCoordinationAccess(req, allianceId, false);
+  const { union, canDraw } = await requireUnionCoordinationAccess(req, allianceId, false);
   const rows = await pool.query(
-    'SELECT id, canvasId, tool, color, width, opacity, points, authorId, createdAt '
-    + 'FROM FactionUnionCoordinationMarks WHERE allianceId = ? AND canvasId = ? ORDER BY id ASC LIMIT 500',
+    'SELECT m.id, m.canvasId, m.tool, m.color, m.width, m.opacity, m.points, m.authorId, '
+    + 'u.name AS author, m.createdAt '
+    + 'FROM FactionUnionCoordinationMarks m '
+    + 'LEFT JOIN Users u ON u.id = m.authorId '
+    + 'WHERE m.allianceId = ? AND m.canvasId = ? ORDER BY m.id ASC LIMIT 500',
     [allianceId, canvasId],
   );
   res.json({
+    canDraw,
+    unionDrawMode: union.coordinationDrawMode || 'all_members',
     marks: rows.map((row) => ({
       id: Number(row.id),
       canvasId: Number(row.canvasId),
@@ -2119,6 +2175,7 @@ router.get('/coordination/union/:allianceId', ensureAuthenticated, async (req, r
       opacity: Number(row.opacity ?? 100),
       points: parseJson(row.points, []),
       authorId: Number(row.authorId),
+      author: row.author || null,
       createdAt: row.createdAt,
     })),
   });
@@ -2465,7 +2522,9 @@ router.get('/naps/template-preview', ensureAuthenticated, async (req, res) => {
   requireNapsEnabled();
   req.tickRateLimiter?.(1000);
   const sourceFactionId = parseId(req.query.sourceFactionId, 'sourceFactionId');
-  const targetTag = validateTag(req.query.targetTag);
+  const hasTargetId = req.query.targetFactionId !== undefined && String(req.query.targetFactionId).trim() !== '';
+  const targetFactionId = hasTargetId ? parseId(req.query.targetFactionId, 'targetFactionId') : null;
+  const targetTag = hasTargetId ? null : validateTag(req.query.targetTag);
   const membership = await getFactionForRequest(req, sourceFactionId);
   requirePermission(membership, 'manageNaps');
   const rows = await pool.query(
@@ -2474,8 +2533,10 @@ router.get('/naps/template-preview', ensureAuthenticated, async (req, res) => {
     + 'INNER JOIN FactionConfigs c ON c.factionId = f.id AND c.isActive = 1 '
     + 'INNER JOIN FactionTemplates t ON t.factionId = f.id AND t.isActive = 1 '
     + 'AND c.templateUrl = CONCAT(\'/api/factions/templates/image?factionId=\', f.id, \'&templateId=\', t.id) '
-    + 'WHERE UPPER(f.tag) = ? AND f.id <> ? ORDER BY c.id DESC LIMIT 1',
-    [targetTag, sourceFactionId],
+    + (targetFactionId
+      ? 'WHERE f.id = ? AND f.id <> ? ORDER BY c.id DESC LIMIT 1'
+      : 'WHERE UPPER(f.tag) = ? AND f.id <> ? ORDER BY c.id DESC LIMIT 1'),
+    [targetFactionId || targetTag, sourceFactionId],
   );
   failIf(!rows.length, 404, 'Target faction or its active template was not found.');
   const target = rows[0];

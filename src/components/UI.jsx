@@ -13,6 +13,7 @@ import PencilButton from './buttons/PencilButton.jsx';
 import MovementControls from './buttons/MovementControls.jsx';
 import Palette from './Palette.jsx';
 import Alert from './Alert.jsx';
+import WarDeclarationPopup from './WarDeclarationPopup.jsx';
 import HistorySelect from './HistorySelect.jsx';
 import VDay from './VDay.jsx';
 import useDate from './hooks/useDate.js';
@@ -37,6 +38,7 @@ const UI = () => {
   return (
     <>
       <Alert />
+      <WarDeclarationPopup />
       <MovementControls />
       {(isHistoricalView) ? (
         <HistorySelect id="historyselectfloat" />
