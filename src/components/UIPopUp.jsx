@@ -18,6 +18,7 @@ import {
 } from '../store/actions/popup.js';
 import WindowContext from './context/window.js';
 import COMPONENTS from './windows/index.js';
+import WarDeclarationPopup from './WarDeclarationPopup.jsx';
 
 const UIPopUp = () => {
   const windowType = useSelector(selectWindowType);
@@ -63,6 +64,7 @@ const UIPopUp = () => {
               ) : <h1>{t`Loading...`}</h1>}
         </WindowContext.Provider>
       </div>
+      <WarDeclarationPopup />
     </div>
   );
 };

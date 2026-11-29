@@ -100,7 +100,15 @@ const WarDeclarationPopup = () => {
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // Ignore autoplay restriction if user has not interacted yet
+          const retryOnGesture = () => {
+            window.removeEventListener('pointerdown', retryOnGesture, true);
+            window.removeEventListener('keydown', retryOnGesture, true);
+            if (audioRef.current === audio) {
+              audio.play().catch(() => {});
+            }
+          };
+          window.addEventListener('pointerdown', retryOnGesture, true);
+          window.addEventListener('keydown', retryOnGesture, true);
         });
       }
     } catch {

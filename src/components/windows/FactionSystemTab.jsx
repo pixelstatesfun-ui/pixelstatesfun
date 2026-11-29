@@ -348,14 +348,14 @@ const FactionSystemTab = ({
     setError('');
     setMessage('');
     try {
-      await factionRequest(path, {
+      const response = await factionRequest(path, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
       setMessage(t`Diplomacy update saved.`);
       setRefresh((value) => value + 1);
-      return true;
+      return response || true;
     } catch (requestError) {
       setError(requestError.message);
       return false;
@@ -716,7 +716,7 @@ const FactionSystemTab = ({
                       );
                     })}
                   </ul>
-                  {nap.status === 'pending' && (leader || viewFaction.permissions?.manageNaps) && (
+                  {nap.status === 'pending' && Boolean(nap.incoming) && (leader || viewFaction.permissions?.manageNaps) && (
                     <div className="diplomacy-record-actions">
                       <button
                         type="button"
@@ -733,6 +733,11 @@ const FactionSystemTab = ({
                         {t`Reject`}
                       </button>
                     </div>
+                  )}
+                  {nap.status === 'pending' && !nap.incoming && (
+                    <small className="diplomacy-record-pending-note">
+                      {t`Sent — awaiting target faction approval.`}
+                    </small>
                   )}
                 </article>
               ))}
@@ -842,8 +847,25 @@ const FactionSystemTab = ({
                     submitJson('/diplomacy/declare-war', 'POST', {
                       factionId: faction.id,
                       targetFactionId: Number(warTarget),
-                    }).then((ok) => {
-                      if (ok) setWarTarget('');
+                    }).then((result) => {
+                      if (result) {
+                        setWarTarget('');
+                        if (result.warDeclaration) {
+                          const evt = new CustomEvent('factionwardeclared', {
+                            detail: result.warDeclaration,
+                          });
+                          window.dispatchEvent(evt);
+                          try {
+                            if (window.opener && !window.opener.closed) {
+                              window.opener.dispatchEvent(new CustomEvent('factionwardeclared', {
+                                detail: result.warDeclaration,
+                              }));
+                            }
+                          } catch {
+                            // Ignore cross-window access issues
+                          }
+                        }
+                      }
                     });
                   }}
                 >

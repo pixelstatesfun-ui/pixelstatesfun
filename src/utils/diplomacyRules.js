@@ -403,3 +403,56 @@ export function isZoneExpanded(prevBounds, nextBounds, minDelta = 16) {
   );
   return grewBeyond || areaExpanded;
 }
+
+/**
+ * Determines whether a member of a Union member faction can draw on the
+ * shared Union coordination layer based on the Union's coordinationDrawMode.
+ * All Union members can ALWAYS view Union marks simultaneously regardless of
+ * draw permission.
+ */
+export function canDrawOnUnionLayer({
+  role = 'member',
+  hasFactionDrawPermission = false,
+  isFounderFaction = false,
+  coordinationDrawMode = 'all_members',
+} = {}) {
+  const normalizedRole = String(role || 'member').toLowerCase();
+  const isOfficerOrAbove = ['officer', 'deputy', 'leader', 'owner'].includes(normalizedRole);
+  const mode = String(coordinationDrawMode || 'all_members').toLowerCase();
+
+  if (mode === 'founders_only') {
+    return Boolean(isFounderFaction && (isOfficerOrAbove || hasFactionDrawPermission));
+  }
+  if (mode === 'officers_only') {
+    return Boolean(isOfficerOrAbove || hasFactionDrawPermission);
+  }
+  // Default 'all_members': every member of a Union member faction can draw.
+  return true;
+}
+
+/**
+ * Evaluates who can approve, reject, or cancel a pending NAP proposal.
+ * Strictly enforces that ONLY the target faction (factionB) with manageNaps
+ * permission can approve/enact a pending NAP—never the proposing faction (factionA).
+ */
+export function evaluateNapDecisionAccess({
+  status,
+  factionA,
+  factionB,
+  actorFactionId,
+  hasManageNaps = false,
+} = {}) {
+  const isPending = status === 'pending';
+  const isIncoming = Number(actorFactionId) > 0 && Number(factionB) === Number(actorFactionId);
+  const isOutgoing = Number(actorFactionId) > 0 && Number(factionA) === Number(actorFactionId) && !isIncoming;
+
+  return {
+    isPending,
+    isIncoming,
+    isOutgoing,
+    canApprove: Boolean(isPending && isIncoming && hasManageNaps),
+    canReject: Boolean(isPending && isIncoming && hasManageNaps),
+    canCancel: Boolean(isPending && isOutgoing && hasManageNaps),
+  };
+}
+

@@ -22,6 +22,7 @@ import {
   Tooltip,
   Legend,
   LineController,
+  PieController,
   ArcElement,
 } from 'chart.js';
 import { Line, Pie } from '../../utils/react-chartjs';
@@ -57,6 +58,7 @@ ChartJS.register(
   Legend,
   LineController,
   // for pie chart
+  PieController,
   ArcElement,
 );
 
@@ -238,42 +240,44 @@ const Rankings = () => {
         <div className="statistics-pie-chart">
           <Pie options={cPieOpts} data={cPieData} />
         </div>
-        <table style={{ display: 'inline' }}>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>{t`Country`}</th>
-              <th>
-                Pixels&nbsp;
-                <span className="c-last-hour">{t`+last hour`}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {dailyCRanking.map((rank, ind) => (
-              <tr key={rank.name}>
-                <td>{ind + 1}</td>
-                <td
-                  title={rank.cc}
-                  className="tab-cc-cell"
-                >
-                  <img
-                    alt={rank.cc}
-                    src={cdn`/cf/${rank.cc}.gif`}
-                  />
-                </td>
-                <td className="c-num">
-                  {numberToStringFull(rank.px)}
-                  {(cHourlyStats[rank.cc] > 0) && (
-                    <span className="c-last-hour">
-                    &nbsp;+{numberToString(cHourlyStats[rank.cc])}
-                    </span>
-                  )}
-                </td>
+        <div className="statistics-table">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>{t`Country`}</th>
+                <th>
+                  Pixels&nbsp;
+                  <span className="c-last-hour">{t`+last hour`}</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {dailyCRanking.map((rank, ind) => (
+                <tr key={rank.name || rank.cc}>
+                  <td>{ind + 1}</td>
+                  <td
+                    title={rank.cc}
+                    className="tab-cc-cell"
+                  >
+                    <img
+                      alt={rank.cc}
+                      src={cdn`/cf/${rank.cc}.gif`}
+                    />
+                  </td>
+                  <td className="c-num">
+                    {numberToStringFull(rank.px)}
+                    {(cHourlyStats[rank.cc] > 0) && (
+                      <span className="c-last-hour">
+                      &nbsp;+{numberToString(cHourlyStats[rank.cc])}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         {!dailyCRanking.length && (
           <p role="status">{t`No country statistics available.`}</p>
         )}

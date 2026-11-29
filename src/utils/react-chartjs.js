@@ -29,7 +29,10 @@ function createChartComponent(type) {
     }, [data, options]);
 
     return (
-      <div className="chart-canvas-wrap">
+      <div
+        className="chart-canvas-wrap"
+        style={{ position: 'relative', width: '100%', height: '100%' }}
+      >
         <canvas ref={canvasRef} />
       </div>
     );

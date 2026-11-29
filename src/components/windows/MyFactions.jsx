@@ -192,6 +192,11 @@ const MyFactions = () => {
   const [uploadingTemplate, setUploadingTemplate] = useState(false);
 
   const [napTargetTag, setNapTargetTag] = useState('');
+  const [napTargetQuery, setNapTargetQuery] = useState('');
+  const [napTargetMatches, setNapTargetMatches] = useState([]);
+  const [napTargetSearching, setNapTargetSearching] = useState(false);
+  const [napTargetSearchError, setNapTargetSearchError] = useState('');
+  const [napTargetFaction, setNapTargetFaction] = useState(null);
   const [targetTemplate, setTargetTemplate] = useState(null);
   const [loadingTargetTemplate, setLoadingTargetTemplate] = useState(false);
   const [targetTemplateError, setTargetTemplateError] = useState('');
@@ -217,6 +222,12 @@ const MyFactions = () => {
 
   const openNewNapModal = () => {
     setNapModalError('');
+    setNapTargetQuery('');
+    setNapTargetMatches([]);
+    setNapTargetSearching(false);
+    setNapTargetSearchError('');
+    setNapTargetFaction(null);
+    setNapTargetTag('');
     setTargetTemplate(null);
     setTargetTemplateError('');
     setActiveTerritoryTab('my');
@@ -404,6 +415,14 @@ const MyFactions = () => {
     else if (subTab === 'templates' || subTab === 'config') loadTemplate();
   }, [subTab, diplomacyTab, loadMembers, loadApplications, loadNaps, loadTemplate]);
 
+  useEffect(() => {
+    if (!napsEnabled || !myFactionDetails?.id) return undefined;
+    loadNaps();
+    const handleNapUpdate = () => loadNaps();
+    window.addEventListener('factionnapupdate', handleNapUpdate);
+    return () => window.removeEventListener('factionnapupdate', handleNapUpdate);
+  }, [napsEnabled, myFactionDetails?.id, loadNaps]);
+
   const bboxToCanvasCoords = useCallback((bbox, canvas, img) => {
     if (!bbox || !canvas || !img || !editorTemplate) return null;
     const originX = Number(editorTemplate.x) || 0;
@@ -567,11 +586,55 @@ const MyFactions = () => {
   }, [redrawTerritoryCanvas]);
 
   useEffect(() => {
+    if (!showNewNapModal || !myFactionDetails?.id) {
+      setNapTargetMatches([]);
+      setNapTargetSearching(false);
+      setNapTargetSearchError('');
+      return undefined;
+    }
+    const search = napTargetQuery.trim();
+    if (search.length < 2) {
+      setNapTargetMatches([]);
+      setNapTargetSearching(false);
+      setNapTargetSearchError('');
+      return undefined;
+    }
+    let active = true;
+    setNapTargetSearching(true);
+    setNapTargetSearchError('');
+    const timer = setTimeout(async () => {
+      try {
+        const result = await requestJson(
+          `/api/factions/list?limit=50&search=${encodeURIComponent(search)}`,
+        );
+        if (!active) return;
+        const matches = (result.factions || []).filter(
+          (entry) => !entry.isPrivate && Number(entry.id) !== Number(myFactionDetails.id),
+        );
+        setNapTargetMatches(matches);
+        setNapTargetSearchError('');
+      } catch (searchErr) {
+        if (active) {
+          setNapTargetMatches([]);
+          setNapTargetSearchError(searchErr.message);
+        }
+      } finally {
+        if (active) setNapTargetSearching(false);
+      }
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [showNewNapModal, napTargetQuery, myFactionDetails?.id]);
+
+  useEffect(() => {
     let cancelled = false;
     let objectUrl;
-    const tag = napTargetTag.trim().toUpperCase();
+    const targetId = Number(napTargetFaction?.id || 0);
+    const tag = (napTargetFaction?.tag || napTargetTag).trim().toUpperCase();
     setTargetBBox(null);
-    if (!showNewNapModal || !myFactionDetails?.id || !/^[A-Z0-9]{2,3}$/.test(tag)) {
+    if (!showNewNapModal || !myFactionDetails?.id || (!targetId && !/^[A-Z0-9]{2,3}$/.test(tag))) {
       setTargetTemplate(null);
       setLoadingTargetTemplate(false);
       setTargetTemplateError('');
@@ -583,10 +646,10 @@ const MyFactions = () => {
     setTargetTemplateError('');
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(
-          api`/api/factions/naps/template-preview?sourceFactionId=${myFactionDetails.id}&targetTag=${encodeURIComponent(tag)}`,
-          { credentials: 'include' },
-        );
+        const queryUrl = targetId
+          ? api`/api/factions/naps/template-preview?sourceFactionId=${myFactionDetails.id}&targetFactionId=${targetId}`
+          : api`/api/factions/naps/template-preview?sourceFactionId=${myFactionDetails.id}&targetTag=${encodeURIComponent(tag)}`;
+        const response = await fetch(queryUrl, { credentials: 'include' });
         if (!response.ok) {
           let errorMessage = t`Could not load the target faction template.`;
           try {
@@ -614,14 +677,14 @@ const MyFactions = () => {
       } finally {
         if (!cancelled) setLoadingTargetTemplate(false);
       }
-    }, 250);
+    }, 200);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [napTargetTag, showNewNapModal, myFactionDetails?.id]);
+  }, [napTargetFaction?.id, napTargetFaction?.tag, napTargetTag, showNewNapModal, myFactionDetails?.id]);
 
   useEffect(() => {
     templateImgRef.current = null;
@@ -840,9 +903,10 @@ const MyFactions = () => {
 
   const handleNewNapSubmit = async (e) => {
     e.preventDefault();
-    const tag = napTargetTag.trim().toUpperCase();
-    if (tag.length < 2) {
-      setNapModalError(t`Please enter a target faction tag (2-3 characters).`);
+    const targetId = Number(napTargetFaction?.id || 0);
+    const tag = (napTargetFaction?.tag || napTargetTag).trim().toUpperCase();
+    if (!targetId && tag.length < 2) {
+      setNapModalError(t`Please search and select a target faction.`);
       return;
     }
     setSubmittingNap(true);
@@ -857,7 +921,8 @@ const MyFactions = () => {
       await requestJson(`/api/factions/${myFactionDetails.id}/naps/request`, {
         method: 'POST',
         body: JSON.stringify({
-          otherTag: tag,
+          ...(targetId ? { targetFactionId: targetId } : {}),
+          ...(tag ? { otherTag: tag } : {}),
           startDate: napStartDate,
           endDate: napEndDate,
           territory: territoryPayload,
@@ -865,6 +930,9 @@ const MyFactions = () => {
         }),
       });
       setShowNewNapModal(false);
+      setNapTargetQuery('');
+      setNapTargetMatches([]);
+      setNapTargetFaction(null);
       setNapTargetTag('');
       setTargetBBox(null);
       setMyBBox(null);
@@ -1543,6 +1611,11 @@ const MyFactions = () => {
               onClick={() => setSubTab('diplomacy')}
             >
               {t`Diplomacy`}
+              {napsList.filter((n) => n.status === 'pending' && Boolean(n.incoming)).length > 0 && (
+                <span className="faction-alliance-notification-count">
+                  {napsList.filter((n) => n.status === 'pending' && Boolean(n.incoming)).length}
+                </span>
+              )}
             </button>
           </nav>
 
@@ -1555,6 +1628,11 @@ const MyFactions = () => {
                   onClick={() => setDiplomacyTab('naps')}
                 >
                   {t`NAPs`}
+                  {napsList.filter((n) => n.status === 'pending' && Boolean(n.incoming)).length > 0 && (
+                    <span className="faction-alliance-notification-count">
+                      {napsList.filter((n) => n.status === 'pending' && Boolean(n.incoming)).length}
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -2047,8 +2125,8 @@ const MyFactions = () => {
                   <button
                     type="button"
                     className="faction-btn primary"
-                    disabled={!napsEnabled || !canManageNaps || !activeTemplate}
-                    title={!napsEnabled ? t`NAP feature is coming soon.` : (!activeTemplate ? t`Your faction must have an active template to propose NAPs` : undefined)}
+                    disabled={!napsEnabled || !canManageNaps}
+                    title={!napsEnabled ? t`NAP feature is coming soon.` : (!canManageNaps ? t`Only owner or members with NAP permissions can propose NAPs` : undefined)}
                     onClick={openNewNapModal}
                   >
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18 11.2h-2.2V9c0-1.7-1.3-3-3-3H7c-1.7 0-3 1.3-3 3v6c0 1.7 1.3 3 3 3h2v2c0 1.7 1.3 3 3 3h6c1.7 0 3-1.3 3-3v-6c0-1.7-1.3-2.8-3-2.8z" /></svg>
@@ -2242,12 +2320,12 @@ const MyFactions = () => {
                             )}
                             {isIncoming && isPending && (
                               <span style={{ background: '#fef3c7', color: '#b45309', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                ⏳ {t`Awaiting moderator review`}
+                                📩 {t`Incoming Proposal — Awaiting Your Approval`}
                               </span>
                             )}
                             {isOutgoing && (
                               <span style={{ background: '#e0e7ff', color: '#4338ca', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                📤 {t`Awaiting moderator review`}
+                                📤 {t`Sent — Awaiting Target Faction Approval`}
                               </span>
                             )}
                             {nap.status === 'rejected' && (
@@ -2334,7 +2412,7 @@ const MyFactions = () => {
                         {/* Bottom Actions: Accept | Denied */}
                         {canManageNaps && (
                           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px', flexWrap: 'wrap' }}>
-                            {isPending && (
+                            {isIncoming && isPending && (
                               <>
                                 <button
                                   type="button"
@@ -2342,6 +2420,7 @@ const MyFactions = () => {
                                   onClick={async () => {
                                     try {
                                       await requestJson(`/api/factions/naps/${nap.id}/approve`, { method: 'POST', body: '{}' });
+                                      window.dispatchEvent(new Event('factionnapupdate'));
                                       loadNaps();
                                     } catch (err) {
                                       setErrors([err.message]);
@@ -2356,6 +2435,7 @@ const MyFactions = () => {
                                   onClick={async () => {
                                     try {
                                       await requestJson(`/api/factions/naps/${nap.id}/reject`, { method: 'POST', body: '{}' });
+                                      window.dispatchEvent(new Event('factionnapupdate'));
                                       loadNaps();
                                     } catch (err) {
                                       setErrors([err.message]);
@@ -2516,22 +2596,63 @@ const MyFactions = () => {
                     />
                   </div>
 
-                  <div className="faction-modal-field">
-                    <label>{t`Target Faction (TAG)`}</label>
-                    <input
-                      type="text"
-                      maxLength={3}
-                      placeholder={t`e.g. PXF`}
-                      required
-                      value={napTargetTag}
-                      onInput={(e) => {
-                        setNapTargetTag(e.currentTarget.value.toUpperCase());
-                        setTargetTemplate(null);
-                        setTargetBBox(null);
-                        setTargetTemplateError('');
-                      }}
-                    />
-                    <small style={{ color: 'var(--caption-txt-color, #6b7280)', fontSize: '0.8rem' }}>{t`Enter the 2-3 letter tag of the other faction.`}</small>
+                  <div className="faction-modal-field faction-target-picker">
+                    <label>
+                      {t`Target Faction`}
+                      <input
+                        type="search"
+                        placeholder={t`Search by faction name or tag`}
+                        value={napTargetQuery}
+                        onInput={(e) => {
+                          setNapTargetQuery(e.currentTarget.value);
+                          setNapTargetFaction(null);
+                          setNapTargetTag('');
+                          setTargetTemplate(null);
+                          setTargetBBox(null);
+                          setTargetTemplateError('');
+                        }}
+                      />
+                    </label>
+                    {napTargetMatches.length > 0 && (
+                      <label style={{ marginTop: '8px' }}>
+                        {t`Matching factions`}
+                        <select
+                          value={napTargetFaction ? String(napTargetFaction.id) : ''}
+                          required
+                          onChange={(e) => {
+                            const chosen = napTargetMatches.find(
+                              (entry) => String(entry.id) === e.currentTarget.value,
+                            ) || null;
+                            setNapTargetFaction(chosen);
+                            setNapTargetTag(chosen ? String(chosen.tag || '').toUpperCase() : '');
+                            setTargetTemplate(null);
+                            setTargetBBox(null);
+                            setTargetTemplateError('');
+                          }}
+                        >
+                          <option value="">{t`Choose a faction`}</option>
+                          {napTargetMatches.map((entry) => (
+                            <option key={entry.id} value={entry.id}>
+                              [{entry.tag}] {entry.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
+                    {napTargetFaction && (
+                      <small style={{ color: 'var(--link-color, #2563eb)', fontWeight: 600 }}>
+                        {t`Selected`}: [{napTargetFaction.tag}] {napTargetFaction.name}
+                      </small>
+                    )}
+                    {napTargetSearching && (
+                      <small aria-live="polite">{t`Searching factions...`}</small>
+                    )}
+                    {napTargetQuery.trim().length >= 2 && !napTargetSearching && !napTargetMatches.length && !napTargetSearchError && (
+                      <small>{t`No public factions match that search.`}</small>
+                    )}
+                    {napTargetSearchError && (
+                      <span className="errormessage" role="alert">{napTargetSearchError}</span>
+                    )}
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -2564,19 +2685,21 @@ const MyFactions = () => {
                       activeTemplate={activeTemplate}
                       targetTemplate={targetTemplate}
                       factionTag={factionTag}
-                      targetTag={napTargetTag}
+                      targetTag={napTargetFaction?.tag || napTargetTag}
                     />
                   </div>
 
                   <div className="faction-modal-field">
                     {(() => {
-                      const cleanTag = napTargetTag.trim().toUpperCase();
-                      const matchedTargetPacts = cleanTag.length >= 2
+                      const cleanTag = (napTargetFaction?.tag || napTargetTag).trim().toUpperCase();
+                      const chosenId = Number(napTargetFaction?.id || 0) || null;
+                      const matchedTargetPacts = (chosenId || cleanTag.length >= 2)
                         ? allAlliances.filter((pact) => (pact.members || []).some(
-                            (m) => String(m.tag || '').toUpperCase() === cleanTag,
+                            (m) => (chosenId && Number(m.factionId || m.id) === chosenId)
+                              || (cleanTag && String(m.tag || '').toUpperCase() === cleanTag),
                           ))
                         : [];
-                      const matchedFactionId = matchedTargetPacts
+                      const matchedFactionId = chosenId || matchedTargetPacts
                         .flatMap((pact) => pact.members || [])
                         .find((m) => String(m.tag || '').toUpperCase() === cleanTag)?.id || null;
                       return (
@@ -2597,7 +2720,7 @@ const MyFactions = () => {
                     <button
                       type="submit"
                       className="faction-btn primary"
-                      disabled={submittingNap || napTargetTag.trim().length < 2}
+                      disabled={submittingNap || (!napTargetFaction && napTargetTag.trim().length < 2)}
                     >
                       {submittingNap ? t`Submitting...` : t`Submit NAP / Treaty Proposal`}
                     </button>

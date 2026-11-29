@@ -8,6 +8,8 @@ import {
   normalizeTreatyTerms,
   formatDiplomaticNewsItem,
   isZoneExpanded,
+  canDrawOnUnionLayer,
+  evaluateNapDecisionAccess,
 } from './diplomacyRules.js';
 
 test('normalizeAllianceType maps bilateral and alliance consistently', () => {
@@ -114,3 +116,107 @@ test('isZoneExpanded detects war zone expansion cleanly', () => {
   assert.equal(isZoneExpanded(prev, { minX: 100, minY: 100, maxX: 228, maxY: 164 }), true);
   assert.equal(isZoneExpanded(prev, { minX: 68, minY: 100, maxX: 164, maxY: 164 }), true);
 });
+
+test('canDrawOnUnionLayer enforces union draw modes without blocking standard members/officers', () => {
+  // all_members allows any member even without faction-level drawCoordination
+  assert.equal(canDrawOnUnionLayer({
+    role: 'member',
+    hasFactionDrawPermission: false,
+    isFounderFaction: false,
+    coordinationDrawMode: 'all_members',
+  }), true);
+
+  // officers_only allows officers/leaders/owners or members with drawCoordination
+  assert.equal(canDrawOnUnionLayer({
+    role: 'member',
+    hasFactionDrawPermission: false,
+    isFounderFaction: false,
+    coordinationDrawMode: 'officers_only',
+  }), false);
+  assert.equal(canDrawOnUnionLayer({
+    role: 'officer',
+    hasFactionDrawPermission: false,
+    isFounderFaction: false,
+    coordinationDrawMode: 'officers_only',
+  }), true);
+  assert.equal(canDrawOnUnionLayer({
+    role: 'member',
+    hasFactionDrawPermission: true,
+    isFounderFaction: false,
+    coordinationDrawMode: 'officers_only',
+  }), true);
+
+  // founders_only restricts to founder faction officers/drawers
+  assert.equal(canDrawOnUnionLayer({
+    role: 'owner',
+    hasFactionDrawPermission: true,
+    isFounderFaction: false,
+    coordinationDrawMode: 'founders_only',
+  }), false);
+  assert.equal(canDrawOnUnionLayer({
+    role: 'leader',
+    hasFactionDrawPermission: false,
+    isFounderFaction: true,
+    coordinationDrawMode: 'founders_only',
+  }), true);
+  assert.equal(canDrawOnUnionLayer({
+    role: 'member',
+    hasFactionDrawPermission: false,
+    isFounderFaction: true,
+    coordinationDrawMode: 'founders_only',
+  }), false);
+});
+
+test('evaluateNapDecisionAccess strictly allows only target faction to approve pending NAPs', () => {
+  // Proposing faction (factionA) can NEVER approve its own outgoing NAP, only cancel
+  const proposer = evaluateNapDecisionAccess({
+    status: 'pending',
+    factionA: 10,
+    factionB: 20,
+    actorFactionId: 10,
+    hasManageNaps: true,
+  });
+  assert.equal(proposer.isPending, true);
+  assert.equal(proposer.isIncoming, false);
+  assert.equal(proposer.isOutgoing, true);
+  assert.equal(proposer.canApprove, false);
+  assert.equal(proposer.canReject, false);
+  assert.equal(proposer.canCancel, true);
+
+  // Target faction (factionB) with manageNaps can approve or reject
+  const target = evaluateNapDecisionAccess({
+    status: 'pending',
+    factionA: 10,
+    factionB: 20,
+    actorFactionId: 20,
+    hasManageNaps: true,
+  });
+  assert.equal(target.isIncoming, true);
+  assert.equal(target.isOutgoing, false);
+  assert.equal(target.canApprove, true);
+  assert.equal(target.canReject, true);
+  assert.equal(target.canCancel, false);
+
+  // Target faction member without manageNaps cannot approve
+  const targetMember = evaluateNapDecisionAccess({
+    status: 'pending',
+    factionA: 10,
+    factionB: 20,
+    actorFactionId: 20,
+    hasManageNaps: false,
+  });
+  assert.equal(targetMember.canApprove, false);
+  assert.equal(targetMember.canReject, false);
+
+  // Already active NAP cannot be re-approved
+  const active = evaluateNapDecisionAccess({
+    status: 'active',
+    factionA: 10,
+    factionB: 20,
+    actorFactionId: 20,
+    hasManageNaps: true,
+  });
+  assert.equal(active.canApprove, false);
+  assert.equal(active.canReject, false);
+});
+

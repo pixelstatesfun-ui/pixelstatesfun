@@ -125,10 +125,16 @@ const FactionCoordination = () => {
   const [factionId, setFactionId] = useState('');
   const [coordScope, setCoordScope] = useState('faction');
   const [unionInfo, setUnionInfo] = useState(null);
-  const [marks, setMarks] = useState([]);
+
+  // Separate simultaneous layers so Union plans are ALWAYS visible to all Union members
+  // without switching the pencil tool to Union.
+  const [factionMarks, setFactionMarks] = useState([]);
+  const [unionMarks, setUnionMarks] = useState([]);
+  const [factionCanDraw, setFactionCanDraw] = useState(false);
+  const [unionCanDraw, setUnionCanDraw] = useState(false);
+
   const [marksVisible, setMarksVisible] = useState(true);
   const [enabled, setEnabled] = useState(false);
-  const [canDraw, setCanDraw] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
   const [tool, setTool] = useState('brush');
   const [color, setColor] = useState('#e50000');
@@ -136,10 +142,9 @@ const FactionCoordination = () => {
   const [opacity, setOpacity] = useState(100);
   const [currentPoints, setCurrentPoints] = useState([]);
   const [error, setError] = useState('');
-  const [refresh, setRefresh] = useState(0);
   const [overlayView, setOverlayView] = useState(view);
-  const [undoStack, setUndoStack] = useState([]);
-  const [redoStack, setRedoStack] = useState([]);
+  const [undoStacks, setUndoStacks] = useState({ faction: [], union: [] });
+  const [redoStacks, setRedoStacks] = useState({ faction: [], union: [] });
   const [panelPosition, setPanelPosition] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('factionCoordinationPanelPosition'));
@@ -151,6 +156,7 @@ const FactionCoordination = () => {
   });
   const hasPanelPosition = Boolean(panelPosition);
   const drawingRef = useRef(false);
+  const currentPointsRef = useRef([]);
   const erasingRef = useRef(null);
   const toolbarRef = useRef(null);
   const dragRef = useRef(null);
@@ -206,7 +212,7 @@ const FactionCoordination = () => {
         if (!active) return;
         setFactions(details);
         setFactionId((current) => (
-          details.some((faction) => String(faction.id) === current)
+          details.some((entry) => String(entry.id) === current)
             ? current : String(details[0]?.id || '')
         ));
       })
@@ -220,77 +226,155 @@ const FactionCoordination = () => {
 
   const faction = factions.find((entry) => String(entry.id) === factionId);
 
+  // Discover active Union for the selected faction (re-checks periodically so joining/updating a Union syncs live)
   useEffect(() => {
     if (!faction) {
       setUnionInfo(null);
+      setUnionMarks([]);
+      setUnionCanDraw(false);
       setCoordScope('faction');
       return undefined;
     }
     let active = true;
-    factionRequest(`/${faction.id}/diplomacy`)
-      .then((diplomacy) => {
-        if (!active) return;
-        const activeUnion = (diplomacy.alliances || []).find(
-          (entry) => entry.allianceType === 'union' && entry.sharedCoordinationEnabled !== false,
-        ) || null;
-        setUnionInfo(activeUnion);
-        if (!activeUnion) setCoordScope('faction');
-      })
-      .catch(() => {
-        if (active) {
-          setUnionInfo(null);
-          setCoordScope('faction');
-        }
-      });
-    return () => { active = false; };
+    const loadUnion = () => {
+      factionRequest(`/${faction.id}/diplomacy`)
+        .then((diplomacy) => {
+          if (!active) return;
+          const activeUnion = (diplomacy.alliances || []).find(
+            (entry) => entry.allianceType === 'union' && entry.sharedCoordinationEnabled !== false,
+          ) || null;
+          setUnionInfo(activeUnion);
+          if (!activeUnion) {
+            setUnionMarks([]);
+            setUnionCanDraw(false);
+            setCoordScope('faction');
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setUnionInfo(null);
+            setUnionMarks([]);
+            setUnionCanDraw(false);
+            setCoordScope('faction');
+          }
+        });
+    };
+    loadUnion();
+    const timer = setInterval(loadUnion, 60000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, [faction]);
 
-  const coordBasePath = coordScope === 'union' && unionInfo
+  // Reset per-layer state when switching canvas or faction
+  useEffect(() => {
+    setFactionCanDraw(Boolean(faction?.canDraw));
+    setFactionMarks([]);
+    setUndoStacks({ faction: [], union: [] });
+    setRedoStacks({ faction: [], union: [] });
+  }, [canvasId, faction?.canDraw, factionId]);
+
+  useEffect(() => {
+    setUnionMarks([]);
+    setUnionCanDraw(false);
+    setUndoStacks((prev) => ({ ...prev, union: [] }));
+    setRedoStacks((prev) => ({ ...prev, union: [] }));
+  }, [canvasId, unionInfo?.id]);
+
+  // Auto-select Union layer if player can draw on Union but not on their private faction layer
+  useEffect(() => {
+    if (unionInfo && unionCanDraw && !factionCanDraw && coordScope === 'faction') {
+      setCoordScope('union');
+    }
+  }, [unionInfo, unionCanDraw, factionCanDraw, coordScope]);
+
+  const activeScope = coordScope === 'union' && unionInfo ? 'union' : 'faction';
+  const activeCanDraw = activeScope === 'union' ? unionCanDraw : factionCanDraw;
+  const activeMarks = activeScope === 'union' ? unionMarks : factionMarks;
+  const setActiveMarks = activeScope === 'union' ? setUnionMarks : setFactionMarks;
+  const setActiveCanDraw = activeScope === 'union' ? setUnionCanDraw : setFactionCanDraw;
+  const activeUndoStack = undoStacks[activeScope] || [];
+  const activeRedoStack = redoStacks[activeScope] || [];
+
+  const setActiveUndoStack = useCallback((updater) => {
+    setUndoStacks((prev) => ({
+      ...prev,
+      [activeScope]: typeof updater === 'function' ? updater(prev[activeScope] || []) : updater,
+    }));
+  }, [activeScope]);
+
+  const setActiveRedoStack = useCallback((updater) => {
+    setRedoStacks((prev) => ({
+      ...prev,
+      [activeScope]: typeof updater === 'function' ? updater(prev[activeScope] || []) : updater,
+    }));
+  }, [activeScope]);
+
+  const activeBasePath = activeScope === 'union' && unionInfo
     ? `/coordination/union/${unionInfo.id}`
     : faction
       ? `/coordination/${faction.id}`
       : null;
 
-  useEffect(() => {
-    setCanDraw(Boolean(faction?.canDraw));
-    setMarks([]);
-    setUndoStack([]);
-    setRedoStack([]);
-  }, [canvasId, faction?.canDraw, factionId, coordScope, unionInfo?.id]);
+  const fetchFactionMarks = useCallback(async () => {
+    if (!faction || isHistoricalView || rendererType !== CANVAS_TYPES.TWOD) return;
+    try {
+      const result = await factionRequest(
+        `/coordination/${faction.id}?canvasId=${encodeURIComponent(canvasId)}`,
+      );
+      setFactionCanDraw(Boolean(result.canDraw));
+      setFactionMarks(Array.isArray(result.marks) ? result.marks : []);
+    } catch (requestError) {
+      if (requestError.status === 401 || requestError.status === 403) {
+        setFactionMarks([]);
+        setFactionCanDraw(false);
+      }
+    }
+  }, [faction, canvasId, isHistoricalView, rendererType]);
 
+  const fetchUnionMarks = useCallback(async () => {
+    if (!unionInfo || !faction || isHistoricalView || rendererType !== CANVAS_TYPES.TWOD) return;
+    try {
+      const result = await factionRequest(
+        `/coordination/union/${unionInfo.id}?canvasId=${encodeURIComponent(canvasId)}&factionId=${encodeURIComponent(faction.id)}`,
+      );
+      setUnionCanDraw(Boolean(result.canDraw));
+      setUnionMarks(Array.isArray(result.marks) ? result.marks : []);
+    } catch (requestError) {
+      if (requestError.status === 401 || requestError.status === 403) {
+        setUnionMarks([]);
+        setUnionCanDraw(false);
+      }
+    }
+  }, [unionInfo, faction, canvasId, isHistoricalView, rendererType]);
+
+  // Always poll Faction coordination marks
   useEffect(() => {
-    if (!coordBasePath || isHistoricalView || rendererType !== CANVAS_TYPES.TWOD) {
-      setMarks([]);
+    if (!faction || isHistoricalView || rendererType !== CANVAS_TYPES.TWOD) {
+      setFactionMarks([]);
       return undefined;
     }
-    let active = true;
-    const loadMarks = async () => {
-      try {
-        const result = await factionRequest(
-          `${coordBasePath}?canvasId=${encodeURIComponent(canvasId)}`,
-        );
-        if (active) {
-          setCanDraw(Boolean(result.canDraw));
-          setMarks(Array.isArray(result.marks) ? result.marks : []);
-          setError('');
-        }
-      } catch (requestError) {
-        if (active) {
-          if (requestError.status === 401 || requestError.status === 403) {
-            setMarks([]);
-            setCanDraw(false);
-          }
-          setError(requestError.message);
-        }
-      }
-    };
-    loadMarks();
-    const timer = setInterval(loadMarks, 10000);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, [coordBasePath, canvasId, isHistoricalView, rendererType, refresh]);
+    fetchFactionMarks();
+    const timer = setInterval(fetchFactionMarks, 4000);
+    return () => clearInterval(timer);
+  }, [faction, canvasId, isHistoricalView, rendererType, fetchFactionMarks]);
+
+  // Always poll Union coordination marks simultaneously for EVERY member of EVERY faction in the Union
+  useEffect(() => {
+    if (!unionInfo || !faction || isHistoricalView || rendererType !== CANVAS_TYPES.TWOD) {
+      setUnionMarks([]);
+      return undefined;
+    }
+    fetchUnionMarks();
+    const timer = setInterval(fetchUnionMarks, 4000);
+    return () => clearInterval(timer);
+  }, [unionInfo, faction, canvasId, isHistoricalView, rendererType, fetchUnionMarks]);
+
+  const refreshActiveLayer = useCallback(() => {
+    if (activeScope === 'union') fetchUnionMarks();
+    else fetchFactionMarks();
+  }, [activeScope, fetchFactionMarks, fetchUnionMarks]);
 
   useEffect(() => {
     const syncRendererView = () => {
@@ -319,12 +403,13 @@ const FactionCoordination = () => {
   }, [overlayView]);
 
   const createMark = useCallback(async (mark) => {
-    if (!coordBasePath) return mark;
-    const result = await factionRequest(coordBasePath, {
+    if (!activeBasePath) return mark;
+    const result = await factionRequest(activeBasePath, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         canvasId: Number(canvasId),
+        factionId: faction ? Number(faction.id) : undefined,
         tool: mark.tool,
         color: mark.color,
         width: Number(mark.width),
@@ -332,33 +417,40 @@ const FactionCoordination = () => {
         points: mark.points,
       }),
     });
-    return { ...mark, id: result.id, canvasId: Number(canvasId) };
-  }, [canvasId, coordBasePath]);
+    return { ...mark, id: Number(result.id), canvasId: Number(canvasId) };
+  }, [canvasId, activeBasePath, faction]);
 
   const deleteMark = useCallback(async (mark) => {
-    if (!coordBasePath) return;
+    if (!activeBasePath) return;
+    const query = `canvasId=${encodeURIComponent(canvasId)}${
+      activeScope === 'union' && faction ? `&factionId=${encodeURIComponent(faction.id)}` : ''
+    }`;
     await factionRequest(
-      `${coordBasePath}/marks/${mark.id}`
-      + `?canvasId=${encodeURIComponent(canvasId)}`,
+      `${activeBasePath}/marks/${mark.id}?${query}`,
       { method: 'DELETE' },
     );
-  }, [canvasId, coordBasePath]);
+  }, [canvasId, activeBasePath, activeScope, faction]);
 
   const applyMarkChanges = useCallback(async (changes) => {
-    if (!coordBasePath) return [];
-    const result = await factionRequest(`${coordBasePath}/marks`, {
+    if (!activeBasePath) return [];
+    const result = await factionRequest(`${activeBasePath}/marks`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ canvasId: Number(canvasId), changes }),
+      body: JSON.stringify({
+        canvasId: Number(canvasId),
+        factionId: faction ? Number(faction.id) : undefined,
+        changes,
+      }),
     });
     return result.groups;
-  }, [canvasId, coordBasePath]);
+  }, [canvasId, activeBasePath, faction]);
 
   const finishDrawing = useCallback(async () => {
     drawingRef.current = false;
-    const points = currentPoints;
+    const points = currentPointsRef.current;
+    currentPointsRef.current = [];
     setCurrentPoints([]);
-    if (!faction || !canDraw || points.length < 2) return;
+    if (!faction || !activeCanDraw || points.length < 2) return;
     try {
       const mark = await createMark({
         tool,
@@ -367,23 +459,38 @@ const FactionCoordination = () => {
         opacity: Number(opacity),
         points: tool === 'arrow' ? [points[0], points[points.length - 1]] : points,
       });
-      setMarks((current) => [...current, mark]);
-      setUndoStack((current) => [...current, { type: 'add', mark }]);
-      setRedoStack([]);
-      setRefresh((value) => value + 1);
+      setActiveMarks((current) => [...current, mark]);
+      setActiveUndoStack((current) => [...current, { type: 'add', mark }]);
+      setActiveRedoStack([]);
+      setError('');
+      refreshActiveLayer();
     } catch (requestError) {
-      if (requestError.status === 401 || requestError.status === 403) setCanDraw(false);
+      if (requestError.status === 401 || requestError.status === 403) setActiveCanDraw(false);
       setError(requestError.message);
     }
-  }, [canDraw, color, createMark, currentPoints, faction, opacity, tool, width]);
+  }, [
+    activeCanDraw,
+    color,
+    createMark,
+    faction,
+    opacity,
+    refreshActiveLayer,
+    setActiveCanDraw,
+    setActiveMarks,
+    setActiveRedoStack,
+    setActiveUndoStack,
+    tool,
+    width,
+  ]);
 
   const eraseMarkAt = useCallback((screenPoint) => {
     const session = erasingRef.current;
     if (!session) return;
     let updated = false;
     session.originalMarks.forEach((mark) => {
+      if (!Array.isArray(mark?.points) || mark.points.length < 2) return;
       const bounds = session.bounds.get(mark.id);
-      if (screenPoint[0] < bounds.left || screenPoint[0] > bounds.right
+      if (!bounds || screenPoint[0] < bounds.left || screenPoint[0] > bounds.right
         || screenPoint[1] < bounds.top || screenPoint[1] > bounds.bottom) return;
       const currentChange = session.changes.get(mark.id);
       const sourceSegments = currentChange?.segments || [mark.points];
@@ -423,7 +530,7 @@ const FactionCoordination = () => {
         points,
       }))
     ));
-    setMarks([
+    session.setLayerMarks([
       ...session.originalMarks.filter((mark) => !changedIds.has(mark.id)),
       ...previews,
     ]);
@@ -432,7 +539,7 @@ const FactionCoordination = () => {
   const finishErasing = useCallback(async (session = erasingRef.current) => {
     if (!session || !session.changes.size) return;
     if (session.invalid) {
-      setMarks(session.originalMarks);
+      session.setLayerMarks(session.originalMarks);
       return;
     }
     const changes = [...session.changes.values()].map(({ mark, segments }) => ({
@@ -449,28 +556,28 @@ const FactionCoordination = () => {
       const groups = await applyMarkChanges(changes);
       const after = groups.map((group) => group.marks);
       const changedIds = new Set(session.changes.keys());
-      setMarks((current) => [
+      session.setLayerMarks((current) => [
         ...current.filter((mark) => !changedIds.has(mark.id)
           && !String(mark.id).startsWith('preview-')),
         ...after.flat(),
       ]);
-      setUndoStack((current) => [...current, {
+      setActiveUndoStack((current) => [...current, {
         type: 'erase',
         before: [...session.changes.values()].map(({ mark }) => mark),
         after,
       }]);
-      setRedoStack([]);
-      setRefresh((value) => value + 1);
+      setActiveRedoStack([]);
       setError('');
+      refreshActiveLayer();
     } catch (requestError) {
-      setMarks(session.originalMarks);
-      if (requestError.status === 401 || requestError.status === 403) setCanDraw(false);
+      session.setLayerMarks(session.originalMarks);
+      if (requestError.status === 401 || requestError.status === 403) setActiveCanDraw(false);
       setError(requestError.message);
     }
-  }, [applyMarkChanges]);
+  }, [applyMarkChanges, refreshActiveLayer, setActiveCanDraw, setActiveRedoStack, setActiveUndoStack]);
 
   const undo = async () => {
-    const action = undoStack[undoStack.length - 1];
+    const action = activeUndoStack[activeUndoStack.length - 1];
     if (!action) return;
     try {
       let restoredMark;
@@ -487,36 +594,36 @@ const FactionCoordination = () => {
         })));
         const restoredGroups = groups.map((group) => group.marks);
         const removedIds = new Set(action.after.flat().map((mark) => mark.id));
-        setMarks((current) => [
+        setActiveMarks((current) => [
           ...current.filter((mark) => !removedIds.has(mark.id)),
           ...restoredGroups.flat(),
         ]);
-        setRedoStack((current) => [...current, {
+        setActiveRedoStack((current) => [...current, {
           type: 'erase',
           before: restoredGroups.map((group) => group[0]),
           after: action.after,
         }]);
       } else if (action.type === 'add') {
         await deleteMark(action.mark);
-        setMarks((current) => current.filter((mark) => mark.id !== action.mark.id));
-        setRedoStack((current) => [...current, {
+        setActiveMarks((current) => current.filter((mark) => mark.id !== action.mark.id));
+        setActiveRedoStack((current) => [...current, {
           type: 'add',
           mark: action.mark,
         }]);
       } else {
         restoredMark = await createMark(action.mark);
-        setMarks((current) => [...current, restoredMark]);
-        setRedoStack((current) => [...current, {
+        setActiveMarks((current) => [...current, restoredMark]);
+        setActiveRedoStack((current) => [...current, {
           type: 'delete',
           mark: restoredMark,
         }]);
       }
-      setUndoStack((current) => current.slice(0, -1).map((entry) => (
+      setActiveUndoStack((current) => current.slice(0, -1).map((entry) => (
         restoredMark && entry.mark?.id === action.mark.id
           ? { ...entry, mark: restoredMark }
           : entry
       )));
-      setRefresh((value) => value + 1);
+      refreshActiveLayer();
       setError('');
     } catch (requestError) {
       setError(requestError.message);
@@ -524,7 +631,7 @@ const FactionCoordination = () => {
   };
 
   const redo = async () => {
-    const action = redoStack[redoStack.length - 1];
+    const action = activeRedoStack[activeRedoStack.length - 1];
     if (!action) return;
     try {
       if (action.type === 'erase') {
@@ -540,32 +647,32 @@ const FactionCoordination = () => {
         })));
         const after = groups.map((group) => group.marks);
         const removedIds = new Set(action.before.map((mark) => mark.id));
-        setMarks((current) => [
+        setActiveMarks((current) => [
           ...current.filter((mark) => !removedIds.has(mark.id)),
           ...after.flat(),
         ]);
-        setUndoStack((current) => [...current, {
+        setActiveUndoStack((current) => [...current, {
           type: 'erase',
           before: action.before,
           after,
         }]);
       } else if (action.type === 'add') {
         const restoredMark = await createMark(action.mark);
-        setMarks((current) => [...current, restoredMark]);
-        setUndoStack((current) => [...current, {
+        setActiveMarks((current) => [...current, restoredMark]);
+        setActiveUndoStack((current) => [...current, {
           type: 'add',
           mark: restoredMark,
         }]);
       } else {
         await deleteMark(action.mark);
-        setMarks((current) => current.filter((mark) => mark.id !== action.mark.id));
-        setUndoStack((current) => [...current, {
+        setActiveMarks((current) => current.filter((mark) => mark.id !== action.mark.id));
+        setActiveUndoStack((current) => [...current, {
           type: 'delete',
           mark: action.mark,
         }]);
       }
-      setRedoStack((current) => current.slice(0, -1));
-      setRefresh((value) => value + 1);
+      setActiveRedoStack((current) => current.slice(0, -1));
+      refreshActiveLayer();
       setError('');
     } catch (requestError) {
       setError(requestError.message);
@@ -608,15 +715,18 @@ const FactionCoordination = () => {
   };
 
   const clearMarks = async () => {
-    if (!coordBasePath) return;
+    if (!activeBasePath) return;
     try {
+      const query = `canvasId=${encodeURIComponent(canvasId)}${
+        activeScope === 'union' && faction ? `&factionId=${encodeURIComponent(faction.id)}` : ''
+      }`;
       await factionRequest(
-        `${coordBasePath}?canvasId=${encodeURIComponent(canvasId)}`,
+        `${activeBasePath}?${query}`,
         { method: 'DELETE' },
       );
-      setMarks([]);
-      setUndoStack([]);
-      setRedoStack([]);
+      setActiveMarks([]);
+      setActiveUndoStack([]);
+      setActiveRedoStack([]);
       setError('');
     } catch (requestError) {
       setError(requestError.message);
@@ -625,7 +735,8 @@ const FactionCoordination = () => {
 
   if (!factions.length || isHistoricalView || rendererType !== CANVAS_TYPES.TWOD) return null;
 
-  const renderMark = (mark, isPreview = false) => {
+  const renderMark = (mark, keyPrefix, isPreview = false) => {
+    if (!Array.isArray(mark?.points) || mark.points.length < 2) return null;
     const points = mark.points.map((point) => projectPoint(point, overlayView));
     const path = points.map(([x, y], index) => `${index ? 'L' : 'M'} ${x} ${y}`).join(' ');
     const strokeWidth = mark.width || width;
@@ -652,7 +763,7 @@ const FactionCoordination = () => {
     }
     return (
       <g
-        key={mark.id || 'preview'}
+        key={`${keyPrefix}-${mark.id || 'preview'}`}
         opacity={markOpacity * (isPreview ? 0.8 : 1)}
       >
         <path
@@ -689,9 +800,10 @@ const FactionCoordination = () => {
   ];
 
   const showCoordinationUi = Boolean(
-    canDraw
+    factionCanDraw
+    || unionCanDraw
     || faction?.canDraw
-    || (coordScope === 'union' && unionInfo),
+    || unionInfo,
   );
 
   return (
@@ -738,7 +850,7 @@ const FactionCoordination = () => {
               >
                 <span className="faction-coordination-grip" aria-hidden="true">⋮⋮</span>
                 <strong className="faction-coordination-title">
-                  {coordScope === 'union' && unionInfo
+                  {activeScope === 'union' && unionInfo
                     ? unionInfo.name
                     : `[${faction?.tag || faction?.name || 'Faction'}]`}
                 </strong>
@@ -749,14 +861,14 @@ const FactionCoordination = () => {
                   <button
                     type="button"
                     onClick={undo}
-                    disabled={!undoStack.length}
+                    disabled={!activeUndoStack.length}
                     aria-label={t`Undo`}
                     title={t`Undo`}
                   >↶</button>
                   <button
                     type="button"
                     onClick={redo}
-                    disabled={!redoStack.length}
+                    disabled={!activeRedoStack.length}
                     aria-label={t`Redo`}
                     title={t`Redo`}
                   >↷</button>
@@ -781,15 +893,21 @@ const FactionCoordination = () => {
                   <div className="faction-coordination-scope" role="group" aria-label={t`Coordination layer`}>
                     <button
                       type="button"
-                      className={coordScope === 'faction' ? 'selected' : ''}
-                      onClick={() => setCoordScope('faction')}
+                      className={activeScope === 'faction' ? 'selected' : ''}
+                      onClick={() => {
+                        setError('');
+                        setCoordScope('faction');
+                      }}
                     >
                       [{faction?.tag || t`Faction`}]
                     </button>
                     <button
                       type="button"
-                      className={coordScope === 'union' ? 'selected' : ''}
-                      onClick={() => setCoordScope('union')}
+                      className={activeScope === 'union' ? 'selected' : ''}
+                      onClick={() => {
+                        setError('');
+                        setCoordScope('union');
+                      }}
                     >
                       {t`Union`}
                     </button>
@@ -811,7 +929,7 @@ const FactionCoordination = () => {
                   </select>
                 )}
 
-                {!canDraw && (
+                {!activeCanDraw && (
                   <div className="faction-coordination-readonly" role="status">
                     {error || t`View-only on this layer.`}
                   </div>
@@ -838,7 +956,7 @@ const FactionCoordination = () => {
                     aria-label={t`Brush`}
                     aria-pressed={tool === 'brush'}
                     title={t`Brush`}
-                    disabled={!canDraw}
+                    disabled={!activeCanDraw}
                     onClick={() => setTool('brush')}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -853,7 +971,7 @@ const FactionCoordination = () => {
                     aria-label={t`Arrow`}
                     aria-pressed={tool === 'arrow'}
                     title={t`Arrow`}
-                    disabled={!canDraw}
+                    disabled={!activeCanDraw}
                     onClick={() => setTool('arrow')}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -866,7 +984,7 @@ const FactionCoordination = () => {
                     aria-label={t`Eraser`}
                     aria-pressed={tool === 'eraser'}
                     title={t`Eraser`}
-                    disabled={!canDraw}
+                    disabled={!activeCanDraw}
                     onClick={() => setTool('eraser')}
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -943,15 +1061,15 @@ const FactionCoordination = () => {
 
                 <div className="faction-coordination-footer">
                   <span className="faction-coordination-meta">
-                    {marks.length} {marks.length === 1 ? t`mark` : t`marks`}
+                    {activeMarks.length} {activeMarks.length === 1 ? t`mark` : t`marks`}
                     {' · '}
-                    {coordScope === 'union' && unionInfo ? t`Shared` : t`Private`}
+                    {activeScope === 'union' && unionInfo ? t`Union Shared` : t`Faction`}
                   </span>
                   <button
                     type="button"
                     className="faction-coordination-clear"
                     onClick={clearMarks}
-                    disabled={!canDraw || !marks.length}
+                    disabled={!activeCanDraw || !activeMarks.length}
                   >
                     {t`Clear`}
                   </button>
@@ -962,7 +1080,7 @@ const FactionCoordination = () => {
         </>
       )}
       <svg
-        aria-label={t`Faction-only coordination marks`}
+        aria-label={t`Faction and Union coordination marks`}
         viewBox={`0 0 ${window.innerWidth} ${window.innerHeight}`}
         style={{
           position: 'fixed',
@@ -970,21 +1088,21 @@ const FactionCoordination = () => {
           width: '100vw',
           height: '100vh',
           zIndex: 2,
-          pointerEvents: canDraw && enabled ? 'auto' : 'none',
+          pointerEvents: activeCanDraw && enabled ? 'auto' : 'none',
           touchAction: 'none',
-          cursor: tool === 'hand' && enabled && canDraw
+          cursor: tool === 'hand' && enabled && activeCanDraw
             ? isPanning ? 'grabbing' : 'grab'
-            : tool === 'eraser' && enabled && canDraw
+            : tool === 'eraser' && enabled && activeCanDraw
               ? 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2724%27 height=%2724%27 viewBox=%270 0 24 24%27%3E%3Cpath fill=%27%23f4f4f5%27 stroke=%27%2318181b%27 stroke-width=%271.5%27 d=%27m3 14 9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-7 7H9l-6-6a2 2 0 0 1 0-1Z%27/%3E%3Cpath stroke=%27%2318181b%27 d=%27m8 9 7 7M14 21h7%27/%3E%3C/svg%3E") 5 19, crosshair'
               : 'crosshair',
         }}
         onWheel={(event) => {
-          if (!enabled || !canDraw || tool !== 'hand') return;
+          if (!enabled || !activeCanDraw || tool !== 'hand') return;
           event.preventDefault();
           zoomCanvas(event.deltaY > 0 ? 0.9 : 1.1);
         }}
         onPointerDown={(event) => {
-          if (!canDraw || event.button !== 0) return;
+          if (!activeCanDraw || event.button !== 0) return;
           if (tool === 'hand') {
             const renderer = socketClient.getRenderer();
             if (!renderer) return;
@@ -1002,15 +1120,18 @@ const FactionCoordination = () => {
           if (tool === 'eraser') {
             erasingRef.current = {
               pointerId: event.pointerId,
-              originalMarks: marks,
+              originalMarks: activeMarks,
+              setLayerMarks: setActiveMarks,
               changes: new Map(),
-              bounds: new Map(marks.map((mark) => {
-                const padding = Math.max(10, (mark.width || 1) / 2 + 6);
-                return [
-                  mark.id,
-                  getScreenBounds(mark.points, overlayView, padding),
-                ];
-              })),
+              bounds: new Map(activeMarks
+                .filter((mark) => Array.isArray(mark?.points) && mark.points.length >= 2)
+                .map((mark) => {
+                  const padding = Math.max(10, (mark.width || 1) / 2 + 6);
+                  return [
+                    mark.id,
+                    getScreenBounds(mark.points, overlayView, padding),
+                  ];
+                })),
             };
             event.currentTarget.setPointerCapture(event.pointerId);
             eraseMarkAt([event.clientX, event.clientY]);
@@ -1018,6 +1139,7 @@ const FactionCoordination = () => {
           }
           drawingRef.current = true;
           const point = canvasPoint(event);
+          currentPointsRef.current = [point];
           setCurrentPoints([point]);
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
@@ -1059,6 +1181,7 @@ const FactionCoordination = () => {
                 next.push(point);
               }
             }
+            currentPointsRef.current = next;
             return next;
           });
         }}
@@ -1085,20 +1208,22 @@ const FactionCoordination = () => {
             return;
           }
           if (erasingRef.current?.pointerId === event.pointerId) {
-            setMarks(erasingRef.current.originalMarks);
+            erasingRef.current.setLayerMarks(erasingRef.current.originalMarks);
             erasingRef.current = null;
             return;
           }
           if (drawingRef.current) finishDrawing();
         }}
       >
-        {marksVisible && marks.map((mark) => renderMark(mark))}
+        {/* Always render Union shared plans simultaneously alongside Faction marks */}
+        {marksVisible && unionMarks.map((mark) => renderMark(mark, 'union'))}
+        {marksVisible && factionMarks.map((mark) => renderMark(mark, 'faction'))}
         {marksVisible && currentPoints.length > 1 && renderMark({
           points: tool === 'arrow'
             ? [currentPoints[0], currentPoints[currentPoints.length - 1]]
             : currentPoints,
           tool,
-        }, true)}
+        }, 'preview', true)}
       </svg>
       {error && (
         <div
