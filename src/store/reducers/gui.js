@@ -11,6 +11,8 @@ const initialState = {
   paletteOpen: true,
   mute: false,
   chatNotify: true,
+  warPopupEnabled: true,
+  warSoundEnabled: true,
   audioVolume: 100,
   soundVolumes: null,
   placementVolume: 100,
@@ -155,6 +157,18 @@ export default function gui(
       return {
         ...state,
         chatNotify: !state.chatNotify,
+      };
+
+    case 's/TGL_WAR_POPUP':
+      return {
+        ...state,
+        warPopupEnabled: !(state.warPopupEnabled ?? true),
+      };
+
+    case 's/TGL_WAR_SOUND':
+      return {
+        ...state,
+        warSoundEnabled: !(state.warSoundEnabled ?? true),
       };
 
     case 's/SET_AUDIO_VOLUME':
@@ -337,6 +351,8 @@ export default function gui(
       return {
         ...state,
         showActiveZones: state.showActiveZones ?? true,
+        warPopupEnabled: state.warPopupEnabled ?? true,
+        warSoundEnabled: state.warSoundEnabled ?? true,
         animateBrush: state.animateBrush ?? false,
         audioVolume: state.audioVolume ?? 100,
         soundVolumes: {

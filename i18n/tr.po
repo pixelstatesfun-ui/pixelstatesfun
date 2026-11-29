@@ -2293,6 +2293,18 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr ""
 
+msgid "Show War Declaration Pop-ups"
+msgstr "Savaş İlanı Pop-up'larını Göster"
+
+msgid "Display a pop-up banner when a faction declares war."
+msgstr "Bir devlet savaş ilan ettiğinde ekranda pop-up penceresi göster."
+
+msgid "Enable War Declaration Sound"
+msgstr "Savaş İlanı Sesini Etkinleştir"
+
+msgid "Play a horn sound when a faction declares war."
+msgstr "Bir devlet savaş ilan ettiğinde savaş borusu sesini çal."
+
 #~ msgid "No captcha id given"
 #~ msgstr "Captcha kimliği verilmedi"
 

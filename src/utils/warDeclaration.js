@@ -50,3 +50,17 @@ export function formatWarDeclarationHeadline(payload) {
   const defenderRank = String(payload?.defender?.rank || 'Chiefdom').trim();
   return `${attackerName} (${attackerRank}) declared war to ${defenderName} (${defenderRank})`;
 }
+
+export function resolveWarDeclarationBehavior({
+  warPopupEnabled = true,
+  warSoundEnabled = true,
+  mute = false,
+} = {}) {
+  const shouldShowPopup = warPopupEnabled !== false;
+  const shouldPlaySound = !mute && warSoundEnabled !== false;
+  return {
+    shouldShowPopup,
+    shouldPlaySound,
+  };
+}
+

@@ -456,3 +456,73 @@ export function evaluateNapDecisionAccess({
   };
 }
 
+export const WAR_DECLARATION_COOLDOWN_MS = 60 * 60 * 1000;
+
+/**
+ * Evaluates whether a declaring faction is within its 1-hour war declaration
+ * cooldown window based on its latest war_declared timestamp.
+ */
+export function evaluateWarDeclarationCooldown(
+  lastDeclaredAt,
+  now = Date.now(),
+  cooldownMs = WAR_DECLARATION_COOLDOWN_MS,
+) {
+  if (lastDeclaredAt === null || lastDeclaredAt === undefined || lastDeclaredAt === '') {
+    return {
+      allowed: true,
+      remainingMs: 0,
+      remainingMinutes: 0,
+      remainingSeconds: 0,
+      retryAfterSeconds: 0,
+      message: '',
+    };
+  }
+  const lastMs = lastDeclaredAt instanceof Date
+    ? lastDeclaredAt.getTime()
+    : (typeof lastDeclaredAt === 'number' ? lastDeclaredAt : Date.parse(lastDeclaredAt));
+  const nowMs = now instanceof Date
+    ? now.getTime()
+    : (typeof now === 'number' ? now : Date.parse(now));
+
+  if (!Number.isFinite(lastMs) || !Number.isFinite(nowMs)) {
+    return {
+      allowed: true,
+      remainingMs: 0,
+      remainingMinutes: 0,
+      remainingSeconds: 0,
+      retryAfterSeconds: 0,
+      message: '',
+    };
+  }
+
+  const elapsedMs = Math.max(0, nowMs - lastMs);
+  const remainingMs = Math.max(0, cooldownMs - elapsedMs);
+  if (remainingMs <= 0) {
+    return {
+      allowed: true,
+      remainingMs: 0,
+      remainingMinutes: 0,
+      remainingSeconds: 0,
+      retryAfterSeconds: 0,
+      message: '',
+    };
+  }
+
+  const retryAfterSeconds = Math.ceil(remainingMs / 1000);
+  const remainingMinutes = Math.floor(retryAfterSeconds / 60);
+  const remainingSeconds = retryAfterSeconds % 60;
+  const waitText = remainingMinutes > 0
+    ? `${remainingMinutes}m ${remainingSeconds}s`
+    : `${remainingSeconds}s`;
+
+  return {
+    allowed: false,
+    remainingMs,
+    remainingMinutes,
+    remainingSeconds,
+    retryAfterSeconds,
+    message: `Your faction can declare war once per hour. Please wait ${waitText}.`,
+  };
+}
+
+

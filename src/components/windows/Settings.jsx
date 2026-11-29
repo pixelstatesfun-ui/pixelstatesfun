@@ -21,6 +21,8 @@ import {
   toggleAutoZoomIn,
   toggleCompactPalette,
   toggleChatNotify,
+  toggleWarPopup,
+  toggleWarSound,
   toggleCursor,
   togglePotatoMode,
   toggleLightGrid,
@@ -112,6 +114,8 @@ const Settings = () => {
     selectedStyle,
     isMuted,
     chatNotify,
+    warPopupEnabled,
+    warSoundEnabled,
     cursor,
     isHistoricalView,
     audioVolume,
@@ -130,6 +134,8 @@ const Settings = () => {
     state.gui.style,
     state.gui.mute,
     state.gui.chatNotify,
+    state.gui.warPopupEnabled ?? true,
+    state.gui.warSoundEnabled ?? true,
     state.gui.cursor,
     state.canvas.isHistoricalView,
     state.gui.audioVolume ?? 100,
@@ -323,6 +329,14 @@ const Settings = () => {
     value: compactPalette,
     onToggle: () => dispatch(toggleCompactPalette()),
   }));
+  items.push(toggleEntry({
+    cat: categories[2],
+    key: 'warPopupEnabled',
+    title: t`Show War Declaration Pop-ups`,
+    desc: t`Display a pop-up banner when a faction declares war.`,
+    value: warPopupEnabled,
+    onToggle: () => dispatch(toggleWarPopup()),
+  }));
   if (window.ssv?.availableStyles) {
     items.push({
       cat: categories[2],
@@ -365,6 +379,15 @@ const Settings = () => {
     desc: t`Play a sound when new chat messages arrive`,
     value: chatNotify,
     onToggle: () => dispatch(toggleChatNotify()),
+  }));
+  items.push(toggleEntry({
+    cat: categories[3],
+    key: 'warSoundEnabled',
+    title: t`Enable War Declaration Sound`,
+    desc: t`Play a horn sound when a faction declares war.`,
+    value: warSoundEnabled,
+    deactivated: !audioAvailable || isMuted,
+    onToggle: () => dispatch(toggleWarSound()),
   }));
 
   const soundVolumeSettings = [

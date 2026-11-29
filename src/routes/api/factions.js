@@ -34,6 +34,7 @@ import {
   canDrawOnUnionLayer,
   canFactionJoinOrCreateAlliance,
   evaluateNapDecisionAccess,
+  evaluateWarDeclarationCooldown,
   formatDiplomaticNewsItem,
   normalizeAllianceTag,
   normalizeAllianceType,
@@ -2082,6 +2083,30 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
       [factionId, otherFactionId].sort((a, b) => a - b),
     );
     failIf(factions.length !== 2, 404, 'Target faction not found.');
+    const recentWarRows = await connection.query(
+      'SELECT createdAt, '
+      + 'UNIX_TIMESTAMP(createdAt) AS createdUnix, '
+      + 'UNIX_TIMESTAMP(NOW()) AS nowUnix '
+      + 'FROM FactionDiplomacyLogs '
+      + 'WHERE factionA = ? AND eventType = \'war_declared\' '
+      + 'ORDER BY id DESC LIMIT 1 FOR UPDATE',
+      [factionId],
+    );
+    if (recentWarRows.length) {
+      const latestWar = recentWarRows[0];
+      const hasCreatedUnix = latestWar.createdUnix !== null
+        && latestWar.createdUnix !== undefined;
+      const hasNowUnix = latestWar.nowUnix !== null
+        && latestWar.nowUnix !== undefined;
+      const lastDeclaredMs = hasCreatedUnix
+        ? Number(latestWar.createdUnix) * 1000
+        : latestWar.createdAt;
+      const nowMs = hasNowUnix
+        ? Number(latestWar.nowUnix) * 1000
+        : Date.now();
+      const cooldown = evaluateWarDeclarationCooldown(lastDeclaredMs, nowMs);
+      failIf(!cooldown.allowed, 429, cooldown.message);
+    }
     const sharedAlliance = await connection.query(
       'SELECT 1 FROM FactionAllianceMembers own '
       + 'INNER JOIN FactionAllianceMembers target ON target.allianceId = own.allianceId '

@@ -10,6 +10,8 @@ import {
   isZoneExpanded,
   canDrawOnUnionLayer,
   evaluateNapDecisionAccess,
+  WAR_DECLARATION_COOLDOWN_MS,
+  evaluateWarDeclarationCooldown,
 } from './diplomacyRules.js';
 
 test('normalizeAllianceType maps bilateral and alliance consistently', () => {
@@ -219,4 +221,45 @@ test('evaluateNapDecisionAccess strictly allows only target faction to approve p
   assert.equal(active.canApprove, false);
   assert.equal(active.canReject, false);
 });
+
+test('evaluateWarDeclarationCooldown enforces 1-hour cooldown per declaring faction', () => {
+  const now = 1760000000000;
+
+  // No previous war declared -> allowed
+  const firstWar = evaluateWarDeclarationCooldown(null, now);
+  assert.equal(firstWar.allowed, true);
+  assert.equal(firstWar.remainingMs, 0);
+
+  // Declared 15 minutes ago -> blocked with 45m 0s remaining
+  const fifteenMinAgo = now - (15 * 60 * 1000);
+  const blocked = evaluateWarDeclarationCooldown(fifteenMinAgo, now);
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.remainingMinutes, 45);
+  assert.equal(blocked.remainingSeconds, 0);
+  assert.equal(blocked.retryAfterSeconds, 45 * 60);
+  assert.match(blocked.message, /once per hour/i);
+  assert.match(blocked.message, /45m 0s/);
+
+  // Declared 59m 20s ago -> blocked with 40s remaining
+  const almostReady = now - (WAR_DECLARATION_COOLDOWN_MS - 40000);
+  const shortWait = evaluateWarDeclarationCooldown(almostReady, now);
+  assert.equal(shortWait.allowed, false);
+  assert.equal(shortWait.remainingMinutes, 0);
+  assert.equal(shortWait.remainingSeconds, 40);
+  assert.match(shortWait.message, /40s/);
+
+  // Declared exactly 1 hour ago -> allowed
+  const exactHour = evaluateWarDeclarationCooldown(now - WAR_DECLARATION_COOLDOWN_MS, now);
+  assert.equal(exactHour.allowed, true);
+  assert.equal(exactHour.remainingMs, 0);
+
+  // ISO date string support
+  const isoBlocked = evaluateWarDeclarationCooldown(
+    new Date(now - 30 * 60 * 1000).toISOString(),
+    now,
+  );
+  assert.equal(isoBlocked.allowed, false);
+  assert.equal(isoBlocked.remainingMinutes, 30);
+});
+
 

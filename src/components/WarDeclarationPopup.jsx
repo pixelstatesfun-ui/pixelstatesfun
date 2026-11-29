@@ -10,7 +10,10 @@ import { t } from 'ttag';
 import { shallowEqual, useSelector } from '../store/react-redux/index.js';
 import { cdn } from '../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../utils/media/utils.js';
-import { formatWarDeclarationHeadline } from '../utils/warDeclaration.js';
+import {
+  formatWarDeclarationHeadline,
+  resolveWarDeclarationBehavior,
+} from '../utils/warDeclaration.js';
 
 const WAR_DECLARED_SOUND_SRC = '/audio/war-declared.mp3';
 
@@ -79,34 +82,32 @@ const WarDeclarationPopup = () => {
   const seenIdsRef = useRef(new Set());
   const seenPairsRef = useRef(new Map());
   const initializedPollRef = useRef(false);
-  const [mute, audioVolume, alertVolume] = useSelector((state) => [
+  const [
+    mute,
+    audioVolume,
+    alertVolume,
+    warPopupEnabled,
+    warSoundEnabled,
+  ] = useSelector((state) => [
     Boolean(state?.gui?.mute),
     state?.gui?.audioVolume ?? 100,
     state?.gui?.alertVolume ?? 100,
+    state?.gui?.warPopupEnabled ?? true,
+    state?.gui?.warSoundEnabled ?? true,
   ], shallowEqual);
 
-  const activeDeclaration = queue[0] || null;
+  const behavior = resolveWarDeclarationBehavior({
+    warPopupEnabled,
+    warSoundEnabled,
+    mute,
+  });
+  const behaviorRef = useRef(behavior);
+
+  const activeDeclaration = behavior.shouldShowPopup ? (queue[0] || null) : null;
   const remainingCount = Math.max(0, queue.length - 1);
 
-  const enqueueDeclaration = useCallback((detail) => {
-    if (!detail || !detail.attacker || !detail.defender) return;
-    const id = String(detail.id || '');
-    const pairKey = `${Number(detail.attacker.id) || 0}->${Number(detail.defender.id) || 0}`;
-    const now = Date.now();
-    const lastPairTs = seenPairsRef.current.get(pairKey) || 0;
-    if ((id && seenIdsRef.current.has(id)) || (now - lastPairTs < 30000)) {
-      return;
-    }
-    if (id) seenIdsRef.current.add(id);
-    seenPairsRef.current.set(pairKey, now);
-    setQueue((prev) => {
-      if (id && prev.some((item) => item.id === id)) return prev;
-      return [...prev, detail];
-    });
-  }, []);
-
   const playWarHorn = useCallback(() => {
-    if (mute) return;
+    if (!behaviorRef.current.shouldPlaySound) return;
     const effectiveVol = Math.max(0, Math.min(1, (audioVolume / 100) * (alertVolume / 100)));
     if (effectiveVol <= 0) return;
     try {
@@ -123,7 +124,7 @@ const WarDeclarationPopup = () => {
           const retryOnGesture = () => {
             window.removeEventListener('pointerdown', retryOnGesture, true);
             window.removeEventListener('keydown', retryOnGesture, true);
-            if (audioRef.current === audio) {
+            if (audioRef.current === audio && behaviorRef.current.shouldPlaySound) {
               audio.play().catch(() => {});
             }
           };
@@ -134,7 +135,54 @@ const WarDeclarationPopup = () => {
     } catch {
       // Ignore audio playback errors
     }
-  }, [mute, audioVolume, alertVolume]);
+  }, [audioVolume, alertVolume]);
+
+  const playWarHornRef = useRef(playWarHorn);
+
+  useEffect(() => {
+    behaviorRef.current = behavior;
+  }, [behavior.shouldShowPopup, behavior.shouldPlaySound]);
+
+  useEffect(() => {
+    playWarHornRef.current = playWarHorn;
+  }, [playWarHorn]);
+
+  const enqueueDeclaration = useCallback((detail) => {
+    if (!detail || !detail.attacker || !detail.defender) return;
+    const id = String(detail.id || '');
+    const pairKey = `${Number(detail.attacker.id) || 0}->${Number(detail.defender.id) || 0}`;
+    const now = Date.now();
+    const lastPairTs = seenPairsRef.current.get(pairKey) || 0;
+    if ((id && seenIdsRef.current.has(id)) || (now - lastPairTs < 30000)) {
+      return;
+    }
+    if (id) seenIdsRef.current.add(id);
+    seenPairsRef.current.set(pairKey, now);
+
+    const { shouldShowPopup, shouldPlaySound } = behaviorRef.current;
+    if (shouldShowPopup) {
+      setQueue((prev) => {
+        if (id && prev.some((item) => item.id === id)) return prev;
+        return [...prev, detail];
+      });
+    } else if (shouldPlaySound) {
+      // Visual popup is disabled, but the player kept war declaration audio enabled.
+      playWarHornRef.current();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!behavior.shouldShowPopup) {
+      setQueue([]);
+    }
+  }, [behavior.shouldShowPopup]);
+
+  useEffect(() => {
+    if (!behavior.shouldPlaySound && audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  }, [behavior.shouldPlaySound]);
 
   useEffect(() => {
     const handleWarDeclared = (event) => {

@@ -160,6 +160,18 @@ export function toggleChatNotify() {
   };
 }
 
+export function toggleWarPopup() {
+  return {
+    type: 's/TGL_WAR_POPUP',
+  };
+}
+
+export function toggleWarSound() {
+  return {
+    type: 's/TGL_WAR_SOUND',
+  };
+}
+
 export function toggleChatCompact() {
   return {
     type: 's/TGL_CHAT_COMPACT',
