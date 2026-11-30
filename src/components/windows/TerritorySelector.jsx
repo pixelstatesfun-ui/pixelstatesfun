@@ -16,6 +16,10 @@ import {
   getIntersectingTiles,
   selectTileZoomForSpan,
 } from '../../utils/canvasSnapshotMath.js';
+import {
+  buildVersionedTileUrl,
+  getTileCacheBucket,
+} from '../../utils/tileCache.js';
 
 const CANVAS_W = 560;
 const CANVAS_H = 320;
@@ -279,7 +283,9 @@ const TerritorySelector = ({
   ], [viewMinX, viewMinY, view.spanW, spanH]);
 
   const getOrLoadTile = useCallback((cid, zoom, tx, ty) => {
-    const key = `${cid}:${zoom}:${tx}:${ty}`;
+    const maxTiledZoom = Math.max(1, Math.round(Math.log2(Math.max(256, canvasSize) / 256)));
+    const bucket = getTileCacheBucket(zoom, maxTiledZoom);
+    const key = `${cid}:${zoom}:${tx}:${ty}:${bucket}`;
     const cache = tileCacheRef.current;
     const cached = cache.get(key);
     if (cached) {
@@ -301,9 +307,13 @@ const TerritorySelector = ({
     img.onerror = () => {
       record.failed = true;
     };
-    img.src = cdn`/tiles/${cid}/${zoom}/${tx}/${ty}.webp`;
+    img.src = buildVersionedTileUrl(
+      cdn`/tiles/${cid}/${zoom}/${tx}/${ty}.webp`,
+      zoom,
+      maxTiledZoom,
+    );
     return null;
-  }, []);
+  }, [canvasSize]);
 
   const drawCanvas = useCallback(() => {
     const canvas = canvasRef.current;

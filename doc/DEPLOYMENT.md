@@ -104,6 +104,18 @@ server {
   ssl_certificate /etc/ssl/certs/ssl-cert-snakeoil.pem;
   ssl_certificate_key /etc/ssl/private/ssl-cert-snakeoil.key;
 
+  # Do NOT apply `expires max;` to `/tiles/` — zoomed-out WebP tiles are
+  # regenerated continuously by tileserver.js. Use short revalidating cache:
+  location ^~ /tiles/ {
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $proxy_x_forwarded_proto;
+    proxy_set_header X-Forwarded-Host $host;
+    expires 60s;
+    add_header Cache-Control "public, max-age=60, must-revalidate" always;
+
+    proxy_pass http://127.0.0.1:5000$request_uri;
+  }
+
   location / {
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-Proto $proxy_x_forwarded_proto;

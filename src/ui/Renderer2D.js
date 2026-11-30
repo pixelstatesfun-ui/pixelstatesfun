@@ -45,6 +45,10 @@ import {
   getIntersectingTiles,
   selectTileZoomForSpan,
 } from '../utils/canvasSnapshotMath.js';
+import {
+  buildVersionedTileUrl,
+  getTileCacheBucket,
+} from '../utils/tileCache.js';
 
 function loadTileImage(url) {
   return new Promise((resolve) => {
@@ -52,6 +56,18 @@ function loadTileImage(url) {
     img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+function loadTileImageStrict(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.addEventListener('load', () => resolve(img));
+    img.addEventListener('error', () => {
+      reject(new Error(`Failed to load tile image: ${url}`));
+    });
     img.src = url;
   });
 }
@@ -250,7 +266,11 @@ class Renderer2D extends Renderer {
           tiles.map(async (tile) => ({
             tile,
             img: await loadTileImage(
-              cdn`/tiles/${cid}/${tileZoom}/${tile.tx}/${tile.ty}.webp`,
+              buildVersionedTileUrl(
+                cdn`/tiles/${cid}/${tileZoom}/${tile.tx}/${tile.ty}.webp`,
+                tileZoom,
+                this.canvasMaxTiledZoom,
+              ),
             ),
           })),
         );
@@ -357,11 +377,42 @@ class Renderer2D extends Renderer {
           canvasSize,
           canvases[canvasId].historicalSizes,
         );
+        this.attachFreshTileLoader(canvasId, this.canvasMaxTiledZoom);
       }
       this._view[2] = 0;
       this.updateView(state.canvas.view);
       this.forceNextRender = true;
     }
+  }
+
+  attachFreshTileLoader(canvasId, maxTiledZoom) {
+    const loader = this.chunkLoader;
+    if (!loader || typeof loader.fetchTile !== 'function') return;
+
+    loader.fetchTile = async function fetchFreshTile(zoom, x, y, chunk) {
+      const bucket = getTileCacheBucket(zoom, maxTiledZoom);
+      chunk._tileCacheBucket = bucket;
+      chunk._tileRefreshing = true;
+      this.bcReqChunk(chunk);
+      try {
+        const activeCid = this.canvasId !== undefined && this.canvasId !== null
+          ? this.canvasId
+          : canvasId;
+        const baseUrl = cdn`/tiles/${activeCid}/${zoom}/${x}/${y}.webp`;
+        const url = buildVersionedTileUrl(baseUrl, zoom, maxTiledZoom);
+        const img = await loadTileImageStrict(url);
+        chunk.fromImage(img);
+        chunk._tileCacheBucket = bucket;
+        chunk._tileRefreshing = false;
+        this.bcRecChunk(chunk);
+      } catch (err) {
+        chunk._tileRefreshing = false;
+        if (!chunk.ready) {
+          chunk.empty();
+        }
+        this.bcReqChunkFail(chunk, err);
+      }
+    };
   }
 
   updateOldHistoricalTime(oldDate, oldTime) {
@@ -647,6 +698,22 @@ class Renderer2D extends Renderer {
             context.drawImage(chunk, x, y);
             if (touch) {
               chunk.timestamp = curTime;
+              if (
+                tiledZoom < this.canvasMaxTiledZoom
+                && typeof this.chunkLoader.cget === 'function'
+              ) {
+                const chunkObj = this.chunkLoader.cget(`${tiledZoom}:${cx}:${cy}`);
+                if (chunkObj && chunkObj.ready && !chunkObj._tileRefreshing) {
+                  const expectedBucket = getTileCacheBucket(
+                    tiledZoom,
+                    this.canvasMaxTiledZoom,
+                    curTime,
+                  );
+                  if (chunkObj._tileCacheBucket !== expectedBucket) {
+                    this.chunkLoader.fetchTile(tiledZoom, cx, cy, chunkObj);
+                  }
+                }
+              }
             }
           } else {
             context.fillRect(x, y, TILE_SIZE, TILE_SIZE);

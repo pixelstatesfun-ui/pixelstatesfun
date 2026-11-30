@@ -23,7 +23,7 @@ export const THREE_TILE_SIZE = 32;
 export const TILE_SIZE = 256;
 // how much to scale for a new tiled zoomlevel
 export const TILE_ZOOM_LEVEL = 2;
-export const TILE_CACHE_VERSION = '20261004-world-land';
+export const TILE_CACHE_VERSION = '20261130-tile-sync';
 
 export const SECOND = 1000;
 export const MINUTE = 60 * SECOND;
