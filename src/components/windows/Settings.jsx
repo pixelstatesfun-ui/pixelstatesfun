@@ -16,6 +16,7 @@ import {
   toggleGrid,
   togglePixelNotify,
   toggleActiveZones,
+  toggleWarHalos,
   toggleBrushAnimation,
   toggleMvmCtrls,
   toggleMute,
@@ -193,6 +194,7 @@ const Settings = () => {
     isGridShown,
     isPixelNotifyShown,
     areActiveZonesShown,
+    areWarHalosShown,
     animateBrush,
     isMvmCtrlsShown,
     autoZoomIn,
@@ -219,6 +221,7 @@ const Settings = () => {
     state.gui.showGrid,
     state.gui.showPixelNotify,
     state.gui.showActiveZones,
+    state.gui.showWarHalos ?? true,
     state.gui.animateBrush,
     state.gui.showMvmCtrls,
     state.gui.autoZoomIn,
@@ -374,6 +377,14 @@ const Settings = () => {
     desc: t`Show fire markers for recent pixel activity.`,
     value: areActiveZonesShown,
     onToggle: () => dispatch(toggleActiveZones()),
+  }));
+  items.push(toggleEntry({
+    cat: categories[0],
+    key: 'warHalos',
+    title: t`Show War Territory Halos`,
+    desc: t`Show glowing borders around friendly, enemy, and active combat zones during war.`,
+    value: areWarHalosShown,
+    onToggle: () => dispatch(toggleWarHalos()),
   }));
   items.push(toggleEntry({
     cat: categories[0],

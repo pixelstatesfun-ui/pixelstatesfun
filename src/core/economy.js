@@ -14,6 +14,12 @@ import {
   calculateUnionDailyDues,
   clampTributeAmount,
 } from '../utils/economyRules.js';
+import { getEnemyTerritoryHitMasks } from './warTerritoryMaskServer.js';
+import {
+  COMBAT_REGION_MULTIPLIER,
+  buildWarSideSets,
+  countQualifiedWarPixelsForBatch,
+} from '../utils/warCombatRules.js';
 
 let economySchemaPromise = null;
 
@@ -822,17 +828,28 @@ export async function recordPixelCoinsAndWarProgress({
   try {
     const graph = await getActiveWarGraph();
     if (!graph.wars.length) return;
-    const alliesOfActor = graph.allyMap.get(fid) || new Set();
 
     // Find all active wars where this player's faction OR any of its allies is on attacker or defender side
     const warMatches = [];
+    const allOpposingFids = new Set();
     for (const w of graph.wars) {
-      const onAttacker = w.factionA === fid || alliesOfActor.has(w.factionA);
-      const onDefender = w.factionB === fid || alliesOfActor.has(w.factionB);
+      const { attackerSide, defenderSide } = buildWarSideSets(w, graph.allyMap);
+      const onAttacker = attackerSide.has(fid);
+      const onDefender = defenderSide.has(fid);
       if (onAttacker && !onDefender) {
-        warMatches.push({ warLogId: w.id, side: 'attacker' });
+        warMatches.push({
+          warLogId: w.id,
+          side: 'attacker',
+          opposingFactions: defenderSide,
+        });
+        defenderSide.forEach((oid) => allOpposingFids.add(oid));
       } else if (onDefender && !onAttacker) {
-        warMatches.push({ warLogId: w.id, side: 'defender' });
+        warMatches.push({
+          warLogId: w.id,
+          side: 'defender',
+          opposingFactions: attackerSide,
+        });
+        attackerSide.forEach((oid) => allOpposingFids.add(oid));
       }
     }
     if (!warMatches.length) return;
@@ -849,8 +866,8 @@ export async function recordPixelCoinsAndWarProgress({
       const py = chunkY * TILE_SIZE + Math.floor(offset / TILE_SIZE);
       const cellX = Math.floor(px / ACTIVITY_CELL_SIZE);
       const cellY = Math.floor(py / ACTIVITY_CELL_SIZE);
-      const regionX = Math.floor(cellX / 4);
-      const regionY = Math.floor(cellY / 4);
+      const regionX = Math.floor(cellX / COMBAT_REGION_MULTIPLIER);
+      const regionY = Math.floor(cellY / COMBAT_REGION_MULTIPLIER);
       const field = `${regionX}:${regionY}:${fid}`;
       touchedRegions.set(field, (touchedRegions.get(field) || 0) + 1);
       worldPts.push([px - half, py - half]);
@@ -866,36 +883,58 @@ export async function recordPixelCoinsAndWarProgress({
       // Redis optional
     }
 
-    // Check if placed pixels fall inside an active pixel zone (war front)
-    let activeZonePixels = 0;
-    try {
-      const zones = await getActivePixelZones(canvasId);
-      if (Array.isArray(zones) && zones.length > 0) {
-        const regionPx = ACTIVITY_CELL_SIZE;
-        for (let i = 0; i < worldPts.length; i += 1) {
-          const [wx, wy] = worldPts[i];
-          const inZone = zones.some((z) => {
-            const minX = z.minCellX * regionPx - half - 96;
-            const maxX = (z.maxCellX + 1) * regionPx - half + 96;
-            const minY = z.minCellY * regionPx - half - 96;
-            const maxY = (z.maxCellY + 1) * regionPx - half + 96;
-            return wx >= minX && wx <= maxX && wy >= minY && wy <= maxY;
-          });
-          if (inZone) activeZonePixels += 1;
+    // Gather recent combat region activity (last 4 minutes) + active pixel zones + cached enemy territory hit-masks
+    const bucketOffsets = [0, 1, 2, 3];
+    const [combatHashes, activePixelZones, allEnemyHitMasks] = await Promise.all([
+      Promise.all(
+        bucketOffsets.map((offset) => (
+          redis.hGetAll(`warcombat:${canvasId}:${bucket - offset}`).catch(() => ({}))
+        )),
+      ),
+      getActivePixelZones(canvasId).catch(() => []),
+      getEnemyTerritoryHitMasks([...allOpposingFids], canvasId).catch(() => []),
+    ]);
+
+    const activeRegionFactions = new Map();
+    for (let b = 0; b < combatHashes.length; b += 1) {
+      const hash = combatHashes[b];
+      if (!hash) continue;
+      for (const [field, val] of Object.entries(hash)) {
+        if (Number(val) <= 0) continue;
+        const [rx, ry, actorFidStr] = field.split(':');
+        const actorFid = Number(actorFidStr);
+        if (!actorFid) continue;
+        const rKey = `${rx}:${ry}`;
+        if (!activeRegionFactions.has(rKey)) {
+          activeRegionFactions.set(rKey, new Set());
         }
+        activeRegionFactions.get(rKey).add(actorFid);
       }
-    } catch {
-      // Fallback if Redis active zones unavailable
     }
 
-    // Credit WarZoneProgress for active war zone pixels (minimum credit if active war zone triggered)
-    if (activeZonePixels > 0) {
-      for (const match of warMatches) {
+    // Rule 1 (opposing combat anywhere) OR Rule 2 (enemy-held territory),
+    // with Rule 3 strict deduplication (each unique pixel counted at most ONCE per war).
+    for (let i = 0; i < warMatches.length; i += 1) {
+      const match = warMatches[i];
+      const enemyTerritories = allEnemyHitMasks.filter(
+        (mask) => match.opposingFactions.has(mask.factionId),
+      );
+      const qualified = countQualifiedWarPixelsForBatch({
+        worldPoints: worldPts,
+        opposingFactions: match.opposingFactions,
+        activeRegionFactions,
+        activePixelZones,
+        enemyTerritories,
+        canvasSize,
+        activityCellSize: ACTIVITY_CELL_SIZE,
+      });
+
+      if (qualified.totalQualified > 0) {
         // eslint-disable-next-line no-await-in-loop
         await pool.query(
           'INSERT INTO WarZoneProgress (warLogId, side, pixels) VALUES (?, ?, ?) '
           + 'ON DUPLICATE KEY UPDATE pixels = pixels + VALUES(pixels)',
-          [match.warLogId, match.side, activeZonePixels],
+          [match.warLogId, match.side, qualified.totalQualified],
         );
       }
     }

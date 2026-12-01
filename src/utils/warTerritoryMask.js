@@ -15,6 +15,7 @@
 
 export const MIN_CONTROLLED_REGION_PIXELS = 2000;
 export const MAX_TRANSPORT_MASK_DIM = 1024;
+export const MIN_HALO_HOLE_PIXELS = 50;
 
 /**
  * Finds all 4-connected components of `1`s in `matchedMask` (Uint8Array of
@@ -185,6 +186,143 @@ export function downsampleMaskForTransport(
     }
   }
   return { mask: out, width: outW, height: outH };
+}
+
+/**
+ * Fills any 4-connected interior hole (not touching the mask outer boundary)
+ * whose pixel count is <= `minHolePixels` (default 50). Only contiguous gaps
+ * strictly larger than 50 pixels remain open in the halo silhouette.
+ */
+export function fillSmallMaskHoles(
+  mask,
+  width,
+  height,
+  minHolePixels = MIN_HALO_HOLE_PIXELS,
+) {
+  const w = Math.floor(Number(width) || 0);
+  const h = Math.floor(Number(height) || 0);
+  if (w <= 2 || h <= 2 || !mask || mask.length < w * h) {
+    return mask ? new Uint8Array(mask) : new Uint8Array(0);
+  }
+
+  const total = w * h;
+  const threshold = Math.max(0, Math.floor(Number(minHolePixels) || 0));
+  const out = new Uint8Array(mask.subarray(0, total));
+  const visited = new Uint8Array(total);
+  const queue = new Int32Array(total);
+
+  for (let startIdx = 0; startIdx < total; startIdx += 1) {
+    if (out[startIdx] !== 0 || visited[startIdx]) continue;
+
+    let head = 0;
+    let tail = 0;
+    let touchesBorder = false;
+    visited[startIdx] = 1;
+    queue[tail] = startIdx;
+    tail += 1;
+
+    while (head < tail) {
+      const idx = queue[head];
+      head += 1;
+      const x = idx % w;
+      const y = (idx - x) / w;
+
+      if (x === 0 || x === w - 1 || y === 0 || y === h - 1) {
+        touchesBorder = true;
+      }
+
+      if (x > 0) {
+        const left = idx - 1;
+        if (out[left] === 0 && !visited[left]) {
+          visited[left] = 1;
+          queue[tail] = left;
+          tail += 1;
+        }
+      }
+      if (x + 1 < w) {
+        const right = idx + 1;
+        if (out[right] === 0 && !visited[right]) {
+          visited[right] = 1;
+          queue[tail] = right;
+          tail += 1;
+        }
+      }
+      if (y > 0) {
+        const up = idx - w;
+        if (out[up] === 0 && !visited[up]) {
+          visited[up] = 1;
+          queue[tail] = up;
+          tail += 1;
+        }
+      }
+      if (y + 1 < h) {
+        const down = idx + w;
+        if (out[down] === 0 && !visited[down]) {
+          visited[down] = 1;
+          queue[tail] = down;
+          tail += 1;
+        }
+      }
+    }
+
+    if (!touchesBorder && tail <= threshold) {
+      for (let i = 0; i < tail; i += 1) {
+        out[queue[i]] = 1;
+      }
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Applies a gentle single-pass majority filter to soften 1px jagged notches
+ * and isolated 1px spikes without altering large contours or >50px gaps.
+ */
+export function smoothHaloMask(mask, width, height) {
+  const w = Math.floor(Number(width) || 0);
+  const h = Math.floor(Number(height) || 0);
+  if (w <= 2 || h <= 2 || !mask || mask.length < w * h) {
+    return mask ? new Uint8Array(mask) : new Uint8Array(0);
+  }
+
+  const total = w * h;
+  const out = new Uint8Array(mask.subarray(0, total));
+
+  for (let y = 1; y < h - 1; y += 1) {
+    const row = y * w;
+    for (let x = 1; x < w - 1; x += 1) {
+      const idx = row + x;
+      const neighbors = (
+        mask[idx - 1]
+        + mask[idx + 1]
+        + mask[idx - w]
+        + mask[idx + w]
+      );
+      if (mask[idx] === 0 && neighbors >= 3) {
+        out[idx] = 1;
+      } else if (mask[idx] === 1 && neighbors <= 1) {
+        out[idx] = 0;
+      }
+    }
+  }
+
+  return out;
+}
+
+/**
+ * Prepares a smoothed territory silhouette for halo rendering:
+ * 1) Fills interior gaps <= 50 contiguous pixels.
+ * 2) Softens 1px jagged border noise for a cleaner organic glow.
+ */
+export function prepareSmoothedHaloMask(
+  mask,
+  width,
+  height,
+  minHolePixels = MIN_HALO_HOLE_PIXELS,
+) {
+  const filled = fillSmallMaskHoles(mask, width, height, minHolePixels);
+  return smoothHaloMask(filled, width, height);
 }
 
 /**

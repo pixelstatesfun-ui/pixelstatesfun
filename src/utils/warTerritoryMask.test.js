@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 
 import {
   MIN_CONTROLLED_REGION_PIXELS,
+  MIN_HALO_HOLE_PIXELS,
   extractControlledRegionsMask,
   downsampleMaskForTransport,
+  fillSmallMaskHoles,
+  prepareSmoothedHaloMask,
   classifyWarSideFactions,
 } from './warTerritoryMask.js';
 
@@ -135,4 +138,41 @@ test('classifyWarSideFactions prioritizes direct enemy status over shared allian
   assert.equal(result.isAtWar, true);
   assert.deepEqual(result.friendlyFactionIds, [10]);
   assert.deepEqual(result.enemyFactionIds, [20]);
+});
+
+test('fillSmallMaskHoles fills interior holes <= 50 px and preserves gaps > 50 px and exterior border', () => {
+  assert.equal(MIN_HALO_HOLE_PIXELS, 50);
+  const w = 40;
+  const h = 40;
+  const mask = new Uint8Array(w * h);
+  // Paint solid 36x36 territory leaving 2px exterior border of 0s
+  paintRect(mask, w, 2, 2, 36, 36);
+
+  // Carve a 5x10 = 50px interior hole (<= 50 -> MUST be filled!)
+  for (let y = 5; y < 15; y += 1) {
+    for (let x = 5; x < 10; x += 1) {
+      mask[y * w + x] = 0;
+    }
+  }
+
+  // Carve a 6x9 = 54px interior hole (> 50 -> MUST stay open!)
+  for (let y = 20; y < 29; y += 1) {
+    for (let x = 20; x < 26; x += 1) {
+      mask[y * w + x] = 0;
+    }
+  }
+
+  const filled = fillSmallMaskHoles(mask, w, h, MIN_HALO_HOLE_PIXELS);
+  // Exterior border stays 0
+  assert.equal(filled[0], 0);
+  assert.equal(filled[1 * w + 1], 0);
+  // 50px hole was filled to 1
+  assert.equal(filled[7 * w + 7], 1);
+  // 54px hole remains open (0)
+  assert.equal(filled[24 * w + 23], 0);
+
+  // prepareSmoothedHaloMask also preserves the >50px hole interior and fills <=50px gaps
+  const smoothed = prepareSmoothedHaloMask(mask, w, h, MIN_HALO_HOLE_PIXELS);
+  assert.equal(smoothed[7 * w + 7], 1);
+  assert.equal(smoothed[24 * w + 23], 0);
 });

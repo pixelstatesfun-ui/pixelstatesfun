@@ -1,14 +1,16 @@
 /*
- * Exterior-Only Pulsing Shape Halo Overlay for Renderer2D.
+ * Exterior-Only Smooth Pulsing Halo Overlay for Renderer2D.
  *
- * Renders an organic, shape-conforming pulsing halo strictly OUTSIDE each
- * controlled (> 2,000 contiguous matched template pixels) territory region:
+ * Renders a soft, organic, shape-conforming pulsing halo strictly OUTSIDE:
  * - Friendly territories (own faction + bilateral allies + Union + Coalition):
- *   pulsing BLUE exterior halo.
+ *   soft pulsing BLUE exterior halo.
  * - Hostile territories (war enemies + enemy bilateral allies + Union + Coalition):
- *   pulsing RED exterior halo.
- * - Uses `destination-out` interior cutout so ZERO tint covers the controlled
- *   pixels inside the territory.
+ *   soft pulsing RED exterior halo.
+ * - Active combat zones (regions where opposing warring sides are actively
+ *   placing pixels simultaneously): soft pulsing ORANGE exterior halo.
+ *
+ * Uses `destination-out` interior cutout so ZERO tint covers pixels inside
+ * territories or combat zones.
  */
 
 const warTerritoryState = {
@@ -23,13 +25,15 @@ const warTerritoryState = {
 const MAX_MASK_IMAGE_CACHE = 120;
 const maskImageCache = new Map();
 
-// Reusable offscreen layers for zero-cost 25-60 FPS pulsing animation
+// Reusable offscreen layers for smooth low-overhead pulsing animation
 let maskScratchCanvas = null;
 let blueHaloCanvas = null;
 let redHaloCanvas = null;
+let orangeHaloCanvas = null;
 let cachedLayerKey = '';
 let hasBluePixels = false;
 let hasRedPixels = false;
+let hasOrangePixels = false;
 
 function ensureOffscreenCanvas(existing, width, height) {
   if (typeof document === 'undefined') return null;
@@ -93,15 +97,58 @@ export function hasWarTerritoriesForCanvas(canvasId) {
   if (!warTerritoryState.isAtWar) return false;
   if (Number(warTerritoryState.canvasId) !== Number(canvasId)) return false;
   return warTerritoryState.ownTemplates.length > 0
-    || warTerritoryState.enemyTemplates.length > 0;
+    || warTerritoryState.enemyTemplates.length > 0
+    || warTerritoryState.combatZones.length > 0;
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function applyExteriorBloom(hCtx, scratchCanvas, viewscale, palette) {
+  const scaleFactor = Math.max(0.8, Math.min(1.45, Math.sqrt(Math.max(0.2, viewscale))));
+  const outerBlur = Math.round(24 * scaleFactor);
+  const midBlur = Math.round(13 * scaleFactor);
+  const rimBlur = Math.round(5 * scaleFactor);
+
+  hCtx.save();
+  hCtx.globalCompositeOperation = 'source-over';
+  hCtx.shadowOffsetX = 0;
+  hCtx.shadowOffsetY = 0;
+
+  hCtx.shadowColor = palette.outer;
+  hCtx.shadowBlur = outerBlur;
+  hCtx.drawImage(scratchCanvas, 0, 0);
+
+  hCtx.shadowColor = palette.mid;
+  hCtx.shadowBlur = midBlur;
+  hCtx.drawImage(scratchCanvas, 0, 0);
+
+  hCtx.shadowColor = palette.rim;
+  hCtx.shadowBlur = rimBlur;
+  hCtx.drawImage(scratchCanvas, 0, 0);
+
+  // Carve out the EXACT interior so the halo stays strictly exterior-only
+  hCtx.shadowBlur = 0;
+  hCtx.shadowColor = 'transparent';
+  hCtx.globalCompositeOperation = 'destination-out';
+  hCtx.drawImage(scratchCanvas, 0, 0);
+  hCtx.restore();
 }
 
 /**
- * Renders one side's exterior-only shape-conforming glow into `targetCanvas`:
- * 1. Stamps all visible >2000px region silhouettes onto `maskScratchCanvas`.
- * 2. Draws layered colored outer-glow shadows onto `targetCanvas`.
- * 3. Carves out the EXACT silhouette interior with `destination-out` so zero
- *    glow or color ever touches the interior of controlled pixels.
+ * Renders one side's smoothed exterior-only territory glow into `targetCanvas`.
  */
 function buildSideExteriorHalo(
   targetCanvas,
@@ -121,8 +168,11 @@ function buildSideExteriorHalo(
   sCtx.clearRect(0, 0, vpW, vpH);
   hCtx.clearRect(0, 0, vpW, vpH);
 
-  // Keep silhouette edges sharp when zoomed in
-  sCtx.imageSmoothingEnabled = viewscale < 1;
+  // Keep silhouette contours soft and organic rather than harshly stair-stepped
+  sCtx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in sCtx) {
+    sCtx.imageSmoothingQuality = 'high';
+  }
 
   let drawnCount = 0;
   for (let i = 0; i < territories.length; i += 1) {
@@ -141,7 +191,7 @@ function buildSideExteriorHalo(
     const sh = h * viewscale;
 
     // Cull completely offscreen territories (with halo margin)
-    if (sx + sw < -40 || sy + sh < -40 || sx > vpW + 40 || sy > vpH + 40) {
+    if (sx + sw < -48 || sy + sh < -48 || sx > vpW + 48 || sy > vpH + 48) {
       continue;
     }
     if (sw < 1.5 && sh < 1.5) continue;
@@ -152,41 +202,89 @@ function buildSideExteriorHalo(
 
   if (drawnCount === 0) return false;
 
-  const outerColor = isFriendly ? 'rgba(37, 99, 235, 0.95)' : 'rgba(220, 38, 38, 0.95)';
-  const midColor = isFriendly ? 'rgba(59, 130, 246, 0.95)' : 'rgba(239, 68, 68, 0.95)';
-  const rimColor = isFriendly ? 'rgba(147, 197, 253, 1.0)' : 'rgba(252, 165, 165, 1.0)';
+  let palette;
+  if (isFriendly) {
+    palette = {
+      outer: 'rgba(37, 99, 235, 0.88)',
+      mid: 'rgba(59, 130, 246, 0.9)',
+      rim: 'rgba(147, 197, 253, 0.95)',
+    };
+  } else {
+    palette = {
+      outer: 'rgba(220, 38, 38, 0.88)',
+      mid: 'rgba(239, 68, 68, 0.9)',
+      rim: 'rgba(252, 165, 165, 0.95)',
+    };
+  }
 
-  // Scale halo thickness smoothly across zoom levels while keeping it crisp
-  const scaleFactor = Math.max(0.75, Math.min(1.4, Math.sqrt(Math.max(0.2, viewscale))));
-  const outerBlur = Math.round(20 * scaleFactor);
-  const midBlur = Math.round(10 * scaleFactor);
-  const rimBlur = Math.round(3.5 * scaleFactor);
+  applyExteriorBloom(hCtx, scratchCanvas, viewscale, palette);
+  return true;
+}
 
-  // Draw multi-layered outer bloom around the organic silhouette
-  hCtx.save();
-  hCtx.globalCompositeOperation = 'source-over';
-  hCtx.shadowOffsetX = 0;
-  hCtx.shadowOffsetY = 0;
+/**
+ * Renders soft exterior-only ORANGE pulsing halos around active combat zones
+ * where opposing warring factions are clashing simultaneously.
+ */
+function buildCombatZonesOrangeHalo(
+  targetCanvas,
+  scratchCanvas,
+  combatZones,
+  vpW,
+  vpH,
+  viewX,
+  viewY,
+  viewscale,
+) {
+  const sCtx = scratchCanvas.getContext('2d');
+  const hCtx = targetCanvas.getContext('2d');
+  if (!sCtx || !hCtx) return false;
 
-  hCtx.shadowColor = outerColor;
-  hCtx.shadowBlur = outerBlur;
-  hCtx.drawImage(scratchCanvas, 0, 0);
+  sCtx.clearRect(0, 0, vpW, vpH);
+  hCtx.clearRect(0, 0, vpW, vpH);
 
-  hCtx.shadowColor = midColor;
-  hCtx.shadowBlur = midBlur;
-  hCtx.drawImage(scratchCanvas, 0, 0);
+  let drawnCount = 0;
+  sCtx.save();
+  sCtx.fillStyle = '#ffffff';
+  for (let i = 0; i < combatZones.length; i += 1) {
+    const zone = combatZones[i];
+    if (!zone) continue;
+    const minX = Number(zone.minX);
+    const minY = Number(zone.minY);
+    const maxX = Number(zone.maxX);
+    const maxY = Number(zone.maxY);
+    if (
+      !Number.isFinite(minX)
+      || !Number.isFinite(minY)
+      || !Number.isFinite(maxX)
+      || !Number.isFinite(maxY)
+    ) {
+      continue;
+    }
 
-  hCtx.shadowColor = rimColor;
-  hCtx.shadowBlur = rimBlur;
-  hCtx.drawImage(scratchCanvas, 0, 0);
+    const sx = vpW / 2 + (minX - viewX) * viewscale;
+    const sy = vpH / 2 + (minY - viewY) * viewscale;
+    const sw = Math.max(1, (maxX - minX) * viewscale);
+    const sh = Math.max(1, (maxY - minY) * viewscale);
 
-  // Carve out the EXACT controlled interior so the halo is strictly exterior-only
-  hCtx.shadowBlur = 0;
-  hCtx.shadowColor = 'transparent';
-  hCtx.globalCompositeOperation = 'destination-out';
-  hCtx.drawImage(scratchCanvas, 0, 0);
-  hCtx.restore();
+    if (sx + sw < -48 || sy + sh < -48 || sx > vpW + 48 || sy > vpH + 48) {
+      continue;
+    }
+    if (sw < 1.5 && sh < 1.5) continue;
 
+    const cornerRadius = Math.min(14, Math.max(2, Math.min(sw, sh) * 0.18));
+    drawRoundedRectPath(sCtx, sx, sy, sw, sh, cornerRadius);
+    sCtx.fill();
+    drawnCount += 1;
+  }
+  sCtx.restore();
+
+  if (drawnCount === 0) return false;
+
+  applyExteriorBloom(hCtx, scratchCanvas, viewscale, {
+    outer: 'rgba(234, 88, 12, 0.9)',
+    mid: 'rgba(249, 115, 22, 0.92)',
+    rim: 'rgba(253, 186, 116, 0.98)',
+  });
   return true;
 }
 
@@ -202,7 +300,10 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
     maskScratchCanvas = ensureOffscreenCanvas(maskScratchCanvas, vpW, vpH);
     blueHaloCanvas = ensureOffscreenCanvas(blueHaloCanvas, vpW, vpH);
     redHaloCanvas = ensureOffscreenCanvas(redHaloCanvas, vpW, vpH);
-    if (!maskScratchCanvas || !blueHaloCanvas || !redHaloCanvas) return;
+    orangeHaloCanvas = ensureOffscreenCanvas(orangeHaloCanvas, vpW, vpH);
+    if (!maskScratchCanvas || !blueHaloCanvas || !redHaloCanvas || !orangeHaloCanvas) {
+      return;
+    }
 
     hasBluePixels = buildSideExteriorHalo(
       blueHaloCanvas,
@@ -226,15 +327,25 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
       viewscale,
       false,
     );
+    hasOrangePixels = buildCombatZonesOrangeHalo(
+      orangeHaloCanvas,
+      maskScratchCanvas,
+      warTerritoryState.combatZones,
+      vpW,
+      vpH,
+      viewX,
+      viewY,
+      viewscale,
+    );
     cachedLayerKey = nextKey;
   }
 
-  if (!hasBluePixels && !hasRedPixels) return;
+  if (!hasBluePixels && !hasRedPixels && !hasOrangePixels) return;
 
-  // Smooth breathing / pulsing glow (~1.5s cycle)
+  // Calm, slow breathing glow (~4.5s full cycle)
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  const wave = 0.5 + 0.5 * Math.sin(now * 0.0042);
-  const pulseAlpha = 0.34 + 0.66 * wave;
+  const wave = 0.5 + 0.5 * Math.sin(now * 0.0014);
+  const pulseAlpha = 0.28 + 0.62 * wave;
 
   ctx.save();
   ctx.globalAlpha = pulseAlpha;
@@ -243,6 +354,9 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
   }
   if (hasRedPixels && redHaloCanvas) {
     ctx.drawImage(redHaloCanvas, 0, 0);
+  }
+  if (hasOrangePixels && orangeHaloCanvas) {
+    ctx.drawImage(orangeHaloCanvas, 0, 0);
   }
   ctx.restore();
 }

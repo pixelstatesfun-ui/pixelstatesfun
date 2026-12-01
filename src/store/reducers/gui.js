@@ -2,6 +2,7 @@ const initialState = {
   showGrid: false,
   showPixelNotify: false,
   showActiveZones: true,
+  showWarHalos: true,
   animateBrush: false,
   showMvmCtrls: false,
   autoZoomIn: false,
@@ -84,6 +85,13 @@ export default function gui(
       return {
         ...state,
         showActiveZones: !state.showActiveZones,
+      };
+    }
+
+    case 's/TGL_WAR_HALOS': {
+      return {
+        ...state,
+        showWarHalos: !(state.showWarHalos ?? true),
       };
     }
 
@@ -406,6 +414,7 @@ export default function gui(
       return {
         ...state,
         showActiveZones: state.showActiveZones ?? true,
+        showWarHalos: state.showWarHalos ?? true,
         warPopupEnabled: state.warPopupEnabled ?? true,
         warSoundEnabled: state.warSoundEnabled ?? true,
         musicEnabled: state.musicEnabled ?? true,

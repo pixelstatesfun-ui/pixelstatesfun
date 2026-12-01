@@ -891,7 +891,9 @@ router.get('/diplomacy/war-territories', ensureAuth, async (req, res) => {
   );
 
   const computedMasks = await Promise.all(
-    tplRows.map((row) => computeControlledTerritoryMask(row, canvasId)),
+    tplRows.map((row) => computeControlledTerritoryMask(row, canvasId, {
+      combatZones: combatInfo.combatZones,
+    })),
   );
 
   const ownTemplates = [];

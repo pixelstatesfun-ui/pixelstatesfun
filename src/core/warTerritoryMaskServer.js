@@ -1,14 +1,16 @@
 /*
- * Server-side pixel-accurate war territory mask builder.
+ * Server-side pixel-accurate war territory mask builder & spatial hit-mask cache.
  * Compares each warring faction's active uploaded template against live canvas
  * chunks in Redis, extracts contiguous (> 2,000 px) correctly painted regions,
- * and encodes a compact 2-color transparent PNG silhouette (cached 25s).
+ * fills interior gaps <= 50 px and smooths jagged 1px noise, and caches compact
+ * PNG silhouettes + spatial hit-masks with longer TTLs (especially in combat).
  */
 
 import path from 'path';
 import { readFile } from 'fs/promises';
 import sharp from 'sharp';
 
+import pool from '../data/sql/mariadb.js';
 import canvases from './canvases.js';
 import Palette from './Palette.js';
 import { TILE_SIZE } from './constants.js';
@@ -18,18 +20,25 @@ import { FACTION_TEMPLATES_DIR } from '../utils/factionFiles.js';
 import {
   MAX_TRANSPORT_MASK_DIM,
   MIN_CONTROLLED_REGION_PIXELS,
+  MIN_HALO_HOLE_PIXELS,
   downsampleMaskForTransport,
   extractControlledRegionsMask,
+  prepareSmoothedHaloMask,
 } from '../utils/warTerritoryMask.js';
+import { boxesOverlap } from '../utils/warCombatRules.js';
 
-const RESULT_CACHE_TTL_MS = 25_000;
+const NORMAL_CACHE_TTL_MS = 90_000;
+const COMBAT_CACHE_TTL_MS = 180_000;
+const FACTION_TPL_QUERY_TTL_MS = 60_000;
 const MAX_RESULT_CACHE = 300;
 const MAX_TEMPLATE_INDEX_CACHE = 200;
+const MAX_FACTION_TPL_CACHE = 200;
 const MAX_CHUNKS_PER_TEMPLATE = 196;
 
 const paletteCache = new Map();
 const templateIndexCache = new Map();
 const territoryResultCache = new Map();
+const factionTemplatesCache = new Map();
 
 function getCanvasPalette(canvasId) {
   const id = Number(canvasId);
@@ -78,7 +87,6 @@ async function getTemplatePaletteMap(canvasId, templateId, fileName) {
 
     const total = width * height;
     const indices = new Uint8Array(total);
-    // Cache RGB->palette lookup locally for fast quantization
     const rgbMemo = new Map();
     let opaqueCount = 0;
 
@@ -110,12 +118,7 @@ async function getTemplatePaletteMap(canvasId, templateId, fileName) {
   }
 }
 
-/**
- * Computes (with 25s TTL cache) the pixel-matched controlled regions (> 2,000
- * contiguous pixels) for a single faction template on `canvasId`.
- * Returns `null` if the template has no contiguous controlled region > 2,000 px.
- */
-export async function computeControlledTerritoryMask(tpl, canvasId) {
+async function computeTerritoryCacheEntry(tpl, canvasId, combatZones = []) {
   const canvas = canvases[canvasId];
   if (!canvas || !tpl?.fileName) return null;
 
@@ -128,7 +131,7 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
   const now = Date.now();
   const cached = territoryResultCache.get(cacheKey);
   if (cached && cached.expiresAt > now) {
-    return cached.value;
+    return cached.entry;
   }
 
   const tplMap = await getTemplatePaletteMap(canvasId, tplId, tpl.fileName);
@@ -136,7 +139,7 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
     setBoundedCache(
       territoryResultCache,
       cacheKey,
-      { expiresAt: now + RESULT_CACHE_TTL_MS, value: null },
+      { expiresAt: now + NORMAL_CACHE_TTL_MS, entry: null },
       MAX_RESULT_CACHE,
     );
     return null;
@@ -156,7 +159,7 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
     setBoundedCache(
       territoryResultCache,
       cacheKey,
-      { expiresAt: now + RESULT_CACHE_TTL_MS, value: null },
+      { expiresAt: now + NORMAL_CACHE_TTL_MS, entry: null },
       MAX_RESULT_CACHE,
     );
     return null;
@@ -218,14 +221,22 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
     setBoundedCache(
       territoryResultCache,
       cacheKey,
-      { expiresAt: now + RESULT_CACHE_TTL_MS, value: null },
+      { expiresAt: now + NORMAL_CACHE_TTL_MS, entry: null },
       MAX_RESULT_CACHE,
     );
     return null;
   }
 
-  const transport = downsampleMaskForTransport(
+  // Smooth the halo silhouette and fill interior gaps <= 50 contiguous pixels
+  const smoothedMask = prepareSmoothedHaloMask(
     extracted.keptMask,
+    extracted.bbox.width,
+    extracted.bbox.height,
+    MIN_HALO_HOLE_PIXELS,
+  );
+
+  const transport = downsampleMaskForTransport(
+    smoothedMask,
     extracted.bbox.width,
     extracted.bbox.height,
     MAX_TRANSPORT_MASK_DIM,
@@ -256,29 +267,140 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
     maskDataUrl = null;
   }
 
-  let value = null;
+  const worldX = tx + extracted.bbox.offsetX;
+  const worldY = ty + extracted.bbox.offsetY;
+  const worldW = extracted.bbox.width;
+  const worldH = extracted.bbox.height;
+
+  // Use a longer cache TTL when this territory overlaps an active combat zone
+  // so fast-moving frontline battles do not hammer Redis / Sharp continuously.
+  const territoryBox = {
+    minX: worldX,
+    minY: worldY,
+    maxX: worldX + worldW,
+    maxY: worldY + worldH,
+  };
+  const inActiveCombat = Array.isArray(combatZones)
+    && combatZones.some((cz) => boxesOverlap(territoryBox, cz, 96));
+  const ttlMs = inActiveCombat ? COMBAT_CACHE_TTL_MS : NORMAL_CACHE_TTL_MS;
+
+  let entry = null;
   if (maskDataUrl) {
-    value = {
-      id: tplId,
-      factionId: fid,
-      tag: tpl.tag || '',
-      name: tpl.name || '',
-      canvasId: Number(canvasId),
-      x: tx + extracted.bbox.offsetX,
-      y: ty + extracted.bbox.offsetY,
-      width: extracted.bbox.width,
-      height: extracted.bbox.height,
-      maskDataUrl,
-      totalMatchedPixels: extracted.totalMatchedPixels,
-      regionCount: extracted.regions.length,
+    entry = {
+      payload: {
+        id: tplId,
+        factionId: fid,
+        tag: tpl.tag || '',
+        name: tpl.name || '',
+        canvasId: Number(canvasId),
+        x: worldX,
+        y: worldY,
+        width: worldW,
+        height: worldH,
+        maskDataUrl,
+        totalMatchedPixels: extracted.totalMatchedPixels,
+        regionCount: extracted.regions.length,
+      },
+      hitMask: {
+        factionId: fid,
+        x: worldX,
+        y: worldY,
+        width: worldW,
+        height: worldH,
+        mask: transport.mask,
+        maskWidth: transport.width,
+        maskHeight: transport.height,
+      },
     };
   }
 
   setBoundedCache(
     territoryResultCache,
     cacheKey,
-    { expiresAt: now + RESULT_CACHE_TTL_MS, value },
+    { expiresAt: now + ttlMs, entry },
     MAX_RESULT_CACHE,
   );
-  return value;
+  return entry;
+}
+
+/**
+ * Computes (with 90s normal / 180s combat TTL cache) the smoothed controlled
+ * territory halo (> 2,000 contiguous pixels, interior gaps <= 50 px filled)
+ * for a single faction template on `canvasId`.
+ */
+export async function computeControlledTerritoryMask(
+  tpl,
+  canvasId,
+  options = {},
+) {
+  const combatZones = Array.isArray(options?.combatZones) ? options.combatZones : [];
+  const entry = await computeTerritoryCacheEntry(tpl, canvasId, combatZones);
+  return entry ? entry.payload : null;
+}
+
+async function getActiveTemplatesForFaction(factionId, canvasId) {
+  const fid = Number(factionId);
+  const cid = Number(canvasId);
+  if (!fid) return [];
+  const cacheKey = `${cid}:${fid}`;
+  const now = Date.now();
+  const cached = factionTemplatesCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.rows;
+  }
+
+  try {
+    const rows = await pool.query(
+      'SELECT id, factionId, fileName, canvasId, x, y '
+      + 'FROM FactionTemplates '
+      + 'WHERE factionId = ? AND canvasId = ? AND isActive = 1 AND fileName IS NOT NULL',
+      [fid, cid],
+    );
+    const normalized = Array.isArray(rows) ? rows : [];
+    setBoundedCache(
+      factionTemplatesCache,
+      cacheKey,
+      { expiresAt: now + FACTION_TPL_QUERY_TTL_MS, rows: normalized },
+      MAX_FACTION_TPL_CACHE,
+    );
+    return normalized;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Returns cached controlled territory hit-masks for a set of enemy factions on
+ * `canvasId` so WarZoneProgress can test pixel hits in O(1) without extra load.
+ */
+export async function getEnemyTerritoryHitMasks(factionIds, canvasId, combatZones = []) {
+  const uniqueIds = [...new Set(
+    (Array.isArray(factionIds) ? factionIds : [])
+      .map((id) => Number(id))
+      .filter((id) => id > 0),
+  )];
+  if (!uniqueIds.length) return [];
+
+  try {
+    const tplLists = await Promise.all(
+      uniqueIds.map((fid) => getActiveTemplatesForFaction(fid, canvasId)),
+    );
+    const allTemplates = tplLists.flat();
+    if (!allTemplates.length) return [];
+
+    const entries = await Promise.all(
+      allTemplates.map((tpl) => computeTerritoryCacheEntry(tpl, canvasId, combatZones)
+        .catch(() => null)),
+    );
+
+    const hitMasks = [];
+    for (let i = 0; i < entries.length; i += 1) {
+      if (entries[i]?.hitMask) {
+        hitMasks.push(entries[i].hitMask);
+      }
+    }
+    return hitMasks;
+  } catch {
+    return [];
+  }
 }

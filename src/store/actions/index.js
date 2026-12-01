@@ -55,6 +55,12 @@ export function toggleActiveZones() {
   };
 }
 
+export function toggleWarHalos() {
+  return {
+    type: 's/TGL_WAR_HALOS',
+  };
+}
+
 export function toggleBrushAnimation() {
   return {
     type: 's/TGL_BRUSH_ANIMATION',
