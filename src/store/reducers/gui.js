@@ -13,7 +13,6 @@ const initialState = {
   chatNotify: true,
   warPopupEnabled: true,
   warSoundEnabled: true,
-  showWarHalos: true,
   musicEnabled: true,
   musicVolume: 45,
   factionMusicEnabled: true,
@@ -180,12 +179,6 @@ export default function gui(
       return {
         ...state,
         warSoundEnabled: !(state.warSoundEnabled ?? true),
-      };
-
-    case 's/TGL_WAR_HALOS':
-      return {
-        ...state,
-        showWarHalos: !(state.showWarHalos ?? true),
       };
 
     case 's/TGL_MUSIC':
@@ -415,7 +408,6 @@ export default function gui(
         showActiveZones: state.showActiveZones ?? true,
         warPopupEnabled: state.warPopupEnabled ?? true,
         warSoundEnabled: state.warSoundEnabled ?? true,
-        showWarHalos: state.showWarHalos ?? true,
         musicEnabled: state.musicEnabled ?? true,
         musicVolume: state.musicVolume ?? 45,
         factionMusicEnabled: state.factionMusicEnabled ?? true,

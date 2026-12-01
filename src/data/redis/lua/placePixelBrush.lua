@@ -1,5 +1,5 @@
 
-local ret = {0, 0, 0, 0}
+local ret = {0, 0, 0, 0, 0, 0}
 if ARGV[10] ~= "nope" then
   if ARGV[7] == "0" then
     ret[1] = 6
@@ -24,11 +24,18 @@ if ARGV[10] ~= "nope" then
 end
 
 local cd = redis.call('pttl', KEYS[1])
+local existingCd = 0
+if cd > 0 then
+  existingCd = cd
+end
 if cd < 0 then
   cd = tonumber(ARGV[14]) or 0
 end
 if KEYS[2] ~= "nope" then
   local icd = redis.call('pttl', KEYS[2])
+  if icd > existingCd then
+    existingCd = icd
+  end
   if icd > cd then
     cd = icd
   end
@@ -41,7 +48,10 @@ if not pointCount or pointCount < 1 or pointCount > 100 then
 end
 local cds = tonumber(ARGV[13]) or 60000
 local pxlcd = 0
-local pxlcnt = 0
+local processedCnt = 0
+local changedCnt = 0
+local limitHit = false
+local remainingCd = 0
 local cli = tonumber(ARGV[1])
 local blankColorIndex = tonumber(ARGV[2])
 local canSkipBlankCooldown = ARGV[3] == "1"
@@ -50,7 +60,6 @@ local bcd = tonumber(ARGV[5])
 local pcd = tonumber(ARGV[6])
 local previousStamp = -1
 local seen = {}
-local placedIndices = {}
 for point = 1, pointCount do
   local argIndex = 15 + (point - 1) * 4
   local keyIndex = tonumber(ARGV[argIndex])
@@ -77,7 +86,12 @@ for point = 1, pointCount do
     ret[1] = 8
     break
   end
-  if sclr ~= color then
+  if sclr == color then
+    -- Pixel already has the target color (or was painted earlier in this batch):
+    -- charge 0ms cooldown and do not increment rank/changed counters, while
+    -- advancing processedCnt so prefix indices stay aligned with the client.
+    processedCnt = processedCnt + 1
+  else
     local canSkipCooldown = canSkipBlankCooldown
     local pixelCooldown = bcd
     if sclr >= cli and sclr ~= blankColorIndex then
@@ -88,19 +102,21 @@ for point = 1, pointCount do
       ret[1] = 5
       break
     end
-    pxlcd = pixelCooldown
     if cd + pixelCooldown > cds then
       ret[1] = 9
+      limitHit = true
+      remainingCd = math.max(0, cds - cd)
       break
     end
     cd = cd + pixelCooldown
-    pxlcnt = pxlcnt + 1
+    pxlcd = pixelCooldown
     seen[cellKey] = color
-    placedIndices[pxlcnt] = point - 1
+    changedCnt = changedCnt + 1
+    processedCnt = processedCnt + 1
   end
 end
 
-if ARGV[11] == "0" and pxlcnt > 0 then
+if ARGV[11] == "0" and changedCnt > 0 then
   if cd > 0 then
     redis.call('set', KEYS[1], '', 'px', cd)
     if KEYS[2] ~= "nope" then
@@ -109,23 +125,29 @@ if ARGV[11] == "0" and pxlcnt > 0 then
   end
   if KEYS[4] ~= "nope" then
     if ARGV[7] ~= "0" then
-      redis.call('zincrby', KEYS[3], pxlcnt, ARGV[7])
-      redis.call('zincrby', KEYS[4], pxlcnt, ARGV[7])
+      redis.call('zincrby', KEYS[3], changedCnt, ARGV[7])
+      redis.call('zincrby', KEYS[4], changedCnt, ARGV[7])
       if ARGV[8] ~= "0" then
-        redis.call('zincrby', KEYS[5], pxlcnt, ARGV[8])
-        redis.call('zincrby', KEYS[6], pxlcnt, ARGV[8])
+        redis.call('zincrby', KEYS[5], changedCnt, ARGV[8])
+        redis.call('zincrby', KEYS[6], changedCnt, ARGV[8])
       end
     end
     if ARGV[9] ~= "xx" then
-      redis.call('zincrby', KEYS[7], pxlcnt, ARGV[9])
+      redis.call('zincrby', KEYS[7], changedCnt, ARGV[9])
     end
   end
 end
 
-ret[2] = pxlcnt
-ret[3] = cd
-ret[4] = pxlcd
-for idx = 1, pxlcnt do
-  ret[4 + idx] = placedIndices[idx]
+ret[2] = processedCnt
+if changedCnt > 0 then
+  ret[3] = cd
+else
+  ret[3] = existingCd
 end
+if limitHit then
+  ret[4] = remainingCd
+else
+  ret[4] = pxlcd
+end
+ret[5] = changedCnt
 return ret

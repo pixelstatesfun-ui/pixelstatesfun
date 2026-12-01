@@ -25,11 +25,7 @@ import {
 import { PENCIL_MODE } from '../core/constants.js';
 import templateLoader from '../ui/templateLoader.js';
 import { getActivePixelZoneAt } from '../ui/ActivePixelZones.js';
-import {
-  buildFilteredBrushPlan,
-  isSamePixelColor,
-  optimisticPixelTracker,
-} from '../utils/brushPlacement.js';
+import { buildFilteredColorBrushStamp } from '../utils/brushFilter.js';
 
 class PixelPainterControls {
   store;
@@ -140,15 +136,6 @@ class PixelPainterControls {
     const state = this.store.getState();
     const { viewscale } = this.renderer;
     const { canvasId } = state.canvas;
-    if (
-      this.coolDownDelta
-      || optimisticPixelTracker.isPlacementBlockedByCooldown(state)
-    ) {
-      this.lastPaintCell = cell;
-      this.lastPaintScale = viewscale;
-      this.lastPaintCanvasId = canvasId;
-      return;
-    }
     if (!lastCell
       || this.lastPaintScale !== viewscale
       || this.lastPaintCanvasId !== canvasId
@@ -168,14 +155,6 @@ class PixelPainterControls {
     let error = dx - dy;
 
     while (x0 !== x1 || y0 !== y1) {
-      if (
-        this.coolDownDelta
-        || optimisticPixelTracker.isPlacementBlockedByCooldown(
-          this.store.getState(),
-        )
-      ) {
-        break;
-      }
       const twiceError = error * 2;
       if (twiceError > -dy) {
         error -= dy;
@@ -358,18 +337,22 @@ class PixelPainterControls {
       return;
     }
 
-    if (optimisticPixelTracker.isPlacementBlockedByCooldown(state)) {
+    const curColor = renderer.getColorIndexOfPixel(...cell);
+    if (brushSize === 1 && selectedColor === curColor) {
       return;
     }
 
-    const curColor = renderer.getColorIndexOfPixel(...cell);
-    if (brushSize === 1 && isSamePixelColor(
-      curColor,
-      selectedColor,
-      state.canvas.clrIgnore,
-      state.canvas.palette,
-    )) {
-      return;
+    // placing unset pixel
+    if (brushSize === 1 && selectedColor < state.canvas.clrIgnore) {
+      const { palette } = state.canvas;
+      const { rgb } = palette;
+      let clrOffset = selectedColor * 3;
+      const r = rgb[clrOffset++];
+      const g = rgb[clrOffset++];
+      const b = rgb[clrOffset];
+      if (palette.getIndexOfColor(r, g, b) === curColor) {
+        return;
+      }
     }
 
     const { canvasSize } = state.canvas;
@@ -392,97 +375,94 @@ class PixelPainterControls {
     const [i, j] = getChunkOfPixel(canvasSize, x, y);
     const offset = getOffsetOfPixel(canvasSize, x, y);
     if (brushSize > 1) {
+      if (state.gui.animateBrush && !state.gui.holdPaint) {
+        snapBrushMotion(state, cell);
+      }
       const brushCells = getBrushPixels(canvasSize, x, y, brushSize);
       const brushPoints = brushCells.map(([
         , , , pixelX, pixelY,
       ]) => [pixelX, pixelY]);
       const brushColors = renderer.getColorIndicesOfPixels
-        ? renderer.getColorIndicesOfPixels(brushPoints)
-        : brushCells.map(([, , , pixelX, pixelY]) => (
-            renderer.getColorIndexOfPixel(pixelX, pixelY)
-          ));
-
-      const isOverlayMode = Boolean(
-        state.gui.holdPaint
-        && state.canvas.pencilMode === PENCIL_MODE.OVERLAY,
-      );
-      const plan = buildFilteredBrushPlan({
-        mode: isOverlayMode ? 'overlay' : 'color',
-        centerX: x,
-        centerY: y,
-        brushSize,
-        brushCells,
-        existingColors: brushColors,
-        targetColor: selectedColor,
-        getTargetColorAt: isOverlayMode
-          ? (pixelX, pixelY) => {
-              const rgb = templateLoader.getColorOfPixel(
-                state.canvas.canvasId,
-                pixelX,
-                pixelY,
-              );
-              if (!rgb) {
-                return null;
-              }
-              return state.canvas.palette.getClosestIndexOfColor(...rgb);
-            }
-          : null,
-        clrIgnore: state.canvas.clrIgnore,
-        palette: state.canvas.palette,
-      });
-
-      if (plan.action === 'noop') {
-        return;
-      }
-
-      if (state.gui.animateBrush && !state.gui.holdPaint) {
-        snapBrushMotion(state, cell);
-      }
-
-      optimisticPixelTracker.stageAttempt(
-        state.canvas.canvasId,
-        plan.stagedPixels,
-      );
-
-      if (plan.action === 'single') {
-        pixelTransferController.tryPlacePixel(
-          plan.pixel.i,
-          plan.pixel.j,
-          plan.pixel.offset,
-          plan.pixel.targetColor,
-          plan.pixel.existingColor,
-        );
-        return;
-      }
-
-      if (plan.action === 'masked-brush') {
+        ? renderer.getColorIndicesOfPixels(brushPoints) : null;
+      if (state.gui.holdPaint
+        && state.canvas.pencilMode === PENCIL_MODE.OVERLAY
+      ) {
+        const templateColors = new Uint8Array(100);
+        const templateMask = new Uint8Array(13);
+        const brushPixels = [];
+        const radius = Math.floor(brushSize / 2);
+        brushCells.forEach(([
+          pixelI, pixelJ, pixelOffset, pixelX, pixelY,
+        ], index) => {
+          const rgb = templateLoader.getColorOfPixel(
+            state.canvas.canvasId,
+            pixelX,
+            pixelY,
+          );
+          if (!rgb) {
+            return;
+          }
+          const targetColor = state.canvas.palette.getClosestIndexOfColor(
+            ...rgb,
+          );
+          const existingColor = brushColors
+            ? brushColors[index]
+            : renderer.getColorIndexOfPixel(pixelX, pixelY);
+          if (targetColor === existingColor) {
+            return;
+          }
+          const templateSlot = (pixelY - y + radius) * brushSize
+            + pixelX - x + radius;
+          templateColors[templateSlot] = targetColor;
+          templateMask[templateSlot >> 3] |= 1 << (templateSlot & 7);
+          brushPixels.push([
+            pixelI, pixelJ, pixelOffset, existingColor, targetColor,
+          ]);
+        });
+        if (!templateMask.some((byte) => byte)) {
+          return;
+        }
         pixelTransferController.tryPlaceBrush(
           i,
           j,
           offset,
           brushSize,
           selectedColor,
-          plan.brushPixels,
-          plan.templateColors,
-          plan.templateMask,
+          brushPixels,
+          templateColors,
+          templateMask,
         );
         return;
       }
-
+      const filteredBrush = buildFilteredColorBrushStamp({
+        brushCells,
+        brushColors,
+        getPixelColor: (pixelX, pixelY) => renderer.getColorIndexOfPixel(
+          pixelX,
+          pixelY,
+        ),
+        centerX: x,
+        centerY: y,
+        brushSize,
+        selectedColor,
+        clrIgnore: state.canvas.clrIgnore,
+        palette: state.canvas.palette,
+      });
+      if (!filteredBrush) {
+        return;
+      }
       pixelTransferController.tryPlaceBrush(
         i,
         j,
         offset,
         brushSize,
         selectedColor,
-        plan.brushPixels,
+        filteredBrush.brushPixels,
+        filteredBrush.templateColors,
+        filteredBrush.templateMask,
       );
       return;
     }
-    optimisticPixelTracker.stageAttempt(
-      state.canvas.canvasId,
-      [[i, j, offset, curColor, selectedColor]],
-    );
     pixelTransferController.tryPlacePixel(
       i, j, offset,
       selectedColor,
@@ -579,7 +559,8 @@ class PixelPainterControls {
         return;
       }
       // thresholds for single click / holding
-      if (clickTapStartTime > Date.now() - 580
+      if (!this.isTapPainting
+        && clickTapStartTime > Date.now() - 580
         && coordsDiff[0] < 6 && coordsDiff[1] < 6
       ) {
         PixelPainterControls.placePixel(

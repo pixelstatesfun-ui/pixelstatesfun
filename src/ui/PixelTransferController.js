@@ -11,6 +11,7 @@ import {
 import {
   notify,
 } from '../store/actions/thunks.js';
+import { resolveBrushRevertPlan } from '../utils/brushFilter.js';
 
 let lastProtectedPixelNoticeAt = 0;
 let lastNapAlertAt = 0;
@@ -191,8 +192,7 @@ class PixelTransferController {
        * one or more pixels didn't get set,
        * revert predictions and clean queue
        */
-      const [pixelI, pixelJ, offset] = pixelLocations[pxlCnt];
-      this.revertPredictionsAt(pixelI, pixelJ, offset);
+      this.revertPredictionsForLocations(pixelLocations, pxlCnt);
       this.pixelQueue = [];
     }
 
@@ -306,34 +306,30 @@ class PixelTransferController {
   }
 
   /*
+   * Revert predictions starting at given rejected pixels in reverse order so
+   * overlapping brush stamps always restore their earliest pre-stroke color.
+   */
+  revertPredictionsForLocations(pixelLocations, pxlCnt) {
+    const renderer = this.getRenderer();
+    const { spliceIndex, restoredPixels } = resolveBrushRevertPlan(
+      this.clientPredictions,
+      pixelLocations,
+      pxlCnt,
+    );
+    if (spliceIndex < this.clientPredictions.length) {
+      this.clientPredictions.splice(spliceIndex);
+    }
+    if (restoredPixels.length) {
+      renderer.renderPixels(restoredPixels);
+    }
+  }
+
+  /*
    * Revert predictions starting at given pixel
    * @param i, j, offset data of the first pixel that got rejected
    */
   revertPredictionsAt(sI, sJ, sOffset) {
-    const renderer = this.getRenderer();
-    const { clientPredictions } = this;
-    let p = 0;
-    while (p < clientPredictions.length) {
-      const predPxl = clientPredictions[p];
-      if (predPxl[0] === sI
-        && predPxl[1] === sJ
-        && predPxl[2] === sOffset
-      ) {
-        break;
-      }
-      p += 1;
-    }
-
-    const spliceIndex = p;
-    const restoredPixels = [];
-    while (p < clientPredictions.length) {
-      const [i, j, offset, color] = clientPredictions[p];
-      restoredPixels.push([i, j, offset, color]);
-      p += 1;
-    }
-
-    this.clientPredictions.splice(spliceIndex);
-    if (restoredPixels.length) renderer.renderPixels(restoredPixels);
+    this.revertPredictionsForLocations([[sI, sJ, sOffset]], 0);
   }
 
   confirmPredictions(pixels) {

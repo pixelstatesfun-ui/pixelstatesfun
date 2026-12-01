@@ -7,11 +7,6 @@ import pool from '../data/sql/mariadb.js';
 import redis from '../data/redis/client.js';
 import { TILE_SIZE } from './constants.js';
 import { ACTIVITY_CELL_SIZE, getActivePixelZones } from '../data/redis/activePixelZones.js';
-import { getControlledTerritoriesForFactions } from './warTerritoryMaskServer.js';
-import {
-  detectSimultaneousCombatZones,
-  countEligibleWarPixels,
-} from '../utils/warCombatRules.js';
 import {
   PIXELS_PER_COIN,
   calculatePixelCoinAccrual,
@@ -623,39 +618,11 @@ async function getActiveWarGraph() {
 }
 
 const COMBAT_BUCKET_MS = 60_000;
-const COMBAT_WINDOW_BUCKETS = 3; // 3-minute simultaneous combat window
 const COMBAT_TTL_SECONDS = 300; // 5 minutes of combat engagement memory
-
-async function loadRecentCombatRegionFactions(canvasId) {
-  const currentBucket = Math.floor(Date.now() / COMBAT_BUCKET_MS);
-  const regionFactions = new Map();
-  try {
-    const hashes = await Promise.all(
-      Array.from({ length: COMBAT_WINDOW_BUCKETS }, (_, offset) => redis.hGetAll(
-        `warcombat:${canvasId}:${currentBucket - offset}`,
-      )),
-    );
-    for (let h = 0; h < hashes.length; h += 1) {
-      const hash = hashes[h];
-      for (const [field, val] of Object.entries(hash || {})) {
-        if (Number(val) <= 0) continue;
-        const [rx, ry, actorFidStr] = field.split(':');
-        const actorFid = Number(actorFidStr);
-        if (!actorFid) continue;
-        const rKey = `${rx}:${ry}`;
-        if (!regionFactions.has(rKey)) regionFactions.set(rKey, new Set());
-        regionFactions.get(rKey).add(actorFid);
-      }
-    }
-  } catch {
-    // Redis optional for combat zone detection
-  }
-  return regionFactions;
-}
 
 /**
  * Returns active combat region bounding boxes where TWO opposing warring factions
- * (or their allies) are simultaneously placing pixels in an active zone on the canvas.
+ * (or their allies) have both placed pixels recently on the given canvas.
  */
 export async function getActiveCombatZonesForFaction(canvasId, factionId, canvasSize = 65536) {
   const fid = Number(factionId);
@@ -677,32 +644,52 @@ export async function getActiveCombatZonesForFaction(canvasId, factionId, canvas
     enemyFactions.add(enemy);
     const enemyAllies = graph.allyMap.get(enemy);
     if (enemyAllies) {
-      enemyAllies.forEach((ea) => {
-        if (ea !== fid && !alliedSet.has(ea)) {
-          enemyFactions.add(ea);
-        }
-      });
+      enemyAllies.forEach((ea) => enemyFactions.add(ea));
     }
   }
-  if (!enemyFactions.size) {
-    return { isAtWar: directWars.length > 0, combatZones: [] };
+  const combatZones = [];
+  try {
+    const currentBucket = Math.floor(Date.now() / COMBAT_BUCKET_MS);
+    const regionFactions = new Map();
+    for (let offset = 0; offset < 4; offset += 1) {
+      const bucket = currentBucket - offset;
+      // eslint-disable-next-line no-await-in-loop
+      const hash = await redis.hGetAll(`warcombat:${canvasId}:${bucket}`);
+      for (const [field, val] of Object.entries(hash || {})) {
+        if (Number(val) <= 0) continue;
+        const [rx, ry, actorFidStr] = field.split(':');
+        const actorFid = Number(actorFidStr);
+        const rKey = `${rx}:${ry}`;
+        if (!regionFactions.has(rKey)) regionFactions.set(rKey, new Set());
+        regionFactions.get(rKey).add(actorFid);
+      }
+    }
+    const half = canvasSize / 2;
+    const regionPx = ACTIVITY_CELL_SIZE * 4;
+    for (const [rKey, fids] of regionFactions.entries()) {
+      let hasFriendly = false;
+      let hasEnemy = false;
+      for (const f of fids) {
+        if (alliedSet.has(f)) hasFriendly = true;
+        if (enemyFactions.has(f)) hasEnemy = true;
+      }
+      if (hasFriendly && hasEnemy) {
+        const [rx, ry] = rKey.split(':').map(Number);
+        const minX = rx * regionPx - half;
+        const minY = ry * regionPx - half;
+        combatZones.push({
+          minX,
+          minY,
+          maxX: minX + regionPx,
+          maxY: minY + regionPx,
+          x: minX + regionPx / 2,
+          y: minY + regionPx / 2,
+        });
+      }
+    }
+  } catch {
+    // Redis optional for combat zone detection
   }
-
-  const [activeZones, regionFactions] = await Promise.all([
-    getActivePixelZones(canvasId).catch(() => []),
-    loadRecentCombatRegionFactions(canvasId),
-  ]);
-
-  const combatZones = detectSimultaneousCombatZones({
-    activeZones,
-    regionFactions,
-    sideAFactions: alliedSet,
-    sideBFactions: enemyFactions,
-    canvasSize,
-    cellSize: ACTIVITY_CELL_SIZE,
-    regionCells: 4,
-  });
-
   return {
     isAtWar: directWars.length > 0,
     combatZones,
@@ -843,19 +830,9 @@ export async function recordPixelCoinsAndWarProgress({
       const onAttacker = w.factionA === fid || alliesOfActor.has(w.factionA);
       const onDefender = w.factionB === fid || alliesOfActor.has(w.factionB);
       if (onAttacker && !onDefender) {
-        warMatches.push({
-          warLogId: w.id,
-          side: 'attacker',
-          factionA: w.factionA,
-          factionB: w.factionB,
-        });
+        warMatches.push({ warLogId: w.id, side: 'attacker' });
       } else if (onDefender && !onAttacker) {
-        warMatches.push({
-          warLogId: w.id,
-          side: 'defender',
-          factionA: w.factionA,
-          factionB: w.factionB,
-        });
+        warMatches.push({ warLogId: w.id, side: 'defender' });
       }
     }
     if (!warMatches.length) return;
@@ -864,7 +841,6 @@ export async function recordPixelCoinsAndWarProgress({
     const bucket = Math.floor(Date.now() / COMBAT_BUCKET_MS);
     const combatKey = `warcombat:${canvasId}:${bucket}`;
     const touchedRegions = new Map();
-    const touchedRegionKeys = new Set();
     const half = canvasSize / 2;
     const worldPts = [];
     for (let i = 0; i < pixels.length; i += 1) {
@@ -875,10 +851,8 @@ export async function recordPixelCoinsAndWarProgress({
       const cellY = Math.floor(py / ACTIVITY_CELL_SIZE);
       const regionX = Math.floor(cellX / 4);
       const regionY = Math.floor(cellY / 4);
-      const rKey = `${regionX}:${regionY}`;
-      const field = `${rKey}:${fid}`;
+      const field = `${regionX}:${regionY}:${fid}`;
       touchedRegions.set(field, (touchedRegions.get(field) || 0) + 1);
-      touchedRegionKeys.add(rKey);
       worldPts.push([px - half, py - half]);
     }
     try {
@@ -892,63 +866,36 @@ export async function recordPixelCoinsAndWarProgress({
       // Redis optional
     }
 
-    // Load active pixel zones and recent 3-minute faction combat footprints once per batch
-    const [activeZones, regionFactions] = await Promise.all([
-      getActivePixelZones(canvasId).catch(() => []),
-      loadRecentCombatRegionFactions(canvasId),
-    ]);
-    // Include this batch's own regions immediately so first simultaneous clash counts right away
-    touchedRegionKeys.forEach((rKey) => {
-      if (!regionFactions.has(rKey)) regionFactions.set(rKey, new Set());
-      regionFactions.get(rKey).add(fid);
-    });
+    // Check if placed pixels fall inside an active pixel zone (war front)
+    let activeZonePixels = 0;
+    try {
+      const zones = await getActivePixelZones(canvasId);
+      if (Array.isArray(zones) && zones.length > 0) {
+        const regionPx = ACTIVITY_CELL_SIZE;
+        for (let i = 0; i < worldPts.length; i += 1) {
+          const [wx, wy] = worldPts[i];
+          const inZone = zones.some((z) => {
+            const minX = z.minCellX * regionPx - half - 96;
+            const maxX = (z.maxCellX + 1) * regionPx - half + 96;
+            const minY = z.minCellY * regionPx - half - 96;
+            const maxY = (z.maxCellY + 1) * regionPx - half + 96;
+            return wx >= minX && wx <= maxX && wy >= minY && wy <= maxY;
+          });
+          if (inZone) activeZonePixels += 1;
+        }
+      }
+    } catch {
+      // Fallback if Redis active zones unavailable
+    }
 
-    // Credit WarZoneProgress per matched war strictly when pixels fall in:
-    // (1) an active Combat Zone where BOTH sides of that war are placing pixels simultaneously, OR
-    // (2) opposing side's controlled territory (>2,000px template mask),
-    // deduplicated so a pixel in both is counted strictly ONCE.
-    for (const match of warMatches) {
-      const sideAFactions = new Set([
-        match.factionA,
-        ...(graph.allyMap.get(match.factionA) || []),
-      ]);
-      const sideBFactions = new Set([
-        match.factionB,
-        ...(graph.allyMap.get(match.factionB) || []),
-      ]);
-      // Direct belligerents always belong strictly to their own side
-      sideAFactions.delete(match.factionB);
-      sideBFactions.delete(match.factionA);
-
-      const combatZones = detectSimultaneousCombatZones({
-        activeZones,
-        regionFactions,
-        sideAFactions,
-        sideBFactions,
-        canvasSize,
-        cellSize: ACTIVITY_CELL_SIZE,
-        regionCells: 4,
-      });
-
-      const opposingFactions = match.side === 'attacker' ? sideBFactions : sideAFactions;
-      // eslint-disable-next-line no-await-in-loop
-      const enemyTerritories = await getControlledTerritoriesForFactions(
-        canvasId,
-        [...opposingFactions],
-      );
-
-      const eligiblePixels = countEligibleWarPixels({
-        worldPts,
-        combatZones,
-        enemyTerritories,
-      });
-
-      if (eligiblePixels > 0) {
+    // Credit WarZoneProgress for active war zone pixels (minimum credit if active war zone triggered)
+    if (activeZonePixels > 0) {
+      for (const match of warMatches) {
         // eslint-disable-next-line no-await-in-loop
         await pool.query(
           'INSERT INTO WarZoneProgress (warLogId, side, pixels) VALUES (?, ?, ?) '
           + 'ON DUPLICATE KEY UPDATE pixels = pixels + VALUES(pixels)',
-          [match.warLogId, match.side, eligiblePixels],
+          [match.warLogId, match.side, activeZonePixels],
         );
       }
     }

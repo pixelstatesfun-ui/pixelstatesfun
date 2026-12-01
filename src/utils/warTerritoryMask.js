@@ -1,15 +1,11 @@
 /*
- * Pure war-territory controlled-region extraction, smoothing, hole-filling,
- * point-in-territory checks, and war-side classification.
+ * Pure war-territory controlled-region extraction and war-side classification.
  *
  * Rules:
  * - A faction controls a template pixel iff the live canvas pixel matches the
  *   faction's loaded active template color at that coordinate.
  * - Contiguous (4-connected) regions of matched pixels strictly larger than
  *   MIN_CONTROLLED_REGION_PIXELS (2000) qualify for an exterior shape halo.
- * - Interior gaps/holes smaller than MIN_HOLE_PIXELS (50) contiguous pixels
- *   are filled and tiny 1-2px perimeter cracks are gently smoothed so the halo
- *   reads cleanly without noisy pixel-speckle clutter.
  * - Regions do not need to be rectangular or a single connected landmass.
  * - Friendly (Blue) side = own faction + active Union, Coalition, and
  *   Bilateral allies (excluding direct war enemies).
@@ -18,235 +14,13 @@
  */
 
 export const MIN_CONTROLLED_REGION_PIXELS = 2000;
-export const MIN_HOLE_PIXELS = 50;
 export const MAX_TRANSPORT_MASK_DIM = 1024;
-export const DEFAULT_SMOOTH_RADIUS = 3;
-
-/**
- * Separable 2D morphological dilation (1-pass horizontal + 1-pass vertical)
- * using prefix-sum sliding windows in O(W * H).
- */
-function morphDilate(mask, w, h, radius) {
-  const r = Math.max(0, Math.floor(radius));
-  if (r === 0) return new Uint8Array(mask);
-  const horiz = new Uint8Array(w * h);
-  for (let y = 0; y < h; y += 1) {
-    const row = y * w;
-    let sum = 0;
-    const initEnd = Math.min(w - 1, r);
-    for (let x = 0; x <= initEnd; x += 1) {
-      sum += mask[row + x];
-    }
-    for (let x = 0; x < w; x += 1) {
-      horiz[row + x] = sum > 0 ? 1 : 0;
-      const outX = x - r;
-      if (outX >= 0) sum -= mask[row + outX];
-      const inX = x + r + 1;
-      if (inX < w) sum += mask[row + inX];
-    }
-  }
-
-  const out = new Uint8Array(w * h);
-  for (let x = 0; x < w; x += 1) {
-    let sum = 0;
-    const initEnd = Math.min(h - 1, r);
-    for (let y = 0; y <= initEnd; y += 1) {
-      sum += horiz[y * w + x];
-    }
-    for (let y = 0; y < h; y += 1) {
-      out[y * w + x] = sum > 0 ? 1 : 0;
-      const outY = y - r;
-      if (outY >= 0) sum -= horiz[outY * w + x];
-      const inY = y + r + 1;
-      if (inY < h) sum += horiz[inY * w + x];
-    }
-  }
-  return out;
-}
-
-/**
- * Separable 2D morphological erosion in O(W * H).
- * Pixels outside [0..w-1] x [0..h-1] are treated as 0 so closing stays strictly
- * inside the padded mask without artificially expanding the outer boundary.
- */
-function morphErode(mask, w, h, radius) {
-  const r = Math.max(0, Math.floor(radius));
-  if (r === 0) return new Uint8Array(mask);
-  const span = 2 * r + 1;
-  const horiz = new Uint8Array(w * h);
-
-  for (let y = 0; y < h; y += 1) {
-    const row = y * w;
-    let sum = 0;
-    const initEnd = Math.min(w - 1, r);
-    for (let x = 0; x <= initEnd; x += 1) {
-      sum += mask[row + x];
-    }
-    for (let x = 0; x < w; x += 1) {
-      horiz[row + x] = sum === span ? 1 : 0;
-      const outX = x - r;
-      if (outX >= 0) sum -= mask[row + outX];
-      const inX = x + r + 1;
-      if (inX < w) sum += mask[row + inX];
-    }
-  }
-
-  const out = new Uint8Array(w * h);
-  for (let x = 0; x < w; x += 1) {
-    let sum = 0;
-    const initEnd = Math.min(h - 1, r);
-    for (let y = 0; y <= initEnd; y += 1) {
-      sum += horiz[y * w + x];
-    }
-    for (let y = 0; y < h; y += 1) {
-      out[y * w + x] = sum === span ? 1 : 0;
-      const outY = y - r;
-      if (outY >= 0) sum -= horiz[outY * w + x];
-      const inY = y + r + 1;
-      if (inY < h) sum += horiz[inY * w + x];
-    }
-  }
-  return out;
-}
-
-/**
- * Gently smooths 1-2px perimeter grief scratches and tiny concave notches via
- * padded morphological closing (dilate -> erode), preserving overall landmass
- * footprint while removing harsh pixel-level jaggedness.
- */
-export function smoothTerritoryMask(
-  mask,
-  width,
-  height,
-  radius = DEFAULT_SMOOTH_RADIUS,
-) {
-  const w = Math.floor(Number(width) || 0);
-  const h = Math.floor(Number(height) || 0);
-  const r = Math.max(0, Math.floor(Number(radius) || 0));
-  if (w <= 0 || h <= 0 || !mask || mask.length < w * h) {
-    return new Uint8Array(0);
-  }
-  if (r === 0) return new Uint8Array(mask.subarray(0, w * h));
-
-  // Pad by `r` on every side so border erosion never clips real outer edges
-  const pad = r + 1;
-  const pw = w + pad * 2;
-  const ph = h + pad * 2;
-  const padded = new Uint8Array(pw * ph);
-  for (let y = 0; y < h; y += 1) {
-    padded.set(mask.subarray(y * w, (y + 1) * w), (y + pad) * pw + pad);
-  }
-
-  const closed = morphErode(morphDilate(padded, pw, ph, r), pw, ph, r);
-  const out = new Uint8Array(w * h);
-  for (let y = 0; y < h; y += 1) {
-    const srcStart = (y + pad) * pw + pad;
-    const dstStart = y * w;
-    for (let x = 0; x < w; x += 1) {
-      // Preserve every original controlled pixel while bridging tiny scratches
-      out[dstStart + x] = (closed[srcStart + x] === 1 || mask[dstStart + x] === 1) ? 1 : 0;
-    }
-  }
-  return out;
-}
-
-/**
- * Fills every enclosed 4-connected interior hole whose contiguous pixel count
- * is strictly smaller than `minHolePixels` (default 50).
- * Exterior background (any 0-component touching the outer bounding border)
- * is never filled. Holes >= 50 contiguous pixels are preserved.
- */
-export function fillSmallInteriorHoles(
-  mask,
-  width,
-  height,
-  minHolePixels = MIN_HOLE_PIXELS,
-) {
-  const w = Math.floor(Number(width) || 0);
-  const h = Math.floor(Number(height) || 0);
-  if (w <= 0 || h <= 0 || !mask || mask.length < w * h) {
-    return new Uint8Array(0);
-  }
-
-  const total = w * h;
-  const threshold = Math.max(0, Math.floor(Number(minHolePixels) || 0));
-  const out = new Uint8Array(mask.subarray(0, total));
-  if (threshold <= 1) return out;
-
-  const visited = new Uint8Array(total);
-  const queue = new Int32Array(total);
-
-  for (let startIdx = 0; startIdx < total; startIdx += 1) {
-    if (out[startIdx] !== 0 || visited[startIdx]) continue;
-
-    let head = 0;
-    let tail = 0;
-    let touchesBorder = false;
-    visited[startIdx] = 1;
-    queue[tail] = startIdx;
-    tail += 1;
-
-    while (head < tail) {
-      const idx = queue[head];
-      head += 1;
-      const x = idx % w;
-      const y = (idx - x) / w;
-
-      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) {
-        touchesBorder = true;
-      }
-
-      if (x > 0) {
-        const left = idx - 1;
-        if (out[left] === 0 && !visited[left]) {
-          visited[left] = 1;
-          queue[tail] = left;
-          tail += 1;
-        }
-      }
-      if (x + 1 < w) {
-        const right = idx + 1;
-        if (out[right] === 0 && !visited[right]) {
-          visited[right] = 1;
-          queue[tail] = right;
-          tail += 1;
-        }
-      }
-      if (y > 0) {
-        const up = idx - w;
-        if (out[up] === 0 && !visited[up]) {
-          visited[up] = 1;
-          queue[tail] = up;
-          tail += 1;
-        }
-      }
-      if (y + 1 < h) {
-        const down = idx + w;
-        if (out[down] === 0 && !visited[down]) {
-          visited[down] = 1;
-          queue[tail] = down;
-          tail += 1;
-        }
-      }
-    }
-
-    if (!touchesBorder && tail < threshold) {
-      for (let i = 0; i < tail; i += 1) {
-        out[queue[i]] = 1;
-      }
-    }
-  }
-
-  return out;
-}
 
 /**
  * Finds all 4-connected components of `1`s in `matchedMask` (Uint8Array of
  * length `width * height`) whose pixel count is strictly greater than
- * `minPixels` (> 2000 by default), smooths tiny perimeter cracks, fills
- * enclosed interior holes smaller than `minHolePixels` (50 by default),
- * and returns a tight-cropped binary mask containing ONLY those qualifying
- * regions.
+ * `minPixels` (> 2000 by default), and returns a tight-cropped binary mask
+ * containing ONLY those qualifying regions.
  *
  * Returns `null` if no contiguous region exceeds `minPixels`.
  */
@@ -255,7 +29,6 @@ export function extractControlledRegionsMask(
   width,
   height,
   minPixels = MIN_CONTROLLED_REGION_PIXELS,
-  options = {},
 ) {
   const w = Math.floor(Number(width) || 0);
   const h = Math.floor(Number(height) || 0);
@@ -265,13 +38,6 @@ export function extractControlledRegionsMask(
 
   const total = w * h;
   const threshold = Math.max(0, Math.floor(Number(minPixels) || 0));
-  const minHolePixels = options.minHolePixels !== undefined
-    ? Math.max(0, Math.floor(Number(options.minHolePixels) || 0))
-    : MIN_HOLE_PIXELS;
-  const smoothRadius = options.smoothRadius !== undefined
-    ? Math.max(0, Math.floor(Number(options.smoothRadius) || 0))
-    : DEFAULT_SMOOTH_RADIUS;
-
   const visited = new Uint8Array(total);
   const queue = new Int32Array(total);
   const keptFull = new Uint8Array(total);
@@ -308,6 +74,7 @@ export function extractControlledRegionsMask(
       if (y < rMinY) rMinY = y;
       if (y > rMaxY) rMaxY = y;
 
+      // 4-connected neighbors
       if (x > 0) {
         const left = idx - 1;
         if (matchedMask[left] === 1 && !visited[left]) {
@@ -367,19 +134,11 @@ export function extractControlledRegionsMask(
 
   const cropW = globalMaxX - globalMinX + 1;
   const cropH = globalMaxY - globalMinY + 1;
-  let keptMask = new Uint8Array(cropW * cropH);
+  const keptMask = new Uint8Array(cropW * cropH);
   for (let cy = 0; cy < cropH; cy += 1) {
     const srcRow = (globalMinY + cy) * w + globalMinX;
     const dstRow = cy * cropW;
     keptMask.set(keptFull.subarray(srcRow, srcRow + cropW), dstRow);
-  }
-
-  // Smooth tiny 1-2px perimeter noise and fill enclosed holes < 50 contiguous pixels
-  if (smoothRadius > 0) {
-    keptMask = smoothTerritoryMask(keptMask, cropW, cropH, smoothRadius);
-  }
-  if (minHolePixels > 1) {
-    keptMask = fillSmallInteriorHoles(keptMask, cropW, cropH, minHolePixels);
   }
 
   return {
@@ -429,27 +188,6 @@ export function downsampleMaskForTransport(
 }
 
 /**
- * Fast point-in-territory check against a cached controlled territory mask
- * (supports 1:1 or downsampled mask coordinates).
- */
-export function isPointInTerritoryMask(territory, wx, wy) {
-  if (!territory || !territory.mask) return false;
-  const x0 = Number(territory.x);
-  const y0 = Number(territory.y);
-  const w = Number(territory.width) || 0;
-  const h = Number(territory.height) || 0;
-  if (w <= 0 || h <= 0) return false;
-  if (wx < x0 || wy < y0 || wx >= x0 + w || wy >= y0 + h) {
-    return false;
-  }
-  const mw = Number(territory.maskWidth) || w;
-  const mh = Number(territory.maskHeight) || h;
-  const lx = Math.min(mw - 1, Math.max(0, Math.floor(((wx - x0) * mw) / w)));
-  const ly = Math.min(mh - 1, Math.max(0, Math.floor(((wy - y0) * mh) / h)));
-  return territory.mask[ly * mw + lx] === 1;
-}
-
-/**
  * Classifies factions into Friendly (Blue) and Enemy (Red) war sides from the
  * viewer's perspective:
  * - Own faction + active Bilateral, Union, and Coalition allies -> Friendly (Blue)
@@ -467,6 +205,7 @@ export function classifyWarSideFactions({
     return { isAtWar: false, friendlyFactionIds: [], enemyFactionIds: [] };
   }
 
+  // Build alliance adjacency graph across all active Unions, Coalitions, and Bilateral Pacts
   const byAlliance = new Map();
   for (let i = 0; i < activeAllianceRows.length; i += 1) {
     const row = activeAllianceRows[i];
@@ -490,6 +229,7 @@ export function classifyWarSideFactions({
     }
   }
 
+  // Collect direct war enemies of my faction
   const directEnemies = new Set();
   for (let i = 0; i < activeWars.length; i += 1) {
     const w = activeWars[i];
@@ -514,6 +254,8 @@ export function classifyWarSideFactions({
     });
   }
 
+  // Also include other factions that are directly fighting against the same directEnemies
+  // AND share an alliance with any friendly faction (handled above via allyMap).
   const enemySet = new Set(directEnemies);
   directEnemies.forEach((enemyId) => {
     const enemyAllies = allyMap.get(enemyId);
@@ -526,6 +268,7 @@ export function classifyWarSideFactions({
     }
   });
 
+  // Safety guarantee: direct enemies never appear on friendly side
   directEnemies.forEach((eid) => friendlySet.delete(eid));
   enemySet.delete(myId);
 

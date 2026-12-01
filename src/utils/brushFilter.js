@@ -1,0 +1,262 @@
+/*
+ * Pure helpers for brush same-color filtering and optimistic rollback.
+ * Ensures brushes never charge cooldown for pixels that already match the
+ * target color, and ensures rejected brush pixels roll back cleanly in reverse
+ * order without leaving phantom pixels on the canvas.
+ */
+
+export function isSameBrushPixelColor(
+  existingColor,
+  targetColor,
+  clrIgnore = 0,
+  palette = null,
+) {
+  if (existingColor === targetColor) {
+    return true;
+  }
+  if (
+    targetColor < clrIgnore
+    && palette?.rgb
+    && typeof palette.getIndexOfColor === 'function'
+  ) {
+    const clrOffset = targetColor * 3;
+    const r = palette.rgb[clrOffset];
+    const g = palette.rgb[clrOffset + 1];
+    const b = palette.rgb[clrOffset + 2];
+    if (palette.getIndexOfColor(r, g, b) === existingColor) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Filters a solid-color brush stamp to ONLY pixels whose current canvas color
+ * differs from `selectedColor`, encoding them into the existing 13-byte mask +
+ * 100-byte color buffer used by `PIXEL_TEMPLATE_BRUSH_BATCH_OP`.
+ *
+ * Returns `null` if every pixel in the brush area already has `selectedColor`.
+ */
+export function buildFilteredColorBrushStamp({
+  brushCells,
+  brushColors = null,
+  getPixelColor = null,
+  centerX,
+  centerY,
+  brushSize,
+  selectedColor,
+  clrIgnore = 0,
+  palette = null,
+}) {
+  if (!Array.isArray(brushCells) || brushCells.length === 0) {
+    return null;
+  }
+
+  const templateColors = new Uint8Array(100);
+  const templateMask = new Uint8Array(13);
+  const brushPixels = [];
+  const radius = Math.floor(brushSize / 2);
+
+  for (let index = 0; index < brushCells.length; index += 1) {
+    const [pixelI, pixelJ, pixelOffset, pixelX, pixelY] = brushCells[index];
+    let existingColor = null;
+    if (brushColors) {
+      existingColor = brushColors[index];
+    } else if (typeof getPixelColor === 'function') {
+      existingColor = getPixelColor(pixelX, pixelY);
+    }
+
+    if (
+      existingColor !== null
+      && existingColor !== undefined
+      && isSameBrushPixelColor(existingColor, selectedColor, clrIgnore, palette)
+    ) {
+      continue;
+    }
+
+    const templateSlot = (pixelY - centerY + radius) * brushSize
+      + (pixelX - centerX + radius);
+    if (templateSlot < 0 || templateSlot >= brushSize * brushSize || templateSlot >= 100) {
+      continue;
+    }
+
+    templateColors[templateSlot] = selectedColor;
+    templateMask[templateSlot >> 3] |= 1 << (templateSlot & 7);
+    brushPixels.push([
+      pixelI,
+      pixelJ,
+      pixelOffset,
+      existingColor,
+      selectedColor,
+    ]);
+  }
+
+  if (brushPixels.length === 0) {
+    return null;
+  }
+
+  return {
+    brushPixels,
+    templateColors,
+    templateMask,
+  };
+}
+
+/**
+ * Computes the rollback plan when a pixel or brush request is rejected or
+ * partially accepted (`pxlCnt < pixelLocations.length`).
+ *
+ * - Searches for the first rejected pixel in `clientPredictions`, falling back
+ *   to any subsequent rejected pixel if the first one was already cleared by an
+ *   incoming WebSocket broadcast.
+ * - Walks predictions in reverse order from the tail down to `spliceIndex`,
+ *   ensuring overlapping stamps restore the earliest (true pre-stroke) color.
+ */
+export function resolveBrushRevertPlan(
+  clientPredictions,
+  pixelLocations,
+  pxlCnt = 0,
+) {
+  if (
+    !Array.isArray(clientPredictions)
+    || clientPredictions.length === 0
+    || !Array.isArray(pixelLocations)
+    || pxlCnt >= pixelLocations.length
+  ) {
+    return {
+      spliceIndex: clientPredictions?.length || 0,
+      restoredPixels: [],
+    };
+  }
+
+  const rejectedSet = new Set();
+  const [firstI, firstJ, firstOffset] = pixelLocations[pxlCnt];
+  for (let k = pxlCnt; k < pixelLocations.length; k += 1) {
+    const [rI, rJ, rOffset] = pixelLocations[k];
+    rejectedSet.add(`${rI}:${rJ}:${rOffset}`);
+  }
+
+  let spliceIndex = -1;
+  let fallbackIndex = -1;
+  for (let p = 0; p < clientPredictions.length; p += 1) {
+    const predPxl = clientPredictions[p];
+    if (
+      predPxl[0] === firstI
+      && predPxl[1] === firstJ
+      && predPxl[2] === firstOffset
+    ) {
+      spliceIndex = p;
+      break;
+    }
+    if (
+      fallbackIndex === -1
+      && rejectedSet.has(`${predPxl[0]}:${predPxl[1]}:${predPxl[2]}`)
+    ) {
+      fallbackIndex = p;
+    }
+  }
+
+  if (spliceIndex === -1) {
+    spliceIndex = fallbackIndex;
+  }
+
+  if (spliceIndex === -1) {
+    return {
+      spliceIndex: clientPredictions.length,
+      restoredPixels: [],
+    };
+  }
+
+  // Walk in reverse so the earliest prediction for each coordinate wins
+  // when multiple overlapping brush stamps are rolled back together.
+  const earliestColorByKey = new Map();
+  for (let p = clientPredictions.length - 1; p >= spliceIndex; p -= 1) {
+    const [i, j, offset, oldColor] = clientPredictions[p];
+    earliestColorByKey.set(`${i}:${j}:${offset}`, [i, j, offset, oldColor]);
+  }
+
+  return {
+    spliceIndex,
+    restoredPixels: Array.from(earliestColorByKey.values()),
+  };
+}
+
+/**
+ * Pure JS reference implementation matching `placePixelBrush.lua` semantics
+ * for fast deterministic unit testing of server-side brush cooldown math.
+ */
+export function evaluateBrushCooldownBatch({
+  points,
+  canvasMap,
+  initialCd = 0,
+  cdIfNull = 0,
+  cds = 60000,
+  cli = 1,
+  blankColorIndex = 1,
+  bcd = 500,
+  pcd = 1000,
+  canSkipBlankCooldown = false,
+  canSkipPixelCooldown = false,
+}) {
+  const existingCd = initialCd > 0 ? initialCd : 0;
+  let cd = initialCd >= 0 ? initialCd : cdIfNull;
+  let pxlcd = 0;
+  let processedCnt = 0;
+  let changedCnt = 0;
+  let retCode = 0;
+  let limitHit = false;
+  let remainingCd = 0;
+  const seen = new Map();
+
+  for (let idx = 0; idx < points.length; idx += 1) {
+    const { key, offset, color } = points[idx];
+    const cellKey = `${key}:${offset}`;
+    let sclr;
+    if (seen.has(cellKey)) {
+      sclr = seen.get(cellKey);
+    } else {
+      sclr = canvasMap.get(cellKey) ?? 0;
+    }
+
+    if (sclr >= 128) {
+      retCode = 8;
+      break;
+    }
+
+    if (sclr === color) {
+      processedCnt += 1;
+      continue;
+    }
+
+    let canSkipCooldown = canSkipBlankCooldown;
+    let pixelCooldown = bcd;
+    if (sclr >= cli && sclr !== blankColorIndex) {
+      pixelCooldown = pcd;
+      canSkipCooldown = canSkipPixelCooldown;
+    }
+    if (pixelCooldown === 0 && !canSkipCooldown) {
+      retCode = 5;
+      break;
+    }
+    if (cd + pixelCooldown > cds) {
+      retCode = 9;
+      limitHit = true;
+      remainingCd = Math.max(0, cds - cd);
+      break;
+    }
+
+    cd += pixelCooldown;
+    pxlcd = pixelCooldown;
+    seen.set(cellKey, color);
+    changedCnt += 1;
+    processedCnt += 1;
+  }
+
+  return {
+    retCode,
+    processedCnt,
+    cd: changedCnt > 0 ? cd : existingCd,
+    pxlcd: limitHit ? remainingCd : pxlcd,
+    changedCnt,
+  };
+}

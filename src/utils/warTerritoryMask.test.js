@@ -3,12 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   MIN_CONTROLLED_REGION_PIXELS,
-  MIN_HOLE_PIXELS,
-  fillSmallInteriorHoles,
-  smoothTerritoryMask,
   extractControlledRegionsMask,
   downsampleMaskForTransport,
-  isPointInTerritoryMask,
   classifyWarSideFactions,
 } from './warTerritoryMask.js';
 
@@ -139,75 +135,4 @@ test('classifyWarSideFactions prioritizes direct enemy status over shared allian
   assert.equal(result.isAtWar, true);
   assert.deepEqual(result.friendlyFactionIds, [10]);
   assert.deepEqual(result.enemyFactionIds, [20]);
-});
-
-test('fillSmallInteriorHoles fills enclosed holes < 50 contiguous pixels and preserves >= 50px holes', () => {
-  assert.equal(MIN_HOLE_PIXELS, 50);
-  const w = 60;
-  const h = 60;
-  const mask = new Uint8Array(w * h);
-  // Paint solid 54x54 landmass inside border
-  paintRect(mask, w, 3, 3, 54, 54);
-
-  // Carve a 7x7 = 49px enclosed hole (< 50 -> MUST be filled)
-  for (let y = 10; y < 17; y += 1) {
-    for (let x = 10; x < 17; x += 1) {
-      mask[y * w + x] = 0;
-    }
-  }
-
-  // Carve a 10x5 = 50px enclosed hole (>= 50 -> MUST be preserved)
-  for (let y = 30; y < 35; y += 1) {
-    for (let x = 25; x < 35; x += 1) {
-      mask[y * w + x] = 0;
-    }
-  }
-
-  const filled = fillSmallInteriorHoles(mask, w, h, MIN_HOLE_PIXELS);
-  // Exterior border stays 0
-  assert.equal(filled[0], 0);
-  // 49px hole center filled to 1
-  assert.equal(filled[13 * w + 13], 1);
-  // 50px hole center preserved as 0
-  assert.equal(filled[32 * w + 29], 0);
-});
-
-test('smoothTerritoryMask bridges 2px grief cracks without expanding outer landmass bounds', () => {
-  const w = 30;
-  const h = 30;
-  const mask = new Uint8Array(w * h);
-  paintRect(mask, w, 5, 5, 20, 20);
-  // Carve a 2px-wide vertical scratch through the middle
-  for (let y = 7; y < 23; y += 1) {
-    mask[y * w + 14] = 0;
-    mask[y * w + 15] = 0;
-  }
-
-  const smoothed = smoothTerritoryMask(mask, w, h, 2);
-  // Crack bridged
-  assert.equal(smoothed[15 * w + 14], 1);
-  assert.equal(smoothed[15 * w + 15], 1);
-  // Outer empty border outside [5..24] remains 0
-  assert.equal(smoothed[4 * w + 15], 0);
-  assert.equal(smoothed[25 * w + 15], 0);
-});
-
-test('isPointInTerritoryMask handles both 1:1 and downsampled territory masks accurately', () => {
-  const mask = new Uint8Array([
-    1, 0,
-    0, 1,
-  ]);
-  const territory = {
-    x: 100,
-    y: 200,
-    width: 20,
-    height: 20,
-    maskWidth: 2,
-    maskHeight: 2,
-    mask,
-  };
-  assert.equal(isPointInTerritoryMask(territory, 105, 205), true);
-  assert.equal(isPointInTerritoryMask(territory, 115, 205), false);
-  assert.equal(isPointInTerritoryMask(territory, 115, 215), true);
-  assert.equal(isPointInTerritoryMask(territory, 99, 205), false);
 });
