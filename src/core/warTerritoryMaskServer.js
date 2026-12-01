@@ -22,7 +22,7 @@ import canvases from './canvases.js';
 import Palette from './Palette.js';
 import { TILE_SIZE } from './constants.js';
 import { getChunkOfPixel } from './utils.js';
-import pool from '../data/sql/pool.js';
+import pool from '../data/sql/mariadb.js';
 import RedisCanvas from '../data/redis/RedisCanvas.js';
 import { FACTION_TEMPLATES_DIR } from '../utils/factionFiles.js';
 import {
