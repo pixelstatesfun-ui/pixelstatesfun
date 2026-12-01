@@ -4,7 +4,7 @@ import { t } from 'ttag';
 
 import MdPerson from '../../icons/MdPerson.svg';
 import FaFire from '../../icons/icons-flame.svg';
-import FaNewspaper from '../../icons/FaFlipboard.svg';
+import FaHandshake from '../../icons/FaHandshake.svg';
 import FaPaintRoller from '../../icons/FaPaintRoller.svg';
 import FaShieldAlt from '../../icons/FaShieldAlt.svg';
 import useLink from '../hooks/link.js';
@@ -46,17 +46,17 @@ const QuickAccessButtons = () => {
 
       <button
         type="button"
-        id="quicknews"
+        id="quickdiplomacy"
         className="actionbuttons quickaccess-button"
-        title={t`Diplomatic News`}
-        aria-label={t`Diplomatic News`}
-        onClick={() => link('MYFACTIONS', {
+        title={t`Diplomacy`}
+        aria-label={t`Diplomacy`}
+        onClick={() => link('DIPLOMACY', {
           target: 'parent',
           reuse: true,
           args: { page: 'news' },
         })}
       >
-        <FaNewspaper />
+        <FaHandshake />
       </button>
 
       {templatesAvailable && (

@@ -28,6 +28,7 @@ import {
 } from '../../store/actions/index.js';
 import FileUpload from '../FileUpload.jsx';
 import useProfile from '../hooks/useProfile.js';
+import useLink from '../hooks/link.js';
 import Table from '../Table.jsx';
 import FactionBrowser from './FactionBrowser.jsx';
 import FactionSystemTab from './FactionSystemTab.jsx';
@@ -37,6 +38,13 @@ import TerritorySelector from './TerritorySelector.jsx';
 import MusicBroadcastPanel from '../MusicBroadcastPanel.jsx';
 import templateLoader from '../../ui/templateLoader.js';
 import { toggleOVEnabled } from '../../store/actions/templates.js';
+import {
+  MENU_MODES,
+  getMenuConfig,
+  resolveMenuPage,
+  getEffectiveDiplomacyTab,
+  getMenuHeaderKey,
+} from '../../utils/diplomacyMenu.js';
 
 function formatPixels(num) {
   if (!num || Number.isNaN(Number(num))) return '0';
@@ -130,12 +138,15 @@ const DEFAULT_ROLE_PERMS = {
   },
 };
 
-const MyFactions = () => {
+const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
+  const menuConfig = getMenuConfig(mode);
+  const isDiplomacyMode = menuConfig.mode === MENU_MODES.DIPLOMACY;
+  const link = useLink();
   const windowCtx = useContext(WindowContext);
   const requestedPage = windowCtx?.args?.page;
   const requestedSubTab = windowCtx?.args?.subTab;
   const requestedDiplomacyTab = windowCtx?.args?.diplomacyTab;
-  const [page, setPage] = useState(requestedPage || 'list');
+  const [page, setPage] = useState(() => resolveMenuPage(menuConfig.mode, requestedPage));
   const [subTab, setSubTab] = useState(requestedSubTab || 'home');
   const [diplomacyTab, setDiplomacyTab] = useState(requestedDiplomacyTab || 'naps');
   const [allAlliances, setAllAlliances] = useState([]);
@@ -144,8 +155,8 @@ const MyFactions = () => {
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   useEffect(() => {
-    if (requestedPage) setPage(requestedPage);
-  }, [requestedPage]);
+    if (requestedPage) setPage(resolveMenuPage(menuConfig.mode, requestedPage));
+  }, [menuConfig.mode, requestedPage]);
 
   useEffect(() => {
     if (requestedSubTab) setSubTab(requestedSubTab);
@@ -166,6 +177,7 @@ const MyFactions = () => {
   const [showNapReview, setShowNapReview] = useState(false);
   const canReviewNaps = useSelector((state) => state.user.userlvl >= USERLVL.MOD);
   const [warsEnabled, setWarsEnabled] = useState(false);
+  const [warsStatusLoaded, setWarsStatusLoaded] = useState(false);
   const [activeTemplate, setActiveTemplate] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
@@ -396,14 +408,15 @@ const MyFactions = () => {
       .catch(() => setNapsEnabled(false));
     requestJson('/api/factions/wars/status')
       .then((res) => setWarsEnabled(Boolean(res.enabled)))
-      .catch(() => setWarsEnabled(false));
+      .catch(() => setWarsEnabled(false))
+      .finally(() => setWarsStatusLoaded(true));
   }, []);
 
   useEffect(() => {
-    if (!warsEnabled && ['alliances', 'diplomacy'].includes(subTab)) {
+    if (warsStatusLoaded && !warsEnabled && ['alliances', 'diplomacy'].includes(subTab)) {
       setSubTab('home');
     }
-  }, [subTab, warsEnabled]);
+  }, [subTab, warsEnabled, warsStatusLoaded]);
 
   const loadTemplate = useCallback(async () => {
     if (!myFactionDetails?.id) return;
@@ -429,19 +442,39 @@ const MyFactions = () => {
   }, [currentUserId]);
 
   useEffect(() => {
+    if (isDiplomacyMode && page === 'diplomacy') {
+      const effTab = getEffectiveDiplomacyTab(true, diplomacyTab);
+      if (effTab === 'naps') {
+        loadNaps();
+        loadTemplate();
+      }
+      return;
+    }
     if (subTab === 'members') {
       loadMembers();
       loadFactionEconomy();
     } else if (subTab === 'notifications') loadApplications();
-    else if (subTab === 'naps' || (subTab === 'diplomacy' && diplomacyTab === 'naps')) loadNaps();
-    else if (subTab === 'templates') loadTemplate();
+    else if (subTab === 'naps' || (subTab === 'diplomacy' && diplomacyTab === 'naps')) {
+      loadNaps();
+      loadTemplate();
+    } else if (subTab === 'templates') loadTemplate();
     else if (subTab === 'config') {
       loadTemplate();
       loadFactionEconomy();
     } else if (subTab === 'home') {
       loadFactionEconomy();
     }
-  }, [subTab, diplomacyTab, loadMembers, loadApplications, loadNaps, loadTemplate, loadFactionEconomy]);
+  }, [
+    isDiplomacyMode,
+    page,
+    subTab,
+    diplomacyTab,
+    loadMembers,
+    loadApplications,
+    loadNaps,
+    loadTemplate,
+    loadFactionEconomy,
+  ]);
 
   useEffect(() => {
     if (!napsEnabled || !myFactionDetails?.id) return undefined;
@@ -1065,7 +1098,7 @@ const MyFactions = () => {
       setShowDisbandModal(false);
       setMyFactionDetails(null);
       await loadMyFaction();
-      changePage('directory')();
+      changePage(menuConfig.postDisbandPage)();
     } catch (err) {
       setDisbandError(err.message);
     } finally {
@@ -1302,13 +1335,29 @@ const MyFactions = () => {
   const changePage = useCallback((newPage) => () => {
     setSubmitting(false);
     setErrors([]);
-    setPage(newPage);
-  }, []);
+    if (isDiplomacyMode && (newPage === 'directory' || newPage === 'stats')) {
+      link('MYFACTIONS', {
+        target: 'parent',
+        reuse: true,
+        args: { page: newPage },
+      });
+      return;
+    }
+    setPage(resolveMenuPage(menuConfig.mode, newPage));
+  }, [isDiplomacyMode, link, menuConfig.mode]);
 
   const showFactionStats = useCallback(() => {
+    if (isDiplomacyMode) {
+      link('MYFACTIONS', {
+        target: 'parent',
+        reuse: true,
+        args: { page: 'stats' },
+      });
+      return;
+    }
     dispatch(fetchStats());
     setPage('stats');
-  }, [dispatch]);
+  }, [dispatch, isDiplomacyMode, link]);
 
   const handleCopyTag = useCallback(async () => {
     const tag = myFactionDetails?.tag;
@@ -1422,7 +1471,47 @@ const MyFactions = () => {
     }
   }, [submitting, dispatch, loadMyFaction]);
 
-  const factionTabs = (
+  const incomingNapCount = napsList.filter(
+    (n) => n.status === 'pending' && Boolean(n.incoming),
+  ).length;
+
+  const headerKey = getMenuHeaderKey(menuConfig.mode, page);
+  const headerTitle = headerKey === 'diplomacy'
+    ? t`Diplomacy`
+    : headerKey === 'create'
+      ? t`Create Faction`
+      : t`Factions`;
+
+  const factionTabs = isDiplomacyMode ? (
+    <nav className="faction-tabs" aria-label={t`Diplomacy sections`}>
+      <button
+        type="button"
+        className={page === 'news' ? 'active' : ''}
+        onClick={changePage('news')}
+      >
+        {t`Diplomatic News`}
+      </button>
+      <button
+        type="button"
+        className={page === 'diplomacy' ? 'active' : ''}
+        onClick={changePage('diplomacy')}
+      >
+        {t`Diplomacy`}
+        {incomingNapCount > 0 && (
+          <span className="faction-alliance-notification-count">
+            {incomingNapCount}
+          </span>
+        )}
+      </button>
+      <button
+        type="button"
+        className={page === 'list' || page === 'create' ? 'active' : ''}
+        onClick={changePage('list')}
+      >
+        {t`My Faction`}
+      </button>
+    </nav>
+  ) : (
     <nav className="faction-tabs" aria-label={t`Faction sections`}>
       <button
         type="button"
@@ -1468,10 +1557,10 @@ const MyFactions = () => {
     return (<div className="content" key="loading"><h3>{t`Loading...`}</h3></div>);
   }
 
-  if (page === 'directory') {
+  if (!isDiplomacyMode && page === 'directory') {
     return (
       <div className="content userarea faction-userarea" key="directory">
-        <h2 className="faction-header-title">{t`Factions`}</h2>
+        <h2 className="faction-header-title">{headerTitle}</h2>
         {factionTabs}
         <FactionBrowser />
       </div>
@@ -1481,17 +1570,17 @@ const MyFactions = () => {
   if (page === 'news') {
     return (
       <div className="content userarea faction-userarea" key="news">
-        <h2 className="faction-header-title">{t`Factions`}</h2>
+        <h2 className="faction-header-title">{headerTitle}</h2>
         {factionTabs}
         <DiplomaticNews />
       </div>
     );
   }
 
-  if (page === 'stats') {
+  if (!isDiplomacyMode && page === 'stats') {
     return (
       <div className="content userarea faction-userarea" key="stats">
-        <h2 className="faction-header-title">{t`Factions`}</h2>
+        <h2 className="faction-header-title">{headerTitle}</h2>
         {factionTabs}
         <div className="faction-stats">
           <h3>{t`Top Factions by Total Pixels`}</h3>
@@ -1510,7 +1599,7 @@ const MyFactions = () => {
   if (page === 'create') {
     return (
       <div className="content userarea faction-userarea" key="create">
-        <h2 className="faction-header-title">{t`Create Faction`}</h2>
+        <h2 className="faction-header-title">{headerTitle}</h2>
         {factionTabs}
         <p className="faction-requirement">
           {t`Creating a faction requires at least 50,000 placed pixels.`}
@@ -1664,9 +1753,16 @@ const MyFactions = () => {
     || !!myFactionDetails?.permissions?.manageApplications;
   const canManageMembers = isOwner || !!myFactionDetails?.permissions?.manageMembers;
 
+  const isDedicatedDiplomacyPage = isDiplomacyMode && page === 'diplomacy';
+  const effectiveDiplomacyTab = getEffectiveDiplomacyTab(isDedicatedDiplomacyPage, diplomacyTab);
+  const showDiplomacyHub = isDedicatedDiplomacyPage || subTab === 'diplomacy';
+
   return (
-    <div className="content userarea faction-userarea" key="list">
-      <h2 className="faction-header-title">{t`Factions`}</h2>
+    <div
+      className="content userarea faction-userarea"
+      key={isDedicatedDiplomacyPage ? 'diplomacy' : 'list'}
+    >
+      <h2 className="faction-header-title">{headerTitle}</h2>
       {factionTabs}
       {canReviewNaps && napsEnabled && (
         <button type="button" onClick={() => setShowNapReview(true)}>{t`Review NAP proposals`}</button>
@@ -1680,127 +1776,131 @@ const MyFactions = () => {
 
       {myFactionDetails ? (
         <div className="my-faction-container">
-          <nav className="faction-subtabs">
-            <button
-              type="button"
-              className={subTab === 'home' ? 'active' : ''}
-              onClick={() => setSubTab('home')}
-            >
-              {t`Home`}
-            </button>
-            <button
-              type="button"
-              className={subTab === 'members' ? 'active' : ''}
-              onClick={() => setSubTab('members')}
-            >
-              {t`Members`}
-            </button>
-            {canManageApplications && (
+          {!isDedicatedDiplomacyPage && (
+            <nav className="faction-subtabs">
               <button
                 type="button"
-                className={subTab === 'notifications' ? 'active' : ''}
-                onClick={() => setSubTab('notifications')}
+                className={subTab === 'home' ? 'active' : ''}
+                onClick={() => setSubTab('home')}
               >
-                {t`Notifications`}
-                {applicationsList.length > 0
-                  ? ` (${applicationsList.length})` : ''}
+                {t`Home`}
               </button>
-            )}
-            <button
-              type="button"
-              className={subTab === 'stats' ? 'active' : ''}
-              onClick={() => setSubTab('stats')}
-            >
-              {t`Stats`}
-            </button>
-            <button
-              type="button"
-              className={subTab === 'templates' ? 'active' : ''}
-              onClick={() => setSubTab('templates')}
-            >
-              {t`Templates`}
-            </button>
-            {(isOwner || canManageConfigs || canManageTemplates || canManageNaps) && (
               <button
                 type="button"
-                className={subTab === 'config' ? 'active' : ''}
-                onClick={() => setSubTab('config')}
+                className={subTab === 'members' ? 'active' : ''}
+                onClick={() => setSubTab('members')}
               >
-                {t`Config`}
+                {t`Members`}
               </button>
-            )}
-            <button
-              type="button"
-              className={subTab === 'diplomacy' ? 'active' : ''}
-              onClick={() => setSubTab('diplomacy')}
-            >
-              {t`Diplomacy`}
-              {napsList.filter((n) => n.status === 'pending' && Boolean(n.incoming)).length > 0 && (
-                <span className="faction-alliance-notification-count">
-                  {napsList.filter((n) => n.status === 'pending' && Boolean(n.incoming)).length}
-                </span>
+              {canManageApplications && (
+                <button
+                  type="button"
+                  className={subTab === 'notifications' ? 'active' : ''}
+                  onClick={() => setSubTab('notifications')}
+                >
+                  {t`Notifications`}
+                  {applicationsList.length > 0
+                    ? ` (${applicationsList.length})` : ''}
+                </button>
               )}
-            </button>
-          </nav>
+              <button
+                type="button"
+                className={subTab === 'stats' ? 'active' : ''}
+                onClick={() => setSubTab('stats')}
+              >
+                {t`Stats`}
+              </button>
+              <button
+                type="button"
+                className={subTab === 'templates' ? 'active' : ''}
+                onClick={() => setSubTab('templates')}
+              >
+                {t`Templates`}
+              </button>
+              {(isOwner || canManageConfigs || canManageTemplates || canManageNaps) && (
+                <button
+                  type="button"
+                  className={subTab === 'config' ? 'active' : ''}
+                  onClick={() => setSubTab('config')}
+                >
+                  {t`Config`}
+                </button>
+              )}
+              <button
+                type="button"
+                className={subTab === 'diplomacy' ? 'active' : ''}
+                onClick={() => setSubTab('diplomacy')}
+              >
+                {t`Diplomacy`}
+                {incomingNapCount > 0 && (
+                  <span className="faction-alliance-notification-count">
+                    {incomingNapCount}
+                  </span>
+                )}
+              </button>
+            </nav>
+          )}
 
-          {subTab === 'diplomacy' && (
+          {showDiplomacyHub && (
             <div className="faction-diplomacy-hub">
               <nav className="diplomacy-subtabs" aria-label={t`Diplomacy sections`}>
                 <button
                   type="button"
-                  className={diplomacyTab === 'naps' ? 'active' : ''}
+                  className={effectiveDiplomacyTab === 'naps' ? 'active' : ''}
                   onClick={() => setDiplomacyTab('naps')}
                 >
                   {t`NAPs`}
-                  {napsList.filter((n) => n.status === 'pending' && Boolean(n.incoming)).length > 0 && (
+                  {incomingNapCount > 0 && (
                     <span className="faction-alliance-notification-count">
-                      {napsList.filter((n) => n.status === 'pending' && Boolean(n.incoming)).length}
+                      {incomingNapCount}
                     </span>
                   )}
                 </button>
                 <button
                   type="button"
-                  className={diplomacyTab === 'wars' ? 'active' : ''}
+                  className={effectiveDiplomacyTab === 'wars' ? 'active' : ''}
                   onClick={() => setDiplomacyTab('wars')}
                 >
                   {t`Wars & Treaties`}
                 </button>
                 <button
                   type="button"
-                  className={diplomacyTab === 'alliances' ? 'active' : ''}
+                  className={effectiveDiplomacyTab === 'alliances' ? 'active' : ''}
                   onClick={() => setDiplomacyTab('alliances')}
                 >
                   {t`Alliances`}
                 </button>
-                <button
-                  type="button"
-                  className={diplomacyTab === 'news' ? 'active' : ''}
-                  onClick={() => setDiplomacyTab('news')}
-                >
-                  {t`Diplomatic News`}
-                </button>
+                {!isDedicatedDiplomacyPage && (
+                  <button
+                    type="button"
+                    className={effectiveDiplomacyTab === 'news' ? 'active' : ''}
+                    onClick={() => setDiplomacyTab('news')}
+                  >
+                    {t`Diplomatic News`}
+                  </button>
+                )}
               </nav>
 
-              {diplomacyTab === 'wars' && (
+              {effectiveDiplomacyTab === 'wars' && (
                 <FactionSystemTab
                   faction={myFactionDetails}
                   tab="diplomacy"
                   diplomacySection="wars"
                 />
               )}
-              {diplomacyTab === 'alliances' && (
+              {effectiveDiplomacyTab === 'alliances' && (
                 <FactionSystemTab
                   faction={myFactionDetails}
                   tab="alliances"
                 />
               )}
-              {diplomacyTab === 'news' && (
+              {!isDedicatedDiplomacyPage && effectiveDiplomacyTab === 'news' && (
                 <DiplomaticNews />
               )}
             </div>
           )}
 
-          {subTab === 'home' && (
+          {!isDedicatedDiplomacyPage && subTab === 'home' && (
             <div className="faction-home-card faction-home-profile-card">
               <div
                 className="faction-home-card-banner"
@@ -1913,7 +2013,7 @@ const MyFactions = () => {
             </div>
           )}
 
-          {subTab === 'members' && (
+          {!isDedicatedDiplomacyPage && subTab === 'members' && (
             <div className="faction-subpanel">
               {memberStatsError && (
                 <p className="errormessage" role="alert">
@@ -2022,7 +2122,7 @@ const MyFactions = () => {
             </div>
           )}
 
-          {subTab === 'notifications' && canManageApplications && (
+          {!isDedicatedDiplomacyPage && subTab === 'notifications' && canManageApplications && (
             <div className="faction-subpanel">
               <h3>{t`Join Applications`}</h3>
               {loadingApplications ? (
@@ -2077,7 +2177,7 @@ const MyFactions = () => {
             </div>
           )}
 
-          {subTab === 'stats' && (
+          {!isDedicatedDiplomacyPage && subTab === 'stats' && (
             <div className="faction-subpanel">
               <h3>{t`Faction Statistics`}</h3>
               {bannerUrl && (
@@ -2104,7 +2204,7 @@ const MyFactions = () => {
             </div>
           )}
 
-          {subTab === 'templates' && (
+          {!isDedicatedDiplomacyPage && subTab === 'templates' && (
             <div className="faction-subpanel">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                 <h3 style={{ margin: 0 }}>{t`Faction Templates`}</h3>
@@ -2222,7 +2322,7 @@ const MyFactions = () => {
             </div>
           )}
 
-          {subTab === 'config' && (
+          {!isDedicatedDiplomacyPage && subTab === 'config' && (
             <div className="faction-subpanel">
               <h3>{t`Faction Settings & Actions`}</h3>
               <div className="faction-config-grid">
@@ -2444,7 +2544,7 @@ const MyFactions = () => {
             </div>
           )}
 
-          {subTab === 'diplomacy' && diplomacyTab === 'naps' && (
+          {showDiplomacyHub && effectiveDiplomacyTab === 'naps' && (
             <div className="faction-subpanel">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                 <h3 style={{ margin: 0 }}>{t`Non-Aggression Pacts (NAPs)`}</h3>
@@ -3321,7 +3421,11 @@ const MyFactions = () => {
         </div>
       ) : (
         <div className="my-faction-container faction-empty-state">
-          <p>{t`You are not a member of any faction yet.`}</p>
+          <p>
+            {isDedicatedDiplomacyPage
+              ? t`You need to be a member of a faction to manage NAPs, wars, treaties, and alliances.`
+              : t`You are not a member of any faction yet.`}
+          </p>
           <div className="faction-empty-actions">
             <button
               type="button"

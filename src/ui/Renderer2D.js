@@ -40,6 +40,7 @@ import {
 } from './ActivePixelZones.js';
 import {
   getWarTerritoryState,
+  hasWarTerritoriesForCanvas,
   renderWarTerritoryOverlay,
 } from './WarTerritoryOverlay.js';
 import pixelNotify from './PixelNotify.js';
@@ -118,6 +119,7 @@ class Renderer2D extends Renderer {
   hover = false;
   lastActiveZoneRefresh = 0;
   lastActiveZoneAnimation = 0;
+  lastWarHaloAnimation = 0;
   activeZonesVersion = -1;
   lastShowPixelNotify = false;
   // --
@@ -808,6 +810,10 @@ class Renderer2D extends Renderer {
       && showPixelNotify
       && pixelNotify.doRender()
     );
+    const shouldAnimateWarTerritories = (
+      hasWarTerritoriesForCanvas(state.canvas.canvasId)
+      && Date.now() - this.lastWarHaloAnimation >= 40
+    );
     if (shouldRefreshActiveZones) {
       this.forceNextSubrender = true;
       this.lastActiveZoneRefresh = Date.now();
@@ -815,6 +821,10 @@ class Renderer2D extends Renderer {
     if (shouldAnimateActiveZones) {
       this.forceNextSubrender = true;
       this.lastActiveZoneAnimation = Date.now();
+    }
+    if (shouldAnimateWarTerritories) {
+      this.forceNextSubrender = true;
+      this.lastWarHaloAnimation = Date.now();
     }
 
     // if we have to render placeholder

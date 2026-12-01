@@ -38,6 +38,8 @@ import {
   normalizeTreatyTerms,
 } from '../../utils/diplomacyRules.js';
 import { parseMusicUrl } from '../../utils/musicRules.js';
+import { classifyWarSideFactions } from '../../utils/warTerritoryMask.js';
+import { computeControlledTerritoryMask } from '../../core/warTerritoryMaskServer.js';
 
 const router = express.Router();
 
@@ -830,25 +832,34 @@ router.get('/diplomacy/war-territories', ensureAuth, async (req, res) => {
   }
   const myFactionId = Number(myRows[0].fid);
 
-  const activeWars = await pool.query(
-    'SELECT l.factionA, l.factionB FROM FactionDiplomacyLogs l '
-    + 'WHERE l.eventType = \'war_declared\' AND (l.factionA = ? OR l.factionB = ?) '
-    + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
-    + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
-    + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
-    + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
-    + 'AND newer.id > l.id)',
-    [myFactionId, myFactionId],
-  );
+  const [activeWars, activeAllianceRows] = await Promise.all([
+    pool.query(
+      'SELECT l.factionA, l.factionB FROM FactionDiplomacyLogs l '
+      + 'WHERE l.eventType = \'war_declared\' '
+      + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+      + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+      + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+      + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+      + 'AND newer.id > l.id)',
+    ),
+    pool.query(
+      'SELECT am.allianceId, a.allianceType, am.factionId '
+      + 'FROM FactionAllianceMembers am '
+      + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+      + 'WHERE a.status = \'active\'',
+    ),
+  ]);
 
-  const enemyFactionIds = [...new Set(
-    activeWars.map((w) => (Number(w.factionA) === myFactionId ? Number(w.factionB) : Number(w.factionA))),
-  )];
+  const sides = classifyWarSideFactions({
+    myFactionId,
+    activeWars,
+    activeAllianceRows,
+  });
 
   const canvasSize = canvases[canvasId]?.size || 65536;
   const combatInfo = await getActiveCombatZonesForFaction(canvasId, myFactionId, canvasSize);
 
-  if (!enemyFactionIds.length) {
+  if (!sides.isAtWar) {
     res.json({
       isAtWar: false,
       combatZones: [],
@@ -858,38 +869,41 @@ router.get('/diplomacy/war-territories', ensureAuth, async (req, res) => {
     return;
   }
 
-  const allIds = [myFactionId, ...enemyFactionIds];
+  const friendlySet = new Set(sides.friendlyFactionIds);
+  const allIds = [...new Set([...sides.friendlyFactionIds, ...sides.enemyFactionIds])];
+  if (!allIds.length) {
+    res.json({
+      isAtWar: true,
+      combatZones: combatInfo.combatZones,
+      ownTemplates: [],
+      enemyTemplates: [],
+    });
+    return;
+  }
+
   const tplRows = await pool.query(
-    'SELECT ft.id, ft.factionId, ft.canvasId, ft.x, ft.y, ft.width, ft.height, ft.templateUrl, '
+    'SELECT ft.id, ft.factionId, ft.fileName, ft.canvasId, ft.x, ft.y, '
     + 'f.tag, f.title AS name '
     + 'FROM FactionTemplates ft INNER JOIN Factions f ON f.id = ft.factionId '
-    + 'WHERE ft.factionId IN (?) AND ft.canvasId = ? AND (ft.isActive IS NULL OR ft.isActive = 1)',
+    + 'WHERE ft.factionId IN (?) AND ft.canvasId = ? AND ft.isActive = 1 '
+    + 'AND ft.fileName IS NOT NULL',
     [allIds, canvasId],
-  ).catch(async () => pool.query(
-    'SELECT ft.id, ft.factionId, ft.canvasId, ft.x, ft.y, ft.templateUrl, '
-    + 'f.tag, f.title AS name '
-    + 'FROM FactionTemplates ft INNER JOIN Factions f ON f.id = ft.factionId '
-    + 'WHERE ft.factionId IN (?) AND ft.canvasId = ?',
-    [allIds, canvasId],
-  ));
+  );
+
+  const computedMasks = await Promise.all(
+    tplRows.map((row) => computeControlledTerritoryMask(row, canvasId)),
+  );
 
   const ownTemplates = [];
   const enemyTemplates = [];
-  for (const row of tplRows) {
-    const entry = {
-      id: Number(row.id),
-      factionId: Number(row.factionId),
-      tag: row.tag || '',
-      name: row.name || '',
-      canvasId: Number(row.canvasId),
-      x: Number(row.x) || 0,
-      y: Number(row.y) || 0,
-      width: Number(row.width) || 0,
-      height: Number(row.height) || 0,
-      templateUrl: row.templateUrl || null,
-    };
-    if (entry.factionId === myFactionId) ownTemplates.push(entry);
-    else enemyTemplates.push(entry);
+  for (let i = 0; i < computedMasks.length; i += 1) {
+    const maskEntry = computedMasks[i];
+    if (!maskEntry) continue;
+    if (friendlySet.has(maskEntry.factionId)) {
+      ownTemplates.push(maskEntry);
+    } else {
+      enemyTemplates.push(maskEntry);
+    }
   }
 
   res.json({

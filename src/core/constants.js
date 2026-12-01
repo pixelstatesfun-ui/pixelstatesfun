@@ -232,6 +232,7 @@ export const AVAILABLE_POPUPS = [
   'STATISTICS',
   'MODTOOLS',
   'MYFACTIONS',
+  'DIPLOMACY',
   'FACTION',
   'USER',
   'SEARCH',
@@ -247,6 +248,7 @@ export const AVAILABLE_POPUPS = [
 export const POPUPS_NEEDING_WS = [
   'CHAT',
   'MYFACTIONS',
+  'DIPLOMACY',
   'USERAREA',
 ];
 

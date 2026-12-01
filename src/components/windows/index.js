@@ -12,6 +12,7 @@ import Player from './Player.jsx';
 import BadgeDisplay from './BadgeDisplay.jsx';
 import Templates from './Templates.jsx';
 import MyFactions from './MyFactions.jsx';
+import Diplomacy from './Diplomacy.jsx';
 import Faction from './Faction.jsx';
 import User from './User.jsx';
 import Search from './Search.jsx';
@@ -49,6 +50,7 @@ export default {
   MODTOOLS: [Modtools, t`ModTools`, false],
   STATISTICS: [Statistics, t`Statistics`, false],
   MYFACTIONS: [MyFactions, t`My Factions`, false],
+  DIPLOMACY: [Diplomacy, t`Diplomacy`, false],
   FACTION: [Faction, t`Faction`, true],
   USER: [User, t`User`, true],
   SEARCH: [Search, t`Search`, true],
