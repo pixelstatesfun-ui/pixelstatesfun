@@ -25,6 +25,7 @@ import { recordFactionPixelPlacement } from '../data/sql/Faction.js';
 import { recordPixelCoinsAndWarProgress } from './economy.js';
 import { checkFactionNapProtection } from './factionTerritory.js';
 import { recordPixelActivity } from '../data/redis/activePixelZones.js';
+import { resolveServerBrushCommit } from '../utils/brushPlacement.js';
 
 import {
   THREE_CANVAS_HEIGHT, THREE_TILE_SIZE, TILE_SIZE, USERLVL, USER_FLAGS,
@@ -144,6 +145,7 @@ export default async function drawByOffsets(
     const canCleanWithoutCooldown = (
       user?.userlvl >= USERLVL.CLEANER
       && user.userlvl < USERLVL.MOD
+      && placedPixels.length > 0
       && placedPixels[0][3] < clrIgnore
     );
     const canSkipBlankCooldown = isAdmin || canCleanWithoutCooldown
@@ -278,12 +280,7 @@ export default async function drawByOffsets(
     }
 
     const factionId = user?.activeFactionId || 0;
-    [
-      retCode,
-      pxlCnt,
-      wait,
-      coolDown,
-    ] = await (brushPixelPoints ? allowPlaceBrush : allowPlace)(
+    const placeResult = await (brushPixelPoints ? allowPlaceBrush : allowPlace)(
       ipString,
       userId,
       factionId,
@@ -306,9 +303,36 @@ export default async function drawByOffsets(
       cdIfNull,
       brushPixelPoints || pxlOffsets,
     );
+    [
+      retCode,
+      pxlCnt,
+      wait,
+      coolDown,
+    ] = placeResult;
+    const placedIndices = brushPixelPoints
+      ? placeResult.slice(4, 4 + pxlCnt)
+      : null;
+    const {
+      committedPixels,
+      committedCount,
+      placedIndexSet,
+      lastPlacedIndex,
+    } = resolveServerBrushCommit(
+      placedPixels,
+      placedIndices,
+      pxlCnt,
+      retCode,
+      errorLater,
+    );
 
     for (let u = 0; u < placedPixels.length; u += 1) {
       const [pixelI, pixelJ, offset, color] = placedPixels[u];
+      const wasPlaced = placedIndexSet.has(u);
+      if (brushPixelPoints && !errorLater && !wasPlaced
+        && (retCode === 0 || u < lastPlacedIndex)
+      ) {
+        continue;
+      }
       const coords = getPixelFromChunkOffset(
         pixelI, pixelJ, offset, canvasSize, is3d,
       )
@@ -317,7 +341,7 @@ export default async function drawByOffsets(
       let logRetCode;
       if (errorLater) {
         logRetCode = errorLater;
-      } else if (u < pxlCnt) {
+      } else if (wasPlaced) {
         logRetCode = 0;
       } else {
         logRetCode = retCode;
@@ -338,8 +362,9 @@ export default async function drawByOffsets(
       throw new Error(errorLater);
     }
 
-    for (let u = 0; u < pxlCnt; u += 1) {
-      const [pixelI, pixelJ, offset, color] = placedPixels[u];
+    pxlCnt = committedCount;
+    for (let u = 0; u < committedPixels.length; u += 1) {
+      const [pixelI, pixelJ, offset, color] = committedPixels[u];
       setPixelByOffset(canvasId, color, pixelI, pixelJ, offset);
     }
     if (ranked && userId && factionId && pxlCnt > 0) {
@@ -354,7 +379,7 @@ export default async function drawByOffsets(
       }
     }
     if (pxlCnt > 0 && !is3d) {
-      const activityPixels = placedPixels.slice(0, pxlCnt)
+      const activityPixels = committedPixels
         .map(([pixelI, pixelJ, offset]) => [pixelI, pixelJ, offset]);
       const actorKey = userId ? `u:${userId}` : `ip:${ipString}`;
       recordPixelActivity(canvasId, activityPixels, actorKey).catch((error) => {

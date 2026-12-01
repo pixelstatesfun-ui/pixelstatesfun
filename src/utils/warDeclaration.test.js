@@ -96,3 +96,22 @@ test('gui reducer toggles warPopupEnabled and warSoundEnabled independently and 
   assert.equal(rehydratedOff.warSoundEnabled, false);
 });
 
+test('gui reducer toggles showWarHalos independently and defaults to true on rehydrate', () => {
+  const initial = guiReducer(undefined, { type: '@@INIT' });
+  assert.equal(initial.showWarHalos, true);
+
+  const halosOff = guiReducer(initial, { type: 's/TGL_WAR_HALOS' });
+  assert.equal(halosOff.showWarHalos, false);
+
+  const halosOn = guiReducer(halosOff, { type: 's/TGL_WAR_HALOS' });
+  assert.equal(halosOn.showWarHalos, true);
+
+  const legacy = { ...initial };
+  delete legacy.showWarHalos;
+  const rehydrated = guiReducer(legacy, { type: 'persist/REHYDRATE', payload: legacy });
+  assert.equal(rehydrated.showWarHalos, true);
+
+  const rehydratedOff = guiReducer(halosOff, { type: 'persist/REHYDRATE', payload: halosOff });
+  assert.equal(rehydratedOff.showWarHalos, false);
+});
+

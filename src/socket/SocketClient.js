@@ -43,6 +43,11 @@ import {
 import { fetchMe, notify } from '../store/actions/thunks.js';
 import detectMalware from '../core/malwareDetection.js';
 import { decodeWarDeclarationEvent } from '../utils/warDeclaration.js';
+import {
+  computeCooldownBlockDurationMs,
+  extractPacketPixels,
+  optimisticPixelTracker,
+} from '../utils/brushPlacement.js';
 
 class SocketClient {
   store = null;
@@ -184,6 +189,7 @@ class SocketClient {
     if (canvasId === null) {
       return;
     }
+    optimisticPixelTracker.reset();
     console.log(
       `Notify websocket server that we changed canvas to ${canvasId}`,
     );
@@ -217,79 +223,97 @@ class SocketClient {
     return this.openChatChannels.has(channelId);
   }
 
+  #applyRevertedPixels(canvasId, revertPixels) {
+    if (!revertPixels?.length) {
+      return;
+    }
+    const currentCanvasId = this.store?.getState()?.canvas?.canvasId;
+    if (currentCanvasId !== canvasId) {
+      return;
+    }
+    const renderer = this.getRenderer?.();
+    if (renderer && typeof renderer.renderPixels === 'function') {
+      renderer.renderPixels(revertPixels, false);
+    }
+  }
+
+  #sendTrackedPixelRequest(kind, payload, buffer) {
+    const canvasState = this.store?.getState()?.canvas;
+    const canvasId = canvasState?.canvasId;
+    const canvasSize = canvasState?.canvasSize;
+    const packetPixels = extractPacketPixels(kind, payload, canvasSize);
+    const reqId = optimisticPixelTracker.registerRequest(canvasId, packetPixels);
+
+    return new Promise((resolve, reject) => {
+      let id;
+      const queueObj = ['pu', (arg) => {
+        resolve(arg);
+        clearTimeout(id);
+        if (arg?.retCode === 9) {
+          const blockMs = computeCooldownBlockDurationMs(
+            arg,
+            this.store?.getState(),
+          );
+          optimisticPixelTracker.setCooldownBlockedUntil(Date.now() + blockMs);
+          this.getRenderer?.()?.controls?.gotCoolDownDelta?.(blockMs / 1000);
+        }
+        Promise.resolve().then(() => Promise.resolve().then(() => {
+          const revertPixels = optimisticPixelTracker.resolveRequest(reqId, arg);
+          this.#applyRevertedPixels(canvasId, revertPixels);
+        }));
+      }];
+      this.#reqQueue.push(queueObj);
+      id = setTimeout(() => {
+        const pos = this.#reqQueue.indexOf(queueObj);
+        if (~pos) this.#reqQueue.splice(pos, 1);
+        const revertPixels = optimisticPixelTracker.resolveRequest(
+          reqId,
+          { retCode: -1, pxlCnt: 0 },
+        );
+        this.#applyRevertedPixels(canvasId, revertPixels);
+        reject(new Error('Timeout'));
+      }, 20000);
+      this.sendWhenReady(buffer);
+    });
+  }
+
   /*
    * Send pixel request
    * @param i, j chunk coordinates
    * @param pixel Array of [[offset, color],...]  pixels within chunk
    */
   sendPixelUpdate(i, j, pixels) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['pu', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      this.sendWhenReady(dehydratePixelUpdate(i, j, pixels));
-    });
+    return this.#sendTrackedPixelRequest(
+      'single',
+      { i, j, pixels },
+      dehydratePixelUpdate(i, j, pixels),
+    );
   }
 
   sendPixelBrushUpdate(i, j, offset, size, color) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['pu', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      this.sendWhenReady(
-        dehydratePixelBrush(i, j, offset, size, color),
-      );
-    });
+    return this.#sendTrackedPixelRequest(
+      'brush',
+      {
+        i, j, offset, size, color,
+      },
+      dehydratePixelBrush(i, j, offset, size, color),
+    );
   }
 
   sendPixelBrushBatchUpdate(stamps) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['pu', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      this.sendWhenReady(dehydratePixelBrushBatch(stamps));
-    });
+    return this.#sendTrackedPixelRequest(
+      'brush-batch',
+      { stamps },
+      dehydratePixelBrushBatch(stamps),
+    );
   }
 
   sendPixelTemplateBrushBatchUpdate(stamps) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['pu', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      this.sendWhenReady(dehydratePixelTemplateBrushBatch(stamps));
-    });
+    return this.#sendTrackedPixelRequest(
+      'template-brush-batch',
+      { stamps },
+      dehydratePixelTemplateBrushBatch(stamps),
+    );
   }
 
   sendChatMessage(message, channelId) {
@@ -406,13 +430,22 @@ class SocketClient {
     this.timeLastPing = Date.now();
 
     switch (opcode) {
-      case PIXEL_UPDATE_OP:
-        if (this.pixelTransferController) {
-          this.pixelTransferController.receivePixelUpdate(
-            hydratePixelUpdate(data),
+      case PIXEL_UPDATE_OP: {
+        const pixelUpdate = hydratePixelUpdate(data);
+        const canvasId = this.store?.getState()?.canvas?.canvasId;
+        if (canvasId !== null && canvasId !== undefined && pixelUpdate) {
+          optimisticPixelTracker.onServerPixelUpdate(
+            canvasId,
+            pixelUpdate.i,
+            pixelUpdate.j,
+            pixelUpdate.pixels,
           );
         }
+        if (this.pixelTransferController) {
+          this.pixelTransferController.receivePixelUpdate(pixelUpdate);
+        }
         break;
+      }
       case PIXEL_RETURN_OP: {
         const pos = this.#reqQueue.findIndex((q) => q[0] === 'pu');
         if (~pos) {
@@ -449,6 +482,11 @@ class SocketClient {
   }
 
   onClose(e) {
+    const canvasId = this.store?.getState()?.canvas?.canvasId;
+    if (canvasId !== null && canvasId !== undefined) {
+      const revertPixels = optimisticPixelTracker.revertAllPending(canvasId);
+      this.#applyRevertedPixels(canvasId, revertPixels);
+    }
     this.store.dispatch(socketClose());
     this.ws = null;
     this.readyState = WebSocket.CONNECTING;
@@ -462,6 +500,7 @@ class SocketClient {
   }
 
   reconnect() {
+    optimisticPixelTracker.reset();
     if (this.readyState === WebSocket.OPEN) {
       this.readyState = WebSocket.CLOSING;
       console.log('Restarting WebSocket');

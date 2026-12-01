@@ -26,7 +26,8 @@ import {
 import { resolveActiveMusicSource } from '../utils/musicRules.js';
 import { setWarTerritoryState } from '../ui/WarTerritoryOverlay.js';
 
-const WAR_POLL_MS = 12_000;
+const WAR_POLL_MS = 45_000;
+const WAR_POLL_JITTER_MS = 5_000;
 const BROADCAST_POLL_MS = 8_000;
 const FADE_MS = 1200;
 
@@ -150,7 +151,8 @@ const SoundtrackPlayer = () => {
     };
 
     void loadWarState();
-    const interval = window.setInterval(loadWarState, WAR_POLL_MS);
+    const pollMs = WAR_POLL_MS + Math.floor(Math.random() * WAR_POLL_JITTER_MS);
+    const interval = window.setInterval(loadWarState, pollMs);
     const onWarEvent = () => { void loadWarState(); };
     window.addEventListener('factionwardeclared', onWarEvent);
     return () => {

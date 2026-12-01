@@ -172,6 +172,12 @@ export function toggleWarSound() {
   };
 }
 
+export function toggleWarHalos() {
+  return {
+    type: 's/TGL_WAR_HALOS',
+  };
+}
+
 export function toggleMusic() {
   return {
     type: 's/TGL_MUSIC',

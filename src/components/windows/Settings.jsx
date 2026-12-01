@@ -24,6 +24,7 @@ import {
   toggleChatNotify,
   toggleWarPopup,
   toggleWarSound,
+  toggleWarHalos,
   toggleMusic,
   setMusicVolume,
   toggleFactionMusic,
@@ -204,6 +205,7 @@ const Settings = () => {
     chatNotify,
     warPopupEnabled,
     warSoundEnabled,
+    showWarHalos,
     musicEnabled,
     musicVolume,
     factionMusicEnabled,
@@ -230,6 +232,7 @@ const Settings = () => {
     state.gui.chatNotify,
     state.gui.warPopupEnabled ?? true,
     state.gui.warSoundEnabled ?? true,
+    state.gui.showWarHalos ?? true,
     state.gui.musicEnabled ?? true,
     state.gui.musicVolume ?? 45,
     state.gui.factionMusicEnabled ?? true,
@@ -374,6 +377,14 @@ const Settings = () => {
     desc: t`Show fire markers for recent pixel activity.`,
     value: areActiveZonesShown,
     onToggle: () => dispatch(toggleActiveZones()),
+  }));
+  items.push(toggleEntry({
+    cat: categories[0],
+    key: 'showWarHalos',
+    title: t`Show War Territory & Combat Halos`,
+    desc: t`Display pulsing blue, red, and orange territory glows during active wars.`,
+    value: showWarHalos,
+    onToggle: () => dispatch(toggleWarHalos()),
   }));
   items.push(toggleEntry({
     cat: categories[0],

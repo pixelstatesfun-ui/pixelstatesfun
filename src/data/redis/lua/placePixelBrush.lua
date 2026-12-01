@@ -1,5 +1,5 @@
 
-local ret = {0, 0, 0, 0, 0, 0}
+local ret = {0, 0, 0, 0}
 if ARGV[10] ~= "nope" then
   if ARGV[7] == "0" then
     ret[1] = 6
@@ -49,6 +49,8 @@ local canSkipPixelCooldown = ARGV[4] == "1"
 local bcd = tonumber(ARGV[5])
 local pcd = tonumber(ARGV[6])
 local previousStamp = -1
+local seen = {}
+local placedIndices = {}
 for point = 1, pointCount do
   local argIndex = 15 + (point - 1) * 4
   local keyIndex = tonumber(ARGV[argIndex])
@@ -65,30 +67,37 @@ for point = 1, pointCount do
     break
   end
   previousStamp = stampIndex
-  local sclr = redis.call('bitfield', KEYS[keyIndex], 'get', 'u8', offset * 8)
-  sclr = sclr[1]
+  local cellKey = KEYS[keyIndex] .. ":" .. offset
+  local sclr = seen[cellKey]
+  if sclr == nil then
+    local bitVal = redis.call('bitfield', KEYS[keyIndex], 'get', 'u8', offset * 8)
+    sclr = bitVal[1]
+  end
   if sclr >= 128 then
     ret[1] = 8
     break
   end
-  local canSkipCooldown = canSkipBlankCooldown
-  local pixelCooldown = bcd
-  if sclr >= cli and sclr ~= blankColorIndex then
-    pixelCooldown = pcd
-    canSkipCooldown = canSkipPixelCooldown
+  if sclr ~= color then
+    local canSkipCooldown = canSkipBlankCooldown
+    local pixelCooldown = bcd
+    if sclr >= cli and sclr ~= blankColorIndex then
+      pixelCooldown = pcd
+      canSkipCooldown = canSkipPixelCooldown
+    end
+    if pixelCooldown == 0 and not canSkipCooldown then
+      ret[1] = 5
+      break
+    end
+    pxlcd = pixelCooldown
+    if cd + pixelCooldown > cds then
+      ret[1] = 9
+      break
+    end
+    cd = cd + pixelCooldown
+    pxlcnt = pxlcnt + 1
+    seen[cellKey] = color
+    placedIndices[pxlcnt] = point - 1
   end
-  if pixelCooldown == 0 and not canSkipCooldown then
-    ret[1] = 5
-    break
-  end
-  if cd + pixelCooldown > cds then
-    ret[1] = 9
-    ret[4] = math.max(0, cds - cd)
-    break
-  end
-  cd = cd + pixelCooldown
-  pxlcd = pixelCooldown
-  pxlcnt = pxlcnt + 1
 end
 
 if ARGV[11] == "0" and pxlcnt > 0 then
@@ -116,4 +125,7 @@ end
 ret[2] = pxlcnt
 ret[3] = cd
 ret[4] = pxlcd
+for idx = 1, pxlcnt do
+  ret[4 + idx] = placedIndices[idx]
+end
 return ret

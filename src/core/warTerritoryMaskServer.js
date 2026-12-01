@@ -2,7 +2,16 @@
  * Server-side pixel-accurate war territory mask builder.
  * Compares each warring faction's active uploaded template against live canvas
  * chunks in Redis, extracts contiguous (> 2,000 px) correctly painted regions,
- * and encodes a compact 2-color transparent PNG silhouette (cached 25s).
+ * gently smooths tiny perimeter cracks, fills enclosed holes < 50 px, and
+ * encodes a compact 2-color transparent PNG silhouette.
+ *
+ * Caching & load protection:
+ * - Long 90s TTL cache (`RESULT_CACHE_TTL_MS`) so chaotic combat fronts never
+ *   hammer Redis or sharp with constant recomputations.
+ * - Per-key in-flight promise deduplication so concurrent requests share one
+ *   computation when a cache entry expires.
+ * - Exposes cached binary hit-masks via `getControlledTerritoriesForFactions`
+ *   for O(1) RAM enemy-territory checks during Active War pixel tracking.
  */
 
 import path from 'path';
@@ -13,23 +22,30 @@ import canvases from './canvases.js';
 import Palette from './Palette.js';
 import { TILE_SIZE } from './constants.js';
 import { getChunkOfPixel } from './utils.js';
+import pool from '../data/sql/pool.js';
 import RedisCanvas from '../data/redis/RedisCanvas.js';
 import { FACTION_TEMPLATES_DIR } from '../utils/factionFiles.js';
 import {
+  DEFAULT_SMOOTH_RADIUS,
   MAX_TRANSPORT_MASK_DIM,
   MIN_CONTROLLED_REGION_PIXELS,
+  MIN_HOLE_PIXELS,
   downsampleMaskForTransport,
   extractControlledRegionsMask,
 } from '../utils/warTerritoryMask.js';
 
-const RESULT_CACHE_TTL_MS = 25_000;
+export const RESULT_CACHE_TTL_MS = 90_000;
+const FACTION_TPL_QUERY_TTL_MS = 45_000;
 const MAX_RESULT_CACHE = 300;
 const MAX_TEMPLATE_INDEX_CACHE = 200;
+const MAX_FACTION_TPL_CACHE = 300;
 const MAX_CHUNKS_PER_TEMPLATE = 196;
 
 const paletteCache = new Map();
 const templateIndexCache = new Map();
 const territoryResultCache = new Map();
+const inFlightComputations = new Map();
+const factionTemplatesCache = new Map();
 
 function getCanvasPalette(canvasId) {
   const id = Number(canvasId);
@@ -78,7 +94,6 @@ async function getTemplatePaletteMap(canvasId, templateId, fileName) {
 
     const total = width * height;
     const indices = new Uint8Array(total);
-    // Cache RGB->palette lookup locally for fast quantization
     const rgbMemo = new Map();
     let opaqueCount = 0;
 
@@ -110,36 +125,19 @@ async function getTemplatePaletteMap(canvasId, templateId, fileName) {
   }
 }
 
-/**
- * Computes (with 25s TTL cache) the pixel-matched controlled regions (> 2,000
- * contiguous pixels) for a single faction template on `canvasId`.
- * Returns `null` if the template has no contiguous controlled region > 2,000 px.
- */
-export async function computeControlledTerritoryMask(tpl, canvasId) {
+async function computeTerritoryEntryInternal(tpl, canvasId, cacheKey) {
   const canvas = canvases[canvasId];
-  if (!canvas || !tpl?.fileName) return null;
-
+  const now = Date.now();
   const tplId = Number(tpl.id);
   const fid = Number(tpl.factionId);
   const tx = Number(tpl.x) || 0;
   const ty = Number(tpl.y) || 0;
-  const cacheKey = `${canvasId}:${fid}:${tplId}:${tx}:${ty}:${path.basename(tpl.fileName)}`;
-
-  const now = Date.now();
-  const cached = territoryResultCache.get(cacheKey);
-  if (cached && cached.expiresAt > now) {
-    return cached.value;
-  }
 
   const tplMap = await getTemplatePaletteMap(canvasId, tplId, tpl.fileName);
   if (!tplMap || tplMap.opaqueCount <= MIN_CONTROLLED_REGION_PIXELS) {
-    setBoundedCache(
-      territoryResultCache,
-      cacheKey,
-      { expiresAt: now + RESULT_CACHE_TTL_MS, value: null },
-      MAX_RESULT_CACHE,
-    );
-    return null;
+    const empty = { expiresAt: now + RESULT_CACHE_TTL_MS, publicValue: null, hitMask: null };
+    setBoundedCache(territoryResultCache, cacheKey, empty, MAX_RESULT_CACHE);
+    return empty;
   }
 
   const { width, height, indices } = tplMap;
@@ -153,13 +151,9 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
   const chunkCols = Math.max(0, lcx - ucx + 1);
   const chunkRows = Math.max(0, lcy - ucy + 1);
   if (chunkCols * chunkRows > MAX_CHUNKS_PER_TEMPLATE) {
-    setBoundedCache(
-      territoryResultCache,
-      cacheKey,
-      { expiresAt: now + RESULT_CACHE_TTL_MS, value: null },
-      MAX_RESULT_CACHE,
-    );
-    return null;
+    const empty = { expiresAt: now + RESULT_CACHE_TTL_MS, publicValue: null, hitMask: null };
+    setBoundedCache(territoryResultCache, cacheKey, empty, MAX_RESULT_CACHE);
+    return empty;
   }
 
   const matchedMask = new Uint8Array(width * height);
@@ -212,16 +206,16 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
     width,
     height,
     MIN_CONTROLLED_REGION_PIXELS,
+    {
+      minHolePixels: MIN_HOLE_PIXELS,
+      smoothRadius: DEFAULT_SMOOTH_RADIUS,
+    },
   );
 
   if (!extracted) {
-    setBoundedCache(
-      territoryResultCache,
-      cacheKey,
-      { expiresAt: now + RESULT_CACHE_TTL_MS, value: null },
-      MAX_RESULT_CACHE,
-    );
-    return null;
+    const empty = { expiresAt: now + RESULT_CACHE_TTL_MS, publicValue: null, hitMask: null };
+    setBoundedCache(territoryResultCache, cacheKey, empty, MAX_RESULT_CACHE);
+    return empty;
   }
 
   const transport = downsampleMaskForTransport(
@@ -256,16 +250,29 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
     maskDataUrl = null;
   }
 
-  let value = null;
+  const worldX = tx + extracted.bbox.offsetX;
+  const worldY = ty + extracted.bbox.offsetY;
+  const hitMask = {
+    factionId: fid,
+    x: worldX,
+    y: worldY,
+    width: extracted.bbox.width,
+    height: extracted.bbox.height,
+    maskWidth: transport.width,
+    maskHeight: transport.height,
+    mask: transport.mask,
+  };
+
+  let publicValue = null;
   if (maskDataUrl) {
-    value = {
+    publicValue = {
       id: tplId,
       factionId: fid,
       tag: tpl.tag || '',
       name: tpl.name || '',
       canvasId: Number(canvasId),
-      x: tx + extracted.bbox.offsetX,
-      y: ty + extracted.bbox.offsetY,
+      x: worldX,
+      y: worldY,
       width: extracted.bbox.width,
       height: extracted.bbox.height,
       maskDataUrl,
@@ -274,11 +281,123 @@ export async function computeControlledTerritoryMask(tpl, canvasId) {
     };
   }
 
-  setBoundedCache(
-    territoryResultCache,
-    cacheKey,
-    { expiresAt: now + RESULT_CACHE_TTL_MS, value },
-    MAX_RESULT_CACHE,
+  const entry = {
+    expiresAt: now + RESULT_CACHE_TTL_MS,
+    publicValue,
+    hitMask,
+  };
+  setBoundedCache(territoryResultCache, cacheKey, entry, MAX_RESULT_CACHE);
+  return entry;
+}
+
+async function getOrComputeTerritoryEntry(tpl, canvasId) {
+  const canvas = canvases[canvasId];
+  if (!canvas || !tpl?.fileName) return null;
+
+  const tplId = Number(tpl.id);
+  const fid = Number(tpl.factionId);
+  const tx = Number(tpl.x) || 0;
+  const ty = Number(tpl.y) || 0;
+  const cacheKey = `${canvasId}:${fid}:${tplId}:${tx}:${ty}:${path.basename(tpl.fileName)}`;
+
+  const now = Date.now();
+  const cached = territoryResultCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached;
+  }
+
+  if (inFlightComputations.has(cacheKey)) {
+    return inFlightComputations.get(cacheKey);
+  }
+
+  const promise = computeTerritoryEntryInternal(tpl, canvasId, cacheKey)
+    .finally(() => {
+      inFlightComputations.delete(cacheKey);
+    });
+  inFlightComputations.set(cacheKey, promise);
+  return promise;
+}
+
+/**
+ * Computes (with 90s TTL cache + in-flight deduplication) the client-ready
+ * pixel-matched controlled regions (> 2,000 contiguous pixels, smoothed,
+ * < 50px holes filled) for a single faction template on `canvasId`.
+ */
+export async function computeControlledTerritoryMask(tpl, canvasId) {
+  const entry = await getOrComputeTerritoryEntry(tpl, canvasId);
+  return entry ? entry.publicValue : null;
+}
+
+/**
+ * Returns cached binary hit-masks of controlled (> 2,000px) territories on
+ * `canvasId` for a list of faction IDs. Backed by the 90s territory cache +
+ * 45s template metadata cache so pixel-placement war checks stay O(1) in RAM.
+ */
+export async function getControlledTerritoriesForFactions(canvasId, factionIds = []) {
+  const cid = Number(canvasId);
+  const ids = [...new Set(
+    (factionIds || []).map((id) => Number(id)).filter((id) => Number.isSafeInteger(id) && id > 0),
+  )];
+  if (!ids.length || !canvases[cid]) return [];
+
+  const now = Date.now();
+  const missingIds = [];
+  const tplRows = [];
+
+  for (let i = 0; i < ids.length; i += 1) {
+    const fid = ids[i];
+    const key = `${cid}:${fid}`;
+    const cached = factionTemplatesCache.get(key);
+    if (cached && cached.expiresAt > now) {
+      for (let j = 0; j < cached.rows.length; j += 1) {
+        tplRows.push(cached.rows[j]);
+      }
+    } else {
+      missingIds.push(fid);
+    }
+  }
+
+  if (missingIds.length > 0) {
+    try {
+      const rows = await pool.query(
+        'SELECT ft.id, ft.factionId, ft.fileName, ft.canvasId, ft.x, ft.y '
+        + 'FROM FactionTemplates ft '
+        + 'WHERE ft.factionId IN (?) AND ft.canvasId = ? AND ft.isActive = 1 '
+        + 'AND ft.fileName IS NOT NULL',
+        [missingIds, cid],
+      );
+      const grouped = new Map();
+      missingIds.forEach((fid) => grouped.set(fid, []));
+      for (let i = 0; i < rows.length; i += 1) {
+        const row = rows[i];
+        const fid = Number(row.factionId);
+        if (!grouped.has(fid)) grouped.set(fid, []);
+        grouped.get(fid).push(row);
+        tplRows.push(row);
+      }
+      grouped.forEach((list, fid) => {
+        setBoundedCache(
+          factionTemplatesCache,
+          `${cid}:${fid}`,
+          { expiresAt: now + FACTION_TPL_QUERY_TTL_MS, rows: list },
+          MAX_FACTION_TPL_CACHE,
+        );
+      });
+    } catch {
+      // Non-fatal DB error while loading enemy templates
+    }
+  }
+
+  if (!tplRows.length) return [];
+
+  const entries = await Promise.all(
+    tplRows.map((row) => getOrComputeTerritoryEntry(row, cid).catch(() => null)),
   );
-  return value;
+
+  const hitMasks = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const hm = entries[i]?.hitMask;
+    if (hm) hitMasks.push(hm);
+  }
+  return hitMasks;
 }

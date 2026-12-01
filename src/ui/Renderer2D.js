@@ -771,8 +771,13 @@ class Renderer2D extends Renderer {
       isPotato,
       isLightGrid,
     } = state.gui;
+    const showWarHalos = state.gui.showWarHalos ?? true;
     if (this.lastShowPixelNotify !== showPixelNotify) {
       this.lastShowPixelNotify = showPixelNotify;
+      this.forceNextSubrender = true;
+    }
+    if (this.lastShowWarHalos !== showWarHalos) {
+      this.lastShowWarHalos = showWarHalos;
       this.forceNextSubrender = true;
     }
     const {
@@ -811,8 +816,9 @@ class Renderer2D extends Renderer {
       && pixelNotify.doRender()
     );
     const shouldAnimateWarTerritories = (
-      hasWarTerritoriesForCanvas(state.canvas.canvasId)
-      && Date.now() - this.lastWarHaloAnimation >= 40
+      showWarHalos
+      && hasWarTerritoriesForCanvas(state.canvas.canvasId)
+      && Date.now() - this.lastWarHaloAnimation >= 60
     );
     if (shouldRefreshActiveZones) {
       this.forceNextSubrender = true;
@@ -911,13 +917,15 @@ class Renderer2D extends Renderer {
       renderGrid(state, viewport, _view, viewscale, isLightGrid);
     }
 
-    renderWarTerritoryOverlay(
-      viewportCtx,
-      state.canvas.canvasId,
-      viewport,
-      _view,
-      viewscale,
-    );
+    if (showWarHalos) {
+      renderWarTerritoryOverlay(
+        viewportCtx,
+        state.canvas.canvasId,
+        viewport,
+        _view,
+        viewscale,
+      );
+    }
 
     if (showActiveZones && viewscale <= 0.25) {
       renderActivePixelZones(
