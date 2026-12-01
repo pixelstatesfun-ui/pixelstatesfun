@@ -1,0 +1,462 @@
+/*
+ * In-Game Currency HUD button & popover menu positioned immediately to the right
+ * of #menubutton. Displays player coin balance, daily earnings, Personal VIP Shop
+ * (30m PrinceVIP/KingVIP/EmperorVIP, no Discord required), Faction & Union
+ * treasuries, non-withdrawable donations, and leader daily seizure controls.
+ */
+/* eslint-disable max-len */
+
+import {
+  useCallback, useEffect, useRef, useState,
+} from 'preact/hooks';
+import { t } from 'ttag';
+import { useDispatch, useSelector } from '../store/react-redux/index.js';
+import { fetchMe } from '../store/actions/thunks.js';
+import { api } from '../utils/utag.js';
+import { PIXELS_PER_COIN, VIP_SHOP_ITEMS } from '../utils/economyRules.js';
+
+const REFRESH_MS = 20_000;
+
+async function fetchEconomyJson(url, options = {}) {
+  const res = await fetch(api`${url}`, {
+    credentials: 'include',
+    headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+    ...options,
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || t`Economy request failed.`);
+  }
+  return data;
+}
+
+function getTierLabel(tier) {
+  if (tier >= 3) return 'EmperorVIP';
+  if (tier >= 2) return 'KingVIP';
+  if (tier >= 1) return 'PrinceVIP';
+  return '';
+}
+
+function formatRemainingMinutes(expiresAt) {
+  if (!expiresAt) return '';
+  const diffMs = new Date(expiresAt).getTime() - Date.now();
+  if (!Number.isFinite(diffMs) || diffMs <= 0) return '';
+  const mins = Math.max(1, Math.ceil(diffMs / 60_000));
+  if (mins >= 60) {
+    const hrs = Math.floor(mins / 60);
+    const rem = mins % 60;
+    return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
+  }
+  return `${mins}m`;
+}
+
+const CurrencyMenu = () => {
+  const dispatch = useDispatch();
+  const isLoggedIn = useSelector((state) => Boolean(state.user?.name));
+  const [open, setOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('wallet');
+  const [economy, setEconomy] = useState(null);
+  const [donateTarget, setDonateTarget] = useState('faction');
+  const [donateAmount, setDonateAmount] = useState('10');
+  const [busy, setBusy] = useState(false);
+  const [buyingItemId, setBuyingItemId] = useState('');
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const containerRef = useRef(null);
+
+  const loadEconomy = useCallback(async () => {
+    if (!isLoggedIn) return;
+    try {
+      const data = await fetchEconomyJson('/api/factions/economy/me');
+      setEconomy(data);
+    } catch {
+      // Silently ignore transient polling errors
+    }
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setEconomy(null);
+      setOpen(false);
+      return undefined;
+    }
+    void loadEconomy();
+    const timer = window.setInterval(loadEconomy, REFRESH_MS);
+    const onRefresh = () => { void loadEconomy(); };
+    window.addEventListener('economyupdate', onRefresh);
+    window.addEventListener('economyupdated', onRefresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('economyupdate', onRefresh);
+      window.removeEventListener('economyupdated', onRefresh);
+    };
+  }, [isLoggedIn, loadEconomy]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onOutsideClick = (evt) => {
+      if (containerRef.current && !containerRef.current.contains(evt.target)) {
+        setOpen(false);
+      }
+    };
+    const onEsc = (evt) => {
+      if (evt.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onOutsideClick);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutsideClick);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, [open]);
+
+  if (!isLoggedIn) return null;
+
+  const balance = Number(economy?.balance || 0);
+  const dailyEarned = Number(economy?.dailyEarned || 0);
+  const pixelProgress = Math.max(0, Number(economy?.pixelProgress || 0));
+  const pixelsPerCoin = Math.max(1, Number(economy?.pixelsPerCoin || PIXELS_PER_COIN));
+  const faction = economy?.faction || null;
+  const union = economy?.union || null;
+  const vip = economy?.vip || { tier: 0, expiresAt: null, isPermanent: false };
+  const shopItems = Array.isArray(economy?.shopItems) && economy.shopItems.length
+    ? economy.shopItems
+    : VIP_SHOP_ITEMS;
+
+  const handleDonate = async (evt) => {
+    evt.preventDefault();
+    const amt = Math.floor(Number(donateAmount) || 0);
+    if (amt < 1) {
+      setError(t`Enter a valid coin amount.`);
+      return;
+    }
+    const targetId = donateTarget === 'union' ? union?.allianceId : faction?.factionId;
+    if (!targetId) {
+      setError(t`No valid donation recipient available.`);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await fetchEconomyJson('/api/factions/economy/donate', {
+        method: 'POST',
+        body: JSON.stringify({
+          targetType: donateTarget,
+          targetId,
+          amount: amt,
+        }),
+      });
+      const donatedStr = amt.toLocaleString();
+      setNotice(t`Donated ${donatedStr} coins successfully.`);
+      setDonateAmount('10');
+      await loadEconomy();
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSeize = async (kind) => {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const endpoint = kind === 'union'
+        ? `/api/factions/economy/union/${union.allianceId}/seize`
+        : `/api/factions/economy/faction/${faction.factionId}/seize`;
+      const res = await fetchEconomyJson(endpoint, { method: 'POST' });
+      const seizedStr = Number(res.seized || 0).toLocaleString();
+      setNotice(t`Seized ${seizedStr} coins to your personal wallet.`);
+      await loadEconomy();
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBuyVip = async (item) => {
+    setBusy(true);
+    setBuyingItemId(item.id);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetchEconomyJson('/api/factions/economy/shop/buy-vip', {
+        method: 'POST',
+        body: JSON.stringify({ itemId: item.id }),
+      });
+      const itemName = item.name;
+      const mins = item.durationMinutes;
+      if (res.extended) {
+        setNotice(t`${itemName} extended by +${mins} minutes!`);
+      } else {
+        setNotice(t`${itemName} activated for ${mins} minutes!`);
+      }
+      await loadEconomy();
+      dispatch(fetchMe());
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+      setBuyingItemId('');
+    }
+  };
+
+  const formattedBalance = balance.toLocaleString();
+  const formattedDaily = dailyEarned.toLocaleString();
+  const activeVipLabel = getTierLabel(vip.tier);
+  const activeVipRemaining = vip.isPermanent ? t`Permanent` : formatRemainingMinutes(vip.expiresAt);
+
+  return (
+    <div ref={containerRef} className="currency-hud-anchor">
+      <button
+        type="button"
+        id="currencybutton"
+        className={`actionbuttons currency-hud-btn${open ? ' pressed' : ''}`}
+        aria-expanded={open}
+        aria-label={t`In-Game Currency Wallet`}
+        title={t`In-Game Currency (${formattedBalance} coins)`}
+        onClick={() => {
+          const next = !open;
+          setOpen(next);
+          if (next) void loadEconomy();
+        }}
+      >
+        <svg className="currency-coin-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" fill="#f59e0b" stroke="#fde68a" strokeWidth="1.5" />
+          <circle cx="12" cy="12" r="6.5" fill="none" stroke="#fef3c7" strokeWidth="1" strokeOpacity="0.65" />
+          <path d="M12 7v10M9.8 9.5c0-1 1-1.6 2.2-1.6s2.2.6 2.2 1.5c0 1.2-1.1 1.5-2.2 1.8-1.2.3-2.2.7-2.2 1.8 0 1 1 1.7 2.2 1.7s2.2-.7 2.2-1.7" fill="none" stroke="#fffbeb" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+        <span className="currency-hud-amount">{formattedBalance}</span>
+      </button>
+
+      {open && (
+        <div className="currency-popover" role="dialog" aria-label={t`Currency & Treasuries`}>
+          <div className="currency-popover-header">
+            <div>
+              <h4>{t`Wallet & Economy`}</h4>
+              <small>
+                {t`Earn 1 coin for every 1,000 pixels placed`}
+                {' · '}
+                {pixelProgress.toLocaleString()}/{pixelsPerCoin.toLocaleString()} px
+              </small>
+            </div>
+            <button
+              type="button"
+              className="currency-close-btn"
+              aria-label={t`Close`}
+              onClick={() => setOpen(false)}
+            >
+              ×
+            </button>
+          </div>
+
+          <div className="currency-tab-bar" role="tablist">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'wallet'}
+              className={`currency-tab-btn${activeTab === 'wallet' ? ' active' : ''}`}
+              onClick={() => {
+                setActiveTab('wallet');
+                setError('');
+                setNotice('');
+              }}
+            >
+              {t`Wallet`}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'shop'}
+              className={`currency-tab-btn${activeTab === 'shop' ? ' active' : ''}`}
+              onClick={() => {
+                setActiveTab('shop');
+                setError('');
+                setNotice('');
+              }}
+            >
+              {t`VIP Shop`}
+            </button>
+          </div>
+
+          <div className="currency-stats-row">
+            <div className="currency-stat-box">
+              <span>{t`Your Balance`}</span>
+              <strong>{formattedBalance}</strong>
+            </div>
+            <div className="currency-stat-box">
+              <span>{t`Earned Today`}</span>
+              <strong>+{formattedDaily}</strong>
+            </div>
+          </div>
+
+          {activeTab === 'shop' ? (
+            <div className="currency-vip-shop">
+              {vip.tier > 0 && (
+                <div className="currency-vip-active-banner">
+                  <span>{t`Active VIP`}:</span>
+                  <strong>
+                    {activeVipLabel}
+                    {activeVipRemaining ? ` · ${activeVipRemaining}` : ''}
+                  </strong>
+                </div>
+              )}
+              <small className="currency-vip-shop-note">
+                {t`Spend personal coins for instant 30-minute VIP passes. No Discord verification required.`}
+              </small>
+              <div className="currency-vip-list">
+                {shopItems.map((item) => {
+                  const isBlockedHigher = vip.tier > item.tier;
+                  const isBlockedPerm = vip.isPermanent && vip.tier >= item.tier;
+                  const isSameTimed = !vip.isPermanent && vip.tier === item.tier;
+                  const canAfford = balance >= item.cost;
+                  const disabled = busy || !canAfford || isBlockedHigher || isBlockedPerm;
+                  const tierClass = item.tier >= 3 ? 'emperor' : (item.tier === 2 ? 'king' : 'prince');
+                  const itemMins = item.durationMinutes;
+                  const itemCost = item.cost;
+
+                  let btnLabel = t`Buy (${itemCost})`;
+                  if (buyingItemId === item.id) {
+                    btnLabel = t`Buying...`;
+                  } else if (isBlockedPerm) {
+                    btnLabel = t`Owned`;
+                  } else if (isBlockedHigher) {
+                    btnLabel = t`Higher Active`;
+                  } else if (isSameTimed) {
+                    btnLabel = t`Extend +${itemMins}m (${itemCost})`;
+                  }
+
+                  return (
+                    <div key={item.id} className={`currency-vip-card tier-${tierClass}`}>
+                      <div className="currency-vip-info">
+                        <div className="currency-vip-title-row">
+                          <strong className={`currency-vip-name tier-${tierClass}`}>{item.name}</strong>
+                          <span className="currency-vip-duration">{itemMins} {t`min`}</span>
+                        </div>
+                        <small className="currency-vip-meta">
+                          {t`No Discord verification required`}
+                        </small>
+                      </div>
+                      <button
+                        type="button"
+                        className={`currency-vip-buy-btn tier-${tierClass}`}
+                        disabled={disabled}
+                        onClick={() => handleBuyVip(item)}
+                      >
+                        {btnLabel}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="currency-costs-strip">
+                <span>{t`Faction`}: 50</span>
+                <span>{t`Union`}: 30</span>
+                <span>{t`War`}: 90</span>
+                <span>{t`Union War`}: 180</span>
+              </div>
+
+              {faction && (
+                <div className="currency-entity-card">
+                  <div className="currency-entity-head">
+                    <strong>[{faction.tag}] {faction.name}</strong>
+                    <span className="currency-entity-balance">
+                      {Number(faction.balance || 0).toLocaleString()} {t`coins`}
+                    </span>
+                  </div>
+                  <small className="currency-entity-meta">
+                    {t`Tax Rate`}: {faction.taxRate}%
+                    {faction.myTaxExempt ? ` · ${t`Tax Exempt`}` : ''}
+                  </small>
+                  {faction.isLeader && (
+                    <button
+                      type="button"
+                      className="currency-seize-btn"
+                      disabled={busy || !faction.canSeizeToday}
+                      title={faction.seizeReason || undefined}
+                      onClick={() => handleSeize('faction')}
+                    >
+                      {faction.canSeizeToday
+                        ? `${t`Seize Daily 1%`} (+${Number(faction.seizeAmount || 0).toLocaleString()})`
+                        : (faction.seizeReason || t`Daily 1% unavailable`)}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {union && (
+                <div className="currency-entity-card">
+                  <div className="currency-entity-head">
+                    <strong>{t`Union`}: {union.name}</strong>
+                    <span className="currency-entity-balance">
+                      {Number(union.balance || 0).toLocaleString()} {t`coins`}
+                    </span>
+                  </div>
+                  <small className="currency-entity-meta">
+                    {t`Today's 1% Member Dues`}: {Number(union.dailyDuesToday || 0).toLocaleString()}
+                  </small>
+                  {union.isUnionLeader && (
+                    <button
+                      type="button"
+                      className="currency-seize-btn"
+                      disabled={busy || !union.canSeizeToday}
+                      title={union.seizeReason || undefined}
+                      onClick={() => handleSeize('union')}
+                    >
+                      {union.canSeizeToday
+                        ? `${t`Seize Today's Dues`} (+${Number(union.seizeAmount || 0).toLocaleString()})`
+                        : (union.seizeReason || t`No seizable daily dues`)}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {(faction || union) && (
+                <form className="currency-donate-form" onSubmit={handleDonate}>
+                  <div className="currency-donate-row">
+                    <select
+                      aria-label={t`Donate recipient`}
+                      value={donateTarget}
+                      onChange={(e) => setDonateTarget(e.currentTarget.value)}
+                    >
+                      {faction && <option value="faction">{t`Faction`}: [{faction.tag}]</option>}
+                      {union && <option value="union">{t`Union`}: {union.name}</option>}
+                    </select>
+                    <input
+                      type="number"
+                      min="1"
+                      max={Math.max(1, balance)}
+                      value={donateAmount}
+                      aria-label={t`Donation amount`}
+                      onInput={(e) => setDonateAmount(e.currentTarget.value)}
+                    />
+                    <button type="submit" disabled={busy || balance < 1}>
+                      {t`Donate`}
+                    </button>
+                  </div>
+                  <small className="currency-donate-note">
+                    {t`Donations to Factions or Unions cannot be withdrawn.`}
+                  </small>
+                </form>
+              )}
+            </>
+          )}
+
+          {notice && <p className="currency-feedback success" role="status">{notice}</p>}
+          {error && <p className="currency-feedback error" role="alert">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CurrencyMenu;

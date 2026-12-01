@@ -7,9 +7,13 @@ export const ALLOWED_TREATY_TERM_TYPES = new Set([
   'cease_activity',
   'withdraw_territory',
   'cede_territory',
+  'abandon_territory',
+  'sever_ally',
   'sever_coalition',
   'sever_bilateral',
   'join_coalition',
+  'surrender_restrictions',
+  'tribute',
   'custom',
   'protect_area',
   'no_attack',
@@ -161,11 +165,33 @@ export function sanitizeSingleTerritory(raw, fallbackCanvasId = 0) {
 
 export function normalizeTerritoryPayload(raw, fallbackCanvasId = 0) {
   if (!raw || typeof raw !== 'object') return null;
-  if (raw.myTerritory || raw.targetTerritory) {
-    const myTerritory = sanitizeSingleTerritory(raw.myTerritory, fallbackCanvasId);
-    const targetTerritory = sanitizeSingleTerritory(raw.targetTerritory, fallbackCanvasId);
-    if (!myTerritory && !targetTerritory) return null;
-    const primary = myTerritory || targetTerritory;
+  if (
+    raw.myTerritory
+    || raw.targetTerritory
+    || raw.proposerZone
+    || raw.targetZone
+    || raw.ceaseActivityZone
+  ) {
+    const proposerZone = sanitizeSingleTerritory(
+      raw.proposerZone || raw.myTerritory,
+      fallbackCanvasId,
+    );
+    const targetZone = sanitizeSingleTerritory(
+      raw.targetZone || raw.targetTerritory,
+      fallbackCanvasId,
+    );
+    const ceaseActivityZone = sanitizeSingleTerritory(
+      raw.ceaseActivityZone,
+      fallbackCanvasId,
+    );
+    if (!proposerZone && !targetZone && !ceaseActivityZone) return null;
+    const rawParty = String(raw.ceaseActivityParty || raw.ceaseActivityZone?.party || 'both')
+      .trim()
+      .toLowerCase();
+    const ceaseActivityParty = ['proposer', 'target', 'both'].includes(rawParty)
+      ? rawParty
+      : 'both';
+    const primary = proposerZone || targetZone || ceaseActivityZone;
     return {
       canvasId: primary.canvasId,
       x1: primary.x1,
@@ -174,8 +200,14 @@ export function normalizeTerritoryPayload(raw, fallbackCanvasId = 0) {
       y2: primary.y2,
       mode: primary.mode,
       ...(primary.polygon ? { polygon: primary.polygon } : {}),
-      myTerritory,
-      targetTerritory,
+      myTerritory: proposerZone || null,
+      targetTerritory: targetZone || null,
+      proposerZone: proposerZone || null,
+      targetZone: targetZone || null,
+      ceaseActivityZone: ceaseActivityZone
+        ? { ...ceaseActivityZone, party: ceaseActivityParty }
+        : null,
+      ceaseActivityParty: ceaseActivityZone ? ceaseActivityParty : null,
     };
   }
   return sanitizeSingleTerritory(raw, fallbackCanvasId);
@@ -231,6 +263,18 @@ export function normalizeTreatyTerms(rawTerms, fallbackNotes = '') {
     if (item.coords && typeof item.coords === 'object') {
       clean.coords = sanitizeSingleTerritory(item.coords) || undefined;
     }
+    if (type === 'tribute') {
+      const amt = Math.max(1, Math.min(25, Math.round(Number(item.dailyAmount ?? item.amount) || 0)));
+      if (amt > 0) {
+        clean.dailyAmount = amt;
+        if (!clean.description) {
+          clean.description = `${amt} coins/day tribute`;
+        }
+      }
+    }
+    if (typeof item.severKind === 'string' && ['union', 'coalition', 'bilateral'].includes(item.severKind)) {
+      clean.severKind = item.severKind;
+    }
     normalized.push(clean);
   }
   if (!normalized.length && notes) {
@@ -245,13 +289,20 @@ function summarizeTerm(term) {
   const labels = new Map([
     ['cease_activity', 'Cease Activity'],
     ['withdraw_territory', 'Withdraw From Area'],
+    ['abandon_territory', 'Abandon Territory'],
     ['cede_territory', 'Cede Territory'],
+    ['sever_ally', 'Sever Alliance'],
     ['sever_coalition', 'Sever Coalition'],
     ['sever_bilateral', 'Sever Bilateral Pact'],
     ['join_coalition', 'Join Coalition'],
+    ['surrender_restrictions', 'Surrender Restrictions'],
+    ['tribute', 'Daily Tribute'],
     ['custom', 'Treaty Clause'],
   ]);
   const parts = [];
+  if (term.type === 'tribute' && Number(term.dailyAmount) > 0) {
+    parts.push(`${Number(term.dailyAmount)} coins/day`);
+  }
   if (term.targetPactName) parts.push(term.targetPactName);
   if (term.description) parts.push(term.description);
   if (term.restrictions) parts.push(term.restrictions);
@@ -524,5 +575,82 @@ export function evaluateWarDeclarationCooldown(
     message: `Your faction can declare war once per hour. Please wait ${waitText}.`,
   };
 }
+
+/**
+ * Evaluates whether a faction is allowed to sign a separate peace treaty with
+ * a coalition target.
+ * - Regular coalition members CAN sign separate peace with the target.
+ * - The Coalition Leader CANNOT sign separate peace while leading an active
+ *   coalition with other members against that target — they must propose a
+ *   Coalition-Wide Peace treaty approved by all members.
+ */
+export function canSignSeparatePeace({
+  factionId,
+  otherFactionId,
+  activeCoalition = null,
+  coalitionMemberCount = 1,
+} = {}) {
+  if (!activeCoalition) {
+    return { allowed: true, reason: '' };
+  }
+  const fid = Number(factionId);
+  const targetId = Number(otherFactionId);
+  const coalTargetId = Number(activeCoalition.targetFactionId);
+  const leaderId = Number(activeCoalition.founderFactionId);
+
+  if (coalTargetId !== targetId && coalTargetId !== fid) {
+    return { allowed: true, reason: '' };
+  }
+  // If Coalition Leader (with at least 1 other member) tries solo peace against coalition target
+  // or if the Coalition target tries solo peace directly with the Coalition Leader:
+  const isLeaderInvolved = fid === leaderId || targetId === leaderId;
+  if (isLeaderInvolved && Number(coalitionMemberCount) > 1) {
+    return {
+      allowed: false,
+      reason: 'The Coalition Leader cannot sign a separate peace treaty. Propose a Coalition-Wide Peace approved by all coalition members.',
+    };
+  }
+  return { allowed: true, reason: '' };
+}
+
+/**
+ * Evaluates voting status on a Coalition-Wide Peace proposal.
+ * Takes effect ONLY when ALL current coalition members have accepted.
+ */
+export function evaluateCoalitionPeaceVotes(memberFactionIds = [], votesByFactionId = {}) {
+  const uniqueMembers = [...new Set(
+    (Array.isArray(memberFactionIds) ? memberFactionIds : [])
+      .map((id) => Number(id))
+      .filter((id) => Number.isSafeInteger(id) && id > 0),
+  )];
+  if (!uniqueMembers.length) {
+    return { status: 'rejected', accepted: [], rejected: [], pending: [], allAccepted: false };
+  }
+  const accepted = [];
+  const rejected = [];
+  const pending = [];
+  for (const memberId of uniqueMembers) {
+    const v = String(votesByFactionId[memberId] || votesByFactionId[String(memberId)] || 'pending').toLowerCase();
+    if (v === 'accept' || v === 'accepted') accepted.push(memberId);
+    else if (v === 'reject' || v === 'rejected') rejected.push(memberId);
+    else pending.push(memberId);
+  }
+  const allAccepted = accepted.length === uniqueMembers.length && rejected.length === 0;
+  const status = allAccepted ? 'approved' : (rejected.length > 0 ? 'blocked' : 'pending');
+  return { status, accepted, rejected, pending, allAccepted };
+}
+
+/**
+ * Checks whether a faction is currently banned from rejoining a Union because
+ * it refused a war call and that war is still active.
+ */
+export function isBannedFromUnionRejoin(banRecords = [], activeWarLogIds = []) {
+  if (!Array.isArray(banRecords) || !banRecords.length) return false;
+  const activeSet = new Set(
+    (Array.isArray(activeWarLogIds) ? activeWarLogIds : []).map((id) => Number(id)),
+  );
+  return banRecords.some((ban) => activeSet.has(Number(ban.warLogId ?? ban)));
+}
+
 
 

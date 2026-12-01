@@ -38,6 +38,10 @@ import {
   registerZoneSnapshotProvider,
   renderActivePixelZones,
 } from './ActivePixelZones.js';
+import {
+  getWarTerritoryState,
+  renderWarTerritoryOverlay,
+} from './WarTerritoryOverlay.js';
 import pixelNotify from './PixelNotify.js';
 import { cdn } from '../utils/utag.js';
 import {
@@ -782,6 +786,11 @@ class Renderer2D extends Renderer {
       this.activeZonesVersion = zonesVersion;
       this.forceNextSubrender = true;
     }
+    const warVersion = getWarTerritoryState().version;
+    if (warVersion !== this.warTerritoryVersion) {
+      this.warTerritoryVersion = warVersion;
+      this.forceNextSubrender = true;
+    }
     const shouldRefreshActiveZones = (
       showActiveZones
       && viewscale <= 0.25
@@ -891,6 +900,14 @@ class Renderer2D extends Renderer {
     if (showGrid && viewscale >= 8) {
       renderGrid(state, viewport, _view, viewscale, isLightGrid);
     }
+
+    renderWarTerritoryOverlay(
+      viewportCtx,
+      state.canvas.canvasId,
+      viewport,
+      _view,
+      viewscale,
+    );
 
     if (showActiveZones && viewscale <= 0.25) {
       renderActivePixelZones(

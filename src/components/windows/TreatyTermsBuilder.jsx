@@ -11,6 +11,7 @@ export const TREATY_TERM_TYPES = [
   { value: 'abandon_territory', label: t`Abandon territory` },
   { value: 'cease_activity', label: t`Cease activity in territory` },
   { value: 'sever_ally', label: t`Sever alliance / leave pact` },
+  { value: 'tribute', label: t`Daily Tribute (max 25 coins/day)` },
   { value: 'surrender_restrictions', label: t`Surrender restrictions` },
 ];
 
@@ -23,6 +24,11 @@ export const SEVER_TARGET_KINDS = [
 export function formatTreatyTermSummary(term) {
   if (!term) return '';
   if (typeof term === 'string') return term;
+  if (term.type === 'tribute') {
+    const amt = Math.max(1, Math.min(25, Math.round(Number(term.dailyAmount) || 0)));
+    const extra = term.description ? ` — ${term.description}` : '';
+    return `${amt} ${t`coins/day`}${extra}`;
+  }
   if (term.type === 'sever_ally') {
     const kindLabel = term.severKind === 'union'
       ? t`Leave Union`
@@ -48,6 +54,7 @@ const TreatyTermsBuilder = ({
   const [draftType, setDraftType] = useState('abandon_territory');
   const [draftSeverKind, setDraftSeverKind] = useState('coalition');
   const [draftPactId, setDraftPactId] = useState('');
+  const [draftTributeAmount, setDraftTributeAmount] = useState(10);
   const [draftText, setDraftText] = useState('');
   const termSeqRef = useRef(0);
 
@@ -69,6 +76,21 @@ const TreatyTermsBuilder = ({
   );
 
   const addTerm = () => {
+    if (draftType === 'tribute') {
+      const clamped = Math.max(1, Math.min(25, Math.round(Number(draftTributeAmount) || 0)));
+      if (clamped < 1) return;
+      termSeqRef.current += 1;
+      const nextTerm = {
+        id: `term-${termSeqRef.current}`,
+        type: 'tribute',
+        dailyAmount: clamped,
+        description: draftText.trim(),
+      };
+      onChange([...terms, nextTerm]);
+      setDraftText('');
+      return;
+    }
+
     if (draftType === 'sever_ally') {
       if (!selectedPact && !draftText.trim()) return;
       termSeqRef.current += 1;
@@ -222,12 +244,32 @@ const TreatyTermsBuilder = ({
           </div>
         )}
 
+        {draftType === 'tribute' && (
+          <div className="form-group">
+            <label>
+              <span>{t`Daily Tribute Amount (1–25 coins/day)`}</span>
+              <input
+                type="number"
+                min="1"
+                max="25"
+                step="1"
+                value={draftTributeAmount}
+                onInput={(e) => setDraftTributeAmount(
+                  Math.max(1, Math.min(25, Math.round(Number(e.currentTarget.value) || 1))),
+                )}
+              />
+            </label>
+          </div>
+        )}
+
         <div className="form-group">
           <label>
             <span>
               {draftType === 'sever_ally'
                 ? t`Additional clause notes (optional if pact selected)`
-                : t`Condition details`}
+                : draftType === 'tribute'
+                  ? t`Tribute note (optional)`
+                  : t`Condition details`}
             </span>
             <input
               type="text"
@@ -239,7 +281,9 @@ const TreatyTermsBuilder = ({
                     ? t`e.g. No pixel placement inside protected border`
                     : draftType === 'sever_ally'
                       ? t`e.g. Pact name or severance deadline`
-                      : t`e.g. Demilitarized zone or reparations`
+                      : draftType === 'tribute'
+                        ? t`e.g. Paid daily from loser treasury`
+                        : t`e.g. Demilitarized zone or reparations`
               }
               onInput={(e) => setDraftText(e.currentTarget.value)}
             />
@@ -251,9 +295,11 @@ const TreatyTermsBuilder = ({
             type="button"
             className="treaty-add-btn"
             onClick={addTerm}
-            disabled={draftType === 'sever_ally'
-              ? (!selectedPact && !draftText.trim())
-              : !draftText.trim()}
+            disabled={draftType === 'tribute'
+              ? Number(draftTributeAmount) < 1
+              : draftType === 'sever_ally'
+                ? (!selectedPact && !draftText.trim())
+                : !draftText.trim()}
           >
             + {t`Add Condition`}
           </button>

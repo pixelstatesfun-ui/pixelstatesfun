@@ -2486,3 +2486,278 @@ msgstr "Bir devlet savaş ilan ettiğinde savaş borusu sesini çal."
 
 #~ msgid "Daily"
 #~ msgstr " Günlük"
+
+msgid "Wallet & Economy"
+msgstr "Cüzdan ve Ekonomi"
+
+msgid "Earn 1 coin for every 1,000 pixels placed"
+msgstr "Yerleştirilen her 1.000 piksel için 1 oyun parası kazanılır"
+
+msgid "Founding a faction costs 50 in-game coins (earned at 1 coin per 1,000 pixels placed)."
+msgstr "Örgüt kurmak 50 oyun parasına mal olur (yerleştirilen her 1.000 piksel için 1 oyun parası kazanılır)."
+
+msgid "Your Balance"
+msgstr "Bakiyeniz"
+
+msgid "Earned Today"
+msgstr "Bugün Kazanılan"
+
+msgid "In-Game Currency Wallet"
+msgstr "Oyun İçi Para Cüzdanı"
+
+msgid "Donations to Factions or Unions cannot be withdrawn."
+msgstr "Örgütlere veya Unionlara yapılan bağışlar geri çekilemez."
+
+msgid "Seize Daily 1%"
+msgstr "Günlük %1'e El Koy"
+
+msgid "Seize Today's Dues"
+msgstr "Bugünün Gelirine El Koy"
+
+msgid "Faction Treasury & Tax Policy"
+msgstr "Örgüt Hazinesi ve Vergi Politikası"
+
+msgid "Treasury Balance"
+msgstr "Hazine Bakiyesi"
+
+msgid "Daily Member Tax"
+msgstr "Günlük Üye Vergisi"
+
+msgid "Tax-Exempt Member"
+msgstr "Vergiden Muaf Üye"
+
+msgid "Exempt"
+msgstr "Muaf"
+
+msgid "Taxed"
+msgstr "Vergili"
+
+msgid "Daily Tribute"
+msgstr "Günlük Haraç"
+
+msgid "Daily Tribute (max 25 coins/day)"
+msgstr "Günlük Haraç (maks. 25 para/gün)"
+
+msgid "Daily Tribute Amount (1–25 coins/day)"
+msgstr "Günlük Haraç Miktarı (1–25 para/gün)"
+
+msgid "Enable Game Soundtrack"
+msgstr "Oyun Müziklerini Etkinleştir"
+
+msgid "Soundtrack volume"
+msgstr "Oyun müziği sesi"
+
+msgid "Active Wars"
+msgstr "Aktif Savaşlar"
+
+msgid "War Progress"
+msgstr "Savaş İlerlemesi"
+
+msgid "There are no active wars right now."
+msgstr "Şu anda aktif savaş bulunmuyor."
+
+msgid "Unions, Coalitions & Bilateral Pacts"
+msgstr "Unionlar, Koalisyonlar ve İkili Anlaşmalar"
+
+msgid "No active unions, coalitions, or bilateral pacts."
+msgstr "Aktif union, koalisyon veya ikili anlaşma bulunmuyor."
+
+msgid "Call Allies"
+msgstr "Müttefikleri Çağır"
+
+msgid "Call Allies to War"
+msgstr "Müttefikleri Savaşa Çağır"
+
+msgid "Incoming Calls to Arms"
+msgstr "Gelen Savaş Çağrıları"
+
+msgid "Approve Union War (180 Coins)"
+msgstr "Union Savaşını Onayla (180 Para)"
+
+msgid "Reject & Expel Declarer"
+msgstr "Reddet ve Savaş Açanı At"
+
+msgid "Accept & Join War"
+msgstr "Kabul Et ve Savaşa Katıl"
+
+msgid "Leave Union"
+msgstr "Union'dan Ayrıl"
+
+msgid "Union Treasury"
+msgstr "Union Hazinesi"
+
+msgid "Donate to Union"
+msgstr "Union'a Bağış Yap"
+
+msgid "Coalition-Wide Peace Proposals"
+msgstr "Koalisyon Geneli Barış Teklifleri"
+
+msgid "Propose Coalition-Wide Peace"
+msgstr "Koalisyon Geneli Barış Teklif Et"
+
+msgid "Accept Coalition Peace"
+msgstr "Koalisyon Barışını Kabul Et"
+
+msgid "Proposer's Territory"
+msgstr "Teklif Edenin Bölgesi"
+
+msgid "Counterparty's Territory"
+msgstr "Karşı Tarafın Bölgesi"
+
+msgid "Cease-Activity Zone"
+msgstr "Faaliyet Durdurma Bölgesi"
+
+msgid "Clear Active Zone"
+msgstr "Aktif Bölgeyi Temizle"
+
+msgid "Clear All Zones"
+msgstr "Tüm Bölgeleri Temizle"
+
+msgid "Selected NAP Zones"
+msgstr "Seçili NAP Bölgeleri"
+
+
+msgid "Wallet"
+msgstr "Cüzdan"
+
+msgid "VIP Shop"
+msgstr "VIP Mağazası"
+
+msgid "Active VIP"
+msgstr "Aktif VIP"
+
+msgid "Spend personal coins for instant 30-minute VIP passes. No Discord verification required."
+msgstr "Kişisel oyun paranızla anında 30 dakikalık VIP geçişleri satın alın. Discord doğrulaması gerekmez."
+
+msgid "No Discord verification required"
+msgstr "Discord doğrulaması gerektirmez"
+
+msgid "Buy (${ itemCost })"
+msgstr "Satın Al (${ itemCost })"
+
+msgid "Buying..."
+msgstr "Satın alınıyor..."
+
+msgid "Owned"
+msgstr "Mevcut"
+
+msgid "Higher Active"
+msgstr "Üst Seviye Aktif"
+
+msgid "Extend +${ itemMins }m (${ itemCost })"
+msgstr "+${ itemMins } dk Uzat (${ itemCost })"
+
+msgid "${ itemName } extended by +${ mins } minutes!"
+msgstr "${ itemName } süresi +${ mins } dakika uzatıldı!"
+
+msgid "${ itemName } activated for ${ mins } minutes!"
+msgstr "${ itemName } ${ mins } dakikalığına etkinleştirildi!"
+
+msgid "Enable Faction Leader Music"
+msgstr "Örgüt Lideri Müziğini Etkinleştir"
+
+msgid "Listen to Spotify or YouTube tracks broadcast by your Faction Leader."
+msgstr "Örgüt Liderinizin yayınladığı Spotify veya YouTube müziklerini dinleyin."
+
+msgid "Enable Union Leader Music"
+msgstr "Birlik Lideri Müziğini Etkinleştir"
+
+msgid "Listen to Spotify or YouTube tracks broadcast by your Union Leader (overrides Faction music)."
+msgstr "Birlik Liderinizin yayınladığı Spotify veya YouTube müziklerini dinleyin (Örgüt müziğini susturur)."
+
+msgid "Personal Spotify / YouTube Music"
+msgstr "Kişisel Spotify / YouTube Müziği"
+
+msgid "Direct Track or Playlist Link"
+msgstr "Doğrudan Şarkı veya Çalma Listesi Linki"
+
+msgid "Paste any Spotify or YouTube track or playlist link to listen directly while playing. Clear to resume mood playlists or game music."
+msgstr "Oynarken doğrudan dinlemek için bir Spotify veya YouTube şarkı ya da çalma listesi linki yapıştırın. Temizlerseniz duruma göre çalma listelerine veya oyun müziğine dönülür."
+
+msgid "Mood Playlists (Peace / War / Combat)"
+msgstr "Duruma Göre Çalma Listeleri (Barış / Savaş / Çatışma)"
+
+msgid "Assign separate Spotify or YouTube playlists for Peace, War, and Active Combat. Leave any slot blank to use the built-in game soundtrack."
+msgstr "Barış, Savaş ve Aktif Çatışma anları için ayrı ayrı Spotify veya YouTube çalma listeleri atayın. Boş bırakılanlarda oyun müziği çalar."
+
+msgid "Peace Playlist"
+msgstr "Barış Çalma Listesi"
+
+msgid "Plays when your faction is at peace."
+msgstr "Devletiniz barış halindeyken çalar."
+
+msgid "War Playlist"
+msgstr "Savaş Çalma Listesi"
+
+msgid "Plays when your faction is at war."
+msgstr "Devletiniz savaştayken çalar."
+
+msgid "Combat Playlist"
+msgstr "Çatışma Çalma Listesi"
+
+msgid "Plays during active front-line combat in battle zones."
+msgstr "Aktif savaş bölgelerinde çatışma sürerken çalar."
+
+msgid "Enter a valid YouTube or Spotify track or playlist URL."
+msgstr "Geçerli bir YouTube veya Spotify şarkı ya da çalma listesi linki girin."
+
+msgid "Union Music"
+msgstr "Birlik Müziği"
+
+msgid "Faction Music"
+msgstr "Örgüt Müziği"
+
+msgid "Personal Music"
+msgstr "Kişisel Müzik"
+
+msgid "Active Music Player"
+msgstr "Aktif Müzik Oynatıcı"
+
+msgid "Expand Music Player"
+msgstr "Müzik Oynatıcıyı Genişlet"
+
+msgid "Minimize Music Player"
+msgstr "Müzik Oynatıcıyı Küçült"
+
+msgid "Union Music Broadcast"
+msgstr "Birlik Müzik Yayını"
+
+msgid "Faction Music Broadcast"
+msgstr "Örgüt Müzik Yayını"
+
+msgid "Silenced by Union"
+msgstr "Birlik Tarafından Susturuldu"
+
+msgid "Live"
+msgstr "Yayında"
+
+msgid "Stopped"
+msgstr "Durduruldu"
+
+msgid "Now playing"
+msgstr "Şu an çalıyor"
+
+msgid "Start Broadcast"
+msgstr "Yayını Başlat"
+
+msgid "Update Broadcast"
+msgstr "Yayını Güncelle"
+
+msgid "Union broadcast started! Active faction broadcasts have been silenced."
+msgstr "Birlik müzik yayını başlatıldı! Aktif örgüt yayınları susturuldu."
+
+msgid "Faction broadcast started for all members!"
+msgstr "Örgüt müzik yayını tüm üyeler için başlatıldı!"
+
+msgid "Music broadcast stopped."
+msgstr "Müzik yayını durduruldu."
+
+msgid "Only the Union Leader can broadcast YouTube or Spotify links to all member factions. Starting Union music automatically silences Faction broadcasts."
+msgstr "Yalnızca Birlik Lideri tüm üye örgütlere YouTube veya Spotify yayını açabilir. Birlik müziği açıldığında örgüt müzikleri otomatik olarak susar."
+
+msgid "Only the Faction Leader can broadcast YouTube or Spotify links to all faction members. Members can opt out anytime in Settings → Sound."
+msgstr "Yalnızca Örgüt Lideri tüm örgüt üyelerine YouTube veya Spotify yayını açabilir. Üyeler isterlerse Ayarlar → Ses kısmından kapatabilir."
+
+msgid "Union \"${ unionOwnerName }\" is currently broadcasting music. Faction music is paused so tracks do not mix."
+msgstr "\"${ unionOwnerName }\" Birliği şu anda müzik yayını yapıyor. Müziklerin karışmaması için örgüt müziği susturuldu."
+

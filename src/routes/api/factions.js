@@ -33,15 +33,31 @@ import {
 import {
   canDrawOnUnionLayer,
   canFactionJoinOrCreateAlliance,
+  canSignSeparatePeace,
   evaluateNapDecisionAccess,
   evaluateWarDeclarationCooldown,
   formatDiplomaticNewsItem,
+  isBannedFromUnionRejoin,
   normalizeAllianceTag,
   normalizeAllianceType,
   normalizeTerritoryPayload,
   normalizeTreatyTerms,
 } from '../../utils/diplomacyRules.js';
+import {
+  COST_CREATE_FACTION,
+  COST_CREATE_UNION,
+  COST_DECLARE_WAR,
+  COST_UNION_WAR_APPROVAL,
+  clampTributeAmount,
+} from '../../utils/economyRules.js';
+import {
+  debitFactionCoins,
+  debitUserCoins,
+  ensureEconomyAndWarSchema,
+  invalidateWarGraphCache,
+} from '../../core/economy.js';
 import { encodeWarDeclarationEvent } from '../../utils/warDeclaration.js';
+import factionEconomyAndWarRouter from './factionEconomyAndWar.js';
 
 const router = express.Router();
 
@@ -864,6 +880,8 @@ router.get('/diplomacy/recent-wars', async (req, res) => {
   res.json(payload);
 });
 
+router.use(factionEconomyAndWarRouter);
+
 router.get('/:id/profile', async (req, res) => {
   const factionId = parseId(req.params.id, 'factionId');
   const row = await getFactionDetails(factionId);
@@ -921,6 +939,43 @@ router.get('/:id/profile', async (req, res) => {
       name: nap.otherName,
       flagUrl: nap.otherFlagUrl,
     },
+  }));
+  const publicAlliances = await pool.query(
+    'SELECT a.id, a.name, a.tag, a.allianceType, a.founderFactionId, a.targetFactionId, '
+    + 'a.avatarFileName, tf.tag AS targetTag, tf.title AS targetName '
+    + 'FROM FactionAllianceMembers am '
+    + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+    + 'LEFT JOIN Factions tf ON tf.id = a.targetFactionId '
+    + 'WHERE am.factionId = ? AND a.status = \'active\' '
+    + 'ORDER BY FIELD(a.allianceType, \'union\', \'coalition\', \'alliance\'), a.name',
+    [factionId],
+  ).catch(() => []);
+  const allianceIds = publicAlliances.map((a) => Number(a.id));
+  const allianceMembersById = new Map();
+  if (allianceIds.length) {
+    const memberRows = await pool.query(
+      'SELECT am.allianceId, f.id, f.tag, f.title AS name '
+      + 'FROM FactionAllianceMembers am INNER JOIN Factions f ON f.id = am.factionId '
+      + 'WHERE am.allianceId IN (?) ORDER BY f.tag',
+      [allianceIds],
+    ).catch(() => []);
+    for (const m of memberRows) {
+      const aid = Number(m.allianceId);
+      if (!allianceMembersById.has(aid)) allianceMembersById.set(aid, []);
+      allianceMembersById.get(aid).push({ id: Number(m.id), tag: m.tag, name: m.name });
+    }
+  }
+  faction.alliances = publicAlliances.map((a) => ({
+    id: Number(a.id),
+    name: a.name,
+    tag: a.tag || null,
+    allianceType: a.allianceType,
+    founderFactionId: Number(a.founderFactionId),
+    targetFactionId: a.targetFactionId ? Number(a.targetFactionId) : null,
+    targetTag: a.targetTag || null,
+    targetName: a.targetName || null,
+    avatarUrl: a.avatarFileName ? `/api/factions/alliances/${a.id}/image/avatar` : null,
+    members: allianceMembersById.get(Number(a.id)) || [],
   }));
   res.json({ faction });
 });
@@ -1421,6 +1476,23 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
       const eligibility = canFactionJoinOrCreateAlliance(existingMemberships, allianceType);
       failIf(!eligibility.ok, eligibility.status, eligibility.error);
 
+      if (allianceType === 'union') {
+        await ensureEconomyAndWarSchema();
+        const unionPaid = await debitFactionCoins(
+          connection,
+          factionId,
+          COST_CREATE_UNION,
+          'union_create',
+          `Founded Union "${name}"`,
+          req.user.id,
+        );
+        failIf(
+          !unionPaid,
+          400,
+          `Your faction treasury needs ${COST_CREATE_UNION} coins to create a Union.`,
+        );
+      }
+
       const created = await connection.query(
         'INSERT INTO FactionAlliances '
         + '(name, tag, terms, allianceType, targetFactionId, avatarFileName, '
@@ -1598,6 +1670,33 @@ async function ensureCanJoinAlliance(connection, alliance, factionId) {
     alliance.id,
   );
   failIf(!eligibility.ok, eligibility.status, eligibility.error);
+  if (alliance.allianceType === 'union') {
+    await ensureEconomyAndWarSchema();
+    const banRows = await connection.query(
+      'SELECT warLogId, enemyFactionId FROM UnionWarBans WHERE allianceId = ? AND factionId = ?',
+      [alliance.id, factionId],
+    );
+    if (banRows.length) {
+      const activeWarRows = await connection.query(
+        'SELECT l.id FROM FactionDiplomacyLogs l '
+        + 'WHERE l.eventType = \'war_declared\' '
+        + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+        + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+        + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+        + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+        + 'AND newer.id > l.id)',
+      );
+      const banned = isBannedFromUnionRejoin(
+        banRows,
+        activeWarRows.map((w) => Number(w.id)),
+      );
+      failIf(
+        banned,
+        403,
+        'Your faction refused a Union war call and cannot rejoin this Union until that war ends.',
+      );
+    }
+  }
   if (alliance.allianceType === 'alliance') {
     const members = await connection.query(
       'SELECT factionId FROM FactionAllianceMembers WHERE allianceId = ? LIMIT 2 FOR UPDATE',
@@ -2169,9 +2268,121 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
       }
     }
     failIf(!declared, 409, 'These factions are already at war.');
+    await ensureEconomyAndWarSchema();
+    const warPaid = await debitFactionCoins(
+      connection,
+      factionId,
+      COST_DECLARE_WAR,
+      'war_declare',
+      `Declared war on faction #${otherFactionId}`,
+      req.user.id,
+    );
+    failIf(
+      !warPaid,
+      400,
+      `Your faction treasury needs ${COST_DECLARE_WAR} coins to declare war.`,
+    );
+
+    // Notify all allies of attacker & defender + send Union Leader escalation call if declarer is in a Union
+    const [fInfoRows] = await Promise.all([
+      connection.query('SELECT id, tag, title FROM Factions WHERE id IN (?, ?)', [factionId, otherFactionId]),
+    ]);
+    const infoMap = new Map(fInfoRows.map((r) => [Number(r.id), r]));
+    const atkInfo = infoMap.get(factionId) || { tag: '', title: `Faction #${factionId}` };
+    const defInfo = infoMap.get(otherFactionId) || { tag: '', title: `Faction #${otherFactionId}` };
+
+    const notifyLeadersOf = async (targetFid, msg) => {
+      const leaders = await connection.query(
+        'SELECT DISTINCT u.id FROM Users u INNER JOIN Factions f ON f.id = ? '
+        + 'LEFT JOIN UserFactions uf ON uf.fid = f.id AND uf.uid = u.id '
+        + 'WHERE u.id = f.ownerId OR uf.`role` IN (\'owner\', \'leader\')',
+        [targetFid],
+      );
+      const ids = leaders.map((r) => Number(r.id)).filter((id) => id > 0 && id !== Number(req.user.id));
+      if (!ids.length) return;
+      const vals = ids.flatMap((uid) => [uid, req.user.id, req.user.name, req.user.userlvl || 0, msg]);
+      const ph = ids.map(() => '(?, ?, ?, ?, ?)').join(', ');
+      await connection.query(
+        'INSERT INTO UserNotifications (uid, senderUid, senderName, senderUserlvl, message) VALUES ' + ph,
+        vals,
+      ).catch(() => {});
+    };
+
+    // 1) Check if declaring faction belongs to a Union -> send Union Leader Call-to-Arms!
+    const declarerUnions = await connection.query(
+      'SELECT a.id, a.name, a.founderFactionId FROM FactionAllianceMembers am '
+      + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+      + 'WHERE am.factionId = ? AND a.status = \'active\' AND a.allianceType = \'union\' LIMIT 1',
+      [factionId],
+    );
+    if (declarerUnions.length && Number(declarerUnions[0].founderFactionId) !== factionId) {
+      const u = declarerUnions[0];
+      await connection.query(
+        'INSERT INTO WarCalls (warLogId, warType, callerFactionId, targetAllyFactionId, enemyFactionId, allianceId, side, status) '
+        + 'VALUES (?, \'union_leader\', ?, ?, ?, ?, \'attacker\', \'pending\')',
+        [primaryLogId, factionId, Number(u.founderFactionId), otherFactionId, Number(u.id)],
+      );
+      await notifyLeadersOf(
+        Number(u.founderFactionId),
+        `Union member [${atkInfo.tag}] ${atkInfo.title} declared war on [${defInfo.tag}] ${defInfo.title}. Approve Union war (${COST_UNION_WAR_APPROVAL} coins) or reject (expels declarer) in Diplomacy → Alliances.`,
+      );
+    }
+
+    // 2) Notify all allies of BOTH defender and attacker so allies can choose to join the war
+    const allySides = [
+      { belligerentId: otherFactionId, enemyId: factionId, side: 'defender' },
+      { belligerentId: factionId, enemyId: otherFactionId, side: 'attacker' },
+    ];
+    for (const pair of allySides) {
+      // eslint-disable-next-line no-await-in-loop
+      const allies = await connection.query(
+        'SELECT DISTINCT am2.factionId, a.id AS allianceId, a.allianceType, a.founderFactionId, a.name AS allianceName '
+        + 'FROM FactionAllianceMembers am1 '
+        + 'INNER JOIN FactionAlliances a ON a.id = am1.allianceId AND a.status = \'active\' '
+        + 'INNER JOIN FactionAllianceMembers am2 ON am2.allianceId = a.id '
+        + 'WHERE am1.factionId = ? AND am2.factionId NOT IN (?, ?)',
+        [pair.belligerentId, factionId, otherFactionId],
+      );
+      for (const ally of allies) {
+        const allyFid = Number(ally.factionId);
+        if (participants.includes(allyFid)) continue;
+        // Skip duplicate union_leader call already sent above
+        if (
+          pair.side === 'attacker'
+          && ally.allianceType === 'union'
+          && declarerUnions.length
+          && Number(declarerUnions[0].id) === Number(ally.allianceId)
+        ) {
+          continue;
+        }
+        const isDefenderUnionLeader = pair.side === 'defender'
+          && ally.allianceType === 'union'
+          && Number(ally.founderFactionId) === allyFid;
+        const callType = isDefenderUnionLeader ? 'union_leader' : 'ally';
+        // eslint-disable-next-line no-await-in-loop
+        await connection.query(
+          'INSERT INTO WarCalls (warLogId, warType, callerFactionId, targetAllyFactionId, enemyFactionId, allianceId, side, status) '
+          + 'VALUES (?, ?, ?, ?, ?, ?, ?, \'pending\')',
+          [primaryLogId, callType, pair.belligerentId, allyFid, pair.enemyId, Number(ally.allianceId), pair.side],
+        );
+        const callerText = pair.side === 'defender'
+          ? `[${defInfo.tag}] ${defInfo.title}`
+          : `[${atkInfo.tag}] ${atkInfo.title}`;
+        const enemyText = pair.side === 'defender'
+          ? `[${atkInfo.tag}] ${atkInfo.title}`
+          : `[${defInfo.tag}] ${defInfo.title}`;
+        // eslint-disable-next-line no-await-in-loop
+        await notifyLeadersOf(
+          allyFid,
+          `Your ally ${callerText} is now at war with ${enemyText}! You can join the war alongside your ally in Diplomacy → Alliances.`,
+        );
+      }
+    }
+
     await writeAudit(connection, factionId, req.user.id, 'diplomacy.war', otherFactionId);
     return primaryLogId;
   });
+  invalidateWarGraphCache();
   let warDeclaration = null;
   try {
     let infoRows = [];
@@ -2257,12 +2468,55 @@ router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
       [factionId, otherFactionId, otherFactionId, factionId],
     );
     failIf(currentWarStatus[0]?.eventType !== 'war_declared', 409, 'These factions are not currently at war.');
+
+    // Block Coalition Leader from signing a separate peace when other coalition members remain
+    const activeCoalitions = await connection.query(
+      'SELECT a.id, a.founderFactionId, a.targetFactionId '
+      + 'FROM FactionAlliances a '
+      + 'WHERE a.status = \'active\' AND a.allianceType = \'coalition\' '
+      + 'AND ((a.targetFactionId = ? AND EXISTS (SELECT 1 FROM FactionAllianceMembers am WHERE am.allianceId = a.id AND am.factionId = ?)) '
+      + 'OR (a.targetFactionId = ? AND EXISTS (SELECT 1 FROM FactionAllianceMembers am WHERE am.allianceId = a.id AND am.factionId = ?))) '
+      + 'LIMIT 1 FOR UPDATE',
+      [otherFactionId, factionId, factionId, otherFactionId],
+    );
+    if (activeCoalitions.length) {
+      const coal = activeCoalitions[0];
+      const coalMembers = await connection.query(
+        'SELECT factionId FROM FactionAllianceMembers WHERE allianceId = ?',
+        [coal.id],
+      );
+      const sepCheck = canSignSeparatePeace({
+        factionId,
+        otherFactionId,
+        activeCoalition: coal,
+        coalitionMemberCount: coalMembers.length,
+      });
+      failIf(!sepCheck.allowed, 409, sepCheck.reason);
+    }
+
     const serializedPeace = JSON.stringify({ terms, notes });
-    await connection.query(
+    const peaceInsert = await connection.query(
       'INSERT INTO FactionDiplomacyLogs (factionA, factionB, actorId, eventType, terms) '
       + 'VALUES (?, ?, ?, \'peace_treaty\', ?)',
       [factionId, otherFactionId, req.user.id, serializedPeace],
     );
+    const peaceLogId = Number(peaceInsert.insertId);
+
+    // Enact daily Tribute (Haraç) if included in peace terms (max 25 coins/day)
+    await ensureEconomyAndWarSchema();
+    for (const clause of terms) {
+      if (clause.type === 'tribute') {
+        const dailyAmt = clampTributeAmount(clause.dailyAmount);
+        if (dailyAmt > 0) {
+          // eslint-disable-next-line no-await-in-loop
+          await connection.query(
+            'INSERT INTO FactionTributes (payerFactionId, receiverFactionId, dailyAmount, active, treatyLogId) '
+            + 'VALUES (?, ?, ?, 1, ?)',
+            [otherFactionId, factionId, dailyAmt, peaceLogId],
+          );
+        }
+      }
+    }
 
     // Enforce sever_coalition and sever_bilateral treaty clauses
     for (const clause of terms) {
@@ -2370,6 +2624,7 @@ router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
     }
     await writeAudit(connection, factionId, req.user.id, 'diplomacy.peace', otherFactionId, { terms, notes });
   });
+  invalidateWarGraphCache();
   res.status(201).json({ success: true });
 });
 
@@ -2935,13 +3190,16 @@ router.patch('/configs/active', ensureAuthenticated, async (req, res) => {
 });
 
 async function getFactionMembers(factionId, includeStats = false) {
+  await ensureEconomyAndWarSchema();
   const rows = await pool.query(
     'SELECT u.id, u.name, u.username, uf.`role`, uf.joined, uf.permissions, '
     + 'f.ownerId, p.customFlag AS flag, '
-    + 'CONCAT(a.shortId, \':\', a.extension) AS avatar '
+    + 'CONCAT(a.shortId, \':\', a.extension) AS avatar, '
+    + 'COALESCE(fme.taxExempt, 0) AS taxExempt '
     + 'FROM UserFactions uf INNER JOIN Users u ON u.id = uf.uid '
     + 'INNER JOIN Factions f ON f.id = uf.fid '
     + 'LEFT JOIN Profiles p ON p.uid = u.id LEFT JOIN Media a ON a.id = p.avatar '
+    + 'LEFT JOIN FactionMemberEconomy fme ON fme.factionId = uf.fid AND fme.userId = uf.uid '
     + 'WHERE uf.fid = ? ORDER BY FIELD(uf.`role`,\'owner\',\'leader\',\'deputy\',\'officer\',\'member\'), uf.joined',
     [factionId],
   );
@@ -2960,6 +3218,7 @@ async function getFactionMembers(factionId, includeStats = false) {
       role: Number(member.id) === Number(member.ownerId)
         ? 'owner' : member.role,
       permissions: getPermissions(member.role, member.permissions),
+      taxExempt: Boolean(Number(member.taxExempt)),
       total,
       today,
       week: null,
@@ -3087,6 +3346,19 @@ router.post('/create', async (req, res) => {
       failIf(!users.length, 401, 'User account not found or invalid.');
       const memberships = await connection.query('SELECT fid FROM UserFactions WHERE uid = ? FOR UPDATE', [req.user.id]);
       failIf(memberships.length, 409, 'You can only be in one faction.');
+      await ensureEconomyAndWarSchema();
+      const paidFactionCost = await debitUserCoins(
+        connection,
+        req.user.id,
+        COST_CREATE_FACTION,
+        'faction_create',
+        `Created faction [${tag}] ${name}`,
+      );
+      failIf(
+        !paidFactionCost,
+        400,
+        `You need ${COST_CREATE_FACTION} coins to create a faction.`,
+      );
       const channels = await connection.query(
         'INSERT INTO Channels (name, type, lastMessage, createdAt) VALUES (?, ?, NOW(), NOW())',
         [tag, CHANNEL_TYPES.FACTION],

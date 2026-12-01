@@ -1,0 +1,905 @@
+/*
+ * Core in-game currency, faction/union treasury, daily dues/tribute settlement,
+ * war-zone progress tracking, and combat-zone detection.
+ */
+
+import pool from '../data/sql/mariadb.js';
+import redis from '../data/redis/client.js';
+import { TILE_SIZE } from './constants.js';
+import { ACTIVITY_CELL_SIZE, getActivePixelZones } from '../data/redis/activePixelZones.js';
+import {
+  PIXELS_PER_COIN,
+  calculatePixelCoinAccrual,
+  calculateIncrementalMemberTax,
+  calculateUnionDailyDues,
+  clampTributeAmount,
+} from '../utils/economyRules.js';
+
+let economySchemaPromise = null;
+
+export function ensureEconomyAndWarSchema() {
+  if (economySchemaPromise) return economySchemaPromise;
+  economySchemaPromise = (async () => {
+    const safeExec = async (sql) => {
+      try {
+        await pool.query(sql);
+      } catch {
+        // Ignore benign idempotent schema migration errors
+      }
+    };
+
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS UserEconomy ('
+      + 'userId int unsigned NOT NULL,'
+      + 'balance bigint NOT NULL DEFAULT 0,'
+      + 'dailyEarned int NOT NULL DEFAULT 0,'
+      + 'pixelProgress int NOT NULL DEFAULT 0,'
+      + 'lastEarnedDate date DEFAULT NULL,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (userId)'
+      + ')',
+    );
+    await safeExec(
+      'ALTER TABLE UserEconomy ADD COLUMN IF NOT EXISTS pixelProgress int NOT NULL DEFAULT 0',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS FactionEconomy ('
+      + 'factionId bigint unsigned NOT NULL,'
+      + 'balance bigint NOT NULL DEFAULT 0,'
+      + 'taxRate decimal(4,2) NOT NULL DEFAULT 0.00,'
+      + 'lastLeaderSeizeDate date DEFAULT NULL,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (factionId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS FactionMemberEconomy ('
+      + 'factionId bigint unsigned NOT NULL,'
+      + 'userId int unsigned NOT NULL,'
+      + 'taxExempt tinyint(1) NOT NULL DEFAULT 0,'
+      + 'dailyTaxPaid int NOT NULL DEFAULT 0,'
+      + 'lastTaxDate date DEFAULT NULL,'
+      + 'PRIMARY KEY (factionId, userId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS UnionEconomy ('
+      + 'allianceId bigint unsigned NOT NULL,'
+      + 'balance bigint NOT NULL DEFAULT 0,'
+      + 'dailyTaxPool bigint NOT NULL DEFAULT 0,'
+      + 'lastDuesDate date DEFAULT NULL,'
+      + 'lastLeaderSeizeDate date DEFAULT NULL,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (allianceId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS EconomyLedger ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'entityType varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'entityId bigint unsigned NOT NULL,'
+      + 'actorUserId int unsigned DEFAULT NULL,'
+      + 'amount bigint NOT NULL,'
+      + 'kind varchar(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'note varchar(255) DEFAULT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY EconomyLedger_entity (entityType, entityId, id)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS FactionTributes ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'payerFactionId bigint unsigned NOT NULL,'
+      + 'receiverFactionId bigint unsigned NOT NULL,'
+      + 'dailyAmount tinyint unsigned NOT NULL,'
+      + 'active tinyint(1) NOT NULL DEFAULT 1,'
+      + 'lastCollectedDate date DEFAULT NULL,'
+      + 'treatyLogId bigint unsigned DEFAULT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY FactionTributes_active (active, payerFactionId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS WarCalls ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'warLogId bigint unsigned NOT NULL,'
+      + 'warType varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'ally\','
+      + 'callerFactionId bigint unsigned NOT NULL,'
+      + 'targetAllyFactionId bigint unsigned NOT NULL,'
+      + 'enemyFactionId bigint unsigned NOT NULL,'
+      + 'allianceId bigint unsigned DEFAULT NULL,'
+      + 'side varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'attacker\','
+      + 'status varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'pending\','
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'decidedAt datetime DEFAULT NULL,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY WarCalls_target (targetAllyFactionId, status),'
+      + 'KEY WarCalls_war (warLogId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS UnionWarBans ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'allianceId bigint unsigned NOT NULL,'
+      + 'factionId bigint unsigned NOT NULL,'
+      + 'warLogId bigint unsigned NOT NULL,'
+      + 'enemyFactionId bigint unsigned NOT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id),'
+      + 'UNIQUE KEY UnionWarBans_uniq (allianceId, factionId, warLogId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS UnionWarEscalations ('
+      + 'warLogId bigint unsigned NOT NULL,'
+      + 'allianceId bigint unsigned NOT NULL,'
+      + 'side varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'attacker\','
+      + 'approvedBy int unsigned NOT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (warLogId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS CoalitionPeaceProposals ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'allianceId bigint unsigned NOT NULL,'
+      + 'targetFactionId bigint unsigned NOT NULL,'
+      + 'proposerFactionId bigint unsigned NOT NULL,'
+      + 'proposerUserId int unsigned NOT NULL,'
+      + 'terms longtext DEFAULT NULL,'
+      + 'notes text DEFAULT NULL,'
+      + 'status varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'pending\','
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'decidedAt datetime DEFAULT NULL,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY CoalitionPeaceProposals_coalition (allianceId, status)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS CoalitionPeaceVotes ('
+      + 'proposalId bigint unsigned NOT NULL,'
+      + 'factionId bigint unsigned NOT NULL,'
+      + 'vote varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'voterUserId int unsigned NOT NULL,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (proposalId, factionId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS WarZoneProgress ('
+      + 'warLogId bigint unsigned NOT NULL,'
+      + 'side varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'pixels bigint NOT NULL DEFAULT 0,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (warLogId, side)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS MusicBroadcasts ('
+      + 'scopeType varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'scopeId bigint unsigned NOT NULL,'
+      + 'url varchar(500) NOT NULL DEFAULT \'\','
+      + 'title varchar(120) DEFAULT NULL,'
+      + 'isPlaying tinyint(1) NOT NULL DEFAULT 0,'
+      + 'startedBy int unsigned DEFAULT NULL,'
+      + 'startedByName varchar(64) DEFAULT NULL,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (scopeType, scopeId)'
+      + ')',
+    );
+  })().catch((err) => {
+    economySchemaPromise = null;
+    throw err;
+  });
+  return economySchemaPromise;
+}
+
+export function getUtcDateString(date = new Date()) {
+  return date.toISOString().slice(0, 10);
+}
+
+export async function recordLedgerEntry(
+  connection,
+  { entityType, entityId, actorUserId = null, amount, kind, note = null },
+) {
+  await connection.query(
+    'INSERT INTO EconomyLedger (entityType, entityId, actorUserId, amount, kind, note) '
+    + 'VALUES (?, ?, ?, ?, ?, ?)',
+    [entityType, entityId, actorUserId, amount, kind, note ? String(note).slice(0, 255) : null],
+  );
+}
+
+export async function debitUserCoins(connection, userId, amount, kind, note = null) {
+  const cost = Math.max(0, Math.floor(Number(amount) || 0));
+  if (cost <= 0) return true;
+  await connection.query(
+    'INSERT IGNORE INTO UserEconomy (userId, balance, dailyEarned) VALUES (?, 0, 0)',
+    [userId],
+  );
+  const rows = await connection.query(
+    'SELECT balance FROM UserEconomy WHERE userId = ? FOR UPDATE',
+    [userId],
+  );
+  const balance = Number(rows[0]?.balance || 0);
+  if (balance < cost) {
+    return false;
+  }
+  await connection.query(
+    'UPDATE UserEconomy SET balance = balance - ? WHERE userId = ?',
+    [cost, userId],
+  );
+  await recordLedgerEntry(connection, {
+    entityType: 'user',
+    entityId: userId,
+    actorUserId: userId,
+    amount: -cost,
+    kind,
+    note,
+  });
+  return true;
+}
+
+export async function creditUserCoins(connection, userId, amount, kind, note = null, actorUserId = null) {
+  const credit = Math.max(0, Math.floor(Number(amount) || 0));
+  if (credit <= 0) return;
+  await connection.query(
+    'INSERT INTO UserEconomy (userId, balance, dailyEarned) VALUES (?, ?, 0) '
+    + 'ON DUPLICATE KEY UPDATE balance = balance + VALUES(balance)',
+    [userId, credit],
+  );
+  await recordLedgerEntry(connection, {
+    entityType: 'user',
+    entityId: userId,
+    actorUserId: actorUserId || userId,
+    amount: credit,
+    kind,
+    note,
+  });
+}
+
+export async function debitFactionCoins(connection, factionId, amount, kind, note = null, actorUserId = null) {
+  const cost = Math.max(0, Math.floor(Number(amount) || 0));
+  if (cost <= 0) return true;
+  await connection.query(
+    'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0)',
+    [factionId],
+  );
+  const rows = await connection.query(
+    'SELECT balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+    [factionId],
+  );
+  const balance = Number(rows[0]?.balance || 0);
+  if (balance < cost) {
+    return false;
+  }
+  await connection.query(
+    'UPDATE FactionEconomy SET balance = balance - ? WHERE factionId = ?',
+    [cost, factionId],
+  );
+  await recordLedgerEntry(connection, {
+    entityType: 'faction',
+    entityId: factionId,
+    actorUserId,
+    amount: -cost,
+    kind,
+    note,
+  });
+  return true;
+}
+
+export async function creditFactionCoins(connection, factionId, amount, kind, note = null, actorUserId = null) {
+  const credit = Math.max(0, Math.floor(Number(amount) || 0));
+  if (credit <= 0) return;
+  await connection.query(
+    'INSERT INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, ?, 0) '
+    + 'ON DUPLICATE KEY UPDATE balance = balance + VALUES(balance)',
+    [factionId, credit],
+  );
+  await recordLedgerEntry(connection, {
+    entityType: 'faction',
+    entityId: factionId,
+    actorUserId,
+    amount: credit,
+    kind,
+    note,
+  });
+}
+
+export async function debitUnionCoins(connection, allianceId, amount, kind, note = null, actorUserId = null) {
+  const cost = Math.max(0, Math.floor(Number(amount) || 0));
+  if (cost <= 0) return true;
+  await connection.query(
+    'INSERT IGNORE INTO UnionEconomy (allianceId, balance, dailyTaxPool) VALUES (?, 0, 0)',
+    [allianceId],
+  );
+  const rows = await connection.query(
+    'SELECT balance FROM UnionEconomy WHERE allianceId = ? FOR UPDATE',
+    [allianceId],
+  );
+  const balance = Number(rows[0]?.balance || 0);
+  if (balance < cost) {
+    return false;
+  }
+  await connection.query(
+    'UPDATE UnionEconomy SET balance = balance - ? WHERE allianceId = ?',
+    [cost, allianceId],
+  );
+  await recordLedgerEntry(connection, {
+    entityType: 'union',
+    entityId: allianceId,
+    actorUserId,
+    amount: -cost,
+    kind,
+    note,
+  });
+  return true;
+}
+
+export async function creditUnionCoins(
+  connection,
+  allianceId,
+  amount,
+  kind,
+  note = null,
+  actorUserId = null,
+  isDailyDues = false,
+) {
+  const credit = Math.max(0, Math.floor(Number(amount) || 0));
+  if (credit <= 0) return;
+  const today = getUtcDateString();
+  if (isDailyDues) {
+    await connection.query(
+      'INSERT INTO UnionEconomy (allianceId, balance, dailyTaxPool, lastDuesDate) VALUES (?, ?, ?, ?) '
+      + 'ON DUPLICATE KEY UPDATE balance = balance + VALUES(balance), '
+      + 'dailyTaxPool = IF(lastDuesDate = ?, dailyTaxPool + VALUES(dailyTaxPool), VALUES(dailyTaxPool)), '
+      + 'lastDuesDate = ?',
+      [allianceId, credit, credit, today, today, today],
+    );
+  } else {
+    // Donations NEVER enter dailyTaxPool so Union Leaders can NEVER seize/withdraw donations!
+    await connection.query(
+      'INSERT INTO UnionEconomy (allianceId, balance, dailyTaxPool) VALUES (?, ?, 0) '
+      + 'ON DUPLICATE KEY UPDATE balance = balance + VALUES(balance)',
+      [allianceId, credit],
+    );
+  }
+  await recordLedgerEntry(connection, {
+    entityType: 'union',
+    entityId: allianceId,
+    actorUserId,
+    amount: credit,
+    kind,
+    note,
+  });
+}
+
+let lastSettlementCheckMs = 0;
+
+/**
+ * Idempotently settles daily Peace Treaty tributes (max 25/day) and
+ * daily Union 1% dues from member faction treasuries once per UTC day.
+ */
+async function settleSingleTribute(tributeId, today) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const rows = await connection.query(
+      'SELECT id, payerFactionId, receiverFactionId, dailyAmount, lastCollectedDate '
+      + 'FROM FactionTributes WHERE id = ? AND active = 1 FOR UPDATE',
+      [tributeId],
+    );
+    if (!rows.length || (rows[0].lastCollectedDate && String(rows[0].lastCollectedDate).slice(0, 10) >= today)) {
+      await connection.commit();
+      return;
+    }
+    const payerId = Number(rows[0].payerFactionId);
+    const receiverId = Number(rows[0].receiverFactionId);
+    const wanted = clampTributeAmount(rows[0].dailyAmount);
+    await connection.query(
+      'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0), (?, 0, 0)',
+      [payerId, receiverId],
+    );
+    const payerRows = await connection.query(
+      'SELECT balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+      [payerId],
+    );
+    const payerBal = Math.max(0, Number(payerRows[0]?.balance || 0));
+    const actual = Math.min(payerBal, wanted);
+    if (actual > 0) {
+      await connection.query(
+        'UPDATE FactionEconomy SET balance = balance - ? WHERE factionId = ?',
+        [actual, payerId],
+      );
+      await recordLedgerEntry(connection, {
+        entityType: 'faction',
+        entityId: payerId,
+        amount: -actual,
+        kind: 'tribute_paid',
+        note: `Daily peace tribute to faction #${receiverId}`,
+      });
+      await creditFactionCoins(
+        connection,
+        receiverId,
+        actual,
+        'tribute_received',
+        `Daily peace tribute from faction #${payerId}`,
+      );
+    }
+    await connection.query(
+      'UPDATE FactionTributes SET lastCollectedDate = ? WHERE id = ?',
+      [today, tributeId],
+    );
+    await connection.commit();
+  } catch {
+    await connection.rollback();
+  } finally {
+    connection.release();
+  }
+}
+
+async function collectSingleMemberUnionDues(connection, unionId, fid) {
+  await connection.query(
+    'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0)',
+    [fid],
+  );
+  const fRows = await connection.query(
+    'SELECT balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+    [fid],
+  );
+  const dues = calculateUnionDailyDues(Number(fRows[0]?.balance || 0));
+  if (dues > 0) {
+    await connection.query(
+      'UPDATE FactionEconomy SET balance = balance - ? WHERE factionId = ?',
+      [dues, fid],
+    );
+    await recordLedgerEntry(connection, {
+      entityType: 'faction',
+      entityId: fid,
+      amount: -dues,
+      kind: 'union_dues',
+      note: `Daily 1% Union dues to Union #${unionId}`,
+    });
+  }
+  return dues;
+}
+
+async function settleSingleUnionDues(unionId, today) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.query(
+      'INSERT IGNORE INTO UnionEconomy (allianceId, balance, dailyTaxPool) VALUES (?, 0, 0)',
+      [unionId],
+    );
+    const uRows = await connection.query(
+      'SELECT allianceId, lastDuesDate FROM UnionEconomy WHERE allianceId = ? FOR UPDATE',
+      [unionId],
+    );
+    if (uRows[0]?.lastDuesDate && String(uRows[0].lastDuesDate).slice(0, 10) >= today) {
+      await connection.commit();
+      return;
+    }
+    const members = await connection.query(
+      'SELECT factionId FROM FactionAllianceMembers WHERE allianceId = ? ORDER BY factionId ASC',
+      [unionId],
+    );
+    const collectedTotal = await members.reduce(
+      (chain, m) => chain.then(async (sum) => {
+        const dues = await collectSingleMemberUnionDues(connection, unionId, Number(m.factionId));
+        return sum + dues;
+      }),
+      Promise.resolve(0),
+    );
+    if (collectedTotal > 0) {
+      await creditUnionCoins(
+        connection,
+        unionId,
+        collectedTotal,
+        'union_dues',
+        `Daily 1% dues collected from ${members.length} member factions`,
+        null,
+        true,
+      );
+    } else {
+      await connection.query(
+        'UPDATE UnionEconomy SET dailyTaxPool = 0, lastDuesDate = ? WHERE allianceId = ?',
+        [today, unionId],
+      );
+    }
+    await connection.commit();
+  } catch {
+    await connection.rollback();
+  } finally {
+    connection.release();
+  }
+}
+
+export async function settleDailyEconomyDues(force = false) {
+  const now = Date.now();
+  if (!force && now - lastSettlementCheckMs < 60_000) {
+    return;
+  }
+  lastSettlementCheckMs = now;
+  await ensureEconomyAndWarSchema();
+  const today = getUtcDateString();
+
+  // 1. Settle pending daily tributes sequentially
+  try {
+    const dueTributes = await pool.query(
+      'SELECT id FROM FactionTributes '
+      + 'WHERE active = 1 AND (lastCollectedDate IS NULL OR lastCollectedDate < ?) '
+      + 'LIMIT 200',
+      [today],
+    );
+    await dueTributes.reduce(
+      (chain, tribute) => chain.then(() => settleSingleTribute(tribute.id, today)),
+      Promise.resolve(),
+    );
+  } catch {
+    // Non-fatal settlement error
+  }
+
+  // 2. Settle Union daily 1% dues from member factions sequentially
+  try {
+    const activeUnions = await pool.query(
+      'SELECT a.id FROM FactionAlliances a '
+      + 'LEFT JOIN UnionEconomy ue ON ue.allianceId = a.id '
+      + 'WHERE a.status = \'active\' AND a.allianceType = \'union\' '
+      + 'AND (ue.lastDuesDate IS NULL OR ue.lastDuesDate < ?) LIMIT 100',
+      [today],
+    );
+    await activeUnions.reduce(
+      (chain, union) => chain.then(() => settleSingleUnionDues(union.id, today)),
+      Promise.resolve(),
+    );
+  } catch {
+    // Non-fatal union dues settlement error
+  }
+}
+
+// Short-lived in-memory cache of active wars & ally graph for low-latency pixel war-progress tracking
+let warGraphCache = { expiresAt: 0, wars: [], allyMap: new Map() };
+
+export function invalidateWarGraphCache() {
+  warGraphCache = { expiresAt: 0, wars: [], allyMap: new Map() };
+}
+
+async function getActiveWarGraph() {
+  const now = Date.now();
+  if (warGraphCache.expiresAt > now) {
+    return warGraphCache;
+  }
+  await ensureEconomyAndWarSchema();
+  const wars = await pool.query(
+    'SELECT l.id, l.factionA, l.factionB '
+    + 'FROM FactionDiplomacyLogs l '
+    + 'WHERE l.eventType = \'war_declared\' '
+    + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+    + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+    + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+    + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+    + 'AND newer.id > l.id)',
+  );
+  const allianceRows = await pool.query(
+    'SELECT am.allianceId, am.factionId FROM FactionAllianceMembers am '
+    + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+    + 'WHERE a.status = \'active\'',
+  );
+  const byAlliance = new Map();
+  for (const row of allianceRows) {
+    const aid = Number(row.allianceId);
+    const fid = Number(row.factionId);
+    if (!byAlliance.has(aid)) byAlliance.set(aid, []);
+    byAlliance.get(aid).push(fid);
+  }
+  // allyMap: factionId -> Set of allied factionIds (Union + Bilateral + Coalition members)
+  const allyMap = new Map();
+  for (const members of byAlliance.values()) {
+    for (const fid of members) {
+      if (!allyMap.has(fid)) allyMap.set(fid, new Set());
+      const set = allyMap.get(fid);
+      for (const other of members) {
+        if (other !== fid) set.add(other);
+      }
+    }
+  }
+  warGraphCache = {
+    expiresAt: now + 5000,
+    wars: wars.map((w) => ({
+      id: Number(w.id),
+      factionA: Number(w.factionA),
+      factionB: Number(w.factionB),
+    })),
+    allyMap,
+  };
+  return warGraphCache;
+}
+
+const COMBAT_BUCKET_MS = 60_000;
+const COMBAT_TTL_SECONDS = 300; // 5 minutes of combat engagement memory
+
+/**
+ * Returns active combat region bounding boxes where TWO opposing warring factions
+ * (or their allies) have both placed pixels recently on the given canvas.
+ */
+export async function getActiveCombatZonesForFaction(canvasId, factionId, canvasSize = 65536) {
+  const fid = Number(factionId);
+  if (!fid) return { isAtWar: false, combatZones: [] };
+  const graph = await getActiveWarGraph();
+  const alliedSet = new Set([fid, ...(graph.allyMap.get(fid) || [])]);
+  const myWars = graph.wars.filter(
+    (w) => alliedSet.has(w.factionA) || alliedSet.has(w.factionB),
+  );
+  const directWars = graph.wars.filter(
+    (w) => w.factionA === fid || w.factionB === fid,
+  );
+  if (!directWars.length && !myWars.length) {
+    return { isAtWar: false, combatZones: [] };
+  }
+  const enemyFactions = new Set();
+  for (const w of directWars) {
+    const enemy = w.factionA === fid ? w.factionB : w.factionA;
+    enemyFactions.add(enemy);
+    const enemyAllies = graph.allyMap.get(enemy);
+    if (enemyAllies) {
+      enemyAllies.forEach((ea) => enemyFactions.add(ea));
+    }
+  }
+  const combatZones = [];
+  try {
+    const currentBucket = Math.floor(Date.now() / COMBAT_BUCKET_MS);
+    const regionFactions = new Map();
+    for (let offset = 0; offset < 4; offset += 1) {
+      const bucket = currentBucket - offset;
+      // eslint-disable-next-line no-await-in-loop
+      const hash = await redis.hGetAll(`warcombat:${canvasId}:${bucket}`);
+      for (const [field, val] of Object.entries(hash || {})) {
+        if (Number(val) <= 0) continue;
+        const [rx, ry, actorFidStr] = field.split(':');
+        const actorFid = Number(actorFidStr);
+        const rKey = `${rx}:${ry}`;
+        if (!regionFactions.has(rKey)) regionFactions.set(rKey, new Set());
+        regionFactions.get(rKey).add(actorFid);
+      }
+    }
+    const half = canvasSize / 2;
+    const regionPx = ACTIVITY_CELL_SIZE * 4;
+    for (const [rKey, fids] of regionFactions.entries()) {
+      let hasFriendly = false;
+      let hasEnemy = false;
+      for (const f of fids) {
+        if (alliedSet.has(f)) hasFriendly = true;
+        if (enemyFactions.has(f)) hasEnemy = true;
+      }
+      if (hasFriendly && hasEnemy) {
+        const [rx, ry] = rKey.split(':').map(Number);
+        const minX = rx * regionPx - half;
+        const minY = ry * regionPx - half;
+        combatZones.push({
+          minX,
+          minY,
+          maxX: minX + regionPx,
+          maxY: minY + regionPx,
+          x: minX + regionPx / 2,
+          y: minY + regionPx / 2,
+        });
+      }
+    }
+  } catch {
+    // Redis optional for combat zone detection
+  }
+  return {
+    isAtWar: directWars.length > 0,
+    combatZones,
+  };
+}
+
+/**
+ * Called asynchronously after successful pixel placement in draw.js:
+ * 1) Accumulates placed pixels and awards 1 coin per 1,000 pixels to the user
+ *    (withholding faction tax % if applicable).
+ * 2) Tracks combat region activity in Redis and increments WarZoneProgress for active wars
+ *    (counting the warring faction's members + Union, Bilateral, and Coalition allies).
+ */
+export async function recordPixelCoinsAndWarProgress({
+  userId,
+  factionId = 0,
+  canvasId = 0,
+  pixels = [],
+  pixelCount = 0,
+  canvasSize = 65536,
+}) {
+  const uid = Number(userId);
+  const fid = Number(factionId) || 0;
+  const count = Math.max(0, Math.floor(Number(pixelCount) || 0));
+  if (!uid || count <= 0) return;
+
+  await ensureEconomyAndWarSchema();
+  const today = getUtcDateString();
+
+  // 1. Accumulate placed pixels (1,000 pixels = 1 coin) & collect member tax for faction
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.query(
+      'INSERT IGNORE INTO UserEconomy (userId, balance, dailyEarned, pixelProgress, lastEarnedDate) '
+      + 'VALUES (?, 0, 0, 0, ?)',
+      [uid, today],
+    );
+    const uRows = await connection.query(
+      'SELECT balance, dailyEarned, pixelProgress, lastEarnedDate FROM UserEconomy WHERE userId = ? FOR UPDATE',
+      [uid],
+    );
+    const prevProgress = Number(uRows[0]?.pixelProgress || 0);
+    const accrual = calculatePixelCoinAccrual({
+      previousPixelProgress: prevProgress,
+      pixelsPlaced: count,
+      pixelsPerCoin: PIXELS_PER_COIN,
+    });
+    const grossCoins = accrual.coinsEarned;
+    const nextPixelProgress = accrual.newPixelProgress;
+
+    if (grossCoins > 0) {
+      const prevEarnedDate = uRows[0]?.lastEarnedDate ? String(uRows[0].lastEarnedDate).slice(0, 10) : null;
+      const prevDailyEarned = prevEarnedDate === today ? Number(uRows[0]?.dailyEarned || 0) : 0;
+
+      let playerNet = grossCoins;
+      let factionTax = 0;
+      let newDailyEarned = prevDailyEarned + grossCoins;
+
+      if (fid > 0) {
+        await connection.query(
+          'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0)',
+          [fid],
+        );
+        const fRows = await connection.query(
+          'SELECT taxRate FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+          [fid],
+        );
+        const taxRate = Number(fRows[0]?.taxRate || 0);
+        if (taxRate > 0) {
+          await connection.query(
+            'INSERT IGNORE INTO FactionMemberEconomy (factionId, userId, taxExempt, dailyTaxPaid, lastTaxDate) '
+            + 'VALUES (?, ?, 0, 0, ?)',
+            [fid, uid, today],
+          );
+          const mRows = await connection.query(
+            'SELECT taxExempt, dailyTaxPaid, lastTaxDate FROM FactionMemberEconomy '
+            + 'WHERE factionId = ? AND userId = ? FOR UPDATE',
+            [fid, uid],
+          );
+          const taxExempt = Boolean(Number(mRows[0]?.taxExempt));
+          const prevTaxDate = mRows[0]?.lastTaxDate ? String(mRows[0].lastTaxDate).slice(0, 10) : null;
+          const prevDailyTaxPaid = prevTaxDate === today ? Number(mRows[0]?.dailyTaxPaid || 0) : 0;
+
+          const split = calculateIncrementalMemberTax({
+            previousDailyEarned: prevDailyEarned,
+            newCoinsEarned: grossCoins,
+            previousDailyTaxPaid: prevDailyTaxPaid,
+            taxRatePercent: taxRate,
+            taxExempt,
+          });
+          playerNet = split.playerNet;
+          factionTax = split.factionTax;
+          newDailyEarned = split.newDailyEarned;
+
+          if (factionTax > 0) {
+            await connection.query(
+              'UPDATE FactionMemberEconomy SET dailyTaxPaid = ?, lastTaxDate = ? '
+              + 'WHERE factionId = ? AND userId = ?',
+              [prevDailyTaxPaid + factionTax, today, fid, uid],
+            );
+            await connection.query(
+              'UPDATE FactionEconomy SET balance = balance + ? WHERE factionId = ?',
+              [factionTax, fid],
+            );
+          }
+        }
+      }
+
+      await connection.query(
+        'UPDATE UserEconomy SET balance = balance + ?, dailyEarned = ?, pixelProgress = ?, lastEarnedDate = ? '
+        + 'WHERE userId = ?',
+        [playerNet, newDailyEarned, nextPixelProgress, today, uid],
+      );
+    } else {
+      await connection.query(
+        'UPDATE UserEconomy SET pixelProgress = ? WHERE userId = ?',
+        [nextPixelProgress, uid],
+      );
+    }
+    await connection.commit();
+  } catch {
+    await connection.rollback();
+  } finally {
+    connection.release();
+  }
+
+  // 2. Track War Zone combat presence & War Progress (including Union, Bilateral, and Coalition allies)
+  if (!fid || !pixels.length) return;
+  try {
+    const graph = await getActiveWarGraph();
+    if (!graph.wars.length) return;
+    const alliesOfActor = graph.allyMap.get(fid) || new Set();
+
+    // Find all active wars where this player's faction OR any of its allies is on attacker or defender side
+    const warMatches = [];
+    for (const w of graph.wars) {
+      const onAttacker = w.factionA === fid || alliesOfActor.has(w.factionA);
+      const onDefender = w.factionB === fid || alliesOfActor.has(w.factionB);
+      if (onAttacker && !onDefender) {
+        warMatches.push({ warLogId: w.id, side: 'attacker' });
+      } else if (onDefender && !onAttacker) {
+        warMatches.push({ warLogId: w.id, side: 'defender' });
+      }
+    }
+    if (!warMatches.length) return;
+
+    // Record combat region footprint in Redis
+    const bucket = Math.floor(Date.now() / COMBAT_BUCKET_MS);
+    const combatKey = `warcombat:${canvasId}:${bucket}`;
+    const touchedRegions = new Map();
+    const half = canvasSize / 2;
+    const worldPts = [];
+    for (let i = 0; i < pixels.length; i += 1) {
+      const [chunkX, chunkY, offset] = pixels[i];
+      const px = chunkX * TILE_SIZE + (offset % TILE_SIZE);
+      const py = chunkY * TILE_SIZE + Math.floor(offset / TILE_SIZE);
+      const cellX = Math.floor(px / ACTIVITY_CELL_SIZE);
+      const cellY = Math.floor(py / ACTIVITY_CELL_SIZE);
+      const regionX = Math.floor(cellX / 4);
+      const regionY = Math.floor(cellY / 4);
+      const field = `${regionX}:${regionY}:${fid}`;
+      touchedRegions.set(field, (touchedRegions.get(field) || 0) + 1);
+      worldPts.push([px - half, py - half]);
+    }
+    try {
+      const multi = redis.multi();
+      touchedRegions.forEach((cnt, field) => {
+        multi.hIncrBy(combatKey, field, cnt);
+      });
+      multi.expire(combatKey, COMBAT_TTL_SECONDS);
+      await multi.exec();
+    } catch {
+      // Redis optional
+    }
+
+    // Check if placed pixels fall inside an active pixel zone (war front)
+    let activeZonePixels = 0;
+    try {
+      const zones = await getActivePixelZones(canvasId);
+      if (Array.isArray(zones) && zones.length > 0) {
+        const regionPx = ACTIVITY_CELL_SIZE;
+        for (let i = 0; i < worldPts.length; i += 1) {
+          const [wx, wy] = worldPts[i];
+          const inZone = zones.some((z) => {
+            const minX = z.minCellX * regionPx - half - 96;
+            const maxX = (z.maxCellX + 1) * regionPx - half + 96;
+            const minY = z.minCellY * regionPx - half - 96;
+            const maxY = (z.maxCellY + 1) * regionPx - half + 96;
+            return wx >= minX && wx <= maxX && wy >= minY && wy <= maxY;
+          });
+          if (inZone) activeZonePixels += 1;
+        }
+      }
+    } catch {
+      // Fallback if Redis active zones unavailable
+    }
+
+    // Credit WarZoneProgress for active war zone pixels (minimum credit if active war zone triggered)
+    if (activeZonePixels > 0) {
+      for (const match of warMatches) {
+        // eslint-disable-next-line no-await-in-loop
+        await pool.query(
+          'INSERT INTO WarZoneProgress (warLogId, side, pixels) VALUES (?, ?, ?) '
+          + 'ON DUPLICATE KEY UPDATE pixels = pixels + VALUES(pixels)',
+          [match.warLogId, match.side, activeZonePixels],
+        );
+      }
+    }
+  } catch {
+    // Non-fatal war progress tracking error
+  }
+}

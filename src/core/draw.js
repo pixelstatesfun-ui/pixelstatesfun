@@ -22,6 +22,7 @@ import { getState } from './SharedState.js';
 import canvases from './canvases.js';
 import { setFlagOfUser } from '../data/sql/User.js';
 import { recordFactionPixelPlacement } from '../data/sql/Faction.js';
+import { recordPixelCoinsAndWarProgress } from './economy.js';
 import { checkFactionNapProtection } from './factionTerritory.js';
 import { recordPixelActivity } from '../data/redis/activePixelZones.js';
 
@@ -358,6 +359,29 @@ export default async function drawByOffsets(
       const actorKey = userId ? `u:${userId}` : `ip:${ipString}`;
       recordPixelActivity(canvasId, activityPixels, actorKey).catch((error) => {
         logger.error(`Failed to record active pixel zones: ${error.message}`);
+      });
+      if (userId) {
+        recordPixelCoinsAndWarProgress({
+          userId,
+          factionId,
+          canvasId,
+          pixels: activityPixels,
+          pixelCount: pxlCnt,
+          canvasSize,
+        }).catch((error) => {
+          logger.error(`Failed to record pixel coins/war progress: ${error.message}`);
+        });
+      }
+    } else if (pxlCnt > 0 && userId) {
+      recordPixelCoinsAndWarProgress({
+        userId,
+        factionId,
+        canvasId,
+        pixels: [],
+        pixelCount: pxlCnt,
+        canvasSize,
+      }).catch((error) => {
+        logger.error(`Failed to record pixel coins: ${error.message}`);
       });
     }
     if (pxlCnt > 0 && user && captchaPassed && !user.flagUnlocked) {

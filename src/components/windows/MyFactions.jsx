@@ -34,6 +34,7 @@ import FactionSystemTab from './FactionSystemTab.jsx';
 import DiplomaticNews from './DiplomaticNews.jsx';
 import TreatyTermsBuilder, { formatTreatyTermSummary } from './TreatyTermsBuilder.jsx';
 import TerritorySelector from './TerritorySelector.jsx';
+import MusicBroadcastPanel from '../MusicBroadcastPanel.jsx';
 import templateLoader from '../../ui/templateLoader.js';
 import { toggleOVEnabled } from '../../store/actions/templates.js';
 
@@ -268,6 +269,12 @@ const MyFactions = () => {
 
   const [installingTemplate, setInstallingTemplate] = useState(false);
   const [installSuccessMessage, setInstallSuccessMessage] = useState('');
+  const [factionEconomy, setFactionEconomy] = useState(null);
+  const [taxRateDraft, setTaxRateDraft] = useState('0');
+  const [donateDraft, setDonateDraft] = useState('25');
+  const [economyBusy, setEconomyBusy] = useState(false);
+  const [economyNotice, setEconomyNotice] = useState('');
+  const [memberTaxExempt, setMemberTaxExempt] = useState(false);
 
   const canCreateFaction = totalPixels >= 50000;
 
@@ -408,12 +415,33 @@ const MyFactions = () => {
     }
   }, [myFactionDetails]);
 
+  const loadFactionEconomy = useCallback(async () => {
+    if (!currentUserId) return;
+    try {
+      const res = await requestJson('/api/factions/economy/me');
+      setFactionEconomy(res);
+      if (res?.faction) {
+        setTaxRateDraft(String(res.faction.taxRate ?? 0));
+      }
+    } catch {
+      // ignore economy fetch error if guest
+    }
+  }, [currentUserId]);
+
   useEffect(() => {
-    if (subTab === 'members') loadMembers();
-    else if (subTab === 'notifications') loadApplications();
+    if (subTab === 'members') {
+      loadMembers();
+      loadFactionEconomy();
+    } else if (subTab === 'notifications') loadApplications();
     else if (subTab === 'naps' || (subTab === 'diplomacy' && diplomacyTab === 'naps')) loadNaps();
-    else if (subTab === 'templates' || subTab === 'config') loadTemplate();
-  }, [subTab, diplomacyTab, loadMembers, loadApplications, loadNaps, loadTemplate]);
+    else if (subTab === 'templates') loadTemplate();
+    else if (subTab === 'config') {
+      loadTemplate();
+      loadFactionEconomy();
+    } else if (subTab === 'home') {
+      loadFactionEconomy();
+    }
+  }, [subTab, diplomacyTab, loadMembers, loadApplications, loadNaps, loadTemplate, loadFactionEconomy]);
 
   useEffect(() => {
     if (!napsEnabled || !myFactionDetails?.id) return undefined;
@@ -1049,8 +1077,92 @@ const MyFactions = () => {
     setSelectedMember(member);
     setMemberRole(member.role || 'member');
     setMemberPerms(member.permissions || DEFAULT_ROLE_PERMS[member.role] || {});
+    setMemberTaxExempt(Boolean(member.taxExempt));
     setMemberModalError('');
     setShowMemberModal(true);
+  };
+
+  const handleToggleMemberTaxExempt = async (member, nextExempt) => {
+    if (!myFactionDetails?.id) return;
+    setEconomyNotice('');
+    try {
+      await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/member-tax-exempt`, {
+        method: 'POST',
+        body: JSON.stringify({ userId: member.id, taxExempt: Boolean(nextExempt) }),
+      });
+      await loadMembers();
+    } catch (err) {
+      setErrors([err.message]);
+    }
+  };
+
+  const handleSaveTaxRate = async (e) => {
+    e.preventDefault();
+    if (!myFactionDetails?.id) return;
+    setEconomyBusy(true);
+    setEconomyNotice('');
+    setErrors([]);
+    try {
+      const rate = Math.max(0, Math.min(5, Number(taxRateDraft) || 0));
+      const res = await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/tax-config`, {
+        method: 'POST',
+        body: JSON.stringify({ taxRate: rate }),
+      });
+      setTaxRateDraft(String(res.taxRate ?? rate));
+      setEconomyNotice(t`Faction tax rate updated.`);
+      await loadFactionEconomy();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setEconomyBusy(false);
+    }
+  };
+
+  const handleDonateToFaction = async (e) => {
+    e.preventDefault();
+    if (!myFactionDetails?.id) return;
+    const amt = Math.floor(Number(donateDraft) || 0);
+    if (amt < 1) return;
+    setEconomyBusy(true);
+    setEconomyNotice('');
+    setErrors([]);
+    try {
+      await requestJson('/api/factions/economy/donate', {
+        method: 'POST',
+        body: JSON.stringify({
+          targetType: 'faction',
+          targetId: myFactionDetails.id,
+          amount: amt,
+        }),
+      });
+      setEconomyNotice(t`Donation sent to faction treasury.`);
+      window.dispatchEvent(new CustomEvent('economyupdated'));
+      await loadFactionEconomy();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setEconomyBusy(false);
+    }
+  };
+
+  const handleSeizeFactionTreasury = async () => {
+    if (!myFactionDetails?.id) return;
+    setEconomyBusy(true);
+    setEconomyNotice('');
+    setErrors([]);
+    try {
+      const res = await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/seize`, {
+        method: 'POST',
+      });
+      const seizedAmt = Number(res.seized || 0);
+      setEconomyNotice(t`Seized ${seizedAmt} coins (daily 1% leader allowance).`);
+      window.dispatchEvent(new CustomEvent('economyupdated'));
+      await loadFactionEconomy();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setEconomyBusy(false);
+    }
   };
 
   const handleRoleChange = (newRole) => {
@@ -1076,6 +1188,15 @@ const MyFactions = () => {
           permissions: memberPerms,
         }),
       });
+      if (Boolean(selectedMember.taxExempt) !== Boolean(memberTaxExempt)) {
+        await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/member-tax-exempt`, {
+          method: 'POST',
+          body: JSON.stringify({
+            userId: selectedMember.id,
+            taxExempt: Boolean(memberTaxExempt),
+          }),
+        });
+      }
       setShowMemberModal(false);
       await loadMembers();
     } catch (err) {
@@ -1499,12 +1620,15 @@ const MyFactions = () => {
             <p key={error} className="errormessage">
               <span>{t`Error`}</span>:&nbsp;{error}</p>
           ))}
+          <p className="faction-cost-hint">
+            {t`Founding a faction costs 50 in-game coins (earned at 1 coin per 1,000 pixels placed).`}
+          </p>
           <div className="form-actions">
             <button
               type="submit"
               disabled={submitting || !canCreateFaction}
             >
-              {t`Submit`}
+              {t`Create Faction (50 Coins)`}
             </button>
             <button
               type="button"
@@ -1812,6 +1936,7 @@ const MyFactions = () => {
                       <th>{t`Role`}</th>
                       <th>{t`Total Pixels`}</th>
                       <th>{t`Today`}</th>
+                      <th>{t`Tax`}</th>
                       {canManageRanks && <th>{t`Action`}</th>}
                     </tr>
                   </thead>
@@ -1820,6 +1945,8 @@ const MyFactions = () => {
                       const memberAvatar = resolveAvatarUrl(member.avatar);
                       const isOwnerRole = member.role === 'owner';
                       const canEditThisMember = canManageRanks && !isOwnerRole;
+                      const isExempt = Boolean(member.taxExempt);
+                      const canToggleTax = isOwner || myFactionDetails?.role === 'leader' || canManageMembers;
                       return (
                         <tr
                           key={member.id}
@@ -1852,6 +1979,20 @@ const MyFactions = () => {
                           </td>
                           <td>{member.total === undefined ? '—' : formatPixels(member.total)}</td>
                           <td>{member.today === undefined ? '—' : formatPixels(member.today)}</td>
+                          <td>
+                            {canToggleTax ? (
+                              <label className="faction-tax-exempt-toggle">
+                                <input
+                                  type="checkbox"
+                                  checked={isExempt}
+                                  onChange={(e) => handleToggleMemberTaxExempt(member, e.currentTarget.checked)}
+                                />
+                                <span>{isExempt ? t`Exempt` : t`Taxed`}</span>
+                              </label>
+                            ) : (
+                              <span>{isExempt ? t`Exempt` : t`Taxed`}</span>
+                            )}
+                          </td>
                           {canManageRanks && (
                             <td>
                               {canEditThisMember ? (
@@ -2188,6 +2329,93 @@ const MyFactions = () => {
                   >
                     {t`Edit Details`}
                   </button>
+                </div>
+
+                <div className="faction-config-card faction-economy-config-card">
+                  <div className="faction-config-info">
+                    <strong>{t`Faction Treasury & Tax Policy`}</strong>
+                    <p>
+                      {t`Treasury Balance`}:{' '}
+                      <strong>{Number(factionEconomy?.faction?.balance || 0).toLocaleString()} {t`coins`}</strong>
+                      {' · '}
+                      {t`Daily Member Tax`}:{' '}
+                      <strong>{Number(factionEconomy?.faction?.taxRate || 0)}%</strong> ({t`max 5%`})
+                    </p>
+                    <p className="faction-economy-hint">
+                      {t`Members can donate coins (non-withdrawable). Only the Faction Leader can seize up to 1% of the treasury once per day.`}
+                    </p>
+                    {economyNotice && <p className="faction-economy-notice" role="status">{economyNotice}</p>}
+                    {(factionEconomy?.faction?.tributesReceiving?.length > 0 || factionEconomy?.faction?.tributesPaying?.length > 0) && (
+                      <div className="faction-tribute-summary">
+                        {factionEconomy.faction.tributesReceiving.map((tr) => (
+                          <div key={`in-${tr.id}`} className="faction-tribute-item incoming">
+                            +{tr.dailyAmount} {t`coins/day tribute from`} [{tr.tag}] {tr.name}
+                          </div>
+                        ))}
+                        {factionEconomy.faction.tributesPaying.map((tr) => (
+                          <div key={`out-${tr.id}`} className="faction-tribute-item outgoing">
+                            −{tr.dailyAmount} {t`coins/day tribute to`} [{tr.tag}] {tr.name}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="faction-economy-controls">
+                    {(isOwner || myFactionDetails?.role === 'leader' || canManageConfigs) && (
+                      <form className="faction-economy-inline-form" onSubmit={handleSaveTaxRate}>
+                        <label>
+                          <span>{t`Tax % (0–5)`}</span>
+                          <input
+                            type="number"
+                            min="0"
+                            max="5"
+                            step="0.5"
+                            value={taxRateDraft}
+                            onInput={(e) => setTaxRateDraft(e.currentTarget.value)}
+                          />
+                        </label>
+                        <button type="submit" className="faction-btn primary sm" disabled={economyBusy}>
+                          {t`Save Tax`}
+                        </button>
+                      </form>
+                    )}
+                    <form className="faction-economy-inline-form" onSubmit={handleDonateToFaction}>
+                      <label>
+                        <span>{t`Donate Coins`}</span>
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          value={donateDraft}
+                          onInput={(e) => setDonateDraft(e.currentTarget.value)}
+                        />
+                      </label>
+                      <button type="submit" className="faction-btn sm" disabled={economyBusy}>
+                        {t`Donate`}
+                      </button>
+                    </form>
+                    {(isOwner || myFactionDetails?.role === 'leader') && (
+                      <button
+                        type="button"
+                        className="faction-btn sm"
+                        disabled={economyBusy || !factionEconomy?.faction?.canSeizeToday}
+                        title={factionEconomy?.faction?.seizeReason || t`Seize 1% of treasury once per day`}
+                        onClick={handleSeizeFactionTreasury}
+                      >
+                        {factionEconomy?.faction?.canSeizeToday
+                          ? `${t`Seize 1% Daily`} (+${factionEconomy.faction.seizeAmount})`
+                          : t`Daily 1% Seize Unavailable`}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="faction-config-card faction-music-config-card">
+                  <MusicBroadcastPanel
+                    scope="faction"
+                    scopeId={myFactionDetails?.id}
+                    isLeader={Boolean(isOwner || myFactionDetails?.role === 'leader')}
+                  />
                 </div>
 
                 {isOwner && (
@@ -3050,6 +3278,17 @@ const MyFactions = () => {
                           </div>
                         </label>
                       ))}
+                      <label className="faction-perm-item">
+                        <input
+                          type="checkbox"
+                          checked={memberTaxExempt}
+                          onChange={(e) => setMemberTaxExempt(e.currentTarget.checked)}
+                        />
+                        <div className="faction-perm-text">
+                          <strong>{t`Tax-Exempt Member`}</strong>
+                          <p>{t`Exempt this player from daily faction coin taxes.`}</p>
+                        </div>
+                      </label>
                     </div>
                   </div>
 

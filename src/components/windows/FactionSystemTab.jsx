@@ -3,6 +3,7 @@ import { t } from 'ttag';
 import TreatyTermsBuilder, { formatTreatyTermSummary } from './TreatyTermsBuilder.jsx';
 import TerritorySelector from './TerritorySelector.jsx';
 import DiplomaticNews from './DiplomaticNews.jsx';
+import MusicBroadcastPanel from '../MusicBroadcastPanel.jsx';
 
 async function factionRequest(path, options = {}) {
   const response = await fetch(`/api/factions${path}`, {
@@ -27,6 +28,7 @@ const NAP_TERM_LABELS = {
   'abandon_territory': t`Abandon territory`,
   'cease_activity': t`Cease activity in territory`,
   'sever_ally': t`Sever relations with an ally`,
+  'tribute': t`Daily Tribute`,
   'surrender_restrictions': t`Surrender restrictions`,
 };
 
@@ -172,6 +174,8 @@ const FactionSystemTab = ({
   const [settingsSharedCoord, setSettingsSharedCoord] = useState(true);
   const [settingsCoordMode, setSettingsCoordMode] = useState('all_members');
   const [confirmDissolveId, setConfirmDissolveId] = useState(null);
+  const [callAllyWarTarget, setCallAllyWarTarget] = useState('');
+  const [unionDonateAmount, setUnionDonateAmount] = useState('30');
   const [canvasId, setCanvasId] = useState('0');
   const [templateX, setTemplateX] = useState('0');
   const [templateY, setTemplateY] = useState('0');
@@ -256,6 +260,9 @@ const FactionSystemTab = ({
           templates,
           details,
           allAlliancesRes,
+          warCallsRes,
+          coalitionPeaceRes,
+          economyRes,
         ] = await Promise.all([
           factionRequest('/naps/status'),
           factionRequest(`/${faction.id}/naps/mine`),
@@ -263,6 +270,9 @@ const FactionSystemTab = ({
           factionRequest(`/${faction.id}/templates`),
           factionRequest(`/my?factionId=${faction.id}`),
           factionRequest('/alliances').catch(() => ({ alliances: [] })),
+          factionRequest(`/diplomacy/war-calls?factionId=${faction.id}`).catch(() => ({ calls: [] })),
+          factionRequest(`/diplomacy/coalition-peace?factionId=${faction.id}`).catch(() => ({ proposals: [] })),
+          factionRequest('/economy/me').catch(() => null),
         ]);
         setData({
           napStatus,
@@ -270,6 +280,9 @@ const FactionSystemTab = ({
           ...diplomacy,
           ...templates,
           allAlliances: allAlliancesRes.alliances || [],
+          warCalls: warCallsRes.calls || [],
+          coalitionPeaceProposals: coalitionPeaceRes.proposals || [],
+          economy: economyRes,
           viewFaction: details.faction,
         });
       } else if (tab === 'alliances') {
@@ -281,10 +294,13 @@ const FactionSystemTab = ({
           setData({ alliances });
           return;
         }
-        const [diplomacy, details, myRequests] = await Promise.all([
+        const [diplomacy, details, myRequests, warCallsRes, coalitionPeaceRes, economyRes] = await Promise.all([
           factionRequest(`/${id}/diplomacy`),
           factionRequest(`/my?factionId=${id}`),
           factionRequest(`/alliances/requests/mine?factionId=${id}`),
+          factionRequest(`/diplomacy/war-calls?factionId=${id}`).catch(() => ({ calls: [] })),
+          factionRequest(`/diplomacy/coalition-peace?factionId=${id}`).catch(() => ({ proposals: [] })),
+          factionRequest('/economy/me').catch(() => null),
         ]);
         if (!isCurrent()) return;
         setData((previous) => ({
@@ -292,6 +308,9 @@ const FactionSystemTab = ({
           myAlliances: diplomacy.alliances,
           myAllianceRequests: myRequests.requests,
           wars: diplomacy.wars || [],
+          warCalls: warCallsRes.calls || [],
+          coalitionPeaceProposals: coalitionPeaceRes.proposals || [],
+          economy: economyRes,
           viewFaction: details.faction,
         }));
         const tasks = [factionRequest(`/${id}/naps/mine`).then(
@@ -684,17 +703,32 @@ const FactionSystemTab = ({
                     </span>
                   </div>
                   {nap.territory && (
-                    <p className="diplomacy-territory-meta">
-                      {t`Protected Territory`}: Canvas #{nap.territory.canvasId ?? 0}
-                      {Number.isFinite(nap.territory.x1)
-                        ? ` · [${nap.territory.x1}, ${nap.territory.y1}]–[${nap.territory.x2}, ${nap.territory.y2}]`
-                        : ''}
-                      {nap.territory.mode === 'template_mask' && nap.territory.pixelCount
-                        ? ` · ${t`Auto Template Mask`} (${nap.territory.pixelCount.toLocaleString()} px)`
-                        : nap.territory.polygon?.length
-                          ? ` · ${nap.territory.mode || 'polygon'} (${nap.territory.polygon.length} pts)`
+                    <div className="diplomacy-territory-meta">
+                      <div>
+                        <strong>{t`Protected Territory`}</strong>: Canvas #{nap.territory.canvasId ?? 0}
+                        {!nap.territory.proposerZone && !nap.territory.targetZone && !nap.territory.ceaseActivityZone && Number.isFinite(nap.territory.x1)
+                          ? ` · [${nap.territory.x1}, ${nap.territory.y1}]–[${nap.territory.x2}, ${nap.territory.y2}]`
                           : ''}
-                    </p>
+                      </div>
+                      {nap.territory.proposerZone && (
+                        <div>
+                          <span className="territory-zone-dot dot-blue" />{' '}
+                          {t`Proposer's Territory`}: [{nap.territory.proposerZone.x1}, {nap.territory.proposerZone.y1}]–[{nap.territory.proposerZone.x2}, {nap.territory.proposerZone.y2}]
+                        </div>
+                      )}
+                      {nap.territory.targetZone && (
+                        <div>
+                          <span className="territory-zone-dot dot-red" />{' '}
+                          {t`Counterparty's Territory`}: [{nap.territory.targetZone.x1}, {nap.territory.targetZone.y1}]–[{nap.territory.targetZone.x2}, {nap.territory.targetZone.y2}]
+                        </div>
+                      )}
+                      {nap.territory.ceaseActivityZone && (
+                        <div>
+                          <span className="territory-zone-dot dot-amber" />{' '}
+                          {t`Cease-Activity Zone`}: [{nap.territory.ceaseActivityZone.x1}, {nap.territory.ceaseActivityZone.y1}]–[{nap.territory.ceaseActivityZone.x2}, {nap.territory.ceaseActivityZone.y2}]
+                        </div>
+                      )}
+                    </div>
                   )}
                   <ul className="faction-treaty-terms">
                     {(Array.isArray(nap.terms) ? nap.terms : []).map((term, index) => {
@@ -870,6 +904,9 @@ const FactionSystemTab = ({
                   }}
                 >
                   <h4>{t`Declare War`}</h4>
+                  <p className="faction-cost-hint">
+                    {t`Declaring war costs 90 coins from your Faction Treasury.`}
+                  </p>
                   <FactionTargetPicker
                     factionId={faction.id}
                     label={t`Target faction`}
@@ -881,61 +918,99 @@ const FactionSystemTab = ({
                     className="faction-btn danger"
                     disabled={!warTarget}
                   >
-                    {t`Declare war`}
+                    {t`Declare War (90 Coins)`}
                   </button>
                 </form>
               )}
 
-              {leader && (
-                <form
-                  className="client-form diplomacy-composer-form"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    submitJson('/diplomacy/peace', 'POST', {
-                      factionId: faction.id,
-                      targetFactionId: Number(peaceTarget),
-                      terms: peaceConditions,
-                      notes: peaceTerms,
-                    }).then((ok) => {
-                      if (ok) {
-                        setPeaceTarget('');
-                        setPeaceTerms('');
-                        setPeaceConditions([]);
+              {leader && (() => {
+                const activeCoalitionsLead = (data.allAlliances || []).filter(
+                  (a) => a.allianceType === 'coalition'
+                    && Number(a.founderFactionId || a.leaderFactionId) === Number(faction.id),
+                );
+                const ledCoalitionAgainstTarget = activeCoalitionsLead.find(
+                  (c) => Number(c.targetFactionId) === Number(peaceTarget),
+                );
+                const ledCoalitionName = ledCoalitionAgainstTarget?.name || '';
+                return (
+                  <form
+                    className="client-form diplomacy-composer-form"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (ledCoalitionAgainstTarget) {
+                        submitJson('/diplomacy/coalition-peace/propose', 'POST', {
+                          factionId: faction.id,
+                          allianceId: ledCoalitionAgainstTarget.id,
+                          terms: peaceConditions,
+                          notes: peaceTerms,
+                        }).then((ok) => {
+                          if (ok) {
+                            setPeaceTarget('');
+                            setPeaceTerms('');
+                            setPeaceConditions([]);
+                            setMessage(t`Coalition-Wide Peace proposal sent to all coalition members for approval.`);
+                          }
+                        });
+                        return;
                       }
-                    });
-                  }}
-                >
-                  <h4>{t`Draft Peace Treaty (Multi-Condition)`}</h4>
-                  <FactionTargetPicker
-                    factionId={faction.id}
-                    label={t`Target faction`}
-                    value={peaceTarget}
-                    onChange={setPeaceTarget}
-                    additionalTargets={peaceTargets}
-                  />
-                  <TreatyTermsBuilder
-                    terms={peaceConditions}
-                    onChange={setPeaceConditions}
-                    targetFactionId={peaceTarget ? Number(peaceTarget) : null}
-                    targetPacts={getPactsForFaction(peaceTarget)}
-                  />
-                  <label>
-                    {t`Additional treaty preamble / notes`}:
-                    <textarea
-                      value={peaceTerms}
-                      placeholder={t`Optional summary or border notes...`}
-                      onInput={(event) => setPeaceTerms(event.currentTarget.value)}
-                    />
-                  </label>
-                  <button
-                    type="submit"
-                    className="faction-btn primary"
-                    disabled={!peaceTarget || (!peaceConditions.length && !peaceTerms.trim())}
+                      submitJson('/diplomacy/peace', 'POST', {
+                        factionId: faction.id,
+                        targetFactionId: Number(peaceTarget),
+                        terms: peaceConditions,
+                        notes: peaceTerms,
+                      }).then((ok) => {
+                        if (ok) {
+                          setPeaceTarget('');
+                          setPeaceTerms('');
+                          setPeaceConditions([]);
+                        }
+                      });
+                    }}
                   >
-                    {t`Sign peace treaty`}
-                  </button>
-                </form>
-              )}
+                    <h4>
+                      {ledCoalitionAgainstTarget
+                        ? t`Propose Coalition-Wide Peace Treaty`
+                        : t`Draft Peace Treaty (Multi-Condition)`}
+                    </h4>
+                    <FactionTargetPicker
+                      factionId={faction.id}
+                      label={t`Target faction`}
+                      value={peaceTarget}
+                      onChange={setPeaceTarget}
+                      additionalTargets={peaceTargets}
+                    />
+                    {ledCoalitionAgainstTarget && (
+                      <div className="coalition-peace-notice" role="note">
+                        <strong>{t`Coalition Leader Rule:`}</strong>{' '}
+                        {t`As Coalition Leader of "${ledCoalitionName}", you cannot sign a separate peace. Proposing peace below sends it to all Coalition members — unanimous approval is required (or kick dissenters and re-propose in Alliances).`}
+                      </div>
+                    )}
+                    <TreatyTermsBuilder
+                      terms={peaceConditions}
+                      onChange={setPeaceConditions}
+                      targetFactionId={peaceTarget ? Number(peaceTarget) : null}
+                      targetPacts={getPactsForFaction(peaceTarget)}
+                    />
+                    <label>
+                      {t`Additional treaty preamble / notes`}:
+                      <textarea
+                        value={peaceTerms}
+                        placeholder={t`Optional summary or border notes...`}
+                        onInput={(event) => setPeaceTerms(event.currentTarget.value)}
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      className="faction-btn primary"
+                      disabled={!peaceTarget || (!peaceConditions.length && !peaceTerms.trim())}
+                    >
+                      {ledCoalitionAgainstTarget
+                        ? t`Propose Coalition-Wide Peace`
+                        : t`Sign peace treaty`}
+                    </button>
+                  </form>
+                );
+              })()}
             </section>
           )}
         </div>
@@ -991,20 +1066,24 @@ const FactionSystemTab = ({
                 onClick={() => setAllianceView('stats')}
               >{t`Statistics`}</button>
             )}
-            {leader && (
-              <button
-                type="button"
-                className={allianceView === 'notifications' ? 'selected' : ''}
-                onClick={() => setAllianceView('notifications')}
-              >
-                {t`Notifications`}
-                {((data.allianceRequests || []).length + (data.allianceInvites || []).length) > 0
-                  && (
-                    <span
-                      className="faction-alliance-notification-count">{(data.allianceRequests || []).length + (data.allianceInvites || []).length}</span>
+            {leader && (() => {
+              const notifCount = (data.allianceRequests || []).length
+                + (data.allianceInvites || []).length
+                + (data.warCalls || []).length
+                + (data.coalitionPeaceProposals || []).length;
+              return (
+                <button
+                  type="button"
+                  className={allianceView === 'notifications' ? 'selected' : ''}
+                  onClick={() => setAllianceView('notifications')}
+                >
+                  {t`Notifications`}
+                  {notifCount > 0 && (
+                    <span className="faction-alliance-notification-count">{notifCount}</span>
                   )}
-              </button>
-            )}
+                </button>
+              );
+            })()}
             <button
               type="button"
               className={allianceView === 'directory' ? 'selected' : ''}
@@ -1116,6 +1195,122 @@ const FactionSystemTab = ({
                           ))}</ul>
                         </section>
                       )}
+                      {alliance.allianceType === 'union' && data.economy?.union
+                        && Number(data.economy.union.allianceId) === Number(alliance.id) && (
+                        <section className="union-treasury-panel">
+                          <div className="union-treasury-head">
+                            <h5>{t`Union Treasury`}</h5>
+                            <strong>{Number(data.economy.union.balance || 0).toLocaleString()} {t`coins`}</strong>
+                          </div>
+                          <small className="union-treasury-meta">
+                            {t`Collects 1% daily dues from each member faction's treasury. Today's dues:`}{' '}
+                            <strong>{Number(data.economy.union.dailyDuesToday || 0).toLocaleString()}</strong>{' '}
+                            {t`coins (donations can never be withdrawn).`}
+                          </small>
+                          <div className="union-treasury-actions">
+                            <div className="faction-economy-inline-form">
+                              <input
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={unionDonateAmount}
+                                onInput={(e) => setUnionDonateAmount(e.currentTarget.value)}
+                              />
+                              <button
+                                type="button"
+                                className="faction-btn sm"
+                                onClick={async () => {
+                                  const amt = Math.floor(Number(unionDonateAmount) || 0);
+                                  if (amt < 1) return;
+                                  const ok = await submitJson('/economy/donate', 'POST', {
+                                    targetType: 'union',
+                                    targetId: alliance.id,
+                                    amount: amt,
+                                  });
+                                  if (ok) {
+                                    setMessage(t`Donation sent to Union Treasury.`);
+                                    window.dispatchEvent(new CustomEvent('economyupdated'));
+                                  }
+                                }}
+                              >
+                                {t`Donate to Union`}
+                              </button>
+                            </div>
+                            {data.economy.union.isUnionLeader && (
+                              <button
+                                type="button"
+                                className="faction-btn sm"
+                                disabled={!data.economy.union.canSeizeToday}
+                                title={data.economy.union.seizeReason || t`Seize today's incoming 1% Union dues`}
+                                onClick={async () => {
+                                  const res = await submitJson(`/economy/union/${alliance.id}/seize`, 'POST', {});
+                                  if (res) {
+                                    const amt = Number(res.seized || 0);
+                                    setMessage(t`Seized ${amt} coins from today's Union dues.`);
+                                    window.dispatchEvent(new CustomEvent('economyupdated'));
+                                  }
+                                }}
+                              >
+                                {data.economy.union.canSeizeToday
+                                  ? `${t`Seize Today's Dues`} (+${data.economy.union.seizeAmount})`
+                                  : t`No Dues to Seize Today`}
+                              </button>
+                            )}
+                          </div>
+                        </section>
+                      )}
+                      {alliance.allianceType === 'union' && data.economy?.union
+                        && Number(data.economy.union.allianceId) === Number(alliance.id) && (
+                        <section className="union-music-panel">
+                          <MusicBroadcastPanel
+                            scope="union"
+                            scopeId={alliance.id}
+                            isLeader={Boolean(data.economy.union.isUnionLeader)}
+                          />
+                        </section>
+                      )}
+                      {leader && (data.wars || []).length > 0 && (
+                        <section className="call-allies-panel">
+                          <h5>{t`Call Allies to War`}</h5>
+                          <div className="call-allies-row">
+                            <select
+                              value={callAllyWarTarget}
+                              onChange={(e) => setCallAllyWarTarget(e.currentTarget.value)}
+                            >
+                              <option value="">{t`Select active enemy...`}</option>
+                              {(data.wars || []).map((w) => {
+                                const isA = Number(w.factionA) === Number(allianceFactionId);
+                                const enemyId = isA ? w.factionB : w.factionA;
+                                const enemyTag = isA ? w.tagB : w.tagA;
+                                const enemyName = isA ? w.nameB : w.nameA;
+                                return (
+                                  <option key={`${w.id}-${enemyId}`} value={enemyId}>
+                                    [{enemyTag}] {enemyName}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                            <button
+                              type="button"
+                              className="faction-btn danger sm"
+                              disabled={!callAllyWarTarget}
+                              onClick={async () => {
+                                const res = await submitJson('/diplomacy/call-allies', 'POST', {
+                                  factionId: allianceFactionId,
+                                  enemyFactionId: Number(callAllyWarTarget),
+                                  allianceId: alliance.id,
+                                });
+                                if (res) {
+                                  const cnt = Number(res.calledCount || 0);
+                                  setMessage(t`War call sent to ${cnt} ally faction(s).`);
+                                }
+                              }}
+                            >
+                              {t`Call Allies`}
+                            </button>
+                          </div>
+                        </section>
+                      )}
                       {leader && isFounder && (alliance.allianceType !== 'alliance' || members.length < 2) && (
                         <form onSubmit={async (event) => {
                           event.preventDefault();
@@ -1165,6 +1360,170 @@ const FactionSystemTab = ({
                   );
                 })}
               </div>
+
+              {((data.warCalls || []).length > 0 || (data.coalitionPeaceProposals || []).length > 0) && (
+                <div className="alliance-diplomacy-inbox">
+                  {(data.warCalls || []).length > 0 && (
+                    <section className="war-calls-panel">
+                      <h4>{t`Incoming Calls to Arms`}</h4>
+                      {data.warCalls.map((call) => {
+                        const isUnionLeader = call.warType === 'union_leader';
+                        const isUnionMember = call.warType === 'union_member';
+                        return (
+                          <article key={call.id} className="faction-alliance-card war-call-card">
+                            <div className="war-call-copy">
+                              <strong>
+                                [{call.callerTag}] {call.callerName} → ⚔ [{call.enemyTag}] {call.enemyName}
+                              </strong>
+                              {call.allianceName && (
+                                <small>{call.allianceName}</small>
+                              )}
+                              <p>
+                                {isUnionLeader
+                                  ? t`A Union member declared war. Approving brings the entire Union into war (costs 180 Union coins). Rejecting expels the declaring faction from the Union.`
+                                  : isUnionMember
+                                    ? t`Your Union Leader approved entering this war. Accept to join the war, or leave the Union (you cannot rejoin until this war ends).`
+                                    : t`Your ally is summoning your faction to join their active war.`}
+                              </p>
+                            </div>
+                            {leader && (
+                              <div className="war-call-actions">
+                                <button
+                                  type="button"
+                                  className="faction-btn primary sm"
+                                  onClick={() => submitJson(`/diplomacy/war-calls/${call.id}/respond`, 'POST', {
+                                    decision: 'accept',
+                                  })}
+                                >
+                                  {isUnionLeader
+                                    ? t`Approve Union War (180 Coins)`
+                                    : t`Accept & Join War`}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="faction-btn danger sm"
+                                  onClick={() => submitJson(`/diplomacy/war-calls/${call.id}/respond`, 'POST', {
+                                    decision: isUnionMember ? 'leave_union' : 'reject',
+                                  })}
+                                >
+                                  {isUnionLeader
+                                    ? t`Reject & Expel Declarer`
+                                    : isUnionMember
+                                      ? t`Leave Union`
+                                      : t`Decline`}
+                                </button>
+                              </div>
+                            )}
+                          </article>
+                        );
+                      })}
+                    </section>
+                  )}
+
+                  {(data.coalitionPeaceProposals || []).length > 0 && (
+                    <section className="coalition-peace-panel">
+                      <h4>{t`Coalition-Wide Peace Proposals`}</h4>
+                      {data.coalitionPeaceProposals.map((prop) => {
+                        const isCoalitionLeader = Number(prop.founderFactionId) === Number(allianceFactionId);
+                        return (
+                          <article key={prop.id} className="faction-alliance-card coalition-peace-card">
+                            <div className="diplomacy-record-head">
+                              <strong>
+                                {prop.coalitionName} 🕊 [{prop.targetTag}] {prop.targetName}
+                              </strong>
+                              <span className="faction-badge">
+                                {prop.voteStatus?.acceptedCount || 0}/{prop.members?.length || 0} {t`approved`}
+                              </span>
+                            </div>
+                            {prop.notes && <p>{prop.notes}</p>}
+                            {Array.isArray(prop.terms) && prop.terms.length > 0 && (
+                              <ul className="faction-treaty-terms">
+                                {prop.terms.map((term, idx) => (
+                                  <li key={`${prop.id}-t-${idx}`}>
+                                    <strong>{NAP_TERM_LABELS[term.type] || t`Clause`}</strong>
+                                    {': '}{formatTreatyTermSummary(term)}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            <ul className="coalition-vote-list">
+                              {(prop.members || []).map((m) => (
+                                <li key={m.factionId} className={`coalition-vote-row vote-${m.vote}`}>
+                                  <span>
+                                    <strong>[{m.tag}]</strong> {m.name}
+                                  </span>
+                                  <span className="coalition-vote-badge">
+                                    {m.vote === 'accept' ? t`Accepted`
+                                      : m.vote === 'reject' ? t`Rejected` : t`Pending`}
+                                  </span>
+                                  {leader && isCoalitionLeader && m.vote === 'reject'
+                                    && Number(m.factionId) !== Number(allianceFactionId) && (
+                                    <button
+                                      type="button"
+                                      className="faction-btn danger sm"
+                                      onClick={() => submitJson(
+                                        `/alliances/${prop.allianceId}/members/${m.factionId}`,
+                                        'DELETE',
+                                        { factionId: allianceFactionId },
+                                      )}
+                                    >
+                                      {t`Kick & Re-Propose`}
+                                    </button>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                            {leader && (
+                              <div className="war-call-actions">
+                                {!isCoalitionLeader && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="faction-btn primary sm"
+                                      disabled={prop.myVote === 'accept'}
+                                      onClick={() => submitJson(`/diplomacy/coalition-peace/${prop.id}/vote`, 'POST', {
+                                        factionId: allianceFactionId,
+                                        vote: 'accept',
+                                      })}
+                                    >
+                                      {t`Accept Coalition Peace`}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="faction-btn danger sm"
+                                      disabled={prop.myVote === 'reject'}
+                                      onClick={() => submitJson(`/diplomacy/coalition-peace/${prop.id}/vote`, 'POST', {
+                                        factionId: allianceFactionId,
+                                        vote: 'reject',
+                                      })}
+                                    >
+                                      {t`Reject`}
+                                    </button>
+                                  </>
+                                )}
+                                {isCoalitionLeader && (
+                                  <button
+                                    type="button"
+                                    className="faction-btn sm"
+                                    onClick={() => submitJson('/diplomacy/coalition-peace/propose', 'POST', {
+                                      factionId: allianceFactionId,
+                                      allianceId: prop.allianceId,
+                                      terms: prop.terms,
+                                      notes: prop.notes,
+                                    })}
+                                  >
+                                    {t`Re-Propose Peace to Remaining Members`}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </article>
+                        );
+                      })}
+                    </section>
+                  )}
+                </div>
+              )}
             </section>
           )}
           {allianceView === 'directory' && (
@@ -1426,6 +1785,78 @@ const FactionSystemTab = ({
               ))}
               {!(data.allianceRequests || []).length && (
                 <p>{t`You have no pending alliance requests.`}</p>
+              )}
+
+              <h3>{t`Calls to Arms`}</h3>
+              {(data.warCalls || []).map((call) => {
+                const isUnionLeader = call.warType === 'union_leader';
+                const isUnionMember = call.warType === 'union_member';
+                return (
+                  <article key={`notif-call-${call.id}`}>
+                    <div>
+                      <strong>[{call.callerTag}] {call.callerName} ⚔ [{call.enemyTag}] {call.enemyName}</strong>
+                      <small>
+                        {isUnionLeader
+                          ? t`Union Leader War Approval (180 Union coins)`
+                          : isUnionMember
+                            ? t`Union War Call (Accept or Leave Union)`
+                            : t`Ally Call to Arms`}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => submitJson(`/diplomacy/war-calls/${call.id}/respond`, 'POST', {
+                        decision: 'accept',
+                      })}
+                    >
+                      {isUnionLeader ? t`Approve (180 Coins)` : t`Accept`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => submitJson(`/diplomacy/war-calls/${call.id}/respond`, 'POST', {
+                        decision: isUnionMember ? 'leave_union' : 'reject',
+                      })}
+                    >
+                      {isUnionLeader ? t`Reject & Expel` : isUnionMember ? t`Leave Union` : t`Decline`}
+                    </button>
+                  </article>
+                );
+              })}
+              {!(data.warCalls || []).length && (
+                <p>{t`No incoming war calls.`}</p>
+              )}
+
+              <h3>{t`Coalition-Wide Peace Votes`}</h3>
+              {(data.coalitionPeaceProposals || []).map((prop) => (
+                <article key={`notif-cp-${prop.id}`}>
+                  <div>
+                    <strong>{prop.coalitionName} 🕊 [{prop.targetTag}] {prop.targetName}</strong>
+                    <small>
+                      {prop.voteStatus?.acceptedCount || 0}/{prop.members?.length || 0} {t`approved`}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => submitJson(`/diplomacy/coalition-peace/${prop.id}/vote`, 'POST', {
+                      factionId: allianceFactionId,
+                      vote: 'accept',
+                    })}
+                  >
+                    {t`Accept`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => submitJson(`/diplomacy/coalition-peace/${prop.id}/vote`, 'POST', {
+                      factionId: allianceFactionId,
+                      vote: 'reject',
+                    })}
+                  >
+                    {t`Reject`}
+                  </button>
+                </article>
+              ))}
+              {!(data.coalitionPeaceProposals || []).length && (
+                <p>{t`No pending Coalition peace votes.`}</p>
               )}
             </section>
           )}
@@ -1697,14 +2128,14 @@ const FactionSystemTab = ({
                   },
                   {
                     id: 'union',
-                    title: t`Union`,
-                    description: t`Long-term multi-faction bloc grouped on leaderboards with a shared Union Coordination drawing layer.`,
+                    title: t`Union (30 Faction Coins)`,
+                    description: t`Long-term multi-faction bloc grouped on leaderboards with a shared Union Coordination drawing layer and 1% daily Union treasury dues.`,
                     disabled: hasPrimaryBloc,
                   },
                   {
                     id: 'coalition',
                     title: t`Coalition`,
-                    description: t`Focused war bloc against a target faction. Dissolves if the Coalition Leader accepts a sever-coalition term.`,
+                    description: t`Focused war bloc against a target faction. Coalition Leader war enters all members; collective peace requires unanimous member approval.`,
                     disabled: hasPrimaryBloc,
                   },
                 ].map((category) => (

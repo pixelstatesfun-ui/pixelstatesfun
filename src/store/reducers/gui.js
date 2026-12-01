@@ -13,6 +13,16 @@ const initialState = {
   chatNotify: true,
   warPopupEnabled: true,
   warSoundEnabled: true,
+  musicEnabled: true,
+  musicVolume: 45,
+  factionMusicEnabled: true,
+  unionMusicEnabled: true,
+  customMusicUrl: '',
+  moodPlaylists: {
+    peace: '',
+    war: '',
+    combat: '',
+  },
   audioVolume: 100,
   soundVolumes: null,
   placementVolume: 100,
@@ -170,6 +180,51 @@ export default function gui(
         ...state,
         warSoundEnabled: !(state.warSoundEnabled ?? true),
       };
+
+    case 's/TGL_MUSIC':
+      return {
+        ...state,
+        musicEnabled: !(state.musicEnabled ?? true),
+      };
+
+    case 's/SET_MUSIC_VOLUME':
+      return {
+        ...state,
+        musicVolume: Math.max(0, Math.min(100, Number(action.volume) || 0)),
+      };
+
+    case 's/TGL_FACTION_MUSIC':
+      return {
+        ...state,
+        factionMusicEnabled: !(state.factionMusicEnabled ?? true),
+      };
+
+    case 's/TGL_UNION_MUSIC':
+      return {
+        ...state,
+        unionMusicEnabled: !(state.unionMusicEnabled ?? true),
+      };
+
+    case 's/SET_CUSTOM_MUSIC_URL':
+      return {
+        ...state,
+        customMusicUrl: typeof action.url === 'string' ? action.url.trim().slice(0, 500) : '',
+      };
+
+    case 's/SET_MOOD_PLAYLIST': {
+      const moodKey = ['peace', 'war', 'combat'].includes(action.mood) ? action.mood : null;
+      if (!moodKey) return state;
+      return {
+        ...state,
+        moodPlaylists: {
+          peace: '',
+          war: '',
+          combat: '',
+          ...(state.moodPlaylists || {}),
+          [moodKey]: typeof action.url === 'string' ? action.url.trim().slice(0, 500) : '',
+        },
+      };
+    }
 
     case 's/SET_AUDIO_VOLUME':
       return {
@@ -353,6 +408,17 @@ export default function gui(
         showActiveZones: state.showActiveZones ?? true,
         warPopupEnabled: state.warPopupEnabled ?? true,
         warSoundEnabled: state.warSoundEnabled ?? true,
+        musicEnabled: state.musicEnabled ?? true,
+        musicVolume: state.musicVolume ?? 45,
+        factionMusicEnabled: state.factionMusicEnabled ?? true,
+        unionMusicEnabled: state.unionMusicEnabled ?? true,
+        customMusicUrl: typeof state.customMusicUrl === 'string' ? state.customMusicUrl : '',
+        moodPlaylists: {
+          peace: '',
+          war: '',
+          combat: '',
+          ...(persisted.moodPlaylists || state.moodPlaylists || {}),
+        },
         animateBrush: state.animateBrush ?? false,
         audioVolume: state.audioVolume ?? 100,
         soundVolumes: {

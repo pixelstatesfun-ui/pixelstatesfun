@@ -124,8 +124,12 @@ const TerritorySelector = ({
   const targetTemplateImgRef = useRef(null);
   const customTemplateImgRef = useRef(null);
   const panStateRef = useRef(null);
+  const activePointersRef = useRef(new Map());
+  const pinchStateRef = useRef(null);
 
   const [tool, setTool] = useState('polygon');
+  const [activeZone, setActiveZone] = useState('proposerZone');
+  const [ceaseParty, setCeaseParty] = useState(() => value?.ceaseActivityParty || 'both');
   const [canvasId, setCanvasId] = useState(initialCanvasId);
   const [renderTick, setRenderTick] = useState(0);
   const [showTemplates, setShowTemplates] = useState(true);
@@ -162,6 +166,80 @@ const TerritorySelector = ({
 
   const ownOnCanvas = activeTemplate && Number(activeTemplate.canvasId) === Number(canvasId);
   const targetOnCanvas = targetTemplate && Number(targetTemplate.canvasId) === Number(canvasId);
+
+  const ownTagLabel = factionTag || t`Your Faction`;
+  const targetTagLabel = targetTemplate?.tag || targetTag || t`Counterparty`;
+
+  const ZONE_META = useMemo(() => ({
+    proposerZone: {
+      key: 'proposerZone',
+      label: t`Proposer's Territory`,
+      shortLabel: `[${ownTagLabel}]`,
+      fill: 'rgba(37, 99, 235, 0.30)',
+      stroke: '#2563eb',
+      badgeBg: '#1d4ed8',
+    },
+    targetZone: {
+      key: 'targetZone',
+      label: t`Counterparty's Territory`,
+      shortLabel: `[${targetTagLabel}]`,
+      fill: 'rgba(220, 38, 38, 0.28)',
+      stroke: '#dc2626',
+      badgeBg: '#b91c1c',
+    },
+    ceaseActivityZone: {
+      key: 'ceaseActivityZone',
+      label: t`Cease-Activity Zone`,
+      shortLabel: t`Cease Activity`,
+      fill: 'rgba(217, 119, 6, 0.28)',
+      stroke: '#d97706',
+      badgeBg: '#b45309',
+    },
+  }), [ownTagLabel, targetTagLabel]);
+
+  const emitZoneUpdate = useCallback((zoneKey, zonePayload, nextCeaseParty = ceaseParty) => {
+    const prev = (value && typeof value === 'object') ? value : {};
+    const prevProposer = prev.proposerZone
+      || (prev.x1 !== undefined && !prev.targetZone && !prev.ceaseActivityZone
+        ? {
+            mode: prev.mode || 'polygon',
+            canvasId: prev.canvasId ?? canvasId,
+            x1: prev.x1,
+            y1: prev.y1,
+            x2: prev.x2,
+            y2: prev.y2,
+            polygon: prev.polygon,
+            pixelCount: prev.pixelCount,
+          }
+        : null);
+    const nextZones = {
+      proposerZone: prevProposer || null,
+      targetZone: prev.targetZone || null,
+      ceaseActivityZone: prev.ceaseActivityZone || null,
+    };
+    if (zoneKey) {
+      nextZones[zoneKey] = zonePayload;
+    }
+    const primary = nextZones.proposerZone || nextZones.targetZone || nextZones.ceaseActivityZone;
+    if (!primary) {
+      onChange(null);
+      return;
+    }
+    onChange({
+      canvasId,
+      mode: primary.mode || 'polygon',
+      x1: primary.x1,
+      y1: primary.y1,
+      x2: primary.x2,
+      y2: primary.y2,
+      polygon: primary.polygon,
+      pixelCount: primary.pixelCount,
+      proposerZone: nextZones.proposerZone,
+      targetZone: nextZones.targetZone,
+      ceaseActivityZone: nextZones.ceaseActivityZone,
+      ceaseActivityParty: nextCeaseParty,
+    });
+  }, [value, canvasId, ceaseParty, onChange]);
 
   const clampView = useCallback((nextCenterX, nextCenterY, nextSpanW) => {
     const spanW = Math.max(MIN_WORLD_SPAN, Math.min(canvasSize, nextSpanW));
@@ -414,35 +492,62 @@ const TerritorySelector = ({
       }
     }
 
-    // 3. Draw committed NAP territory selection on this canvas
-    if (value && Number(value.canvasId) === Number(canvasId)) {
-      if (value.polygon && value.polygon.length >= 3) {
-        ctx.save();
+    // 3. Draw committed NAP territory zones (Proposer, Counterparty, Cease-Activity) on this canvas
+    const drawCommittedZone = (zone, meta) => {
+      if (!zone) return;
+      if (zone.canvasId !== undefined && Number(zone.canvasId) !== Number(canvasId)) return;
+      let labelAnchor = null;
+      ctx.save();
+      ctx.fillStyle = meta.fill;
+      ctx.strokeStyle = meta.stroke;
+      ctx.lineWidth = 2.5;
+      if (meta.key === 'ceaseActivityZone') {
+        ctx.setLineDash([7, 4]);
+      }
+      if (zone.polygon && zone.polygon.length >= 3) {
         ctx.beginPath();
-        value.polygon.forEach((wp, idx) => {
+        zone.polygon.forEach((wp, idx) => {
           const cp = worldToScreenPt(wp);
-          if (idx === 0) ctx.moveTo(cp.x, cp.y);
-          else ctx.lineTo(cp.x, cp.y);
+          if (idx === 0) {
+            ctx.moveTo(cp.x, cp.y);
+            labelAnchor = cp;
+          } else {
+            ctx.lineTo(cp.x, cp.y);
+          }
         });
         ctx.closePath();
-        ctx.fillStyle = value.mode === 'template_mask'
-          ? 'rgba(16, 185, 129, 0.30)'
-          : 'rgba(59, 130, 246, 0.30)';
-        ctx.strokeStyle = value.mode === 'template_mask' ? '#10b981' : '#0284c7';
-        ctx.lineWidth = 2.5;
         ctx.fill();
         ctx.stroke();
-        ctx.restore();
-      } else if (Number.isFinite(value.x1) && Number.isFinite(value.x2)) {
-        const p1 = worldToScreenPt([value.x1, value.y1]);
-        const p2 = worldToScreenPt([value.x2, value.y2]);
-        ctx.save();
-        ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
-        ctx.strokeStyle = '#0284c7';
-        ctx.lineWidth = 2.5;
+      } else if (Number.isFinite(zone.x1) && Number.isFinite(zone.x2)) {
+        const p1 = worldToScreenPt([zone.x1, zone.y1]);
+        const p2 = worldToScreenPt([zone.x2, zone.y2]);
         ctx.fillRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
         ctx.strokeRect(p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
-        ctx.restore();
+        labelAnchor = p1;
+      }
+      ctx.setLineDash([]);
+      if (labelAnchor) {
+        ctx.font = 'bold 10px sans-serif';
+        const txt = meta.shortLabel;
+        const tw = ctx.measureText(txt).width + 8;
+        const lx = Math.max(4, Math.min(CANVAS_W - tw - 4, labelAnchor.x));
+        const ly = Math.max(16, Math.min(CANVAS_H - 4, labelAnchor.y - 3));
+        ctx.fillStyle = meta.badgeBg;
+        ctx.fillRect(lx, ly - 13, tw, 15);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(txt, lx + 4, ly - 2);
+      }
+      ctx.restore();
+    };
+
+    if (value && (value.canvasId === undefined || Number(value.canvasId) === Number(canvasId))) {
+      const hasMulti = Boolean(value.proposerZone || value.targetZone || value.ceaseActivityZone);
+      if (hasMulti) {
+        drawCommittedZone(value.proposerZone, ZONE_META.proposerZone);
+        drawCommittedZone(value.targetZone, ZONE_META.targetZone);
+        drawCommittedZone(value.ceaseActivityZone, ZONE_META.ceaseActivityZone);
+      } else {
+        drawCommittedZone(value, ZONE_META.proposerZone);
       }
     }
 
@@ -519,6 +624,7 @@ const TerritorySelector = ({
     customOriginX,
     customOriginY,
     value,
+    ZONE_META,
     polygonWorldPts,
     freehandWorldPts,
     dragWorldRect,
@@ -588,11 +694,12 @@ const TerritorySelector = ({
     };
     setAutoMaskInfo({ opaqueCount, width, height });
     const opaqueCountLabel = opaqueCount.toLocaleString();
+    const zoneLabel = ZONE_META[activeZone]?.label || t`Territory`;
     setStatusNote(
-      t`Auto-protected ${opaqueCountLabel} opaque template pixels at Canvas #${cId} (${ox}, ${oy}).`,
+      t`Auto-protected ${opaqueCountLabel} opaque pixels for ${zoneLabel} at Canvas #${cId} (${ox}, ${oy}).`,
     );
-    onChange(selection);
-  }, [onChange]);
+    emitZoneUpdate(activeZone, selection);
+  }, [emitZoneUpdate, activeZone, ZONE_META]);
 
   const handleFileChange = (e) => {
     const file = e.currentTarget.files?.[0];
@@ -627,7 +734,7 @@ const TerritorySelector = ({
     if (worldPolygon.length < 3) return;
     const xs = worldPolygon.map((p) => p[0]);
     const ys = worldPolygon.map((p) => p[1]);
-    onChange({
+    emitZoneUpdate(activeZone, {
       mode: modeName,
       canvasId,
       x1: Math.min(...xs),
@@ -637,10 +744,11 @@ const TerritorySelector = ({
       polygon: worldPolygon,
     });
     const ptCount = worldPolygon.length;
+    const zoneLabel = ZONE_META[activeZone]?.label || t`Zone`;
     setStatusNote(
       modeName === 'polygon'
-        ? t`Protected polygon with ${ptCount} vertices.`
-        : t`Protected freehand territory (${ptCount} border points).`,
+        ? t`${zoneLabel}: polygon set (${ptCount} vertices).`
+        : t`${zoneLabel}: freehand territory set (${ptCount} points).`,
     );
   };
 
@@ -660,6 +768,27 @@ const TerritorySelector = ({
 
   const handlePointerDown = (e) => {
     const pt = getCanvasPt(e);
+    activePointersRef.current.set(e.pointerId, pt);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+
+    // Two-finger mobile pinch-to-zoom & pan
+    if (activePointersRef.current.size === 2) {
+      const [pA, pB] = [...activePointersRef.current.values()];
+      const dist = Math.max(10, Math.hypot(pA.x - pB.x, pA.y - pB.y));
+      const mid = { x: (pA.x + pB.x) / 2, y: (pA.y + pB.y) / 2 };
+      pinchStateRef.current = {
+        startDist: dist,
+        startMid: mid,
+        startView: { ...view },
+      };
+      panStateRef.current = null;
+      setIsDrawing(false);
+      setIsPanning(true);
+      setDragWorldRect(null);
+      setFreehandWorldPts([]);
+      return;
+    }
+
     // Pan with middle/right mouse button or Pan tool
     if (e.button === 1 || e.button === 2 || tool === 'pan') {
       e.preventDefault();
@@ -669,16 +798,15 @@ const TerritorySelector = ({
         startView: { ...view },
       };
       setIsPanning(true);
-      e.currentTarget.setPointerCapture?.(e.pointerId);
       return;
     }
-    if (e.button !== 0 || tool === 'template') return;
+    if ((e.pointerType === 'mouse' && e.button !== 0) || tool === 'template') return;
 
     const worldPt = screenToWorldPt(pt);
     if (tool === 'polygon') {
       if (polygonWorldPts.length >= 3) {
         const firstScreen = worldToScreenPt(polygonWorldPts[0]);
-        if (Math.hypot(pt.x - firstScreen.x, pt.y - firstScreen.y) < 12) {
+        if (Math.hypot(pt.x - firstScreen.x, pt.y - firstScreen.y) < 16) {
           commitWorldPolygon(polygonWorldPts, 'polygon');
           setPolygonWorldPts([]);
           return;
@@ -689,7 +817,6 @@ const TerritorySelector = ({
     }
 
     setIsDrawing(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
     if (tool === 'rect') {
       setDragWorldRect({ x1: worldPt[0], y1: worldPt[1], x2: worldPt[0], y2: worldPt[1] });
     } else if (tool === 'freehand') {
@@ -699,6 +826,29 @@ const TerritorySelector = ({
 
   const handlePointerMove = (e) => {
     const pt = getCanvasPt(e);
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, pt);
+    }
+
+    // Active two-finger pinch zoom & pan on mobile/touchscreens
+    if (activePointersRef.current.size >= 2 && pinchStateRef.current) {
+      e.preventDefault();
+      const [pA, pB] = [...activePointersRef.current.values()];
+      const curDist = Math.max(10, Math.hypot(pA.x - pB.x, pA.y - pB.y));
+      const curMid = { x: (pA.x + pB.x) / 2, y: (pA.y + pB.y) / 2 };
+      const { startDist, startMid, startView } = pinchStateRef.current;
+      const scaleRatio = startDist / curDist;
+      const nextSpanW = Math.max(MIN_WORLD_SPAN, Math.min(canvasSize, startView.spanW * scaleRatio));
+      const startSpanH = startView.spanW * (CANVAS_H / CANVAS_W);
+      const nextSpanH = nextSpanW * (CANVAS_H / CANVAS_W);
+      const anchorWorldX = startView.centerX + (startMid.x / CANVAS_W - 0.5) * startView.spanW;
+      const anchorWorldY = startView.centerY + (startMid.y / CANVAS_H - 0.5) * startSpanH;
+      const nextCenterX = anchorWorldX - (curMid.x / CANVAS_W - 0.5) * nextSpanW;
+      const nextCenterY = anchorWorldY - (curMid.y / CANVAS_H - 0.5) * nextSpanH;
+      setView(clampView(nextCenterX, nextCenterY, nextSpanW));
+      return;
+    }
+
     const worldPt = screenToWorldPt(pt);
     setCursorWorld(worldPt);
 
@@ -724,6 +874,12 @@ const TerritorySelector = ({
   };
 
   const handlePointerUp = (e) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (activePointersRef.current.size < 2 && pinchStateRef.current) {
+      pinchStateRef.current = null;
+      setIsPanning(false);
+      return;
+    }
     if (panStateRef.current?.pointerId === e.pointerId) {
       panStateRef.current = null;
       setIsPanning(false);
@@ -738,7 +894,7 @@ const TerritorySelector = ({
       const y1 = Math.min(dragWorldRect.y1, dragWorldRect.y2);
       const y2 = Math.max(dragWorldRect.y1, dragWorldRect.y2);
       if (Math.abs(x2 - x1) >= 2 && Math.abs(y2 - y1) >= 2) {
-        onChange({
+        emitZoneUpdate(activeZone, {
           mode: 'rect',
           canvasId,
           x1,
@@ -752,7 +908,8 @@ const TerritorySelector = ({
             [x1, y2],
           ],
         });
-        setStatusNote(t`Protected rectangular territory.`);
+        const zoneLabel = ZONE_META[activeZone]?.label || t`Zone`;
+        setStatusNote(t`${zoneLabel}: rectangular territory set.`);
       }
       setDragWorldRect(null);
     } else if (tool === 'freehand' && freehandWorldPts.length >= 3) {
@@ -767,11 +924,65 @@ const TerritorySelector = ({
 
   const selectedCanvasLabel = `#${selectedCanvasMeta.id} ${selectedCanvasMeta.title}`;
   const ptsCount = polygonWorldPts.length;
-  const ownTagLabel = factionTag || t`Your Faction`;
-  const targetTagLabel = targetTemplate?.tag || targetTag || t`Target`;
+  const proposerZoneVal = value?.proposerZone
+    || (value && !value.targetZone && !value.ceaseActivityZone && Number.isFinite(value.x1) ? value : null);
+  const targetZoneVal = value?.targetZone || null;
+  const ceaseZoneVal = value?.ceaseActivityZone || null;
 
   return (
     <div className="faction-system-section territory-selector">
+      <div className="territory-zone-picker" role="radiogroup" aria-label={t`Zone purpose`}>
+        <button
+          type="button"
+          className={`territory-zone-btn zone-proposer${activeZone === 'proposerZone' ? ' active' : ''}`}
+          onClick={() => setActiveZone('proposerZone')}
+        >
+          <span className="territory-zone-dot dot-blue" />
+          <span>{t`Proposer's Territory`}</span>
+          {proposerZoneVal && <span className="territory-zone-check">✓</span>}
+        </button>
+        <button
+          type="button"
+          className={`territory-zone-btn zone-target${activeZone === 'targetZone' ? ' active' : ''}`}
+          onClick={() => setActiveZone('targetZone')}
+        >
+          <span className="territory-zone-dot dot-red" />
+          <span>{t`Counterparty's Territory`}</span>
+          {targetZoneVal && <span className="territory-zone-check">✓</span>}
+        </button>
+        <button
+          type="button"
+          className={`territory-zone-btn zone-cease${activeZone === 'ceaseActivityZone' ? ' active' : ''}`}
+          onClick={() => setActiveZone('ceaseActivityZone')}
+        >
+          <span className="territory-zone-dot dot-amber" />
+          <span>{t`Cease-Activity Zone`}</span>
+          {ceaseZoneVal && <span className="territory-zone-check">✓</span>}
+        </button>
+      </div>
+
+      {activeZone === 'ceaseActivityZone' && (
+        <div className="territory-cease-party-row">
+          <label>
+            <span>{t`Applies to`}:</span>
+            <select
+              value={ceaseParty}
+              onChange={(e) => {
+                const nextParty = e.currentTarget.value;
+                setCeaseParty(nextParty);
+                if (ceaseZoneVal) {
+                  emitZoneUpdate('ceaseActivityZone', ceaseZoneVal, nextParty);
+                }
+              }}
+            >
+              <option value="both">{t`Both factions (mutual demilitarized zone)`}</option>
+              <option value="proposer">{t`Proposer ceases activity here`}</option>
+              <option value="target">{t`Counterparty ceases activity here`}</option>
+            </select>
+          </label>
+        </div>
+      )}
+
       <div className="faction-alliance-tabs territory-tool-bar" role="toolbar" aria-label={t`Territory selection tools`}>
         <button
           type="button"
@@ -972,12 +1183,14 @@ const TerritorySelector = ({
           ref={canvasRef}
           width={CANVAS_W}
           height={CANVAS_H}
+          style={{ touchAction: 'none' }}
           className={`territory-canvas${tool === 'pan' ? (isPanning ? ' grabbing' : ' grab') : ''}`}
           onWheel={handleWheel}
           onContextMenu={(e) => e.preventDefault()}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
           onPointerLeave={() => setCursorWorld(null)}
         />
         <div className="territory-map-statusbar">
@@ -985,7 +1198,7 @@ const TerritorySelector = ({
             {selectedCanvasLabel}
             {cursorWorld ? ` · (${cursorWorld[0]}, ${cursorWorld[1]})` : ''}
           </span>
-          <span>{t`Scroll to zoom · Right-drag or Pan tool to move`}</span>
+          <span>{t`Scroll or pinch to zoom · Right-drag or Pan tool to move`}</span>
         </div>
       </div>
 
@@ -1016,25 +1229,55 @@ const TerritorySelector = ({
             setPolygonWorldPts([]);
             setFreehandWorldPts([]);
             setDragWorldRect(null);
+            emitZoneUpdate(activeZone, null);
+            const zoneLabel = ZONE_META[activeZone]?.label || t`Zone`;
+            setStatusNote(t`Cleared ${zoneLabel}.`);
+          }}
+        >
+          {t`Clear Active Zone`}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setPolygonWorldPts([]);
+            setFreehandWorldPts([]);
+            setDragWorldRect(null);
             setAutoMaskInfo(null);
             setStatusNote('');
             onChange(null);
           }}
         >
-          {t`Clear Selection`}
+          {t`Clear All Zones`}
         </button>
       </div>
 
       {statusNote && <p className="territory-status-note">{statusNote}</p>}
-      {value && (
+      {(proposerZoneVal || targetZoneVal || ceaseZoneVal) && (
         <div className="territory-selected-readout">
-          <strong>{t`Protected Area`}:</strong>{' '}
-          Canvas {selectedCanvasLabel} · [{value.x1}, {value.y1}]–[{value.x2}, {value.y2}]
-          {value.mode === 'template_mask' && value.pixelCount
-            ? ` · ${t`Exact Template Mask`} (${value.pixelCount.toLocaleString()} px)`
-            : value.polygon?.length
-              ? ` · ${value.mode === 'freehand' ? t`Freehand Lasso` : value.mode === 'polygon' ? t`Polygon` : t`Rectangle`} (${value.polygon.length} pts)`
-              : ''}
+          <strong>{t`Selected NAP Zones`} (Canvas {selectedCanvasLabel}):</strong>
+          <ul className="territory-zone-readout-list">
+            {proposerZoneVal && (
+              <li>
+                <span className="territory-zone-dot dot-blue" />{' '}
+                <strong>{t`Proposer's Territory`}:</strong>{' '}
+                [{proposerZoneVal.x1}, {proposerZoneVal.y1}]–[{proposerZoneVal.x2}, {proposerZoneVal.y2}]
+              </li>
+            )}
+            {targetZoneVal && (
+              <li>
+                <span className="territory-zone-dot dot-red" />{' '}
+                <strong>{t`Counterparty's Territory`}:</strong>{' '}
+                [{targetZoneVal.x1}, {targetZoneVal.y1}]–[{targetZoneVal.x2}, {targetZoneVal.y2}]
+              </li>
+            )}
+            {ceaseZoneVal && (
+              <li>
+                <span className="territory-zone-dot dot-amber" />{' '}
+                <strong>{t`Cease-Activity Zone`} ({ceaseParty === 'proposer' ? t`Proposer` : ceaseParty === 'target' ? t`Counterparty` : t`Both`}):</strong>{' '}
+                [{ceaseZoneVal.x1}, {ceaseZoneVal.y1}]–[{ceaseZoneVal.x2}, {ceaseZoneVal.y2}]
+              </li>
+            )}
+          </ul>
         </div>
       )}
     </div>

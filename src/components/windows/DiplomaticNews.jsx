@@ -7,11 +7,13 @@
 
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { t } from 'ttag';
-import { api } from '../../utils/utag.js';
+import { api, cdn } from '../../utils/utag.js';
+import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import useLink from '../hooks/link.js';
 
 const NEWS_CATEGORIES = [
   ['all', t`All News`],
+  ['active_wars', t`Active Wars`],
   ['war', t`Wars`],
   ['treaty', t`Treaties & NAPs`],
   ['union_coalition', t`Unions & Coalitions`],
@@ -29,6 +31,14 @@ const TYPE_META = {
   'bilateral_formed': { label: t`Bilateral Pact`, tone: 'news-tone-bilateral' },
   'pact_severed': { label: t`Pact Severed`, tone: 'news-tone-war' },
 };
+
+function resolveFlagUrl(flag) {
+  if (!flag) return null;
+  const raw = String(flag);
+  if (raw.startsWith('/') || raw.startsWith('http')) return cdn`${raw}`;
+  const [url] = getUrlsFromMediaIdAndName(raw, 'avatar');
+  return url ? cdn`${url}` : null;
+}
 
 function matchesCategory(item, category) {
   if (category === 'all') return true;
@@ -54,26 +64,76 @@ function formatNewsTime(ts) {
   return d.toLocaleString();
 }
 
+const SideBadge = ({ side, align, onOpenFaction }) => {
+  const flagSrc = resolveFlagUrl(side?.flagUrl || side?.avatarId);
+  const badgeKind = side?.type === 'union'
+    ? t`Union`
+    : side?.type === 'coalition'
+      ? t`Coalition`
+      : null;
+
+  const canClickFaction = side?.id && side?.type === 'faction';
+  return (
+    <div className={`active-war-side active-war-side-${align}`}>
+      <div className="active-war-flag-wrap">
+        {flagSrc ? (
+          <img className="active-war-flag" src={flagSrc} alt="" loading="lazy" />
+        ) : (
+          <div className="active-war-flag active-war-flag-fallback">
+            {(side?.tag || side?.name || '?').slice(0, 3).toUpperCase()}
+          </div>
+        )}
+      </div>
+      <div className="active-war-identity">
+        {badgeKind && (
+          <span className={`faction-badge faction-badge-${side.type}`}>
+            {badgeKind}
+          </span>
+        )}
+        {canClickFaction ? (
+          <button
+            type="button"
+            className="modallink active-war-name-btn"
+            onClick={() => onOpenFaction(side)}
+          >
+            {side.tag ? `[${side.tag}] ` : ''}{side.name}
+          </button>
+        ) : (
+          <strong className="active-war-name">
+            {side?.tag ? `[${side.tag}] ` : ''}{side?.name || t`Unknown`}
+          </strong>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const DiplomaticNews = () => {
   const [items, setItems] = useState([]);
+  const [activeWars, setActiveWars] = useState([]);
   const [category, setCategory] = useState('all');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const link = useLink();
 
-  const loadNews = useCallback(async () => {
+  const loadAll = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch(api`/api/factions/diplomatic-news`, {
-        credentials: 'include',
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || t`Failed to load diplomatic news.`);
+      const [newsRes, warsRes] = await Promise.all([
+        fetch(api`/api/factions/diplomatic-news`, { credentials: 'include' }),
+        fetch(api`/api/factions/diplomacy/active-wars`, { credentials: 'include' }),
+      ]);
+      const newsData = await newsRes.json();
+      if (!newsRes.ok) {
+        throw new Error(newsData.error || t`Failed to load diplomatic news.`);
       }
-      setItems(Array.isArray(data.news) ? data.news : []);
+      setItems(Array.isArray(newsData.news) ? newsData.news : []);
+      if (warsRes.ok) {
+        const warsData = await warsRes.json();
+        setActiveWars(Array.isArray(warsData.wars) ? warsData.wars : []);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -82,8 +142,8 @@ const DiplomaticNews = () => {
   }, []);
 
   useEffect(() => {
-    loadNews();
-  }, [loadNews]);
+    loadAll();
+  }, [loadAll]);
 
   const query = search.trim().toLowerCase();
   const visibleItems = items.filter((item) => {
@@ -98,16 +158,35 @@ const DiplomaticNews = () => {
     return haystack.includes(query);
   });
 
+  const visibleActiveWars = activeWars.filter((war) => {
+    if (!query) return true;
+    const hay = [
+      war.left?.name,
+      war.left?.tag,
+      war.right?.name,
+      war.right?.tag,
+    ].filter(Boolean).join(' ').toLowerCase();
+    return hay.includes(query);
+  });
+
+  const openFaction = (side) => {
+    if (!side?.id || side?.type !== 'faction') return;
+    link('FACTION', {
+      target: 'blank',
+      args: { name: side.name, id: side.id },
+    });
+  };
+
   return (
     <section className="faction-system-section diplomatic-news">
       <div className="diplomatic-news-header">
         <div>
           <h3>{t`Diplomatic News`}</h3>
           <p className="diplomatic-news-subtitle">
-            {t`Public record of war declarations, peace treaties, NAPs, unions, coalitions, and bilateral pacts.`}
+            {t`Public record of war declarations, active wars, peace treaties, NAPs, unions, coalitions, and bilateral pacts.`}
           </p>
         </div>
-        <button type="button" onClick={loadNews} disabled={loading}>
+        <button type="button" onClick={loadAll} disabled={loading}>
           {loading ? t`Refreshing...` : t`Refresh`}
         </button>
       </div>
@@ -123,6 +202,7 @@ const DiplomaticNews = () => {
               onClick={() => setCategory(key)}
             >
               {label}
+              {key === 'active_wars' && activeWars.length > 0 ? ` (${activeWars.length})` : ''}
             </button>
           ))}
         </div>
@@ -136,59 +216,112 @@ const DiplomaticNews = () => {
 
       {error && <p className="errormessage" role="alert">{error}</p>}
 
-      {!loading && visibleItems.length === 0 && (
-        <p className="faction-empty">{t`No diplomatic news matches this filter yet.`}</p>
-      )}
-
-      <div className="diplomatic-news-list">
-        {visibleItems.map((item) => {
-          const meta = TYPE_META[item.type] || { label: t`Dispatch`, tone: 'news-tone-treaty' };
-          return (
-            <article key={item.id} className="faction-alliance-card diplomatic-news-card">
-              <div className="diplomatic-news-meta">
-                <span className={`diplomatic-news-kind ${meta.tone}`}>
-                  {meta.label}
-                </span>
-                <span aria-hidden="true">·</span>
-                <time className="diplomatic-news-time">
-                  {formatNewsTime(item.createdAt)}
-                </time>
-              </div>
-              <h4 className="diplomatic-news-headline">{item.headline}</h4>
-              {item.summary && (
-                <p className="diplomatic-news-summary">{item.summary}</p>
-              )}
-              {Array.isArray(item.terms) && item.terms.length > 0 && (
-                <ul className="diplomatic-news-terms">
-                  {item.terms.map((term, idx) => (
-                    <li key={`${item.id}-term-${idx}`}>
-                      <strong>{term.label || term.type}</strong>
-                      {term.summary ? `: ${term.summary}` : ''}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {Array.isArray(item.factions) && item.factions.length > 0 && (
-                <div className="diplomatic-news-factions">
-                  {item.factions.map((fac) => (
-                    <button
-                      key={`${item.id}-fac-${fac.id || fac.name}`}
-                      type="button"
-                      className="modallink diplomatic-news-faction-link"
-                      onClick={() => link('FACTION', {
-                        target: 'blank',
-                        args: { name: fac.name, id: fac.id },
-                      })}
-                    >
-                      {fac.tag ? `[${fac.tag}] ` : ''}{fac.title || fac.name}
-                    </button>
-                  ))}
+      {category === 'active_wars' ? (
+        <div className="active-wars-list">
+          {!loading && visibleActiveWars.length === 0 && (
+            <p className="faction-empty">{t`There are no active wars right now.`}</p>
+          )}
+          {visibleActiveWars.map((war) => {
+            const leftPct = Number(war.progress?.leftPercent ?? 50);
+            const rightPct = Number(war.progress?.rightPercent ?? 50);
+            const leftPxls = Number(war.progress?.leftPixels ?? 0);
+            const rightPxls = Number(war.progress?.rightPixels ?? 0);
+            return (
+              <article key={war.id || war.warLogId} className="faction-alliance-card active-war-card">
+                <div className="active-war-header-row">
+                  <SideBadge side={war.left} align="left" onOpenFaction={openFaction} />
+                  <div className="active-war-vs-col">
+                    <span className="diplomatic-news-kind news-tone-war">{t`War Progress`}</span>
+                    <time className="diplomatic-news-time">{formatNewsTime(war.createdAt)}</time>
+                  </div>
+                  <SideBadge side={war.right} align="right" onOpenFaction={openFaction} />
                 </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
+
+                <div className="war-progress-wrap" aria-label={t`War Progress`}>
+                  <div className="war-progress-stats">
+                    <span className="war-progress-left-stat">
+                      {leftPxls.toLocaleString()} {t`px`} ({leftPct}%)
+                    </span>
+                    <span className="war-progress-right-stat">
+                      {rightPxls.toLocaleString()} {t`px`} ({rightPct}%)
+                    </span>
+                  </div>
+                  <div className="war-progress-bar" role="progressbar" aria-valuenow={leftPct} aria-valuemin={0} aria-valuemax={100}>
+                    <div
+                      className="war-progress-fill-left"
+                      style={{ width: `${leftPct}%` }}
+                    />
+                    <div
+                      className="war-progress-fill-right"
+                      style={{ width: `${rightPct}%` }}
+                    />
+                    <span className="war-progress-midline" aria-hidden="true" />
+                  </div>
+                  <div className="war-progress-caption">
+                    {t`Counts battle-zone pixels from warring sides and their Union, Coalition, and Bilateral Pact allies.`}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          {!loading && visibleItems.length === 0 && (
+            <p className="faction-empty">{t`No diplomatic news matches this filter yet.`}</p>
+          )}
+
+          <div className="diplomatic-news-list">
+            {visibleItems.map((item) => {
+              const meta = TYPE_META[item.type] || { label: t`Dispatch`, tone: 'news-tone-treaty' };
+              return (
+                <article key={item.id} className="faction-alliance-card diplomatic-news-card">
+                  <div className="diplomatic-news-meta">
+                    <span className={`diplomatic-news-kind ${meta.tone}`}>
+                      {meta.label}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <time className="diplomatic-news-time">
+                      {formatNewsTime(item.createdAt)}
+                    </time>
+                  </div>
+                  <h4 className="diplomatic-news-headline">{item.headline}</h4>
+                  {item.summary && (
+                    <p className="diplomatic-news-summary">{item.summary}</p>
+                  )}
+                  {Array.isArray(item.terms) && item.terms.length > 0 && (
+                    <ul className="diplomatic-news-terms">
+                      {item.terms.map((term, idx) => (
+                        <li key={`${item.id}-term-${idx}`}>
+                          <strong>{term.label || term.type}</strong>
+                          {term.summary ? `: ${term.summary}` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {Array.isArray(item.factions) && item.factions.length > 0 && (
+                    <div className="diplomatic-news-factions">
+                      {item.factions.map((fac) => (
+                        <button
+                          key={`${item.id}-fac-${fac.id || fac.name}`}
+                          type="button"
+                          className="modallink diplomatic-news-faction-link"
+                          onClick={() => link('FACTION', {
+                            target: 'blank',
+                            args: { name: fac.name, id: fac.id },
+                          })}
+                        >
+                          {fac.tag ? `[${fac.tag}] ` : ''}{fac.title || fac.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </>
+      )}
     </section>
   );
 };

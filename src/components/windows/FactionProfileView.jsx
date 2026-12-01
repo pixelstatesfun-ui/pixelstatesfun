@@ -269,6 +269,42 @@ const FactionProfileView = ({
         </section>
       )}
 
+      {!isPrivate && (
+        <section className="faction-profile-naps faction-profile-alliances-public">
+          <div className="faction-section-title">
+            <h3>{t`Unions, Coalitions & Bilateral Pacts`}</h3>
+          </div>
+          {Array.isArray(profile.alliances) && profile.alliances.length > 0 ? (
+            <div className="faction-public-alliance-list">
+              {profile.alliances.map((pact) => {
+                const kindLabel = pact.allianceType === 'union'
+                  ? t`Union`
+                  : pact.allianceType === 'coalition'
+                    ? t`Coalition`
+                    : t`Bilateral Pact`;
+                const isLeader = Number(pact.founderFactionId) === Number(profile.id);
+                return (
+                  <div className="faction-nap-row faction-public-alliance-row" key={pact.id}>
+                    <span>
+                      <span className={`faction-badge faction-badge-${pact.allianceType || 'alliance'}`}>
+                        {kindLabel}
+                      </span>{' '}
+                      <strong>{pact.name}</strong>
+                      {pact.tag ? ` [${pact.tag}]` : ''}
+                    </span>
+                    <span className="faction-nap-status status-active">
+                      {isLeader ? t`Leader` : t`Member`}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="faction-empty">{t`No active unions, coalitions, or bilateral pacts.`}</p>
+          )}
+        </section>
+      )}
+
       {error && <p className="faction-browser-message" role="status">{error}</p>}
     </section>
   );

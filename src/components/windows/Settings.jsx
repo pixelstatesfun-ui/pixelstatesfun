@@ -11,6 +11,7 @@ import { t } from 'ttag';
 import SettingsItem from '../SettingsItem.jsx';
 import SettingsItemSelect from '../SettingsItemSelect.jsx';
 import LanguageSelect from '../LanguageSelect.jsx';
+import { parseMusicUrl } from '../../utils/musicRules.js';
 import {
   toggleGrid,
   togglePixelNotify,
@@ -23,6 +24,12 @@ import {
   toggleChatNotify,
   toggleWarPopup,
   toggleWarSound,
+  toggleMusic,
+  setMusicVolume,
+  toggleFactionMusic,
+  toggleUnionMusic,
+  setCustomMusicUrl,
+  setMoodPlaylist,
   toggleCursor,
   togglePotatoMode,
   toggleLightGrid,
@@ -96,6 +103,87 @@ const toggleEntry = (opts) => ({
   ),
 });
 
+const MusicLinkField = ({
+  label,
+  description,
+  value,
+  placeholder,
+  onSave,
+}) => {
+  const [draft, setDraft] = useState(value || '');
+  const [savedFlag, setSavedFlag] = useState(false);
+
+  const trimmed = draft.trim();
+  const parsed = trimmed ? parseMusicUrl(trimmed) : null;
+  const isInvalid = Boolean(trimmed) && !parsed;
+  const hasChanged = trimmed !== (value || '');
+
+  const handleSubmit = (evt) => {
+    evt.preventDefault();
+    if (isInvalid) return;
+    onSave(parsed ? parsed.canonicalUrl : '');
+    setDraft(parsed ? parsed.canonicalUrl : '');
+    setSavedFlag(true);
+    window.setTimeout(() => setSavedFlag(false), 1800);
+  };
+
+  const handleClear = () => {
+    setDraft('');
+    onSave('');
+    setSavedFlag(true);
+    window.setTimeout(() => setSavedFlag(false), 1800);
+  };
+
+  const providerTag = parsed
+    ? `${parsed.provider === 'spotify' ? 'Spotify' : 'YouTube'} · ${parsed.kind === 'playlist' ? t`Playlist` : t`Track`}`
+    : '';
+
+  return (
+    <form className="settings-music-field" onSubmit={handleSubmit}>
+      <div className="settings-music-field-head">
+        <strong>{label}</strong>
+        {providerTag && <span className="settings-music-pill valid">{providerTag}</span>}
+        {savedFlag && <span className="settings-music-pill saved">{t`Saved`}</span>}
+      </div>
+      {description && <small className="settings-music-desc">{description}</small>}
+      <div className="settings-music-input-row">
+        <input
+          type="url"
+          value={draft}
+          maxLength={500}
+          aria-label={label}
+          placeholder={placeholder}
+          onInput={(e) => {
+            setDraft(e.currentTarget.value);
+            setSavedFlag(false);
+          }}
+        />
+        <button
+          type="submit"
+          className="settings-music-btn primary"
+          disabled={isInvalid || (!hasChanged && !trimmed)}
+        >
+          {t`Save`}
+        </button>
+        {(value || trimmed) && (
+          <button
+            type="button"
+            className="settings-music-btn"
+            onClick={handleClear}
+          >
+            {t`Clear`}
+          </button>
+        )}
+      </div>
+      {isInvalid && (
+        <small className="settings-music-err">
+          {t`Enter a valid YouTube or Spotify track or playlist URL.`}
+        </small>
+      )}
+    </form>
+  );
+};
+
 const Settings = () => {
   const [category, setCategory] = useState(categories[0]);
   const [search, setSearch] = useState('');
@@ -116,6 +204,12 @@ const Settings = () => {
     chatNotify,
     warPopupEnabled,
     warSoundEnabled,
+    musicEnabled,
+    musicVolume,
+    factionMusicEnabled,
+    unionMusicEnabled,
+    customMusicUrl,
+    moodPlaylists,
     cursor,
     isHistoricalView,
     audioVolume,
@@ -136,6 +230,12 @@ const Settings = () => {
     state.gui.chatNotify,
     state.gui.warPopupEnabled ?? true,
     state.gui.warSoundEnabled ?? true,
+    state.gui.musicEnabled ?? true,
+    state.gui.musicVolume ?? 45,
+    state.gui.factionMusicEnabled ?? true,
+    state.gui.unionMusicEnabled ?? true,
+    state.gui.customMusicUrl || '',
+    state.gui.moodPlaylists || {},
     state.gui.cursor,
     state.canvas.isHistoricalView,
     state.gui.audioVolume ?? 100,
@@ -389,6 +489,33 @@ const Settings = () => {
     deactivated: !audioAvailable || isMuted,
     onToggle: () => dispatch(toggleWarSound()),
   }));
+  items.push(toggleEntry({
+    cat: categories[3],
+    key: 'musicEnabled',
+    title: t`Enable Game Soundtrack`,
+    desc: t`Play adaptive background music during peace, war, and active front-line combat.`,
+    value: musicEnabled,
+    deactivated: !audioAvailable || isMuted,
+    onToggle: () => dispatch(toggleMusic()),
+  }));
+  items.push(toggleEntry({
+    cat: categories[3],
+    key: 'factionMusicEnabled',
+    title: t`Enable Faction Leader Music`,
+    desc: t`Listen to Spotify or YouTube tracks broadcast by your Faction Leader.`,
+    value: factionMusicEnabled,
+    deactivated: !audioAvailable || isMuted,
+    onToggle: () => dispatch(toggleFactionMusic()),
+  }));
+  items.push(toggleEntry({
+    cat: categories[3],
+    key: 'unionMusicEnabled',
+    title: t`Enable Union Leader Music`,
+    desc: t`Listen to Spotify or YouTube tracks broadcast by your Union Leader (overrides Faction music).`,
+    value: unionMusicEnabled,
+    deactivated: !audioAvailable || isMuted,
+    onToggle: () => dispatch(toggleUnionMusic()),
+  }));
 
   const soundVolumeSettings = [
     ['colorSelect', t`Color selection sound`],
@@ -410,6 +537,78 @@ const Settings = () => {
       audioVolume,
       (v) => dispatch(setAudioVolume(v)),
       t`Master volume for all game sounds.`,
+    ),
+  });
+  items.push({
+    cat: categories[3],
+    key: 'musicVolume',
+    title: t`Soundtrack volume`,
+    render: () => volumeItem(
+      t`Soundtrack volume`,
+      musicVolume,
+      (v) => dispatch(setMusicVolume(v)),
+      t`Volume for adaptive peace, war, and combat music.`,
+    ),
+  });
+  items.push({
+    cat: categories[3],
+    key: 'customMusicPlayer',
+    title: t`Personal Spotify / YouTube Music`,
+    render: () => (
+      <div className="setitem settings-music-card">
+        <div className="setrow">
+          <h3 className="settitle">{t`Personal Spotify / YouTube Music`}</h3>
+        </div>
+        <MusicLinkField
+          key={`custom-${customMusicUrl}`}
+          label={t`Direct Track or Playlist Link`}
+          description={t`Paste any Spotify or YouTube track or playlist link to listen directly while playing. Clear to resume mood playlists or game music.`}
+          value={customMusicUrl}
+          placeholder="https://open.spotify.com/track/... or https://youtu.be/..."
+          onSave={(url) => dispatch(setCustomMusicUrl(url))}
+        />
+      </div>
+    ),
+  });
+  items.push({
+    cat: categories[3],
+    key: 'moodPlaylists',
+    title: t`Mood Playlists (Peace / War / Combat)`,
+    render: () => (
+      <div className="setitem settings-music-card">
+        <div className="setrow">
+          <h3 className="settitle">{t`Mood Playlists (Peace / War / Combat)`}</h3>
+        </div>
+        <div className="setdesc">
+          {t`Assign separate Spotify or YouTube playlists for Peace, War, and Active Combat. Leave any slot blank to use the built-in game soundtrack.`}
+        </div>
+        <div className="settings-mood-list">
+          <MusicLinkField
+            key={`peace-${moodPlaylists?.peace || ''}`}
+            label={t`Peace Playlist`}
+            description={t`Plays when your faction is at peace.`}
+            value={moodPlaylists?.peace || ''}
+            placeholder="https://open.spotify.com/playlist/... or https://youtube.com/playlist?list=..."
+            onSave={(url) => dispatch(setMoodPlaylist('peace', url))}
+          />
+          <MusicLinkField
+            key={`war-${moodPlaylists?.war || ''}`}
+            label={t`War Playlist`}
+            description={t`Plays when your faction is at war.`}
+            value={moodPlaylists?.war || ''}
+            placeholder="https://open.spotify.com/playlist/... or https://youtube.com/playlist?list=..."
+            onSave={(url) => dispatch(setMoodPlaylist('war', url))}
+          />
+          <MusicLinkField
+            key={`combat-${moodPlaylists?.combat || ''}`}
+            label={t`Combat Playlist`}
+            description={t`Plays during active front-line combat in battle zones.`}
+            value={moodPlaylists?.combat || ''}
+            placeholder="https://open.spotify.com/playlist/... or https://youtube.com/playlist?list=..."
+            onSave={(url) => dispatch(setMoodPlaylist('combat', url))}
+          />
+        </div>
+      </div>
     ),
   });
   soundVolumeSettings.forEach(([sound, title]) => {

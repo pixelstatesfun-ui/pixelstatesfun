@@ -172,6 +172,46 @@ export function toggleWarSound() {
   };
 }
 
+export function toggleMusic() {
+  return {
+    type: 's/TGL_MUSIC',
+  };
+}
+
+export function setMusicVolume(volume) {
+  return {
+    type: 's/SET_MUSIC_VOLUME',
+    volume,
+  };
+}
+
+export function toggleFactionMusic() {
+  return {
+    type: 's/TGL_FACTION_MUSIC',
+  };
+}
+
+export function toggleUnionMusic() {
+  return {
+    type: 's/TGL_UNION_MUSIC',
+  };
+}
+
+export function setCustomMusicUrl(url) {
+  return {
+    type: 's/SET_CUSTOM_MUSIC_URL',
+    url,
+  };
+}
+
+export function setMoodPlaylist(mood, url) {
+  return {
+    type: 's/SET_MOOD_PLAYLIST',
+    mood,
+    url,
+  };
+}
+
 export function toggleChatCompact() {
   return {
     type: 's/TGL_CHAT_COMPACT',

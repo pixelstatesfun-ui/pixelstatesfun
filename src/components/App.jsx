@@ -25,6 +25,8 @@ import FactionTerritoryTracker from './FactionTerritoryTracker.jsx';
 import PixelRankCounter from './PixelRankCounter.jsx';
 import ActivePixelZonesTracker from './ActivePixelZonesTracker.jsx';
 import VoidTimer from './VoidTimer.jsx';
+import CurrencyMenu from './CurrencyMenu.jsx';
+import SoundtrackPlayer from './SoundtrackPlayer.jsx';
 
 const App = () => (
   <>
@@ -40,6 +42,8 @@ const App = () => (
       <CoordinatesBox />
       <FactionTerritoryTracker />
       <MenuButton />
+      <CurrencyMenu />
+      <SoundtrackPlayer />
       <QuickAccessButtons />
       <UI />
       <WindowManager />

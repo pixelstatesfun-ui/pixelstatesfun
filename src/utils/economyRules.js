@@ -1,0 +1,328 @@
+/*
+ * Pure economy, war progress, and adaptive soundtrack rules.
+ * Shared across MariaDB backend routes, pixel draw hooks, and React/Preact UI.
+ */
+
+export const COST_CREATE_FACTION = 50;
+export const COST_DECLARE_WAR = 90;
+export const COST_CREATE_UNION = 30;
+export const COST_UNION_WAR_APPROVAL = 180;
+
+export const MAX_FACTION_TAX_PERCENT = 5;
+export const MAX_TRIBUTE_PER_DAY = 25;
+export const FACTION_LEADER_DAILY_SEIZE_PERCENT = 1;
+export const UNION_DAILY_DUES_PERCENT = 1;
+export const PIXELS_PER_COIN = 1000;
+
+/**
+ * Accumulates placed pixels toward in-game coins at a rate of 1 coin per
+ * `pixelsPerCoin` (default 1,000) placed pixels, preserving remainder progress.
+ */
+export function calculatePixelCoinAccrual({
+  previousPixelProgress = 0,
+  pixelsPlaced = 0,
+  pixelsPerCoin = PIXELS_PER_COIN,
+} = {}) {
+  const rate = Math.max(1, Math.floor(Number(pixelsPerCoin) || PIXELS_PER_COIN));
+  const prev = Math.max(0, Math.floor(Number(previousPixelProgress) || 0));
+  const placed = Math.max(0, Math.floor(Number(pixelsPlaced) || 0));
+  const total = prev + placed;
+  return {
+    coinsEarned: Math.floor(total / rate),
+    newPixelProgress: total % rate,
+    pixelsPerCoin: rate,
+  };
+}
+
+export const SOUNDTRACK_PLAYLISTS = {
+  peace: [
+    '/assets/aistudio/Fireflies_and_Stardust_28d557e8.mp3',
+    '/assets/aistudio/A_Very_Brady_Special_5b7d3a5d.mp3',
+    '/assets/aistudio/Wholesome_9eadc79a.mp3',
+    '/assets/aistudio/Royal_Coupling_893735fa.mp3',
+  ],
+  war: [
+    '/assets/aistudio/Vanishing_76c7857f.mp3',
+    '/assets/aistudio/The_Britons_00e766ef.mp3',
+    '/assets/aistudio/Industrial_Cinematic_bfe3cf4e.mp3',
+  ],
+  combat: [
+    '/assets/aistudio/Corruption_46194f2d.mp3',
+    '/assets/aistudio/Final_Battle_of_the_Dark_Wizards_f4b4321a.mp3',
+    '/assets/aistudio/Killers_5a47315f.mp3',
+    '/assets/aistudio/Death_and_Axes_b4b59a09.mp3',
+    '/assets/aistudio/Strength_of_the_Titans_7b97a925.mp3',
+  ],
+};
+
+/**
+ * Clamp faction tax percentage to [0, 5] integer/decimal (up to 2 decimals).
+ */
+export function clampFactionTaxRate(rawRate) {
+  const num = Number(rawRate);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.min(MAX_FACTION_TAX_PERCENT, Math.round(num * 100) / 100);
+}
+
+/**
+ * Clamp peace treaty daily tribute amount to [1, 25] integer.
+ */
+export function clampTributeAmount(rawAmount) {
+  const num = Number(rawAmount);
+  if (!Number.isFinite(num)) return 0;
+  const rounded = Math.round(num);
+  if (rounded <= 0) return 0;
+  return Math.min(MAX_TRIBUTE_PER_DAY, rounded);
+}
+
+/**
+ * Computes how much tax should be withheld from a batch of newly earned pixels
+ * so that total tax paid today never exceeds `taxRatePercent`% of the player's
+ * cumulative daily income. Tax-exempt members always pay 0.
+ */
+export function calculateIncrementalMemberTax({
+  previousDailyEarned = 0,
+  newCoinsEarned = 0,
+  previousDailyTaxPaid = 0,
+  taxRatePercent = 0,
+  taxExempt = false,
+} = {}) {
+  const earned = Math.max(0, Math.floor(Number(newCoinsEarned) || 0));
+  if (earned <= 0) {
+    return { playerNet: 0, factionTax: 0, newDailyEarned: Math.max(0, Math.floor(Number(previousDailyEarned) || 0)) };
+  }
+  const prevEarned = Math.max(0, Math.floor(Number(previousDailyEarned) || 0));
+  const prevTax = Math.max(0, Math.floor(Number(previousDailyTaxPaid) || 0));
+  const newDailyEarned = prevEarned + earned;
+
+  if (taxExempt) {
+    return { playerNet: earned, factionTax: 0, newDailyEarned };
+  }
+  const rate = clampFactionTaxRate(taxRatePercent);
+  if (rate <= 0) {
+    return { playerNet: earned, factionTax: 0, newDailyEarned };
+  }
+
+  const targetTotalTax = Math.floor((newDailyEarned * rate) / 100);
+  const deltaTax = Math.max(0, Math.min(earned, targetTotalTax - prevTax));
+  return {
+    playerNet: earned - deltaTax,
+    factionTax: deltaTax,
+    newDailyEarned,
+  };
+}
+
+/**
+ * Calculates how much a Faction Leader may seize today (max 1% of treasury,
+ * at most once per UTC day).
+ */
+export function calculateFactionLeaderSeizure({
+  treasuryBalance = 0,
+  lastSeizeDate = null,
+  todayDate = new Date().toISOString().slice(0, 10),
+} = {}) {
+  const bal = Math.max(0, Math.floor(Number(treasuryBalance) || 0));
+  if (lastSeizeDate && String(lastSeizeDate).slice(0, 10) === String(todayDate).slice(0, 10)) {
+    return { allowed: false, amount: 0, reason: 'Already seized daily treasury allowance today.' };
+  }
+  const amount = Math.floor((bal * FACTION_LEADER_DAILY_SEIZE_PERCENT) / 100);
+  if (amount <= 0) {
+    return { allowed: false, amount: 0, reason: 'Faction treasury must hold at least 100 coins to seize 1%.' };
+  }
+  return { allowed: true, amount, reason: '' };
+}
+
+/**
+ * Calculates daily Union dues (1% of a member faction's treasury).
+ */
+export function calculateUnionDailyDues(factionTreasuryBalance) {
+  const bal = Math.max(0, Math.floor(Number(factionTreasuryBalance) || 0));
+  return Math.floor((bal * UNION_DAILY_DUES_PERCENT) / 100);
+}
+
+/**
+ * Calculates how much a Union Leader may seize today.
+ * Strictly capped to TODAY's incoming daily dues revenue (dailyTaxPool) —
+ * donated funds in Union treasury can NEVER be seized or withdrawn.
+ */
+export function calculateUnionLeaderSeizure({
+  dailyDuesCollectedToday = 0,
+  unionBalance = 0,
+  lastDuesDate = null,
+  lastSeizeDate = null,
+  todayDate = new Date().toISOString().slice(0, 10),
+} = {}) {
+  const today = String(todayDate).slice(0, 10);
+  if (lastSeizeDate && String(lastSeizeDate).slice(0, 10) === today) {
+    return { allowed: false, amount: 0, reason: 'Already seized today\'s Union dues revenue.' };
+  }
+  if (!lastDuesDate || String(lastDuesDate).slice(0, 10) !== today) {
+    return { allowed: false, amount: 0, reason: 'No Union daily dues collected today to seize.' };
+  }
+  const pool = Math.max(0, Math.floor(Number(dailyDuesCollectedToday) || 0));
+  const bal = Math.max(0, Math.floor(Number(unionBalance) || 0));
+  const amount = Math.min(pool, bal);
+  if (amount <= 0) {
+    return { allowed: false, amount: 0, reason: 'No seizable daily dues available (donations cannot be withdrawn).' };
+  }
+  return { allowed: true, amount, reason: '' };
+}
+
+/**
+ * Computes War Progress tug-of-war percentages between attacker (left) and
+ * defender (right). Defaults to 50/50 when no battle pixels have been placed.
+ */
+export function calculateWarProgress(leftPixels, rightPixels) {
+  const left = Math.max(0, Math.floor(Number(leftPixels) || 0));
+  const right = Math.max(0, Math.floor(Number(rightPixels) || 0));
+  const total = left + right;
+  if (total === 0) {
+    return {
+      leftPixels: 0,
+      rightPixels: 0,
+      totalPixels: 0,
+      leftPercent: 50,
+      rightPercent: 50,
+      leader: 'tied',
+    };
+  }
+  const leftPercent = Math.max(2, Math.min(98, Math.round((left / total) * 1000) / 10));
+  const rightPercent = Math.round((100 - leftPercent) * 10) / 10;
+  return {
+    leftPixels: left,
+    rightPixels: right,
+    totalPixels: total,
+    leftPercent,
+    rightPercent,
+    leader: left > right ? 'left' : (right > left ? 'right' : 'tied'),
+  };
+}
+
+/**
+ * Determines which soundtrack mood should play for the player:
+ * - 'combat': actively fighting in a battle zone where two warring sides clash
+ * - 'war': faction is in at least one active war, not currently in active combat
+ * - 'peace': not at war
+ */
+export function selectSoundtrackMood({
+  isAtWar = false,
+  inActiveCombat = false,
+} = {}) {
+  if (inActiveCombat) return 'combat';
+  if (isAtWar) return 'war';
+  return 'peace';
+}
+
+/**
+ * Checks whether a point (x, y) is near or inside any active war zone box.
+ */
+export function isPointInWarZone(x, y, zones = [], padding = 192) {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Array.isArray(zones) || !zones.length) {
+    return false;
+  }
+  for (let i = 0; i < zones.length; i += 1) {
+    const z = zones[i];
+    if (!z) continue;
+    const minX = Number.isFinite(z.minX) ? z.minX : (Number(z.x) - 64);
+    const maxX = Number.isFinite(z.maxX) ? z.maxX : (Number(z.x) + 64);
+    const minY = Number.isFinite(z.minY) ? z.minY : (Number(z.y) - 64);
+    const maxY = Number.isFinite(z.maxY) ? z.maxY : (Number(z.y) + 64);
+    if (
+      x >= minX - padding
+      && x <= maxX + padding
+      && y >= minY - padding
+      && y <= maxY + padding
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export const VIP_SHOP_ITEMS = [
+  {
+    id: 'prince_30m',
+    tier: 1,
+    name: 'PrinceVIP',
+    durationMinutes: 30,
+    cost: 40,
+    requiresDiscord: false,
+  },
+  {
+    id: 'king_30m',
+    tier: 2,
+    name: 'KingVIP',
+    durationMinutes: 30,
+    cost: 80,
+    requiresDiscord: false,
+  },
+  {
+    id: 'emperor_30m',
+    tier: 3,
+    name: 'EmperorVIP',
+    durationMinutes: 30,
+    cost: 140,
+    requiresDiscord: false,
+  },
+];
+
+export function getVipShopItem(itemId) {
+  return VIP_SHOP_ITEMS.find((it) => it.id === itemId) || null;
+}
+
+/**
+ * Pure validation and expiry calculation for purchasing temporary VIP with
+ * in-game coins. Never requires Discord verification.
+ */
+export function evaluateVipShopPurchase({
+  currentVipTier = 0,
+  currentVipExpires = null,
+  itemId = '',
+  userBalance = 0,
+  nowMs = Date.now(),
+} = {}) {
+  const item = getVipShopItem(itemId);
+  if (!item) {
+    return { ok: false, error: 'Invalid shop item selected.' };
+  }
+  const balance = Math.max(0, Math.floor(Number(userBalance) || 0));
+  if (balance < item.cost) {
+    return {
+      ok: false,
+      error: `Insufficient coins. You need ${item.cost} coins for ${item.name}.`,
+    };
+  }
+
+  const curTier = Math.max(0, Math.floor(Number(currentVipTier) || 0));
+  const curExpMs = currentVipExpires ? new Date(currentVipExpires).getTime() : null;
+  const isPermanent = curTier > 0 && curExpMs === null;
+  const isActive = curTier > 0 && (isPermanent || (Number.isFinite(curExpMs) && curExpMs > nowMs));
+
+  if (isActive && isPermanent && curTier >= item.tier) {
+    return {
+      ok: false,
+      error: 'You already have permanent VIP of this tier or higher.',
+    };
+  }
+  if (isActive && curTier > item.tier) {
+    return {
+      ok: false,
+      error: 'You already have a higher active VIP tier.',
+    };
+  }
+
+  const addMs = item.durationMinutes * 60 * 1000;
+  const extended = isActive && curTier === item.tier && Number.isFinite(curExpMs) && curExpMs > nowMs;
+  const newExpiresMs = extended ? curExpMs + addMs : nowMs + addMs;
+
+  return {
+    ok: true,
+    item,
+    cost: item.cost,
+    newVipTier: item.tier,
+    newExpiresAt: new Date(newExpiresMs),
+    extended,
+    requiresDiscord: false,
+  };
+}
+
