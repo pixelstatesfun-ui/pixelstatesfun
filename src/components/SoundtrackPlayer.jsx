@@ -141,7 +141,8 @@ const PauseIcon = () => (
 );
 
 const SoundtrackPlayer = () => {
-  const { openMenuId } = useContext(MenuContext);
+  const menuContext = useContext(MenuContext);
+  const openMenuId = menuContext?.openMenuId || null;
   const [
     isLoggedIn,
     canvasId,
@@ -155,6 +156,7 @@ const SoundtrackPlayer = () => {
     customMusicUrl,
     moodPlaylists,
     windows,
+    showWindows,
     alertOpen,
   ] = useSelector((state) => [
     Boolean(state.user?.name),
@@ -169,6 +171,7 @@ const SoundtrackPlayer = () => {
     state.gui?.customMusicUrl || '',
     state.gui?.moodPlaylists || {},
     state.windows?.windows || [],
+    state.windows?.showWindows ?? true,
     Boolean(state.alert?.open),
   ], shallowEqual);
 
@@ -194,6 +197,7 @@ const SoundtrackPlayer = () => {
 
   const hudHidden = isAnyOverlayMenuOrWindowOpen({
     windows,
+    showWindows,
     alertOpen,
     openMenuId,
   });

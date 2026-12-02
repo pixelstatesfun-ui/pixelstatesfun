@@ -54,14 +54,17 @@ function formatRemainingMinutes(expiresAt) {
 
 const CurrencyMenu = () => {
   const dispatch = useDispatch();
-  const { openMenuId } = useContext(MenuContext);
-  const [isLoggedIn, windows, alertOpen] = useSelector((state) => [
+  const menuContext = useContext(MenuContext);
+  const openMenuId = menuContext?.openMenuId || null;
+  const [isLoggedIn, windows, showWindows, alertOpen] = useSelector((state) => [
     Boolean(state.user?.name),
     state.windows?.windows || [],
+    state.windows?.showWindows ?? true,
     Boolean(state.alert?.open),
   ], shallowEqual);
   const hudHidden = isAnyOverlayMenuOrWindowOpen({
     windows,
+    showWindows,
     alertOpen,
     openMenuId,
   });

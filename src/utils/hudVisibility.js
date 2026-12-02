@@ -6,13 +6,21 @@
 
 export function isAnyOverlayMenuOrWindowOpen({
   windows = [],
+  showWindows = true,
   alertOpen = false,
   openMenuId = null,
 } = {}) {
   if (alertOpen) return true;
   if (openMenuId === 'mm') return true;
   if (!Array.isArray(windows)) return false;
-  return windows.some((win) => Boolean(win && win.open && !win.hidden));
+  return windows.some((win) => {
+    if (!win || !win.open || win.hidden) return false;
+    // Desktop players keep the small floating Chat box open during normal gameplay
+    if (win.windowType === 'CHAT' && showWindows && !win.fullscreen) {
+      return false;
+    }
+    return true;
+  });
 }
 
 export function getSpotifyUri(media) {

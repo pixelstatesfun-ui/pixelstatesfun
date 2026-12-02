@@ -13,16 +13,22 @@ import MenuContext from '../context/menu.js';
 import { isAnyOverlayMenuOrWindowOpen } from '../../utils/hudVisibility.js';
 
 const QuickAccessButtons = () => {
-  const { openMenuId } = useContext(MenuContext);
-  const [isLoggedIn, templatesAvailable, windows, alertOpen] = useSelector((state) => [
+  const menuContext = useContext(MenuContext);
+  const openMenuId = menuContext?.openMenuId || null;
+  const [
+    isLoggedIn, templatesAvailable, windows, showWindows, alertOpen,
+  ] = useSelector((state) => [
     Boolean(state.user.name),
     state.templates.available,
     state.windows?.windows || [],
+    state.windows?.showWindows ?? true,
     Boolean(state.alert?.open),
   ], shallowEqual);
   const link = useLink();
 
-  if (isAnyOverlayMenuOrWindowOpen({ windows, alertOpen, openMenuId })) {
+  if (isAnyOverlayMenuOrWindowOpen({
+    windows, showWindows, alertOpen, openMenuId,
+  })) {
     return null;
   }
 

@@ -9,26 +9,58 @@ import {
   computeMusicDockLeft,
 } from './hudVisibility.js';
 
-test('isAnyOverlayMenuOrWindowOpen hides HUD when any non-hidden window is open', () => {
+test('isAnyOverlayMenuOrWindowOpen hides HUD for menu windows but keeps it visible for floating desktop Chat', () => {
   assert.equal(
-    isAnyOverlayMenuOrWindowOpen({ windows: [], alertOpen: false, openMenuId: null }),
+    isAnyOverlayMenuOrWindowOpen({ windows: [], showWindows: true, alertOpen: false, openMenuId: null }),
     false,
   );
+  // Floating desktop Chat must NOT hide QuickAccessButtons / CurrencyMenu / SoundtrackPlayer
   assert.equal(
     isAnyOverlayMenuOrWindowOpen({
-      windows: [{ windowId: 1, open: true, hidden: false, fullscreen: false }],
+      windows: [{ windowId: 1, windowType: 'CHAT', open: true, hidden: false, fullscreen: false }],
+      showWindows: true,
+    }),
+    false,
+  );
+  // Maximized Chat on desktop MUST hide HUD
+  assert.equal(
+    isAnyOverlayMenuOrWindowOpen({
+      windows: [{ windowId: 1, windowType: 'CHAT', open: true, hidden: false, fullscreen: true }],
+      showWindows: true,
     }),
     true,
   );
+  // Mobile Chat (showWindows === false renders fullscreen) MUST hide HUD
   assert.equal(
     isAnyOverlayMenuOrWindowOpen({
-      windows: [{ windowId: 1, open: true, hidden: true }],
+      windows: [{ windowId: 1, windowType: 'CHAT', open: true, hidden: false, fullscreen: false }],
+      showWindows: false,
+    }),
+    true,
+  );
+  // Opening a menu window alongside floating desktop Chat MUST hide HUD
+  assert.equal(
+    isAnyOverlayMenuOrWindowOpen({
+      windows: [
+        { windowId: 1, windowType: 'CHAT', open: true, hidden: false, fullscreen: false },
+        { windowId: 2, windowType: 'USERAREA', open: true, hidden: false, fullscreen: false },
+      ],
+      showWindows: true,
+    }),
+    true,
+  );
+  // Hidden or closed windows must NOT hide HUD
+  assert.equal(
+    isAnyOverlayMenuOrWindowOpen({
+      windows: [{ windowId: 2, windowType: 'USERAREA', open: true, hidden: true }],
+      showWindows: true,
     }),
     false,
   );
   assert.equal(
     isAnyOverlayMenuOrWindowOpen({
-      windows: [{ windowId: 1, open: false, hidden: false }],
+      windows: [{ windowId: 2, windowType: 'USERAREA', open: false, hidden: false }],
+      showWindows: true,
     }),
     false,
   );
