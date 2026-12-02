@@ -1,5 +1,6 @@
 import { memo } from 'preact/compat';
-import { useSelector } from '../../store/react-redux/index.js';
+import { useContext } from 'preact/hooks';
+import { useSelector, shallowEqual } from '../../store/react-redux/index.js';
 import { t } from 'ttag';
 
 import MdPerson from '../../icons/MdPerson.svg';
@@ -8,13 +9,22 @@ import FaHandshake from '../../icons/FaHandshake.svg';
 import FaPaintRoller from '../../icons/FaPaintRoller.svg';
 import FaShieldAlt from '../../icons/FaShieldAlt.svg';
 import useLink from '../hooks/link.js';
+import MenuContext from '../context/menu.js';
+import { isAnyOverlayMenuOrWindowOpen } from '../../utils/hudVisibility.js';
 
 const QuickAccessButtons = () => {
-  const [isLoggedIn, templatesAvailable] = useSelector((state) => [
+  const { openMenuId } = useContext(MenuContext);
+  const [isLoggedIn, templatesAvailable, windows, alertOpen] = useSelector((state) => [
     Boolean(state.user.name),
     state.templates.available,
-  ]);
+    state.windows?.windows || [],
+    Boolean(state.alert?.open),
+  ], shallowEqual);
   const link = useLink();
+
+  if (isAnyOverlayMenuOrWindowOpen({ windows, alertOpen, openMenuId })) {
+    return null;
+  }
 
   return (
     <div className="quickaccess-buttons">

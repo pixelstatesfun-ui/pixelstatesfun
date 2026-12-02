@@ -1,0 +1,116 @@
+/*
+ * Pure helpers for HUD overlay visibility (hiding floating HUD widgets when
+ * any window, alert modal, or main menu is open) and tape-deck music player
+ * transport/positioning logic.
+ */
+
+export function isAnyOverlayMenuOrWindowOpen({
+  windows = [],
+  alertOpen = false,
+  openMenuId = null,
+} = {}) {
+  if (alertOpen) return true;
+  if (openMenuId === 'mm') return true;
+  if (!Array.isArray(windows)) return false;
+  return windows.some((win) => Boolean(win && win.open && !win.hidden));
+}
+
+export function getSpotifyUri(media) {
+  if (!media || media.provider !== 'spotify') return '';
+  if (!media.spotifyType || !media.spotifyId) return '';
+  return `spotify:${media.spotifyType}:${media.spotifyId}`;
+}
+
+export function buildYoutubeTransportCommands(action, mediaKind = 'track') {
+  const isPlaylist = mediaKind === 'playlist';
+  switch (action) {
+    case 'play':
+      return [{ event: 'command', func: 'playVideo', args: [] }];
+    case 'pause':
+      return [{ event: 'command', func: 'pauseVideo', args: [] }];
+    case 'next':
+      if (isPlaylist) {
+        return [{ event: 'command', func: 'nextVideo', args: [] }];
+      }
+      return [
+        { event: 'command', func: 'seekTo', args: [0, true] },
+        { event: 'command', func: 'playVideo', args: [] },
+      ];
+    case 'prev':
+      if (isPlaylist) {
+        return [{ event: 'command', func: 'previousVideo', args: [] }];
+      }
+      return [
+        { event: 'command', func: 'seekTo', args: [0, true] },
+        { event: 'command', func: 'playVideo', args: [] },
+      ];
+    default:
+      return [];
+  }
+}
+
+export function parseYoutubeMessageEvent(rawData) {
+  if (!rawData) return null;
+  let data = rawData;
+  if (typeof rawData === 'string') {
+    if (rawData[0] !== '{') return null;
+    try {
+      data = JSON.parse(rawData);
+    } catch {
+      return null;
+    }
+  }
+  if (!data || typeof data !== 'object') return null;
+
+  let isPlaying = null;
+  let title = null;
+
+  if (data.event === 'infoDelivery' && data.info && typeof data.info === 'object') {
+    const { playerState, videoData } = data.info;
+    if (typeof playerState === 'number') {
+      if (playerState === 1 || playerState === 3) {
+        isPlaying = true;
+      } else if (playerState === 2 || playerState === 0 || playerState === 5 || playerState === -1) {
+        isPlaying = false;
+      }
+    }
+    if (videoData && typeof videoData.title === 'string' && videoData.title.trim()) {
+      title = videoData.title.trim();
+    }
+  } else if (data.event === 'onStateChange' && typeof data.info === 'number') {
+    if (data.info === 1 || data.info === 3) {
+      isPlaying = true;
+    } else if (data.info === 2 || data.info === 0 || data.info === 5 || data.info === -1) {
+      isPlaying = false;
+    }
+  }
+
+  if (isPlaying === null && title === null) return null;
+  return { isPlaying, title };
+}
+
+export function computeMusicDockLeft({
+  coorRight = 0,
+  viewportWidth = 1280,
+  prevLeft = null,
+} = {}) {
+  const isMobile = viewportWidth <= 604;
+  const gap = isMobile ? 6 : 8;
+  const fallback = isMobile ? 128 : 190;
+  const minLeft = isMobile ? 104 : 148;
+  // Reserve space for bottom-right palette/chat/brush buttons (140px) + min player width
+  const minDockWidth = isMobile ? 96 : 190;
+  const maxLeft = Math.max(minLeft, Math.floor(viewportWidth - 144 - minDockWidth));
+
+  const rawLeft = coorRight > 0 ? Math.ceil(coorRight + gap) : fallback;
+  const clamped = Math.max(minLeft, Math.min(maxLeft, rawLeft));
+
+  if (typeof prevLeft === 'number' && Number.isFinite(prevLeft)) {
+    // Avoid jittering left/right on minor coordinate digit width changes unless needed
+    if (clamped > prevLeft || prevLeft - clamped > 28) {
+      return clamped;
+    }
+    return Math.min(prevLeft, maxLeft);
+  }
+  return clamped;
+}

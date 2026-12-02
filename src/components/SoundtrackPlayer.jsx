@@ -13,7 +13,7 @@
 /* eslint-disable max-len */
 
 import {
-  useCallback, useEffect, useRef, useState,
+  useCallback, useContext, useEffect, useRef, useState,
 } from 'preact/hooks';
 import { t } from 'ttag';
 import { useSelector, shallowEqual } from '../store/react-redux/index.js';
@@ -24,11 +24,66 @@ import {
   selectSoundtrackMood,
 } from '../utils/economyRules.js';
 import { resolveActiveMusicSource } from '../utils/musicRules.js';
+import {
+  buildYoutubeTransportCommands,
+  computeMusicDockLeft,
+  getSpotifyUri,
+  isAnyOverlayMenuOrWindowOpen,
+  parseYoutubeMessageEvent,
+} from '../utils/hudVisibility.js';
 import { setWarTerritoryState } from '../ui/WarTerritoryOverlay.js';
+import MenuContext from './context/menu.js';
 
 const WAR_POLL_MS = 30_000;
 const BROADCAST_POLL_MS = 8_000;
 const FADE_MS = 1200;
+
+let spotifyApiPromise = null;
+
+function loadSpotifyIframeApi() {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new Error('No window'));
+  }
+  if (window.__pixelStatesSpotifyIframeApi) {
+    return Promise.resolve(window.__pixelStatesSpotifyIframeApi);
+  }
+  if (spotifyApiPromise) return spotifyApiPromise;
+
+  spotifyApiPromise = new Promise((resolve, reject) => {
+    const timeoutId = window.setTimeout(() => {
+      spotifyApiPromise = null;
+      reject(new Error('Spotify IFrame API timed out'));
+    }, 8000);
+
+    const prevHandler = window.onSpotifyIframeApiReady;
+    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+      window.clearTimeout(timeoutId);
+      window.__pixelStatesSpotifyIframeApi = IFrameAPI;
+      if (typeof prevHandler === 'function') {
+        try {
+          prevHandler(IFrameAPI);
+        } catch {
+          // Ignore prior handler errors
+        }
+      }
+      resolve(IFrameAPI);
+    };
+
+    if (!document.querySelector('script[src="https://open.spotify.com/embed/iframe-api/v1"]')) {
+      const script = document.createElement('script');
+      script.src = 'https://open.spotify.com/embed/iframe-api/v1';
+      script.async = true;
+      script.onerror = () => {
+        window.clearTimeout(timeoutId);
+        spotifyApiPromise = null;
+        reject(new Error('Failed to load Spotify IFrame API'));
+      };
+      document.head.appendChild(script);
+    }
+  });
+
+  return spotifyApiPromise;
+}
 
 function pickRandomTrack(mood, excludeUrl = '') {
   const pool = SOUNDTRACK_PLAYLISTS[mood] || SOUNDTRACK_PLAYLISTS.peace;
@@ -58,7 +113,35 @@ function getSourceBadgeText(source) {
   }
 }
 
+const PrevIcon = () => (
+  <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+    <rect x="2.2" y="3" width="2" height="10" rx="0.6" />
+    <path d="M13.3 3.3a.7.7 0 0 0-1.08-.58L5.4 7.42a.7.7 0 0 0 0 1.16l6.82 4.7a.7.7 0 0 0 1.08-.58V3.3Z" />
+  </svg>
+);
+
+const NextIcon = () => (
+  <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+    <rect x="11.8" y="3" width="2" height="10" rx="0.6" />
+    <path d="M2.7 3.3a.7.7 0 0 1 1.08-.58l6.82 4.7a.7.7 0 0 1 0 1.16l-6.82 4.7A.7.7 0 0 1 2.7 12.7V3.3Z" />
+  </svg>
+);
+
+const PlayIcon = () => (
+  <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+    <path d="M4.2 2.8a.8.8 0 0 1 1.22-.68l8.1 5.2a.8.8 0 0 1 0 1.36l-8.1 5.2A.8.8 0 0 1 4.2 13.2V2.8Z" />
+  </svg>
+);
+
+const PauseIcon = () => (
+  <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+    <rect x="3.5" y="2.8" width="3.2" height="10.4" rx="0.9" />
+    <rect x="9.3" y="2.8" width="3.2" height="10.4" rx="0.9" />
+  </svg>
+);
+
 const SoundtrackPlayer = () => {
+  const { openMenuId } = useContext(MenuContext);
   const [
     isLoggedIn,
     canvasId,
@@ -71,6 +154,8 @@ const SoundtrackPlayer = () => {
     unionMusicEnabled,
     customMusicUrl,
     moodPlaylists,
+    windows,
+    alertOpen,
   ] = useSelector((state) => [
     Boolean(state.user?.name),
     state.canvas?.canvasId ?? 0,
@@ -83,6 +168,8 @@ const SoundtrackPlayer = () => {
     state.gui?.unionMusicEnabled ?? true,
     state.gui?.customMusicUrl || '',
     state.gui?.moodPlaylists || {},
+    state.windows?.windows || [],
+    Boolean(state.alert?.open),
   ], shallowEqual);
 
   const [warData, setWarData] = useState({ isAtWar: false, combatZones: [] });
@@ -91,13 +178,25 @@ const SoundtrackPlayer = () => {
     unionBroadcast: null,
   });
   const [unlocked, setUnlocked] = useState(false);
-  const [minimized, setMinimized] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [liveTrackTitle, setLiveTrackTitle] = useState('');
+  const [spotifyFallback, setSpotifyFallback] = useState(false);
+  const [dockLeft, setDockLeft] = useState(null);
 
   const audioRef = useRef(null);
   const iframeRef = useRef(null);
+  const spotifyMountRef = useRef(null);
+  const spotifyControllerRef = useRef(null);
+  const spotifyTimingRef = useRef({ positionMs: 0, durationMs: 0 });
   const currentMoodRef = useRef(null);
   const currentTrackRef = useRef('');
   const fadeTimerRef = useRef(null);
+
+  const hudHidden = isAnyOverlayMenuOrWindowOpen({
+    windows,
+    alertOpen,
+    openMenuId,
+  });
 
   const effectiveVolume = mute
     ? 0
@@ -295,31 +394,191 @@ const SoundtrackPlayer = () => {
     return undefined;
   }, [builtinMood, builtinShouldPlay]);
 
-  // Sync volume to YouTube embed iframe via JS API postMessage
   const externalEmbedUrl = activeSource.mode === 'external' ? activeSource.media.embedUrl : '';
   const externalProvider = activeSource.mode === 'external' ? activeSource.media.provider : '';
+  const externalMediaKind = activeSource.mode === 'external' ? activeSource.media.kind : 'track';
+  const spotifyUri = activeSource.mode === 'external' ? getSpotifyUri(activeSource.media) : '';
 
-  const syncYoutubeVolume = useCallback(() => {
+  // Reset UI playback state when the external track/playlist changes
+  useEffect(() => {
+    setLiveTrackTitle('');
+    setSpotifyFallback(false);
+    setIsPlaying(externalProvider === 'youtube');
+  }, [externalEmbedUrl, externalProvider]);
+
+  // Keep the tape-deck bar positioned cleanly to the right of CoordinatesBox
+  useEffect(() => {
+    if (activeSource.mode !== 'external' || !externalEmbedUrl) return undefined;
+
+    const measure = () => {
+      const coorEl = document.querySelector('.coorbox');
+      const coorRight = coorEl ? coorEl.getBoundingClientRect().right : 0;
+      setDockLeft((prev) => computeMusicDockLeft({
+        coorRight,
+        viewportWidth: window.innerWidth,
+        prevLeft: prev,
+      }));
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+
+    let observer = null;
+    const coorEl = document.querySelector('.coorbox');
+    if (coorEl && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(measure);
+      observer.observe(coorEl);
+    }
+
+    return () => {
+      window.removeEventListener('resize', measure);
+      if (observer) observer.disconnect();
+    };
+  }, [activeSource.mode, externalEmbedUrl, hudHidden]);
+
+  // Send raw postMessage commands to the hidden YouTube iframe
+  const postYoutubeMessage = useCallback((payload) => {
     const win = iframeRef.current?.contentWindow;
     if (!win || externalProvider !== 'youtube') return;
-    const ytVol = Math.round(
-      Math.max(0, Math.min(100, ((Number(musicVolume) || 0) * (Number(audioVolume) || 100)) / 100)),
-    );
     try {
-      win.postMessage(JSON.stringify({ event: 'command', func: 'setVolume', args: [ytVol] }), 'https://www.youtube.com');
-      if (ytVol <= 0) {
-        win.postMessage(JSON.stringify({ event: 'command', func: 'mute', args: [] }), 'https://www.youtube.com');
-      } else {
-        win.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: [] }), 'https://www.youtube.com');
-      }
+      win.postMessage(JSON.stringify(payload), 'https://www.youtube.com');
     } catch {
       // Ignore cross-origin messaging errors before iframe ready
     }
-  }, [externalProvider, musicVolume, audioVolume]);
+  }, [externalProvider]);
+
+  const syncYoutubeVolume = useCallback(() => {
+    if (externalProvider !== 'youtube') return;
+    const ytVol = Math.round(
+      Math.max(0, Math.min(100, ((Number(musicVolume) || 0) * (Number(audioVolume) || 100)) / 100)),
+    );
+    postYoutubeMessage({ event: 'command', func: 'setVolume', args: [ytVol] });
+    if (ytVol <= 0) {
+      postYoutubeMessage({ event: 'command', func: 'mute', args: [] });
+    } else {
+      postYoutubeMessage({ event: 'command', func: 'unMute', args: [] });
+    }
+  }, [externalProvider, musicVolume, audioVolume, postYoutubeMessage]);
 
   useEffect(() => {
     syncYoutubeVolume();
   }, [syncYoutubeVolume, externalEmbedUrl]);
+
+  // Listen to YouTube player state & track title updates
+  useEffect(() => {
+    if (externalProvider !== 'youtube') return undefined;
+    const onMessage = (evt) => {
+      if (
+        evt.origin !== 'https://www.youtube.com'
+        && evt.origin !== 'https://www.youtube-nocookie.com'
+      ) {
+        return;
+      }
+      const parsed = parseYoutubeMessageEvent(evt.data);
+      if (!parsed) return;
+      if (parsed.isPlaying !== null) {
+        setIsPlaying(parsed.isPlaying);
+      }
+      if (parsed.title) {
+        setLiveTrackTitle(parsed.title);
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('message', onMessage);
+    };
+  }, [externalProvider]);
+
+  const unlockedRef = useRef(unlocked);
+  useEffect(() => {
+    unlockedRef.current = unlocked;
+  }, [unlocked]);
+
+  // Initialize hidden Spotify EmbedController via Spotify IFrame API
+  useEffect(() => {
+    if (externalProvider !== 'spotify' || !spotifyUri || spotifyFallback) {
+      if (spotifyControllerRef.current) {
+        try {
+          spotifyControllerRef.current.destroy();
+        } catch {
+          // Ignore destroy errors
+        }
+        spotifyControllerRef.current = null;
+      }
+      return undefined;
+    }
+
+    let cancelled = false;
+    spotifyTimingRef.current = { positionMs: 0, durationMs: 0 };
+
+    loadSpotifyIframeApi()
+      .then((IFrameAPI) => {
+        if (cancelled) return;
+        const mountEl = spotifyMountRef.current;
+        if (!mountEl) return;
+        mountEl.innerHTML = '';
+        const target = document.createElement('div');
+        mountEl.appendChild(target);
+
+        IFrameAPI.createController(
+          target,
+          {
+            uri: spotifyUri,
+            width: 200,
+            height: 80,
+          },
+          (controller) => {
+            if (cancelled) {
+              try {
+                controller.destroy();
+              } catch {
+                // Ignore destroy errors
+              }
+              return;
+            }
+            spotifyControllerRef.current = controller;
+            controller.addListener('playback_update', (evt) => {
+              const data = evt?.data;
+              if (!data) return;
+              setIsPlaying(!data.isPaused);
+              spotifyTimingRef.current = {
+                positionMs: Number(data.position) || 0,
+                durationMs: Number(data.duration) || 0,
+              };
+            });
+            controller.addListener('ready', () => {
+              if (!cancelled && unlockedRef.current) {
+                try {
+                  controller.play();
+                } catch {
+                  // Ignore autoplay restriction until Play click
+                }
+              }
+            });
+          },
+        );
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSpotifyFallback(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      if (spotifyControllerRef.current) {
+        try {
+          spotifyControllerRef.current.destroy();
+        } catch {
+          // Ignore destroy errors
+        }
+        spotifyControllerRef.current = null;
+      }
+      if (spotifyMountRef.current) {
+        spotifyMountRef.current.innerHTML = '';
+      }
+    };
+  }, [externalProvider, spotifyUri, spotifyFallback]);
 
   useEffect(() => () => {
     if (fadeTimerRef.current) window.clearInterval(fadeTimerRef.current);
@@ -330,6 +589,54 @@ const SoundtrackPlayer = () => {
     }
   }, []);
 
+  const handleTransport = useCallback((action) => {
+    if (externalProvider === 'youtube') {
+      const commands = buildYoutubeTransportCommands(action, externalMediaKind);
+      for (let i = 0; i < commands.length; i += 1) {
+        postYoutubeMessage(commands[i]);
+      }
+      if (action === 'play') {
+        setIsPlaying(true);
+        syncYoutubeVolume();
+      } else if (action === 'pause') {
+        setIsPlaying(false);
+      } else {
+        setIsPlaying(true);
+      }
+      return;
+    }
+
+    if (externalProvider === 'spotify') {
+      const ctrl = spotifyControllerRef.current;
+      if (!ctrl) return;
+      try {
+        if (action === 'play') {
+          ctrl.play();
+          setIsPlaying(true);
+        } else if (action === 'pause') {
+          ctrl.pause();
+          setIsPlaying(false);
+        } else if (action === 'prev') {
+          ctrl.seek(0);
+          ctrl.play();
+          setIsPlaying(true);
+        } else if (action === 'next') {
+          const durMs = spotifyTimingRef.current.durationMs || 0;
+          if (externalMediaKind === 'playlist' && durMs > 2000) {
+            ctrl.seek(Math.max(0, Math.floor((durMs - 1000) / 1000)));
+            ctrl.play();
+          } else {
+            ctrl.seek(0);
+            ctrl.play();
+          }
+          setIsPlaying(true);
+        }
+      } catch {
+        // Ignore transient controller errors
+      }
+    }
+  }, [externalProvider, externalMediaKind, postYoutubeMessage, syncYoutubeVolume]);
+
   if (activeSource.mode !== 'external' || !externalEmbedUrl) {
     return null;
   }
@@ -337,55 +644,106 @@ const SoundtrackPlayer = () => {
   const badgeText = getSourceBadgeText(activeSource);
   const providerLabel = externalProvider === 'spotify' ? 'Spotify' : 'YouTube';
   const subtitleParts = [];
-  if (activeSource.title) subtitleParts.push(activeSource.title);
-  if (activeSource.ownerName) subtitleParts.push(activeSource.ownerName);
-  if (activeSource.startedBy) subtitleParts.push(activeSource.startedBy);
-  const subtitle = subtitleParts.join(' · ');
+  if (liveTrackTitle) {
+    subtitleParts.push(liveTrackTitle);
+  } else {
+    if (activeSource.title) subtitleParts.push(activeSource.title);
+    if (activeSource.ownerName) subtitleParts.push(activeSource.ownerName);
+    if (activeSource.startedBy) subtitleParts.push(activeSource.startedBy);
+  }
+  const subtitle = subtitleParts.join(' · ') || providerLabel;
+  const dockStyle = dockLeft !== null ? { left: `${dockLeft}px` } : undefined;
 
   return (
-    <aside
-      className={`music-dock${minimized ? ' minimized' : ''} provider-${externalProvider} source-${activeSource.sourceType}`}
-      aria-label={t`Active Music Player`}
-    >
-      <div className="music-dock-header">
-        <div className="music-dock-meta">
-          <span className={`music-dock-badge source-${activeSource.sourceType}`}>
-            {badgeText}
-          </span>
-          <span className="music-dock-provider">{providerLabel}</span>
-          {subtitle && (
+    <>
+      <div className="music-audio-host" aria-hidden="true">
+        {externalProvider === 'youtube' && (
+          <iframe
+            ref={iframeRef}
+            key={externalEmbedUrl}
+            title={badgeText}
+            src={externalEmbedUrl}
+            width="200"
+            height="112"
+            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+            sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+            referrerPolicy="strict-origin-when-cross-origin"
+            onLoad={() => {
+              postYoutubeMessage({ event: 'listening', id: 1 });
+              window.setTimeout(() => {
+                postYoutubeMessage({ event: 'listening', id: 1 });
+                syncYoutubeVolume();
+              }, 450);
+            }}
+          />
+        )}
+        {externalProvider === 'spotify' && !spotifyFallback && (
+          <div ref={spotifyMountRef} className="music-spotify-host" />
+        )}
+        {externalProvider === 'spotify' && spotifyFallback && (
+          <iframe
+            key={externalEmbedUrl}
+            title={badgeText}
+            src={externalEmbedUrl}
+            width="200"
+            height="80"
+            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+            sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        )}
+      </div>
+
+      {!hudHidden && (
+        <aside
+          className={`music-dock minimized provider-${externalProvider} source-${activeSource.sourceType}`}
+          style={dockStyle}
+          aria-label={t`Active Music Player`}
+        >
+          <div className="music-dock-meta">
+            <span className={`music-dock-badge source-${activeSource.sourceType}`}>
+              {badgeText}
+            </span>
             <span className="music-dock-title" title={subtitle}>
               {subtitle}
             </span>
-          )}
-        </div>
-        <button
-          type="button"
-          className="music-dock-toggle"
-          aria-expanded={!minimized}
-          aria-label={minimized ? t`Expand Music Player` : t`Minimize Music Player`}
-          onClick={() => setMinimized((v) => !v)}
-        >
-          {minimized ? '▴' : '▾'}
-        </button>
-      </div>
-      <div className={`music-dock-frame-wrap${minimized ? ' collapsed' : ''}`}>
-        <iframe
-          ref={iframeRef}
-          key={externalEmbedUrl}
-          title={badgeText}
-          src={externalEmbedUrl}
-          className={`music-dock-iframe provider-${externalProvider}`}
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
-          referrerPolicy="strict-origin-when-cross-origin"
-          loading="lazy"
-          onLoad={() => {
-            window.setTimeout(syncYoutubeVolume, 400);
-          }}
-        />
-      </div>
-    </aside>
+          </div>
+          <div
+            className="music-dock-controls"
+            role="group"
+            aria-label={t`Music playback controls`}
+          >
+            <button
+              type="button"
+              className="music-dock-btn"
+              aria-label={t`Previous track`}
+              title={t`Previous track`}
+              onClick={() => handleTransport('prev')}
+            >
+              <PrevIcon />
+            </button>
+            <button
+              type="button"
+              className={`music-dock-btn primary${isPlaying ? ' playing' : ''}`}
+              aria-label={isPlaying ? t`Pause music` : t`Play music`}
+              title={isPlaying ? t`Pause` : t`Play`}
+              onClick={() => handleTransport(isPlaying ? 'pause' : 'play')}
+            >
+              {isPlaying ? <PauseIcon /> : <PlayIcon />}
+            </button>
+            <button
+              type="button"
+              className="music-dock-btn"
+              aria-label={t`Next track`}
+              title={t`Next track`}
+              onClick={() => handleTransport('next')}
+            >
+              <NextIcon />
+            </button>
+          </div>
+        </aside>
+      )}
+    </>
   );
 };
 

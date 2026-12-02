@@ -7,13 +7,15 @@
 /* eslint-disable max-len */
 
 import {
-  useCallback, useEffect, useRef, useState,
+  useCallback, useContext, useEffect, useRef, useState,
 } from 'preact/hooks';
 import { t } from 'ttag';
-import { useDispatch, useSelector } from '../store/react-redux/index.js';
+import { useDispatch, useSelector, shallowEqual } from '../store/react-redux/index.js';
 import { fetchMe } from '../store/actions/thunks.js';
 import { api } from '../utils/utag.js';
 import { PIXELS_PER_COIN, VIP_SHOP_ITEMS } from '../utils/economyRules.js';
+import { isAnyOverlayMenuOrWindowOpen } from '../utils/hudVisibility.js';
+import MenuContext from './context/menu.js';
 
 const REFRESH_MS = 20_000;
 
@@ -52,7 +54,17 @@ function formatRemainingMinutes(expiresAt) {
 
 const CurrencyMenu = () => {
   const dispatch = useDispatch();
-  const isLoggedIn = useSelector((state) => Boolean(state.user?.name));
+  const { openMenuId } = useContext(MenuContext);
+  const [isLoggedIn, windows, alertOpen] = useSelector((state) => [
+    Boolean(state.user?.name),
+    state.windows?.windows || [],
+    Boolean(state.alert?.open),
+  ], shallowEqual);
+  const hudHidden = isAnyOverlayMenuOrWindowOpen({
+    windows,
+    alertOpen,
+    openMenuId,
+  });
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('wallet');
   const [economy, setEconomy] = useState(null);
@@ -93,6 +105,12 @@ const CurrencyMenu = () => {
   }, [isLoggedIn, loadEconomy]);
 
   useEffect(() => {
+    if (hudHidden && open) {
+      setOpen(false);
+    }
+  }, [hudHidden, open]);
+
+  useEffect(() => {
     if (!open) return undefined;
     const onOutsideClick = (evt) => {
       if (containerRef.current && !containerRef.current.contains(evt.target)) {
@@ -110,7 +128,7 @@ const CurrencyMenu = () => {
     };
   }, [open]);
 
-  if (!isLoggedIn) return null;
+  if (!isLoggedIn || hudHidden) return null;
 
   const balance = Number(economy?.balance || 0);
   const dailyEarned = Number(economy?.dailyEarned || 0);
@@ -213,7 +231,7 @@ const CurrencyMenu = () => {
   const activeVipRemaining = vip.isPermanent ? t`Permanent` : formatRemainingMinutes(vip.expiresAt);
 
   return (
-    <div ref={containerRef} className="currency-hud-anchor">
+    <div ref={containerRef} className={`currency-hud-anchor${open ? ' open' : ''}`}>
       <button
         type="button"
         id="currencybutton"
