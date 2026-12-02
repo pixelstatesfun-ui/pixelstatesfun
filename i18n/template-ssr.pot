@@ -3,7 +3,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: src/core/ChatProvider.js:266
+#: src/core/ChatProvider.js:230
 msgid "/void and /whenvoid cooldown is 10 seconds. Please do not spam."
 msgstr ""
 
@@ -133,7 +133,7 @@ msgstr ""
 msgid "Can not change the powerlevel of the Sovereign"
 msgstr ""
 
-#: src/core/ChatProvider.js:489
+#: src/core/ChatProvider.js:453
 msgid "Can not chat while being banned"
 msgstr ""
 
@@ -179,6 +179,7 @@ msgstr ""
 #: src/routes/api/factionkickban.js:63
 #: src/routes/api/factionleave.js:29
 #: src/routes/api/factionroleleave.js:36
+#. when leaving a faction and you are the last owner
 msgid "Can not orphan a faction"
 msgstr ""
 
@@ -206,7 +207,7 @@ msgstr ""
 msgid "Chat message not found or not yours"
 msgstr ""
 
-#: src/core/ChatProvider.js:444
+#: src/core/ChatProvider.js:408
 msgid "Chat spam detected, but the automatic mute failed."
 msgstr ""
 
@@ -306,7 +307,7 @@ msgstr ""
 msgid "Could not move the selected emojis"
 msgstr ""
 
-#: src/core/ChatProvider.js:529
+#: src/core/ChatProvider.js:485
 msgid "Could not retrieve the next Void time right now."
 msgstr ""
 
@@ -858,18 +859,6 @@ msgstr ""
 msgid "Place pixels together on the PixelStates canvas."
 msgstr ""
 
-#: src/core/ChatProvider.js:242
-msgid "Please keep this channel language consistent."
-msgstr ""
-
-#: src/core/ChatProvider.js:564
-msgid "Please use int channel"
-msgstr ""
-
-#: src/core/ChatProvider.js:511
-msgid "Please use the chat channel for your language."
-msgstr ""
-
 #: src/routes/api/timelapse.js:280
 msgid "Please wait before creating another timelapse"
 msgstr ""
@@ -1002,7 +991,7 @@ msgstr ""
 msgid "Special canvas to spread awareness of SARS-CoV2 (take the vax)."
 msgstr ""
 
-#: src/core/ChatProvider.js:572
+#: src/core/ChatProvider.js:511
 msgid "Stop flooding."
 msgstr ""
 
@@ -1272,17 +1261,17 @@ msgstr ""
 msgid "You are banned from this faction"
 msgstr ""
 
-#: src/core/ChatProvider.js:499
+#: src/core/ChatProvider.js:463
 #, javascript-format
 msgid "You are muted for another ${ timeMin } minutes"
 msgstr ""
 
-#: src/core/ChatProvider.js:501
+#: src/core/ChatProvider.js:465
 #, javascript-format
 msgid "You are muted for another ${ ttl } seconds"
 msgstr ""
 
-#: src/core/ChatProvider.js:421
+#: src/core/ChatProvider.js:385
 msgid "You are muted for another 15 minutes for spamming chat."
 msgstr ""
 
@@ -1307,16 +1296,16 @@ msgstr ""
 msgid "You are now verified :)"
 msgstr ""
 
-#: src/core/ChatProvider.js:494
+#: src/core/ChatProvider.js:458
 msgid "You are permanently muted, join our guilded to appeal the mute"
 msgstr ""
 
-#: src/core/ChatProvider.js:452
+#: src/core/ChatProvider.js:416
 #, javascript-format
 msgid "You are sending messages too fast, you have to wait ${ waitTime }s :("
 msgstr ""
 
-#: src/core/ChatProvider.js:605
+#: src/core/ChatProvider.js:544
 msgid "You attached too many files"
 msgstr ""
 
@@ -1324,7 +1313,7 @@ msgstr ""
 msgid "You can not delete this login method, because you have nothing else left."
 msgstr ""
 
-#: src/core/ChatProvider.js:486
+#: src/core/ChatProvider.js:450
 msgid "You can not send chat messages while using a proxy"
 msgstr ""
 
@@ -1346,7 +1335,7 @@ msgid ""
 "client_secret needed to make use of this."
 msgstr ""
 
-#: src/core/ChatProvider.js:603
+#: src/core/ChatProvider.js:542
 msgid "You can't send a message this long :("
 msgstr ""
 
@@ -1360,11 +1349,11 @@ msgid ""
 "Methods\"."
 msgstr ""
 
-#: src/core/ChatProvider.js:456
+#: src/core/ChatProvider.js:420
 msgid "You don't have access to this channel"
 msgstr ""
 
-#: src/core/ChatProvider.js:447
+#: src/core/ChatProvider.js:411
 msgid "You have been muted for 15 minutes for spamming chat."
 msgstr ""
 
@@ -1423,11 +1412,11 @@ msgstr ""
 msgid "Your account needs to be verified to access this page"
 msgstr ""
 
-#: src/core/ChatProvider.js:475
+#: src/core/ChatProvider.js:439
 msgid "Your country is temporary muted from this chat channel"
 msgstr ""
 
-#: src/core/ChatProvider.js:553
+#: src/core/ChatProvider.js:498
 msgid "Your mail has to be verified in order to chat"
 msgstr ""
 

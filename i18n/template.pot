@@ -7,9 +7,19 @@ msgstr ""
 msgid " which is in "
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1868
+#: src/components/windows/MyFactions.jsx:2187
 #, javascript-format
 msgid "${ factionTitle } banner"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:197
+#, javascript-format
+msgid "${ itemName } activated for ${ mins } minutes!"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:195
+#, javascript-format
+msgid "${ itemName } extended by +${ mins } minutes!"
 msgstr ""
 
 #: src/components/windows/Help.jsx:135
@@ -42,6 +52,21 @@ msgid ""
 "button and drag to zoom"
 msgstr ""
 
+#: src/components/windows/TerritorySelector.jsx:751
+#, javascript-format
+msgid "${ zoneLabel }: freehand territory set (${ ptCount } points)."
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:750
+#, javascript-format
+msgid "${ zoneLabel }: polygon set (${ ptCount } vertices)."
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:912
+#, javascript-format
+msgid "${ zoneLabel }: rectangular territory set."
+msgstr ""
+
 #: src/components/IIDTools.jsx:516
 msgid "(0 = infinite)"
 msgstr ""
@@ -50,7 +75,7 @@ msgstr ""
 msgid "(click a role to assign or remove it)"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:248
+#: src/components/windows/Statistics.jsx:251
 msgid "+last hour"
 msgstr ""
 
@@ -64,6 +89,13 @@ msgstr ""
 
 #: src/components/ManageVip.jsx:75
 msgid "30d / 12h / permanent"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1383
+msgid ""
+"A Union member declared war. Approving brings the entire Union into war "
+"(costs 180 Union coins). Rejecting expels the declaring faction from the "
+"Union."
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1171
@@ -86,7 +118,7 @@ msgstr ""
 msgid "A timelapse can be created once every 30 minutes."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1379
+#: src/components/windows/MyFactions.jsx:1657
 msgid "A wide image displayed on your faction home and in chat"
 msgstr ""
 
@@ -99,20 +131,34 @@ msgstr ""
 msgid "Abandon territory"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1837
+#: src/components/windows/FactionSystemTab.jsx:1812
+#: src/components/windows/FactionSystemTab.jsx:1845
+#: src/components/windows/MyFactions.jsx:2156
 msgid "Accept"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2351
+#: src/components/windows/MyFactions.jsx:2758
 msgid "Accept & Enact"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:678
+#: src/components/windows/FactionSystemTab.jsx:760
 msgid "Accept & Enact Terms"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1283
+#: src/components/windows/FactionSystemTab.jsx:1400
+msgid "Accept & Join War"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1489
+msgid "Accept Coalition Peace"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1718
 msgid "Accept invitation"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1456
+msgid "Accepted"
 msgstr ""
 
 #: src/components/IIDTools.jsx:690
@@ -123,7 +169,7 @@ msgstr ""
 msgid "Account ID (UID):"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1737
+#: src/components/windows/MyFactions.jsx:2040
 msgid "Action"
 msgstr ""
 
@@ -137,28 +183,40 @@ msgstr ""
 
 #: src/components/ChaosTools.jsx:225
 #: src/components/windows/FactionProfileView.jsx:252
-#: src/components/windows/FactionSystemTab.jsx:546
-#: src/components/windows/MyFactions.jsx:2015
+#: src/components/windows/FactionSystemTab.jsx:613
+#: src/components/windows/MyFactions.jsx:2334
 msgid "Active"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2234
+#: src/components/SoundtrackPlayer.jsx:348
+msgid "Active Music Player"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2640
 msgid "Active NAP"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2043
+#: src/components/windows/MyFactions.jsx:2362
 msgid "Active NAPs"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1913
+#: src/components/windows/MyFactions.jsx:2232
 msgid "Active Template"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:735
+#: src/components/CurrencyMenu.jsx:303
+msgid "Active VIP"
+msgstr ""
+
+#: src/components/windows/DiplomaticNews.jsx:16
+msgid "Active Wars"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:828
 msgid "Active wars"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:258
+#: src/components/windows/TreatyTermsBuilder.jsx:304
 msgid "Add Condition"
 msgstr ""
 
@@ -178,7 +236,7 @@ msgstr ""
 msgid "Add emoji"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:147
+#: src/components/windows/TreatyTermsBuilder.jsx:169
 msgid ""
 "Add one or more conditions below (e.g., abandon territory + sever an "
 "alliance in the same treaty)."
@@ -188,15 +246,15 @@ msgstr ""
 msgid "Add to whitelist"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:229
+#: src/components/windows/TreatyTermsBuilder.jsx:269
 msgid "Additional clause notes (optional if pact selected)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:847
+#: src/components/windows/FactionSystemTab.jsx:995
 msgid "Additional treaty preamble / notes"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1946
+#: src/components/windows/MyFactions.jsx:2265
 msgid "Adds this template to your personal game overlay"
 msgstr ""
 
@@ -208,15 +266,19 @@ msgstr ""
 msgid "Age"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:111
+#: src/components/WarDeclarationPopup.jsx:295
+msgid "Aggressor"
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:133
 msgid "Agreement Conditions"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:14
+#: src/components/windows/DiplomaticNews.jsx:15
 msgid "All News"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1507
+#: src/components/windows/FactionSystemTab.jsx:2014
 msgid "All Union faction members with draw permission"
 msgstr ""
 
@@ -228,59 +290,67 @@ msgstr ""
 msgid "All members of this faction are hidden"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1119
+#: src/components/windows/FactionSystemTab.jsx:1554
 msgid "All pacts"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:353
+#: src/components/windows/Settings.jsx:478
 msgid "All sound effects will be disabled."
 msgstr ""
 
 #: src/components/Table.jsx:307
-#: src/components/windows/FactionSystemTab.jsx:1005
-#: src/components/windows/FactionSystemTab.jsx:1231
-#: src/components/windows/FactionSystemTab.jsx:1374
+#: src/components/windows/FactionSystemTab.jsx:1160
+#: src/components/windows/FactionSystemTab.jsx:1666
+#: src/components/windows/FactionSystemTab.jsx:1881
 msgid "Alliance Members"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1362
+#: src/components/windows/FactionSystemTab.jsx:1869
 msgid "Alliance Statistics"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:936
+#: src/components/windows/FactionSystemTab.jsx:1091
 msgid "Alliance directory"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1051
+#: src/components/windows/FactionSystemTab.jsx:1322
 msgid "Alliance invitation sent."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1300
+#: src/components/windows/FactionSystemTab.jsx:1735
 msgid "Alliance invitations"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:896
+#: src/components/windows/FactionSystemTab.jsx:1047
 msgid "Alliance sections"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:92
-#: src/components/windows/MyFactions.jsx:1571
+#: src/components/windows/MyFactions.jsx:1871
 msgid "Alliances"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2895
+#: src/components/windows/MyFactions.jsx:3349
 msgid "Allow All"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2091
+#: src/components/windows/MyFactions.jsx:2410
 msgid "Allow Open Join"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2080
+#: src/components/windows/MyFactions.jsx:2399
 msgid "Allow anyone to join freely or require invitations/applications."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1654
+#: src/components/windows/FactionSystemTab.jsx:1803
+msgid "Ally Call to Arms"
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:1058
+msgid "Alpha"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:2161
 msgid "Already in a Union or Coalition"
 msgstr ""
 
@@ -288,11 +358,11 @@ msgstr ""
 msgid "Alt accounts"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:303
+#: src/components/windows/Settings.jsx:420
 msgid "Always show Movement Controls"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:304
+#: src/components/windows/Settings.jsx:421
 msgid "Always show movement control buttons"
 msgstr ""
 
@@ -300,15 +370,15 @@ msgstr ""
 msgid "Amethyst"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1365
+#: src/components/windows/MyFactions.jsx:1643
 msgid "An image representing your faction (automatically fitted)"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:419
+#: src/components/windows/Settings.jsx:652
 msgid "Animate brush"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:420
+#: src/components/windows/Settings.jsx:653
 msgid "Animate the brush preview while moving it."
 msgstr ""
 
@@ -320,7 +390,7 @@ msgstr ""
 msgid "Anti Aliasing"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2082
+#: src/components/windows/MyFactions.jsx:2401
 msgid "Anyone can join"
 msgstr ""
 
@@ -329,7 +399,7 @@ msgstr ""
 msgid "Application sent"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:338
+#: src/components/windows/FactionSystemTab.jsx:397
 msgid "Application sent. The founder can review it in Notifications."
 msgstr ""
 
@@ -337,12 +407,16 @@ msgstr ""
 msgid "Application submitted. The faction admins have been notified."
 msgstr ""
 
+#: src/components/windows/TerritorySelector.jsx:967
+msgid "Applies to"
+msgstr ""
+
 #: src/components/windows/FactionBrowser.jsx:277
 #: src/components/windows/FactionProfileView.jsx:177
 msgid "Apply"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2640
+#: src/components/windows/MyFactions.jsx:3094
 msgid "Apply & Return"
 msgstr ""
 
@@ -354,24 +428,32 @@ msgstr ""
 msgid "Apply a filter to clean trash in large canvas areas."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:873
+#: src/components/windows/FactionSystemTab.jsx:1024
 msgid "Apply on behalf of"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:605
-#: src/components/windows/FactionSystemTab.jsx:1340
+#: src/components/windows/FactionSystemTab.jsx:672
+#: src/components/windows/FactionSystemTab.jsx:1775
 msgid "Approve"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2411
+#: src/components/windows/FactionSystemTab.jsx:1812
+msgid "Approve (180 Coins)"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2819
 msgid "Approve Termination"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1399
+msgid "Approve Union War (180 Coins)"
 msgstr ""
 
 #: src/components/windows/CanvasSelect.jsx:55
 msgid "Archive"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1022
+#: src/components/windows/MyFactions.jsx:1244
 #, javascript-format
 msgid "Are you sure you want to kick ${ memberName } from the faction?"
 msgstr ""
@@ -380,9 +462,18 @@ msgstr ""
 msgid "Army Commander"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:782
-#: src/components/FactionCoordination.jsx:784
+#: src/components/FactionCoordination.jsx:980
+#: src/components/FactionCoordination.jsx:982
 msgid "Arrow"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:985
+#, javascript-format
+msgid ""
+"As Coalition Leader of \"${ ledCoalitionName }\", you cannot sign a "
+"separate peace. Proposing peace below sends it to all Coalition members — "
+"unanimous approval is required (or kick dissenters and re-propose in "
+"Alliances)."
 msgstr ""
 
 #: src/components/windows/Faction.jsx:987
@@ -401,6 +492,12 @@ msgstr ""
 msgid "Assign roles below their own"
 msgstr ""
 
+#: src/components/windows/Settings.jsx:594
+msgid ""
+"Assign separate Spotify or YouTube playlists for Peace, War, and Active "
+"Combat. Leave any slot blank to use the built-in game soundtrack."
+msgstr ""
+
 #: src/components/windows/Faction.jsx:1198
 msgid "Assign this role to every new member automatically on join."
 msgstr ""
@@ -413,7 +510,7 @@ msgstr ""
 msgid "Attach File"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:356
+#: src/components/windows/Settings.jsx:481
 msgid "AudioContext is unavailable; check privacy settings."
 msgstr ""
 
@@ -421,26 +518,26 @@ msgstr ""
 msgid "Aurora"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:645
-msgid "Auto Template Mask"
-msgstr ""
-
-#: src/components/windows/Settings.jsx:311
+#: src/components/windows/Settings.jsx:428
 msgid "Auto Zoom In"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:269
+#: src/components/windows/TerritorySelector.jsx:1127
+msgid "Auto-Protect Faction Active Template"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:699
 #, javascript-format
 msgid ""
-"Auto-protected ${ formattedOpaqueCount } opaque template pixels at Canvas "
-"#${ cId } (${ ox }, ${ oy })."
+"Auto-protected ${ opaqueCountLabel } opaque pixels for ${ zoneLabel } at "
+"Canvas #${ cId } (${ ox }, ${ oy })."
 msgstr ""
 
 #: src/components/SocialSettings.jsx:51
 #: src/components/Table.jsx:25
 #: src/components/VipPersonalization.jsx:79
 #: src/components/windows/Faction.jsx:1479
-#: src/components/windows/MyFactions.jsx:1355
+#: src/components/windows/MyFactions.jsx:1633
 msgid "Avatar"
 msgstr ""
 
@@ -448,17 +545,12 @@ msgstr ""
 msgid "Avatar glow"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2410
+#: src/components/windows/MyFactions.jsx:2818
 msgid "Awaiting Other Faction"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1183
+#: src/components/windows/FactionSystemTab.jsx:1618
 msgid "Awaiting founder approval"
-msgstr ""
-
-#: src/components/windows/MyFactions.jsx:2245
-#: src/components/windows/MyFactions.jsx:2250
-msgid "Awaiting moderator review"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:253
@@ -466,11 +558,11 @@ msgid "Awaiting review"
 msgstr ""
 
 #: src/components/LogInForm.jsx:213
-#: src/components/windows/MyFactions.jsx:1272
+#: src/components/windows/MyFactions.jsx:1550
 msgid "Back"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1205
+#: src/components/windows/FactionSystemTab.jsx:1640
 msgid "Back to alliances"
 msgstr ""
 
@@ -479,7 +571,7 @@ msgstr ""
 msgid "Back to list"
 msgstr ""
 
-#: src/components/windows/index.js:45
+#: src/components/windows/index.js:46
 msgid "Badge Display"
 msgstr ""
 
@@ -520,11 +612,11 @@ msgid "Banned? Detected as Proxy?"
 msgstr ""
 
 #: src/components/VipPersonalization.jsx:80
-#: src/components/windows/MyFactions.jsx:1369
+#: src/components/windows/MyFactions.jsx:1647
 msgid "Banner"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1695
+#: src/components/windows/FactionSystemTab.jsx:2202
 msgid "Banner image (optional)"
 msgstr ""
 
@@ -532,7 +624,7 @@ msgstr ""
 msgid "Bans"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:219
+#: src/components/windows/TreatyTermsBuilder.jsx:241
 msgid ""
 "Because the target faction leads this coalition, accepting this condition "
 "will automatically dissolve the entire coalition."
@@ -546,30 +638,31 @@ msgstr ""
 msgid "Bilateral"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:29
-#: src/components/windows/FactionSystemTab.jsx:991
-#: src/components/windows/FactionSystemTab.jsx:1122
-#: src/components/windows/FactionSystemTab.jsx:1195
-#: src/components/windows/FactionSystemTab.jsx:1210
-#: src/components/windows/FactionSystemTab.jsx:1618
+#: src/components/windows/DiplomaticNews.jsx:31
+#: src/components/windows/FactionProfileView.jsx:284
+#: src/components/windows/FactionSystemTab.jsx:1146
+#: src/components/windows/FactionSystemTab.jsx:1557
+#: src/components/windows/FactionSystemTab.jsx:1630
+#: src/components/windows/FactionSystemTab.jsx:1645
+#: src/components/windows/FactionSystemTab.jsx:2125
 msgid "Bilateral Pact"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:18
+#: src/components/windows/DiplomaticNews.jsx:20
 msgid "Bilateral Pacts"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1032
+#: src/components/windows/FactionSystemTab.jsx:1187
 msgid ""
 "Bilateral pact between two factions. Multiple bilateral pacts are allowed "
 "and remain separate on leaderboards."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:408
+#: src/components/windows/FactionSystemTab.jsx:467
 msgid "Bilateral pact created."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1219
+#: src/components/windows/FactionSystemTab.jsx:1654
 msgid ""
 "Bilateral pact · two factions, multiple bilateral pacts allowed, never "
 "merged on leaderboards."
@@ -610,6 +703,14 @@ msgstr ""
 msgid "Blocked"
 msgstr ""
 
+#: src/components/windows/TerritorySelector.jsx:1276
+msgid "Both"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:978
+msgid "Both factions (mutual demilitarized zone)"
+msgstr ""
+
 #: src/components/Canvastools.jsx:491
 #: src/components/Canvastools.jsx:540
 #: src/components/Canvastools.jsx:702
@@ -618,8 +719,8 @@ msgstr ""
 msgid "Bottom-right corner"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:20
-#: src/components/windows/TreatyTermsBuilder.jsx:33
+#: src/components/windows/TreatyTermsBuilder.jsx:21
+#: src/components/windows/TreatyTermsBuilder.jsx:39
 msgid "Break Bilateral Pact"
 msgstr ""
 
@@ -635,8 +736,8 @@ msgstr ""
 msgid "Bronze"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:769
-#: src/components/FactionCoordination.jsx:771
+#: src/components/FactionCoordination.jsx:965
+#: src/components/FactionCoordination.jsx:967
 msgid "Brush"
 msgstr ""
 
@@ -660,12 +761,33 @@ msgid ""
 "nearby shades are matched to the closest palette color."
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:324
+#, javascript-format
+msgid "Buy (${ itemCost })"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:326
+msgid "Buying..."
+msgstr ""
+
 #: src/components/BanInfo.jsx:109
 msgid "By Mod"
 msgstr ""
 
 #: src/components/windows/Converter.jsx:347
 msgid "Calculate like GIMP"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1309
+msgid "Call Allies"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1274
+msgid "Call Allies to War"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1790
+msgid "Calls to Arms"
 msgstr ""
 
 #: src/ui/templateLoader.js:228
@@ -694,16 +816,16 @@ msgstr ""
 #: src/components/windows/Faction.jsx:1699
 #: src/components/windows/FactionProfileView.jsx:264
 #: src/components/windows/Invite.jsx:130
-#: src/components/windows/MyFactions.jsx:1445
-#: src/components/windows/MyFactions.jsx:2488
-#: src/components/windows/MyFactions.jsx:2592
-#: src/components/windows/MyFactions.jsx:2779
-#: src/components/windows/MyFactions.jsx:2824
-#: src/components/windows/MyFactions.jsx:2945
+#: src/components/windows/MyFactions.jsx:1726
+#: src/components/windows/MyFactions.jsx:2896
+#: src/components/windows/MyFactions.jsx:3046
+#: src/components/windows/MyFactions.jsx:3233
+#: src/components/windows/MyFactions.jsx:3278
+#: src/components/windows/MyFactions.jsx:3410
 msgid "Cancel"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2385
+#: src/components/windows/MyFactions.jsx:2793
 msgid "Cancel Proposal"
 msgstr ""
 
@@ -711,7 +833,7 @@ msgstr ""
 msgid "Cancel adding Template"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2374
+#: src/components/windows/MyFactions.jsx:2782
 msgid "Cancel this pending NAP proposal?"
 msgstr ""
 
@@ -719,11 +841,12 @@ msgstr ""
 #: src/components/TemplateItemEdit.jsx:120
 #: src/components/TimelapseMaker.jsx:197
 #: src/components/Watchtools.jsx:166
-#: src/components/windows/FactionSystemTab.jsx:594
-#: src/components/windows/MyFactions.jsx:1913
-#: src/components/windows/MyFactions.jsx:1946
-#: src/components/windows/MyFactions.jsx:2015
-#: src/components/windows/TerritorySelector.jsx:442
+#: src/components/windows/FactionSystemTab.jsx:661
+#: src/components/windows/MyFactions.jsx:2232
+#: src/components/windows/MyFactions.jsx:2265
+#: src/components/windows/MyFactions.jsx:2334
+#: src/components/windows/TerritorySelector.jsx:1026
+#: src/components/windows/TerritorySelector.jsx:1028
 msgid "Canvas"
 msgstr ""
 
@@ -732,23 +855,23 @@ msgstr ""
 msgid "Canvas ${ id }"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2460
+#: src/components/windows/MyFactions.jsx:2868
 msgid "Canvas 0 (Earth)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2461
+#: src/components/windows/MyFactions.jsx:2869
 msgid "Canvas 1 (Moon)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2462
+#: src/components/windows/MyFactions.jsx:2870
 msgid "Canvas 2 (135M)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2463
+#: src/components/windows/MyFactions.jsx:2871
 msgid "Canvas 7 (3D)"
 msgstr ""
 
-#: src/components/windows/index.js:43
+#: src/components/windows/index.js:44
 msgid "Canvas Archive"
 msgstr ""
 
@@ -760,17 +883,17 @@ msgstr ""
 msgid "Canvas Error"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:561
+#: src/components/windows/FactionSystemTab.jsx:628
 msgid "Canvas ID"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:119
+#: src/components/windows/MyFactions.jsx:128
 msgid "Canvas Planning Access"
 msgstr ""
 
 #: src/components/CooldownTools.jsx:166
 #: src/components/menus/mainMenu.js:43
-#: src/components/windows/index.js:42
+#: src/components/windows/index.js:43
 msgid "Canvas Selection"
 msgstr ""
 
@@ -782,7 +905,7 @@ msgstr ""
 msgid "Captain"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:374
+#: src/components/windows/Settings.jsx:535
 msgid "Captcha alert sound"
 msgstr ""
 
@@ -790,9 +913,20 @@ msgstr ""
 msgid "Captcha answer"
 msgstr ""
 
+#: src/components/windows/TerritorySelector.jsx:193
+msgid "Cease Activity"
+msgstr ""
+
 #: src/components/windows/FactionSystemTab.jsx:29
 #: src/components/windows/TreatyTermsBuilder.jsx:12
 msgid "Cease activity in territory"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:728
+#: src/components/windows/TerritorySelector.jsx:192
+#: src/components/windows/TerritorySelector.jsx:959
+#: src/components/windows/TerritorySelector.jsx:1276
+msgid "Cease-Activity Zone"
 msgstr ""
 
 #: src/components/CooldownTools.jsx:238
@@ -815,15 +949,15 @@ msgstr ""
 msgid "Change Password"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1962
+#: src/components/windows/MyFactions.jsx:2281
 msgid "Change Template"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1652
+#: src/components/windows/MyFactions.jsx:1954
 msgid "Change avatar"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1609
+#: src/components/windows/MyFactions.jsx:1911
 msgid "Change banner"
 msgstr ""
 
@@ -833,7 +967,7 @@ msgstr ""
 msgid "Change or remove avatar"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:110
+#: src/components/windows/MyFactions.jsx:119
 msgid "Change the faction avatar and banner"
 msgstr ""
 
@@ -841,7 +975,7 @@ msgstr ""
 msgid "Change username"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2878
+#: src/components/windows/MyFactions.jsx:3332
 msgid "Changing role automatically updates default permission presets below."
 msgstr ""
 
@@ -876,23 +1010,23 @@ msgstr ""
 msgid "Characters are not case-sensitive. I and l are treated the same."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1222
+#: src/components/windows/FactionSystemTab.jsx:1657
 msgid "Charter"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1479
+#: src/components/windows/FactionSystemTab.jsx:1986
 msgid "Charter / Terms (one per line)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1703
+#: src/components/windows/FactionSystemTab.jsx:2210
 msgid "Charter terms (one per line)"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:98
+#: src/components/windows/Statistics.jsx:100
 msgid "Charts"
 msgstr ""
 
-#: src/components/windows/index.js:41
+#: src/components/windows/index.js:42
 msgid "Chat"
 msgstr ""
 
@@ -900,7 +1034,7 @@ msgstr ""
 msgid "Chat here"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:379
+#: src/components/windows/Settings.jsx:540
 msgid "Chat message sound"
 msgstr ""
 
@@ -916,7 +1050,7 @@ msgstr ""
 msgid "Check linked accounts"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:293
+#: src/components/windows/Settings.jsx:410
 msgid "Check out past versions of the canvas."
 msgstr ""
 
@@ -933,7 +1067,7 @@ msgid "Check who placed in an area"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1784
-#: src/components/windows/FactionSystemTab.jsx:1722
+#: src/components/windows/FactionSystemTab.jsx:2229
 msgid "Chiefdom"
 msgstr ""
 
@@ -954,20 +1088,21 @@ msgstr ""
 msgid "Choose a banner design or upload your own."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1614
+#: src/components/windows/FactionSystemTab.jsx:2121
 msgid "Choose a category"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:113
-#: src/components/windows/FactionSystemTab.jsx:887
+#: src/components/windows/FactionSystemTab.jsx:114
+#: src/components/windows/FactionSystemTab.jsx:1038
+#: src/components/windows/MyFactions.jsx:2961
 msgid "Choose a faction"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:349
+#: src/components/windows/FactionSystemTab.jsx:408
 msgid "Choose a target faction for the NAP."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:428
+#: src/components/windows/FactionSystemTab.jsx:489
 msgid "Choose a template image to upload."
 msgstr ""
 
@@ -979,7 +1114,7 @@ msgstr ""
 msgid "Choose an emoji image"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:937
+#: src/components/windows/MyFactions.jsx:1066
 msgid "Choose an image and wait for it to upload."
 msgstr ""
 
@@ -987,7 +1122,7 @@ msgstr ""
 msgid "Choose any area on the canvas and up to 7 days."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1255
+#: src/components/windows/FactionSystemTab.jsx:1690
 msgid "Choose the faction you want to represent above."
 msgstr ""
 
@@ -1001,8 +1136,9 @@ msgid ""
 "canvas history."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:767
-#: src/components/windows/MyFactions.jsx:2322
+#: src/components/windows/FactionSystemTab.jsx:860
+#: src/components/windows/FactionSystemTab.jsx:1443
+#: src/components/windows/MyFactions.jsx:2728
 msgid "Clause"
 msgstr ""
 
@@ -1027,16 +1163,22 @@ msgstr ""
 msgid "Cleaners can use 0cd blank colors."
 msgstr ""
 
+#: src/components/FactionCoordination.jsx:1083
 #: src/components/SocialSettings.jsx:73
 #: src/components/windows/Faction.jsx:1294
 #: src/components/windows/Faction.jsx:1500
 #: src/components/windows/Faction.jsx:1547
-#: src/components/windows/MyFactions.jsx:2718
+#: src/components/windows/MyFactions.jsx:3172
+#: src/components/windows/Settings.jsx:175
 msgid "Clear"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:541
-msgid "Clear Selection"
+#: src/components/windows/TerritorySelector.jsx:1237
+msgid "Clear Active Zone"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1250
+msgid "Clear All Zones"
 msgstr ""
 
 #: src/components/UserNotifications.jsx:137
@@ -1051,20 +1193,21 @@ msgstr ""
 msgid "Clear glow"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:852
-msgid "Clear marks"
-msgstr ""
-
 #: src/components/menus/channelContextMenu.js:74
 msgid "Clear public chat"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:508
+#: src/components/windows/Settings.jsx:741
 msgid "Clear search"
 msgstr ""
 
 #: src/components/menus/userContextMenu.js:123
 msgid "Clear user's public chat messages"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1234
+#, javascript-format
+msgid "Cleared ${ zoneLabel }."
 msgstr ""
 
 #: src/components/UserNotifications.jsx:137
@@ -1083,7 +1226,7 @@ msgstr ""
 msgid "Click a color in palette to select it"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1725
+#: src/components/windows/MyFactions.jsx:2027
 msgid "Click a member to manage role & permissions"
 msgstr ""
 
@@ -1108,6 +1251,7 @@ msgstr ""
 #: src/components/Canvastools.jsx:373
 #: src/components/ChaosTools.jsx:208
 #: src/components/CooldownTools.jsx:191
+#: src/components/CurrencyMenu.jsx:252
 #: src/components/Watchtools.jsx:161
 #: src/components/Window.jsx:270
 #: src/components/menus/channelContextMenu.js:35
@@ -1123,9 +1267,13 @@ msgstr ""
 msgid "Close Palette"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:520
+#: src/components/windows/TerritorySelector.jsx:1216
 #, javascript-format
-msgid "Close Polygon (${ polygonPts.length } pts)"
+msgid "Close Polygon (${ ptsCount } pts)"
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:893
+msgid "Close coordination toolbar"
 msgstr ""
 
 #: src/components/VipPersonalization.jsx:70
@@ -1133,31 +1281,37 @@ msgid "Close customization"
 msgstr ""
 
 #: src/components/Table.jsx:150
+#: src/components/windows/DiplomaticNews.jsx:72
 #: src/components/windows/FactionProfileView.jsx:132
-#: src/components/windows/FactionSystemTab.jsx:989
-#: src/components/windows/FactionSystemTab.jsx:1121
-#: src/components/windows/FactionSystemTab.jsx:1194
-#: src/components/windows/FactionSystemTab.jsx:1208
-#: src/components/windows/FactionSystemTab.jsx:1403
-#: src/components/windows/FactionSystemTab.jsx:1576
-#: src/components/windows/FactionSystemTab.jsx:1630
+#: src/components/windows/FactionProfileView.jsx:283
+#: src/components/windows/FactionSystemTab.jsx:1144
+#: src/components/windows/FactionSystemTab.jsx:1556
+#: src/components/windows/FactionSystemTab.jsx:1629
+#: src/components/windows/FactionSystemTab.jsx:1643
+#: src/components/windows/FactionSystemTab.jsx:1910
+#: src/components/windows/FactionSystemTab.jsx:2083
+#: src/components/windows/FactionSystemTab.jsx:2137
 msgid "Coalition"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:28
-#: src/components/windows/FactionSystemTab.jsx:771
+#: src/components/windows/DiplomaticNews.jsx:30
+#: src/components/windows/FactionSystemTab.jsx:864
 msgid "Coalition Dissolved"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:27
+#: src/components/windows/DiplomaticNews.jsx:29
 msgid "Coalition Formed"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:218
+#: src/components/windows/TreatyTermsBuilder.jsx:240
 msgid "Coalition Leader Clause:"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:207
+#: src/components/windows/FactionSystemTab.jsx:984
+msgid "Coalition Leader Rule:"
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:229
 msgid "Coalition Leader — Dissolves Coalition"
 msgstr ""
 
@@ -1165,21 +1319,33 @@ msgstr ""
 msgid "Coalition Members"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:407
+#: src/components/windows/FactionSystemTab.jsx:466
 msgid "Coalition created."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1001
-#: src/components/windows/FactionSystemTab.jsx:1663
+#: src/components/windows/FactionSystemTab.jsx:1156
+#: src/components/windows/FactionSystemTab.jsx:2170
 msgid "Coalition target"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1425
+msgid "Coalition-Wide Peace Proposals"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1829
+msgid "Coalition-Wide Peace Votes"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:951
+msgid "Coalition-Wide Peace proposal sent to all coalition members for approval."
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1206
+msgid "Collects 1% daily dues from each member faction's treasury. Today's dues:"
 msgstr ""
 
 #: src/core/pixelRanks.js:40
 msgid "Colonel"
-msgstr ""
-
-#: src/components/FactionCoordination.jsx:730
-msgid "Color"
 msgstr ""
 
 #: src/components/Canvastools.jsx:431
@@ -1187,15 +1353,20 @@ msgstr ""
 msgid "Color palette"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:371
+#: src/components/windows/Settings.jsx:532
 msgid "Color selection sound"
+msgstr ""
+
+#: src/components/SoundtrackPlayer.jsx:55
+#: src/components/windows/Settings.jsx:615
+msgid "Combat Playlist"
 msgstr ""
 
 #: src/components/menus/channelContextMenu.js:47
 msgid "Compact Chat"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:321
+#: src/components/windows/Settings.jsx:438
 msgid "Compact Palette"
 msgstr ""
 
@@ -1204,29 +1375,29 @@ msgstr ""
 msgid "Completed"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:154
+#: src/components/windows/TreatyTermsBuilder.jsx:176
 msgid "Condition"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:230
+#: src/components/windows/TreatyTermsBuilder.jsx:272
 msgid "Condition details"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1537
+#: src/components/windows/MyFactions.jsx:1826
 msgid "Config"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:116
+#: src/components/windows/MyFactions.jsx:125
 msgid "Configure canvas coordination and settings"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:118
+#: src/components/windows/MyFactions.jsx:127
 msgid "Configure coordination IDs"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:983
 #: src/components/windows/Faction.jsx:1025
-#: src/components/windows/MyFactions.jsx:1709
+#: src/components/windows/MyFactions.jsx:2011
 msgid "Confirm"
 msgstr ""
 
@@ -1255,19 +1426,19 @@ msgstr ""
 msgid "Confirm Password"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1598
+#: src/components/windows/FactionSystemTab.jsx:2105
 msgid "Confirm Permanent Dissolution"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1084
+#: src/components/windows/FactionSystemTab.jsx:1355
 msgid "Confirm disband"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1084
+#: src/components/windows/FactionSystemTab.jsx:1355
 msgid "Confirm leave"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:959
+#: src/components/windows/MyFactions.jsx:1088
 msgid "Confirmation name does not match the faction name."
 msgstr ""
 
@@ -1288,13 +1459,13 @@ msgstr ""
 msgid "Consul"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2062
+#: src/components/windows/MyFactions.jsx:2381
 msgid "Control whether your faction appears in public search and list."
 msgstr ""
 
 #: src/components/windows/Help.jsx:120
 #: src/components/windows/Help.jsx:133
-#: src/components/windows/Settings.jsx:36
+#: src/components/windows/Settings.jsx:46
 msgid "Controls"
 msgstr ""
 
@@ -1308,7 +1479,7 @@ msgstr ""
 
 #: src/components/windows/Converter.jsx:199
 #: src/components/windows/UserArea.jsx:174
-#: src/components/windows/index.js:40
+#: src/components/windows/index.js:41
 msgid "Converter"
 msgstr ""
 
@@ -1331,7 +1502,7 @@ msgid ""
 "In example in the case of a streamer raid."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:378
+#: src/components/windows/Settings.jsx:539
 msgid "Cooldown ready sound"
 msgstr ""
 
@@ -1344,11 +1515,11 @@ msgstr ""
 msgid "Coordinates:"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:706
-msgid "Coordination"
+#: src/components/FactionCoordination.jsx:901
+msgid "Coordination layer"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:712
+#: src/components/FactionCoordination.jsx:849
 msgid "Coordination tools"
 msgstr ""
 
@@ -1361,7 +1532,7 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1693
+#: src/components/windows/MyFactions.jsx:1995
 msgid "Copied!"
 msgstr ""
 
@@ -1372,7 +1543,7 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:60
+#: src/components/windows/Settings.jsx:70
 msgid "Copy Coordinates"
 msgstr ""
 
@@ -1393,7 +1564,7 @@ msgid "Copy UserId to Clipboard"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:118
-#: src/components/windows/MyFactions.jsx:1686
+#: src/components/windows/MyFactions.jsx:1988
 msgid "Copy faction tag"
 msgstr ""
 
@@ -1438,11 +1609,11 @@ msgstr ""
 msgid "Could not load captcha"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:320
+#: src/components/windows/Statistics.jsx:324
 msgid "Could not load statistics:"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:591
+#: src/components/windows/MyFactions.jsx:715
 msgid "Could not load the target faction template."
 msgstr ""
 
@@ -1459,20 +1630,46 @@ msgstr ""
 msgid "Couldn't set Pixel"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:97
+#: src/components/windows/TerritorySelector.jsx:171
+#: src/components/windows/TerritorySelector.jsx:1276
+msgid "Counterparty"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:980
+msgid "Counterparty ceases activity here"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:722
+#: src/components/windows/TerritorySelector.jsx:184
+#: src/components/windows/TerritorySelector.jsx:950
+#: src/components/windows/TerritorySelector.jsx:1269
+msgid "Counterparty's Territory"
+msgstr ""
+
+#: src/components/windows/Statistics.jsx:99
 msgid "Countries Today"
 msgstr ""
 
 #: src/components/CooldownChanges.jsx:26
 #: src/components/IIDTools.jsx:665
 #: src/components/IIDTools.jsx:675
-#: src/components/windows/Statistics.jsx:245
+#: src/components/windows/Statistics.jsx:248
 msgid "Country"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1324
-#: src/components/windows/MyFactions.jsx:2975
+#: src/components/windows/DiplomaticNews.jsx:261
+msgid ""
+"Counts battle-zone pixels from warring sides and their Union, Coalition, "
+"and Bilateral Pact allies."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:1482
+#: src/components/windows/MyFactions.jsx:3444
 msgid "Create Faction"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:1720
+msgid "Create Faction (50 Coins)"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1669
@@ -1487,12 +1684,12 @@ msgstr ""
 msgid "Create New Role"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1714
+#: src/components/windows/FactionSystemTab.jsx:2221
 msgid "Create Pact"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:942
-#: src/components/windows/FactionSystemTab.jsx:1611
+#: src/components/windows/FactionSystemTab.jsx:1097
+#: src/components/windows/FactionSystemTab.jsx:2118
 msgid "Create Pact / Alliance"
 msgstr ""
 
@@ -1508,11 +1705,11 @@ msgstr ""
 msgid "Create timelapse"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1699
+#: src/components/windows/MyFactions.jsx:2001
 msgid "Created date"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1327
+#: src/components/windows/MyFactions.jsx:1605
 msgid "Creating a faction requires at least 50,000 placed pixels."
 msgstr ""
 
@@ -1539,15 +1736,19 @@ msgstr ""
 msgid "Credit for the Palette of the Top10 canvas goes to ${ vinikLink }."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1742
+#: src/components/windows/FactionSystemTab.jsx:2249
 msgid "Cumulative faction contributions"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:239
+msgid "Currency & Treasuries"
 msgstr ""
 
 #: src/components/CooldownChanges.jsx:22
 msgid "Current Cooldown Changes per Country"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2860
+#: src/components/windows/MyFactions.jsx:3314
 msgid "Current Role"
 msgstr ""
 
@@ -1559,7 +1760,7 @@ msgstr ""
 msgid "Custom (Permanent)"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:283
+#: src/components/windows/Settings.jsx:400
 msgid "Custom Cursor"
 msgstr ""
 
@@ -1567,19 +1768,31 @@ msgstr ""
 msgid "Custom Flag"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2884
+#: src/components/windows/MyFactions.jsx:3338
 msgid "Custom Permissions"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1132
+msgid "Custom X"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1140
+msgid "Custom Y"
 msgstr ""
 
 #: src/components/VipPersonalization.jsx:178
 msgid "Custom banner (Emperor)"
 msgstr ""
 
+#: src/components/FactionCoordination.jsx:1039
+msgid "Custom color"
+msgstr ""
+
 #: src/components/VipPersonalization.jsx:209
 msgid "Custom nickname gradient (Emperor)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:706
+#: src/components/windows/FactionSystemTab.jsx:793
 msgid "Custom selection / Auto template upload"
 msgstr ""
 
@@ -1598,20 +1811,32 @@ msgstr ""
 msgid "DM"
 msgstr ""
 
+#: src/components/windows/MyFactions.jsx:2507
+msgid "Daily 1% Seize Unavailable"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:390
+msgid "Daily 1% unavailable"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2441
+msgid "Daily Member Tax"
+msgstr ""
+
 #: src/components/Table.jsx:39
 #: src/components/windows/FactionProfileView.jsx:162
 msgid "Daily Pixels"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:237
+#: src/components/windows/Statistics.jsx:239
 msgid "Daily Pixels per Country"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:210
+#: src/components/windows/Statistics.jsx:212
 msgid "Daily Pixels per Faction"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:208
+#: src/components/windows/Statistics.jsx:210
 msgid "Daily Pixels per Player"
 msgstr ""
 
@@ -1620,15 +1845,27 @@ msgstr ""
 msgid "Daily Rank"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1770
+#: src/components/windows/FactionSystemTab.jsx:31
+msgid "Daily Tribute"
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:14
+msgid "Daily Tribute (max 25 coins/day)"
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:250
+msgid "Daily Tribute Amount (1–25 coins/day)"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:2277
 msgid "Daily faction and coalition ranking"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1723
+#: src/components/windows/FactionSystemTab.jsx:2230
 msgid "Daily faction pixels"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1725
+#: src/components/windows/FactionSystemTab.jsx:2232
 msgid "Daily pixel tally"
 msgstr ""
 
@@ -1637,7 +1874,7 @@ msgstr ""
 msgid "Daily rating"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2312
+#: src/components/windows/MyFactions.jsx:2718
 msgid "Date Created"
 msgstr ""
 
@@ -1645,19 +1882,25 @@ msgstr ""
 msgid "Date of Award"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:796
+#: src/components/windows/FactionSystemTab.jsx:906
 msgid "Declare War"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:808
-msgid "Declare war"
+#: src/components/windows/FactionSystemTab.jsx:921
+msgid "Declare War (90 Coins)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1348
+#: src/components/windows/FactionSystemTab.jsx:908
+msgid "Declaring war costs 90 coins from your Faction Treasury."
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1413
+#: src/components/windows/FactionSystemTab.jsx:1783
+#: src/components/windows/FactionSystemTab.jsx:1820
 msgid "Decline"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1322
+#: src/components/windows/FactionSystemTab.jsx:1757
 msgid "Decline invitation"
 msgstr ""
 
@@ -1667,6 +1910,15 @@ msgstr ""
 
 #: src/components/CooldownTools.jsx:212
 msgid "Default (1s User / 0.5s VIP)"
+msgstr ""
+
+#: src/components/WarDeclarationPopup.jsx:303
+msgid "Defender"
+msgstr ""
+
+#: src/components/WarDeclarationPopup.jsx:44
+#, javascript-format
+msgid "Defending faction flag: ${ factionName }"
 msgstr ""
 
 #: src/components/TemplateItemEdit.jsx:172
@@ -1680,7 +1932,7 @@ msgid "Delete Account"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1651
-#: src/components/windows/MyFactions.jsx:2133
+#: src/components/windows/MyFactions.jsx:2539
 msgid "Delete Faction"
 msgstr ""
 
@@ -1705,7 +1957,7 @@ msgstr ""
 msgid "Delete the faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2255
+#: src/components/windows/MyFactions.jsx:2661
 msgid "Denied"
 msgstr ""
 
@@ -1714,23 +1966,23 @@ msgstr ""
 msgid "Deny"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2902
+#: src/components/windows/MyFactions.jsx:3356
 msgid "Deny All"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:16
-#: src/components/windows/MyFactions.jsx:103
+#: src/components/windows/MyFactions.jsx:112
 msgid "Deputy"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2874
+#: src/components/windows/MyFactions.jsx:3328
 msgid "Deputy (Administrator)"
 msgstr ""
 
 #: src/components/Table.jsx:29
 #: src/components/windows/Faction.jsx:1589
-#: src/components/windows/MyFactions.jsx:1394
-#: src/components/windows/MyFactions.jsx:2770
+#: src/components/windows/MyFactions.jsx:1672
+#: src/components/windows/MyFactions.jsx:3224
 msgid "Description"
 msgstr ""
 
@@ -1739,18 +1991,18 @@ msgid "Description cannot be longer than 500 characters."
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1596
-#: src/components/windows/MyFactions.jsx:1401
+#: src/components/windows/MyFactions.jsx:1679
 msgid "Description of your faction"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:491
+#: src/components/windows/TerritorySelector.jsx:1174
 #, javascript-format
 msgid ""
-"Detected ${ formattedAutoMaskCount } exact template pixels (${ "
-"autoMaskInfo.width }×${ autoMaskInfo.height })."
+"Detected ${ detectedCount } exact template pixels (${ detectedW }×${ "
+"detectedH })."
 msgstr ""
 
-#: src/ui/PixelTransferController.js:121
+#: src/ui/PixelTransferController.js:122
 #: src/ui/PixelTransferController.js:272
 msgid ""
 "Didn't get an answer from PixelStates. Try to refresh if this problem "
@@ -1763,34 +2015,43 @@ msgstr ""
 msgid "Dimensions"
 msgstr ""
 
+#: src/components/buttons/QuickAccessButtons.jsx:51
+#: src/components/buttons/QuickAccessButtons.jsx:52
 #: src/components/windows/Faction.jsx:91
-#: src/components/windows/MyFactions.jsx:1545
+#: src/components/windows/MyFactions.jsx:1480
+#: src/components/windows/MyFactions.jsx:1499
+#: src/components/windows/MyFactions.jsx:1834
+#: src/components/windows/index.js:53
 msgid "Diplomacy"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1551
+#: src/components/windows/MyFactions.jsx:1486
+#: src/components/windows/MyFactions.jsx:1846
 msgid "Diplomacy sections"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:316
+#: src/components/windows/FactionSystemTab.jsx:375
 msgid "Diplomacy update saved."
 msgstr ""
 
-#: src/components/buttons/QuickAccessButtons.jsx:49
-#: src/components/buttons/QuickAccessButtons.jsx:50
-#: src/components/windows/DiplomaticNews.jsx:105
-#: src/components/windows/MyFactions.jsx:1257
-#: src/components/windows/MyFactions.jsx:1578
+#: src/components/windows/DiplomaticNews.jsx:184
+#: src/components/windows/MyFactions.jsx:1492
+#: src/components/windows/MyFactions.jsx:1535
+#: src/components/windows/MyFactions.jsx:1879
 msgid "Diplomatic News"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1619
+#: src/components/windows/Settings.jsx:575
+msgid "Direct Track or Playlist Link"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:2126
 msgid ""
 "Direct two-faction pact. Multiple bilateral pacts allowed; never grouped "
 "together on leaderboards."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:348
+#: src/components/windows/Settings.jsx:473
 msgid "Disable Game Sounds"
 msgstr ""
 
@@ -1806,16 +2067,16 @@ msgstr ""
 msgid "Disable Pencil"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2118
-#: src/components/windows/MyFactions.jsx:2794
+#: src/components/windows/MyFactions.jsx:2524
+#: src/components/windows/MyFactions.jsx:3248
 msgid "Disband Faction"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1085
+#: src/components/windows/FactionSystemTab.jsx:1356
 msgid "Disband alliance"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2831
+#: src/components/windows/MyFactions.jsx:3285
 msgid "Disbanding..."
 msgstr ""
 
@@ -1839,35 +2100,39 @@ msgstr ""
 msgid "Discord is optional for gameplay; link for VIP/moderator roles."
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:145
+#: src/components/windows/DiplomaticNews.jsx:276
 msgid "Dispatch"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:35
+#: src/components/windows/Settings.jsx:45
 msgid "Display"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:322
+#: src/components/windows/Settings.jsx:447
+msgid "Display a pop-up banner when a faction declares war."
+msgstr ""
+
+#: src/components/windows/Settings.jsx:439
 msgid "Display the palette in a compact form."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1576
+#: src/components/windows/FactionSystemTab.jsx:2083
 msgid "Dissolve"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:31
+#: src/components/windows/TreatyTermsBuilder.jsx:37
 msgid "Dissolve Coalition (Target is Leader)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1599
+#: src/components/windows/FactionSystemTab.jsx:2106
 msgid "Dissolve Pact"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:664
+#: src/components/windows/FactionSystemTab.jsx:746
 msgid "Dissolves Coalition"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1577
+#: src/components/windows/FactionSystemTab.jsx:2084
 msgid ""
 "Dissolving permanently ends this pact and publishes a Diplomatic News "
 "notice."
@@ -1882,7 +2147,7 @@ msgid "Do stuff with IPs (one IP per line)"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1609
-#: src/components/windows/MyFactions.jsx:1414
+#: src/components/windows/MyFactions.jsx:1692
 msgid "Don't let people find this faction in public search or look at its profile."
 msgstr ""
 
@@ -1891,7 +2156,7 @@ msgid "Don't remember"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1607
-#: src/components/windows/MyFactions.jsx:1412
+#: src/components/windows/MyFactions.jsx:1690
 msgid "Don't show faction in search"
 msgstr ""
 
@@ -1899,13 +2164,51 @@ msgstr ""
 msgid "Don't show me in global stats"
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:443
+#: src/components/windows/MyFactions.jsx:2494
+msgid "Donate"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2484
+msgid "Donate Coins"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:427
+msgid "Donate recipient"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1236
+msgid "Donate to Union"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:151
+#, javascript-format
+msgid "Donated ${ donatedStr } coins successfully."
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:439
+msgid "Donation amount"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1231
+msgid "Donation sent to Union Treasury."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:1171
+msgid "Donation sent to faction treasury."
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:447
+msgid "Donations to Factions or Unions cannot be withdrawn."
+msgstr ""
+
 #: src/components/ChangeName.jsx:59
-#: src/components/FactionCoordination.jsx:855
+#: src/components/FactionCoordination.jsx:894
 #: src/components/windows/Converter.jsx:131
 msgid "Done"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2682
+#: src/components/windows/MyFactions.jsx:3136
 msgid "Double-click to apply | Right-click to cancel"
 msgstr ""
 
@@ -1921,12 +2224,8 @@ msgstr ""
 msgid "Download timelapse video"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:832
+#: src/components/windows/FactionSystemTab.jsx:973
 msgid "Draft Peace Treaty (Multi-Condition)"
-msgstr ""
-
-#: src/components/FactionCoordination.jsx:708
-msgid "Drag"
 msgstr ""
 
 #: src/components/windows/Help.jsx:127
@@ -1934,23 +2233,23 @@ msgstr ""
 msgid "Drag ${ mouseSymbol } mouse or ${ touchSymbol } pan to move"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:703
+#: src/components/FactionCoordination.jsx:857
 msgid "Drag to move"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2680
+#: src/components/windows/MyFactions.jsx:3134
 msgid "Drag to select area"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:733
+#: src/components/FactionCoordination.jsx:1038
 msgid "Drawing color"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:742
+#: src/components/FactionCoordination.jsx:1061
 msgid "Drawing opacity"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:827
+#: src/components/FactionCoordination.jsx:1050
 msgid "Drawing thickness"
 msgstr ""
 
@@ -1964,6 +2263,14 @@ msgstr ""
 msgid "During active Void, the configured active Void multipliers apply."
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:244
+msgid "Earn 1 coin for every 1,000 pixels placed"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:294
+msgid "Earned Today"
+msgstr ""
+
 #: src/components/windows/Help.jsx:73
 #: src/controls/keypress.js:191
 msgid "Easter Egg OFF"
@@ -1974,16 +2281,20 @@ msgstr ""
 msgid "Easter Egg ON"
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:28
+msgid "Economy request failed."
+msgstr ""
+
 #: src/components/TemplateItem.jsx:72
 #: src/components/windows/Faction.jsx:98
 msgid "Edit"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2111
+#: src/components/windows/MyFactions.jsx:2430
 msgid "Edit Details"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2758
+#: src/components/windows/MyFactions.jsx:3212
 msgid "Edit Faction Details"
 msgstr ""
 
@@ -1999,7 +2310,7 @@ msgstr ""
 msgid "Edit their own role and elevate users to their own level"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:109
+#: src/components/windows/MyFactions.jsx:118
 msgid "Edit title, description, privacy, and open join"
 msgstr ""
 
@@ -2027,7 +2338,7 @@ msgstr ""
 msgid "Email should contain a @"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1687
+#: src/components/windows/FactionSystemTab.jsx:2194
 msgid "Emblem avatar (optional)"
 msgstr ""
 
@@ -2053,6 +2364,14 @@ msgstr ""
 msgid "Emperor (VIP++) Cooldown (ms), defaults to about 80% of VIP cooldown"
 msgstr ""
 
+#: src/components/windows/Settings.jsx:515
+msgid "Enable Faction Leader Music"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:506
+msgid "Enable Game Soundtrack"
+msgstr ""
+
 #: src/components/windows/Templates.jsx:90
 msgid "Enable Overlay"
 msgstr ""
@@ -2061,15 +2380,23 @@ msgstr ""
 msgid "Enable Pencil"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:364
+#: src/components/windows/Settings.jsx:524
+msgid "Enable Union Leader Music"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:497
+msgid "Enable War Declaration Sound"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:489
 msgid "Enable chat notifications"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1498
+#: src/components/windows/FactionSystemTab.jsx:2005
 msgid "Enable shared drawing canvas across all member factions in this Union"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2548
+#: src/components/windows/MyFactions.jsx:2997
 msgid "End Date"
 msgstr ""
 
@@ -2098,7 +2425,7 @@ msgstr ""
 msgid "Enter a User ID, IID, or nickname"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1397
+#: src/components/windows/MyFactions.jsx:1675
 msgid "Enter a little text that describes your faction"
 msgstr ""
 
@@ -2113,6 +2440,18 @@ msgstr ""
 
 #: src/components/IIDTools.jsx:83
 msgid "Enter a valid IID or numeric User ID"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:181
+msgid "Enter a valid YouTube or Spotify track or playlist URL."
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:65
+msgid "Enter a valid YouTube or Spotify track or playlist link."
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:130
+msgid "Enter a valid coin amount."
 msgstr ""
 
 #: src/components/IIDTools.jsx:101
@@ -2131,10 +2470,6 @@ msgstr ""
 msgid "Enter search term and press Search."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2534
-msgid "Enter the 2-3 letter tag of the other faction."
-msgstr ""
-
 #: src/components/PpfunCaptcha.jsx:182
 msgid "Enter the characters shown below to continue."
 msgstr ""
@@ -2143,8 +2478,8 @@ msgstr ""
 msgid "Enter your mail address and we will send you a new password:"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:794
-#: src/components/FactionCoordination.jsx:796
+#: src/components/FactionCoordination.jsx:993
+#: src/components/FactionCoordination.jsx:995
 msgid "Eraser"
 msgstr ""
 
@@ -2165,11 +2500,11 @@ msgstr ""
 #: src/components/windows/Faction.jsx:1627
 #: src/components/windows/Faction.jsx:1804
 #: src/components/windows/Invite.jsx:64
-#: src/components/windows/MyFactions.jsx:1432
-#: src/components/windows/MyFactions.jsx:1485
-#: src/components/windows/MyFactions.jsx:2506
-#: src/components/windows/MyFactions.jsx:2798
-#: src/components/windows/MyFactions.jsx:2847
+#: src/components/windows/MyFactions.jsx:1710
+#: src/components/windows/MyFactions.jsx:1773
+#: src/components/windows/MyFactions.jsx:2914
+#: src/components/windows/MyFactions.jsx:3252
+#: src/components/windows/MyFactions.jsx:3301
 #: src/components/windows/OIDCConsent.jsx:288
 #: src/components/windows/Search.jsx:78
 #: src/components/windows/User.jsx:97
@@ -2187,7 +2522,7 @@ msgstr ""
 msgid "Error :("
 msgstr ""
 
-#: src/components/windows/Settings.jsx:376
+#: src/components/windows/Settings.jsx:537
 msgid "Error alert sound"
 msgstr ""
 
@@ -2199,103 +2534,132 @@ msgstr ""
 msgid "Event Status"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:551
-msgid "Exact Template Mask"
+#: src/components/windows/MyFactions.jsx:2090
+#: src/components/windows/MyFactions.jsx:2093
+msgid "Exempt"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:3389
+msgid "Exempt this player from daily faction coin taxes."
 msgstr ""
 
 #: src/components/BadgeList.jsx:53
 msgid "Expand"
 msgstr ""
 
+#: src/components/SoundtrackPlayer.jsx:366
+msgid "Expand Music Player"
+msgstr ""
+
 #: src/components/windows/Templates.jsx:173
 msgid "Export enabled templates"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:332
+#, javascript-format
+msgid "Extend +${ itemMins }m (${ itemCost })"
 msgstr ""
 
 #: src/components/TimelapseMaker.jsx:257
 msgid "FPS"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:836
-#: src/components/FactionCoordination.jsx:838
-#: src/components/windows/FactionSystemTab.jsx:1378
-#: src/components/windows/index.js:52
+#: src/components/CurrencyMenu.jsx:362
+#: src/components/CurrencyMenu.jsx:431
+#: src/components/FactionCoordination.jsx:910
+#: src/components/FactionCoordination.jsx:929
+#: src/components/FactionCoordination.jsx:1075
+#: src/components/windows/FactionSystemTab.jsx:1885
+#: src/components/windows/index.js:54
 msgid "Faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2097
+#: src/components/windows/MyFactions.jsx:2416
 msgid "Faction Details"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2225
+#: src/components/windows/MyFactions.jsx:2631
 msgid "Faction ID"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1250
-#: src/components/windows/MyFactions.jsx:2966
+#: src/components/windows/MyFactions.jsx:1528
+#: src/components/windows/MyFactions.jsx:3435
 msgid "Faction List"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2008
+#: src/components/SoundtrackPlayer.jsx:47
+msgid "Faction Music"
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:100
+msgid "Faction Music Broadcast"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2327
 msgid "Faction Settings & Actions"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1264
-#: src/components/windows/MyFactions.jsx:1863
+#: src/components/windows/MyFactions.jsx:1542
+#: src/components/windows/MyFactions.jsx:2182
 msgid "Faction Statistics"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1891
+#: src/components/windows/MyFactions.jsx:2210
 msgid "Faction Templates"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2761
+#: src/components/windows/MyFactions.jsx:3215
 msgid "Faction Title / Name"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2436
+msgid "Faction Treasury & Tax Policy"
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:1092
+msgid "Faction and Union coordination marks"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1528
 msgid "Faction banner"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:681
-#: src/components/FactionCoordination.jsx:682
-msgid "Faction canvas planning"
+#: src/components/MusicBroadcastPanel.jsx:88
+msgid "Faction broadcast started for all members!"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:188
 msgid "Faction members"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:37
+#: src/components/FactionCoordination.jsx:38
 #: src/components/windows/FactionSystemTab.jsx:20
 msgid "Faction request failed."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1237
+#: src/components/windows/MyFactions.jsx:1515
 msgid "Faction sections"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:864
-msgid "Faction-only coordination marks"
+#: src/components/windows/MyFactions.jsx:1145
+msgid "Faction tax rate updated."
 msgstr ""
 
 #: src/components/ChannelDropDown.jsx:86
-#: src/components/buttons/QuickAccessButtons.jsx:38
-#: src/components/buttons/QuickAccessButtons.jsx:39
-#: src/components/windows/MyFactions.jsx:1285
-#: src/components/windows/MyFactions.jsx:1295
-#: src/components/windows/MyFactions.jsx:1305
-#: src/components/windows/MyFactions.jsx:1477
+#: src/components/buttons/QuickAccessButtons.jsx:36
+#: src/components/buttons/QuickAccessButtons.jsx:37
+#: src/components/windows/MyFactions.jsx:1483
 #: src/components/windows/Search.jsx:26
 #: src/components/windows/User.jsx:251
 #: src/components/windows/UserArea.jsx:175
 msgid "Factions"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:96
+#: src/components/windows/Statistics.jsx:98
 msgid "Factions Today"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:95
+#: src/components/windows/Statistics.jsx:97
 msgid "Factions Total"
 msgstr ""
 
@@ -2303,16 +2667,20 @@ msgstr ""
 msgid "Factor"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1075
+#: src/components/windows/MyFactions.jsx:1297
 msgid "Failed to download template image."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1108
+#: src/components/windows/MyFactions.jsx:1330
 msgid "Failed to install template"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:74
+#: src/components/windows/DiplomaticNews.jsx:130
 msgid "Failed to load diplomatic news."
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:82
+msgid "Failed to update music broadcast."
 msgstr ""
 
 #: src/components/CooldownTools.jsx:255
@@ -2332,15 +2700,15 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1117
+#: src/components/windows/FactionSystemTab.jsx:1552
 msgid "Filter by category"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:116
+#: src/components/windows/DiplomaticNews.jsx:195
 msgid "Filter diplomatic news"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1099
+#: src/components/windows/FactionSystemTab.jsx:1534
 msgid "Find your pact"
 msgstr ""
 
@@ -2369,10 +2737,20 @@ msgstr ""
 msgid "Flags"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1631
+#: src/components/windows/TerritorySelector.jsx:1091
+#, javascript-format
+msgid "Focus ${ ownTagLabel }"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1099
+#, javascript-format
+msgid "Focus ${ targetTagLabel }"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:2138
 msgid ""
-"Focused war bloc against a target faction. Dissolves if the Coalition "
-"Leader accepts a sever-coalition term."
+"Focused war bloc against a target faction. Coalition Leader war enters all "
+"members; collective peace requires unanimous member approval."
 msgstr ""
 
 #: src/components/windows/BadgeDisplay.jsx:64
@@ -2410,12 +2788,12 @@ msgstr ""
 msgid "For one year"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:412
+#: src/components/windows/Settings.jsx:645
 msgid "For when you are playing on a potato."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2326
-#: src/components/windows/TreatyTermsBuilder.jsx:129
+#: src/components/windows/MyFactions.jsx:2732
+#: src/components/windows/TreatyTermsBuilder.jsx:151
 msgid "Forces Coalition Dissolution"
 msgstr ""
 
@@ -2424,12 +2802,17 @@ msgstr ""
 msgid "Forever"
 msgstr ""
 
+#: src/components/windows/MyFactions.jsx:1713
+msgid ""
+"Founding a faction costs 50 in-game coins (earned at 1 coin per 1,000 "
+"pixels placed)."
+msgstr ""
+
 #: src/components/TimelapseMaker.jsx:268
 msgid "Frame skip"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:422
-#: src/components/windows/TerritorySelector.jsx:553
+#: src/components/windows/TerritorySelector.jsx:999
 msgid "Freehand Lasso"
 msgstr ""
 
@@ -2443,21 +2826,25 @@ msgstr ""
 msgid "From Template"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1182
+#: src/components/windows/FactionSystemTab.jsx:1617
 msgid "Full"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2305
+#: src/components/windows/TerritorySelector.jsx:1084
+msgid "Full Canvas"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2711
 msgid "Full active template territory"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2730
-#: src/components/windows/MyFactions.jsx:2736
+#: src/components/windows/MyFactions.jsx:3184
+#: src/components/windows/MyFactions.jsx:3190
 msgid "Full template"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:384
-#: src/components/windows/Settings.jsx:386
+#: src/components/windows/Settings.jsx:545
+#: src/components/windows/Settings.jsx:547
 msgid "Game volume"
 msgstr ""
 
@@ -2465,7 +2852,7 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1456
+#: src/components/windows/FactionSystemTab.jsx:1963
 msgid "General & Charter Settings"
 msgstr ""
 
@@ -2501,8 +2888,20 @@ msgstr ""
 msgid "Globe View"
 msgstr ""
 
+#: src/components/windows/TerritorySelector.jsx:1060
+msgid "Go"
+msgstr ""
+
 #: src/components/TemplateItem.jsx:82
 msgid "Go to"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1040
+msgid "Go to X"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1048
+msgid "Go to Y"
 msgstr ""
 
 #: src/components/VipPersonalization.jsx:99
@@ -2534,7 +2933,7 @@ msgstr ""
 msgid "Guardian"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:756
+#: src/components/FactionCoordination.jsx:951
 msgid "Hand"
 msgstr ""
 
@@ -2548,7 +2947,7 @@ msgstr ""
 
 #: src/components/BanInfo.jsx:87
 #: src/components/menus/mainMenu.js:124
-#: src/components/windows/index.js:37
+#: src/components/windows/index.js:38
 msgid "Help"
 msgstr ""
 
@@ -2558,7 +2957,7 @@ msgid ""
 "currently only one."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2064
+#: src/components/windows/MyFactions.jsx:2383
 msgid "Hidden from search"
 msgstr ""
 
@@ -2575,13 +2974,22 @@ msgstr ""
 msgid "Hide Void event messages"
 msgstr ""
 
+#: src/components/FactionCoordination.jsx:887
+#: src/components/FactionCoordination.jsx:888
+msgid "Hide marks"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:330
+msgid "Higher Active"
+msgstr ""
+
 #: src/components/windows/Help.jsx:91
 msgid ""
 "Higher zoomlevels take some time to update, the 3D globe gets updated at "
 "least once per day."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:292
+#: src/components/windows/Settings.jsx:409
 msgid "Historical View"
 msgstr ""
 
@@ -2603,11 +3011,11 @@ msgstr ""
 msgid "Hold left ${ bindShift } for pencil (to place while moving mouse)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1497
+#: src/components/windows/MyFactions.jsx:1786
 msgid "Home"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:338
+#: src/components/windows/Settings.jsx:463
 msgid "How PixelStates should look."
 msgstr ""
 
@@ -2621,7 +3029,7 @@ msgstr ""
 msgid "I forgot my Password."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1277
+#: src/components/windows/FactionSystemTab.jsx:1712
 msgid "I have read and agree to this charter."
 msgstr ""
 
@@ -2681,7 +3089,7 @@ msgid ""
 "the following identifiers:"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:556
+#: src/components/windows/FactionSystemTab.jsx:623
 msgid "Image"
 msgstr ""
 
@@ -2701,37 +3109,54 @@ msgstr ""
 msgid "Import templates"
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:223
+#, javascript-format
+msgid "In-Game Currency (${ formattedBalance } coins)"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:222
+msgid "In-Game Currency Wallet"
+msgstr ""
+
 #: src/components/ChaosTools.jsx:229
-#: src/components/windows/FactionSystemTab.jsx:546
+#: src/components/windows/FactionSystemTab.jsx:613
 msgid "Inactive"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1368
+msgid "Incoming Calls to Arms"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2651
+msgid "Incoming Proposal — Awaiting Your Approval"
 msgstr ""
 
 #: src/utils/validation.js:65
 msgid "Incorrect password"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:590
-#: src/components/windows/MyFactions.jsx:2284
+#: src/components/windows/FactionSystemTab.jsx:657
+#: src/components/windows/MyFactions.jsx:2690
 msgid "Indefinite duration"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:375
+#: src/components/windows/Settings.jsx:536
 msgid "Information alert sound"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1938
+#: src/components/windows/MyFactions.jsx:2257
 msgid "Install to My Templates"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1104
+#: src/components/windows/MyFactions.jsx:1326
 msgid "Installed to your templates!"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1935
+#: src/components/windows/MyFactions.jsx:2254
 msgid "Installing..."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:37
+#: src/components/windows/Settings.jsx:47
 msgid "Interface"
 msgstr ""
 
@@ -2757,23 +3182,23 @@ msgstr ""
 msgid "Invalid color selected"
 msgstr ""
 
-#: src/components/windows/index.js:57
+#: src/components/windows/index.js:59
 msgid "Invite"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1056
+#: src/components/windows/FactionSystemTab.jsx:1327
 msgid "Invite a faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2082
+#: src/components/windows/MyFactions.jsx:2401
 msgid "Invite only"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:112
+#: src/components/windows/MyFactions.jsx:121
 msgid "Invite players to the faction"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1182
+#: src/components/windows/FactionSystemTab.jsx:1617
 msgid "Invited"
 msgstr ""
 
@@ -2803,7 +3228,7 @@ msgstr ""
 msgid "Join"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1808
+#: src/components/windows/MyFactions.jsx:2127
 msgid "Join Applications"
 msgstr ""
 
@@ -2836,7 +3261,7 @@ msgstr ""
 msgid "Keeper"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:41
+#: src/components/windows/Settings.jsx:51
 msgid "Key Bindings"
 msgstr ""
 
@@ -2844,11 +3269,15 @@ msgstr ""
 msgid "Kick"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2939
+#: src/components/windows/FactionSystemTab.jsx:1470
+msgid "Kick & Re-Propose"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:3404
 msgid "Kick Member"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:113
+#: src/components/windows/MyFactions.jsx:122
 msgid "Kick lower-ranked members"
 msgstr ""
 
@@ -2873,7 +3302,7 @@ msgstr ""
 msgid "Know that an account exists"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2676
+#: src/components/windows/MyFactions.jsx:3130
 msgid "Lasso Tool"
 msgstr ""
 
@@ -2886,24 +3315,25 @@ msgid "Launch Chaos Event"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:15
-#: src/components/windows/FactionSystemTab.jsx:1540
-#: src/components/windows/MyFactions.jsx:102
+#: src/components/windows/FactionProfileView.jsx:296
+#: src/components/windows/FactionSystemTab.jsx:2047
+#: src/components/windows/MyFactions.jsx:111
 msgid "Leader"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2875
+#: src/components/windows/MyFactions.jsx:3329
 msgid "Leader (Co-Leader)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1709
+#: src/components/windows/MyFactions.jsx:2011
 msgid "Leave"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:19
+#: src/components/windows/TreatyTermsBuilder.jsx:20
 msgid "Leave / Dissolve Coalition"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:32
+#: src/components/windows/TreatyTermsBuilder.jsx:38
 msgid "Leave Coalition"
 msgstr ""
 
@@ -2912,12 +3342,14 @@ msgstr ""
 msgid "Leave Faction"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:18
-#: src/components/windows/TreatyTermsBuilder.jsx:28
+#: src/components/windows/FactionSystemTab.jsx:1412
+#: src/components/windows/FactionSystemTab.jsx:1820
+#: src/components/windows/TreatyTermsBuilder.jsx:19
+#: src/components/windows/TreatyTermsBuilder.jsx:34
 msgid "Leave Union"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1085
+#: src/components/windows/FactionSystemTab.jsx:1356
 msgid "Leave alliance"
 msgstr ""
 
@@ -2934,12 +3366,12 @@ msgid "Legend"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1620
-#: src/components/windows/MyFactions.jsx:1425
+#: src/components/windows/MyFactions.jsx:1703
 msgid "Let everyone join this faction"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1622
-#: src/components/windows/MyFactions.jsx:1427
+#: src/components/windows/MyFactions.jsx:1705
 msgid "Let people join this faction without needing an invite."
 msgstr ""
 
@@ -2952,7 +3384,7 @@ msgid "Lieutenant"
 msgstr ""
 
 #: src/components/windows/Converter.jsx:400
-#: src/components/windows/Settings.jsx:275
+#: src/components/windows/Settings.jsx:392
 msgid "Light Grid"
 msgstr ""
 
@@ -2968,12 +3400,26 @@ msgstr ""
 msgid "Link Discord!"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:703
+#: src/components/windows/FactionSystemTab.jsx:790
 msgid "Linked template (optional)"
 msgstr ""
 
 #: src/components/IIDTools.jsx:209
 msgid "List online users"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:516
+msgid "Listen to Spotify or YouTube tracks broadcast by your Faction Leader."
+msgstr ""
+
+#: src/components/windows/Settings.jsx:525
+msgid ""
+"Listen to Spotify or YouTube tracks broadcast by your Union Leader "
+"(overrides Faction music)."
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:112
+msgid "Live"
 msgstr ""
 
 #: src/components/PpfunCaptcha.jsx:208
@@ -3008,32 +3454,33 @@ msgstr ""
 msgid "Loading historical frames"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:326
+#: src/components/windows/Statistics.jsx:330
 #: src/components/windows/UserArea.jsx:400
 msgid "Loading statistics..."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2658
+#: src/components/windows/MyFactions.jsx:3112
 msgid ""
 "Loading the target template. You can already select its territory using the "
 "displayed template."
 msgstr ""
 
-#: src/components/UIPopUp.jsx:59
-#: src/components/UIPopUp.jsx:63
+#: src/components/MusicBroadcastPanel.jsx:109
+#: src/components/UIPopUp.jsx:60
+#: src/components/UIPopUp.jsx:64
 #: src/components/Window.jsx:290
 #: src/components/windows/Converter.jsx:91
 #: src/components/windows/Faction.jsx:743
 #: src/components/windows/Invite.jsx:66
-#: src/components/windows/MyFactions.jsx:1279
-#: src/components/windows/MyFactions.jsx:1801
-#: src/components/windows/MyFactions.jsx:1810
+#: src/components/windows/MyFactions.jsx:1557
+#: src/components/windows/MyFactions.jsx:2120
+#: src/components/windows/MyFactions.jsx:2129
 #: src/components/windows/User.jsx:99
 msgid "Loading..."
 msgstr ""
 
-#: src/components/buttons/QuickAccessButtons.jsx:27
-#: src/components/buttons/QuickAccessButtons.jsx:28
+#: src/components/buttons/QuickAccessButtons.jsx:25
+#: src/components/buttons/QuickAccessButtons.jsx:26
 msgid "Log in"
 msgstr ""
 
@@ -3073,22 +3520,22 @@ msgstr ""
 msgid "Login with Name or Mail:"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1031
+#: src/components/windows/FactionSystemTab.jsx:1186
 msgid ""
 "Long-term Union grouped on leaderboards with a shared Union Coordination "
 "drawing layer across all member factions."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1218
+#: src/components/windows/FactionSystemTab.jsx:1653
 msgid ""
 "Long-term Union · grouped on leaderboards with a shared Union Coordination "
 "drawing layer across all member factions."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1625
+#: src/components/windows/FactionSystemTab.jsx:2132
 msgid ""
 "Long-term multi-faction bloc grouped on leaderboards with a shared Union "
-"Coordination drawing layer."
+"Coordination drawing layer and 1% daily Union treasury dues."
 msgstr ""
 
 #: src/components/PixelRankCounter.jsx:35
@@ -3099,15 +3546,15 @@ msgstr ""
 msgid "Major"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2073
+#: src/components/windows/MyFactions.jsx:2392
 msgid "Make Hidden"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1554
+#: src/components/windows/FactionSystemTab.jsx:2061
 msgid "Make Leader"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2073
+#: src/components/windows/MyFactions.jsx:2392
 msgid "Make Public"
 msgstr ""
 
@@ -3115,19 +3562,19 @@ msgstr ""
 msgid "Make Screenshot"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:375
+#: src/components/FactionCoordination.jsx:528
 msgid "Make shorter eraser strokes to keep the canvas responsive."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1788
+#: src/components/windows/MyFactions.jsx:2107
 msgid "Manage"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:114
+#: src/components/windows/MyFactions.jsx:123
 msgid "Manage Admin & Roles"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:111
+#: src/components/windows/MyFactions.jsx:120
 msgid "Manage Applications"
 msgstr ""
 
@@ -3135,31 +3582,31 @@ msgstr ""
 msgid "Manage Chaos Event with reduced pixel cooldowns across all canvases."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:116
+#: src/components/windows/MyFactions.jsx:125
 msgid "Manage Configurations"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:118
+#: src/components/windows/MyFactions.jsx:127
 msgid "Manage Coordination"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:110
+#: src/components/windows/MyFactions.jsx:119
 msgid "Manage Faction Appearance"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:109
+#: src/components/windows/MyFactions.jsx:118
 msgid "Manage Faction Settings"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:112
+#: src/components/windows/MyFactions.jsx:121
 msgid "Manage Invitations"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2843
+#: src/components/windows/MyFactions.jsx:3297
 msgid "Manage Member Permissions"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:113
+#: src/components/windows/MyFactions.jsx:122
 msgid "Manage Members"
 msgstr ""
 
@@ -3167,11 +3614,11 @@ msgstr ""
 msgid "Manage Moderators"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:117
+#: src/components/windows/MyFactions.jsx:126
 msgid "Manage NAPs"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:115
+#: src/components/windows/MyFactions.jsx:124
 msgid "Manage Templates"
 msgstr ""
 
@@ -3184,7 +3631,7 @@ msgstr ""
 msgid "Manage invites"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1761
+#: src/components/windows/MyFactions.jsx:2066
 msgid "Manage this member's role and permissions"
 msgstr ""
 
@@ -3196,11 +3643,12 @@ msgstr ""
 msgid "Marshal"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:389
+#: src/components/windows/Settings.jsx:550
 msgid "Master volume for all game sounds."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:107
+#: src/components/windows/FactionSystemTab.jsx:108
+#: src/components/windows/MyFactions.jsx:2946
 msgid "Matching factions"
 msgstr ""
 
@@ -3209,27 +3657,28 @@ msgid "Maximize"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:18
-#: src/components/windows/FactionSystemTab.jsx:1182
-#: src/components/windows/FactionSystemTab.jsx:1729
-#: src/components/windows/FactionSystemTab.jsx:1746
-#: src/components/windows/MyFactions.jsx:105
-#: src/components/windows/MyFactions.jsx:1733
+#: src/components/windows/FactionProfileView.jsx:296
+#: src/components/windows/FactionSystemTab.jsx:1617
+#: src/components/windows/FactionSystemTab.jsx:2236
+#: src/components/windows/FactionSystemTab.jsx:2253
+#: src/components/windows/MyFactions.jsx:114
+#: src/components/windows/MyFactions.jsx:2035
 msgid "Member"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2872
+#: src/components/windows/MyFactions.jsx:3326
 msgid "Member (Regular)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1527
+#: src/components/windows/FactionSystemTab.jsx:2034
 msgid "Member Factions & Leadership"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1365
+#: src/components/windows/FactionSystemTab.jsx:1872
 msgid "Member factions"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1718
+#: src/components/windows/MyFactions.jsx:2020
 msgid "Member pixel statistics could not be loaded:"
 msgstr ""
 
@@ -3238,18 +3687,24 @@ msgstr ""
 #: src/components/windows/FactionBrowser.jsx:266
 #: src/components/windows/FactionProfileView.jsx:151
 #: src/components/windows/FactionProfileView.jsx:186
-#: src/components/windows/MyFactions.jsx:1504
-#: src/components/windows/MyFactions.jsx:1698
-#: src/components/windows/MyFactions.jsx:1722
-#: src/components/windows/MyFactions.jsx:1881
+#: src/components/windows/MyFactions.jsx:1793
+#: src/components/windows/MyFactions.jsx:2000
+#: src/components/windows/MyFactions.jsx:2024
+#: src/components/windows/MyFactions.jsx:2200
 msgid "Members"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2079
+#: src/components/windows/MyFactions.jsx:2445
+msgid ""
+"Members can donate coins (non-withdrawable). Only the Faction Leader can "
+"seize up to 1% of the treasury once per day."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2398
 msgid "Membership Access"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1326
+#: src/components/windows/FactionSystemTab.jsx:1761
 msgid "Membership requests"
 msgstr ""
 
@@ -3257,18 +3712,22 @@ msgstr ""
 msgid "Metal"
 msgstr ""
 
+#: src/components/SoundtrackPlayer.jsx:366
+msgid "Minimize Music Player"
+msgstr ""
+
 #: src/components/windows/Converter.jsx:320
 msgid "Minimum Color Distance"
 msgstr ""
 
 #: src/components/windows/UserArea.jsx:181
-#: src/components/windows/index.js:49
+#: src/components/windows/index.js:50
 #. This if for moderation tools, it's not important to translate this
 msgid "ModTools"
 msgstr ""
 
 #: src/components/windows/Help.jsx:67
-#: src/components/windows/index.js:56
+#: src/components/windows/index.js:58
 msgid "Moderation Log"
 msgstr ""
 
@@ -3284,12 +3743,17 @@ msgstr ""
 msgid "Moderators can access all Canvas, Watch and IID tools."
 msgstr ""
 
+#: src/components/windows/Settings.jsx:587
+#: src/components/windows/Settings.jsx:591
+msgid "Mood Playlists (Peace / War / Combat)"
+msgstr ""
+
 #: src/components/Window.jsx:237
 #: src/components/windows/Chat.jsx:572
 msgid "Move"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:758
+#: src/components/FactionCoordination.jsx:953
 msgid "Move canvas"
 msgstr ""
 
@@ -3301,6 +3765,14 @@ msgstr ""
 msgid "Moving..."
 msgstr ""
 
+#: src/components/SoundtrackPlayer.jsx:57
+msgid "Music"
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:84
+msgid "Music broadcast stopped."
+msgstr ""
+
 #: src/components/menus/channelContextMenu.js:25
 msgid "Mute Channel"
 msgstr ""
@@ -3309,19 +3781,20 @@ msgstr ""
 msgid "Muted Sound"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:359
+#: src/components/windows/FactionSystemTab.jsx:418
 msgid "Mutual non-aggression over protected territory."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1243
+#: src/components/windows/MyFactions.jsx:1511
+#: src/components/windows/MyFactions.jsx:1521
 msgid "My Faction"
 msgstr ""
 
-#: src/components/windows/index.js:51
+#: src/components/windows/index.js:52
 msgid "My Factions"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:902
+#: src/components/windows/FactionSystemTab.jsx:1053
 msgid "My Pacts"
 msgstr ""
 
@@ -3329,41 +3802,41 @@ msgstr ""
 msgid "NAP & Treaties"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:25
+#: src/components/windows/DiplomaticNews.jsx:27
 msgid "NAP Proposed"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:24
+#: src/components/windows/DiplomaticNews.jsx:26
 msgid "NAP Signed"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2611
+#: src/components/windows/MyFactions.jsx:3065
 msgid "NAP Territory Distribution & Protection"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2051
-#: src/components/windows/MyFactions.jsx:2150
+#: src/components/windows/MyFactions.jsx:2370
+#: src/components/windows/MyFactions.jsx:2556
 msgid "NAP feature is coming soon."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2164
+#: src/components/windows/MyFactions.jsx:2570
 msgid "NAP functionality is temporarily unavailable and will be added soon."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:585
+#: src/components/windows/FactionSystemTab.jsx:652
 msgid "NAP proposals awaiting review"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1557
+#: src/components/windows/MyFactions.jsx:1852
 msgid "NAPs"
 msgstr ""
 
 #: src/components/Table.jsx:28
 #: src/components/windows/Faction.jsx:1150
 #: src/components/windows/Faction.jsx:1318
-#: src/components/windows/FactionSystemTab.jsx:1458
-#: src/components/windows/MyFactions.jsx:1332
-#: src/components/windows/MyFactions.jsx:2098
+#: src/components/windows/FactionSystemTab.jsx:1965
+#: src/components/windows/MyFactions.jsx:1610
+#: src/components/windows/MyFactions.jsx:2417
 msgid "Name"
 msgstr ""
 
@@ -3399,7 +3872,7 @@ msgstr ""
 msgid "Name of this role"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1339
+#: src/components/windows/MyFactions.jsx:1617
 msgid "Name of your faction (this can not be changed later)"
 msgstr ""
 
@@ -3407,7 +3880,7 @@ msgstr ""
 msgid "Name or Email"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2972
+#: src/components/windows/MyFactions.jsx:3441
 msgid "Need 50,000 pixels to create"
 msgstr ""
 
@@ -3419,11 +3892,11 @@ msgstr ""
 msgid "New Mail"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2055
+#: src/components/windows/MyFactions.jsx:2374
 msgid "New NAP"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2156
+#: src/components/windows/MyFactions.jsx:2562
 msgid "New NAP Proposal"
 msgstr ""
 
@@ -3448,36 +3921,48 @@ msgstr ""
 msgid "No"
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:343
+msgid "No Discord verification required"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1256
+msgid "No Dues to Seize Today"
+msgstr ""
+
 #: src/store/actions/fetch.js:671
 #: src/store/actions/fetch.js:744
 msgid "No File selected to upload"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:691
+#: src/components/windows/FactionSystemTab.jsx:778
 msgid "No NAP proposals yet."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:612
+#: src/components/windows/FactionSystemTab.jsx:679
 msgid "No NAP proposals."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1293
+#: src/components/windows/FactionSystemTab.jsx:1728
 msgid "No active alliances are available yet."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2423
+#: src/components/windows/MyFactions.jsx:2831
 msgid "No active or incoming non-aggression pacts."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2015
+#: src/components/windows/MyFactions.jsx:2334
 msgid "No active template"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1983
+#: src/components/windows/MyFactions.jsx:2302
 msgid "No active template for this faction."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1325
+#: src/components/windows/FactionProfileView.jsx:303
+msgid "No active unions, coalitions, or bilateral pacts."
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1760
 msgid "No alliance invitations."
 msgstr ""
 
@@ -3485,7 +3970,7 @@ msgstr ""
 msgid "No alternate accounts or IIDs found."
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:278
+#: src/components/windows/Statistics.jsx:282
 msgid "No country statistics available."
 msgstr ""
 
@@ -3493,7 +3978,7 @@ msgstr ""
 msgid "No database record"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2099
+#: src/components/windows/MyFactions.jsx:2418
 msgid "No description provided."
 msgstr ""
 
@@ -3502,7 +3987,7 @@ msgstr ""
 msgid "No description yet."
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:140
+#: src/components/windows/DiplomaticNews.jsx:271
 msgid "No diplomatic news matches this filter yet."
 msgstr ""
 
@@ -3514,7 +3999,7 @@ msgstr ""
 msgid "No faction banner set"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:552
+#: src/components/windows/FactionSystemTab.jsx:619
 msgid "No faction templates have been uploaded."
 msgstr ""
 
@@ -3526,12 +4011,16 @@ msgstr ""
 msgid "No history backups are configured; rollback is unavailable."
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:198
+#: src/components/windows/FactionSystemTab.jsx:1826
+msgid "No incoming war calls."
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:220
 msgid "No matching active pacts found (specify below)"
 msgstr ""
 
 #: src/components/Table.jsx:326
-#: src/components/windows/FactionSystemTab.jsx:1243
+#: src/components/windows/FactionSystemTab.jsx:1678
 msgid "No member factions found."
 msgstr ""
 
@@ -3547,6 +4036,10 @@ msgstr ""
 msgid "No password given."
 msgstr ""
 
+#: src/components/windows/FactionSystemTab.jsx:1859
+msgid "No pending Coalition peace votes."
+msgstr ""
+
 #: src/components/IIDTools.jsx:741
 #: src/components/IIDTools.jsx:818
 msgid "No provider result"
@@ -3558,11 +4051,12 @@ msgid ""
 "see detection results."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:124
+#: src/components/windows/FactionSystemTab.jsx:125
+#: src/components/windows/MyFactions.jsx:2979
 msgid "No public factions match that search."
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:228
+#: src/components/windows/Statistics.jsx:230
 msgid "No ranking data available."
 msgstr ""
 
@@ -3586,7 +4080,11 @@ msgstr ""
 msgid "No results."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:557
+#: src/components/CurrencyMenu.jsx:417
+msgid "No seizable daily dues"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:790
 msgid "No settings match your search."
 msgstr ""
 
@@ -3595,7 +4093,7 @@ msgstr ""
 msgid "No signal"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1228
+#: src/components/windows/FactionSystemTab.jsx:1663
 msgid "No terms were provided."
 msgstr ""
 
@@ -3603,19 +4101,23 @@ msgstr ""
 msgid "No times available for this date"
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:135
+msgid "No valid donation recipient available."
+msgstr ""
+
 #: src/components/windows/Faction.jsx:1093
 msgid "Nobody is banned from this faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2037
+#: src/components/windows/MyFactions.jsx:2356
 msgid "Non-Aggression Pact (NAP)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:624
+#: src/components/windows/FactionSystemTab.jsx:691
 msgid "Non-Aggression Pacts & Multi-Term Treaties"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2144
+#: src/components/windows/MyFactions.jsx:2550
 msgid "Non-Aggression Pacts (NAPs)"
 msgstr ""
 
@@ -3636,7 +4138,7 @@ msgstr ""
 msgid "Not allowed"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:67
+#: src/components/windows/Settings.jsx:77
 msgid "Not set"
 msgstr ""
 
@@ -3656,36 +4158,46 @@ msgstr ""
 msgid "Notification messages must be 500 characters or less"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:373
+#: src/components/windows/Settings.jsx:534
 msgid "Notification sound"
 msgstr ""
 
 #: src/components/UserNotifications.jsx:79
-#: src/components/windows/FactionSystemTab.jsx:924
-#: src/components/windows/MyFactions.jsx:1512
+#: src/components/windows/FactionSystemTab.jsx:1080
+#: src/components/windows/MyFactions.jsx:1801
 #: src/components/windows/UserArea.jsx:172
 msgid "Notifications"
 msgstr ""
 
-#: src/components/windows/index.js:70
+#: src/components/MusicBroadcastPanel.jsx:124
+msgid "Now playing"
+msgstr ""
+
+#: src/components/windows/index.js:72
 msgid "OIDC LogIn"
 msgstr ""
 
 #: src/components/BanInfo.jsx:151
+#: src/components/WarDeclarationPopup.jsx:318
 #: src/store/actions/index.js:7
 msgid "OK"
 msgstr ""
 
+#: src/components/WarDeclarationPopup.jsx:318
+#, javascript-format
+msgid "OK (${ remainingCount } more)"
+msgstr ""
+
 #: src/components/windows/FactionProfileView.jsx:17
-#: src/components/windows/MyFactions.jsx:104
+#: src/components/windows/MyFactions.jsx:113
 msgid "Officer"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2873
+#: src/components/windows/MyFactions.jsx:3327
 msgid "Officer (Moderator)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1508
+#: src/components/windows/FactionSystemTab.jsx:2015
 msgid "Officers, Deputies & Leaders only"
 msgstr ""
 
@@ -3698,7 +4210,7 @@ msgstr ""
 msgid "Old Password"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:589
+#: src/components/windows/FactionSystemTab.jsx:656
 msgid "On approval"
 msgstr ""
 
@@ -3714,15 +4226,31 @@ msgstr ""
 msgid "Online Users on Canvas"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2022
+#: src/components/windows/MyFactions.jsx:2370
+msgid "Only owner or members with NAP permissions can propose NAPs"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2341
 msgid "Only owner or members with template permissions can upload"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1256
+#: src/components/windows/FactionSystemTab.jsx:1691
 msgid "Only signed-in faction owners and leaders can apply."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1521
+#: src/components/MusicBroadcastPanel.jsx:133
+msgid ""
+"Only the Faction Leader can broadcast YouTube or Spotify links to all "
+"faction members. Members can opt out anytime in Settings → Sound."
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:132
+msgid ""
+"Only the Union Leader can broadcast YouTube or Spotify links to all member "
+"factions. Starting Union music automatically silences Faction broadcasts."
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:2028
 msgid ""
 "Only the founding/leading faction's leader can modify Union or Coalition "
 "settings."
@@ -3730,10 +4258,6 @@ msgstr ""
 
 #: src/ui/PixelTransferController.js:276
 msgid "Only verified Users are currently allowed to play."
-msgstr ""
-
-#: src/components/FactionCoordination.jsx:739
-msgid "Opacity"
 msgstr ""
 
 #: src/components/windows/Templates.jsx:122
@@ -3748,7 +4272,7 @@ msgstr ""
 msgid "Open Palette"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1184
+#: src/components/windows/FactionSystemTab.jsx:1619
 msgid "Open for applications"
 msgstr ""
 
@@ -3765,21 +4289,33 @@ msgstr ""
 msgid "OpenID Connect Client registration"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:850
+#: src/components/MusicBroadcastPanel.jsx:153
+msgid "Optional broadcast title"
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:154
+msgid "Optional label (e.g. Battle March)"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:998
 msgid "Optional summary or border notes..."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2468
-#: src/components/windows/TerritorySelector.jsx:450
+#: src/components/windows/TerritorySelector.jsx:1149
+msgid ""
+"Or upload template image (.png / .webp) to auto-protect only its "
+"non-transparent pixels:"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2876
 msgid "Origin X"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2477
-#: src/components/windows/TerritorySelector.jsx:458
+#: src/components/windows/MyFactions.jsx:2885
 msgid "Origin Y"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:40
+#: src/components/windows/Settings.jsx:50
 msgid "Other"
 msgstr ""
 
@@ -3793,7 +4329,7 @@ msgid ""
 "and 7s on already set pixels."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1759
+#: src/components/windows/FactionSystemTab.jsx:2266
 msgid "Overall faction and coalition ranking"
 msgstr ""
 
@@ -3817,36 +4353,40 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:328
+msgid "Owned"
+msgstr ""
+
 #: src/components/windows/FactionProfileView.jsx:14
-#: src/components/windows/MyFactions.jsx:101
+#: src/components/windows/MyFactions.jsx:110
 msgid "Owner"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2121
+#: src/components/windows/MyFactions.jsx:2527
 msgid "Owner Only"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:30
+#: src/components/windows/DiplomaticNews.jsx:32
 msgid "Pact Severed"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:173
+#: src/components/windows/TreatyTermsBuilder.jsx:195
 msgid "Pact Type to Sever"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1037
+#: src/components/windows/FactionSystemTab.jsx:1192
 msgid "Pact charter"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1027
+#: src/components/windows/FactionSystemTab.jsx:1182
 msgid "Pact mechanics"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1669
+#: src/components/windows/FactionSystemTab.jsx:2176
 msgid "Pact name"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1678
+#: src/components/windows/FactionSystemTab.jsx:2185
 msgid "Pact tag (optional, 2–5 chars)"
 msgstr ""
 
@@ -3857,6 +4397,10 @@ msgstr ""
 #: src/components/windows/Converter.jsx:229
 #, javascript-format
 msgid "Palette for ${ gimpLink }"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1013
+msgid "Pan Map"
 msgstr ""
 
 #: src/components/ChangeMail.jsx:176
@@ -3882,7 +4426,18 @@ msgstr ""
 msgid "Passwords do not match."
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:23
+#: src/components/windows/Settings.jsx:576
+msgid ""
+"Paste any Spotify or YouTube track or playlist link to listen directly "
+"while playing. Clear to resume mood playlists or game music."
+msgstr ""
+
+#: src/components/SoundtrackPlayer.jsx:51
+#: src/components/windows/Settings.jsx:599
+msgid "Peace Playlist"
+msgstr ""
+
+#: src/components/windows/DiplomaticNews.jsx:25
 msgid "Peace Treaty"
 msgstr ""
 
@@ -3894,19 +4449,27 @@ msgstr ""
 msgid "Pencil picks: "
 msgstr ""
 
-#: src/components/windows/Settings.jsx:39
+#: src/components/windows/FactionSystemTab.jsx:1457
+msgid "Pending"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:49
 msgid "Performance"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:213
+msgid "Permanent"
 msgstr ""
 
 #: src/components/CooldownTools.jsx:160
 msgid "Permanent Cooldown Settings"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2831
+#: src/components/windows/MyFactions.jsx:3285
 msgid "Permanently Delete Faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2119
+#: src/components/windows/MyFactions.jsx:2525
 msgid ""
 "Permanently delete your faction, channels, templates, and pacts. This "
 "action cannot be undone."
@@ -3919,6 +4482,15 @@ msgstr ""
 
 #: src/components/windows/Faction.jsx:1409
 msgid "Permissions of Powerlevels"
+msgstr ""
+
+#: src/components/SoundtrackPlayer.jsx:49
+msgid "Personal Music"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:567
+#: src/components/windows/Settings.jsx:571
+msgid "Personal Spotify / YouTube Music"
 msgstr ""
 
 #: src/components/menus/userContextMenu.js:24
@@ -3937,7 +4509,7 @@ msgstr ""
 msgid "Pixel Protection"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:372
+#: src/components/windows/Settings.jsx:533
 msgid "Pixel placement sound"
 msgstr ""
 
@@ -3954,7 +4526,7 @@ msgstr ""
 msgid "Pixel rank levels"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:377
+#: src/components/windows/Settings.jsx:538
 msgid "Pixel stack full sound"
 msgstr ""
 
@@ -3968,12 +4540,12 @@ msgstr ""
 #: src/components/PixelRankProgress.jsx:44
 #: src/components/Table.jsx:41
 #: src/components/Table.jsx:44
-#: src/components/windows/MyFactions.jsx:1696
+#: src/components/windows/MyFactions.jsx:1998
 #: src/components/windows/PixelRanks.jsx:63
 msgid "Pixels"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1877
+#: src/components/windows/MyFactions.jsx:2196
 msgid "Pixels Today"
 msgstr ""
 
@@ -3982,9 +4554,9 @@ msgstr ""
 msgid "Pixels placed"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1371
-#: src/components/windows/FactionSystemTab.jsx:1379
-#: src/components/windows/FactionSystemTab.jsx:1730
+#: src/components/windows/FactionSystemTab.jsx:1878
+#: src/components/windows/FactionSystemTab.jsx:1886
+#: src/components/windows/FactionSystemTab.jsx:2237
 #: src/components/windows/UserArea.jsx:314
 #: src/components/windows/UserArea.jsx:392
 msgid "Pixels today"
@@ -3999,8 +4571,18 @@ msgstr ""
 msgid "Placed Pixels"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:365
+#: src/components/windows/Settings.jsx:498
+msgid "Play a horn sound when a faction declares war."
+msgstr ""
+
+#: src/components/windows/Settings.jsx:490
 msgid "Play a sound when new chat messages arrive"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:507
+msgid ""
+"Play adaptive background music during peace, war, and active front-line "
+"combat."
 msgstr ""
 
 #: src/components/UserNotifications.jsx:91
@@ -4012,8 +4594,20 @@ msgstr ""
 msgid "Players and Pixels per hour"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:845
-msgid "Please enter a target faction tag (2-3 characters)."
+#: src/components/windows/Settings.jsx:139
+msgid "Playlist"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:616
+msgid "Plays during active front-line combat in battle zones."
+msgstr ""
+
+#: src/components/windows/Settings.jsx:600
+msgid "Plays when your faction is at peace."
+msgstr ""
+
+#: src/components/windows/Settings.jsx:608
+msgid "Plays when your faction is at war."
 msgstr ""
 
 #: src/ui/PixelTransferController.js:245
@@ -4024,7 +4618,11 @@ msgstr ""
 msgid "Please refresh the website"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:810
+#: src/components/windows/MyFactions.jsx:970
+msgid "Please search and select a target faction."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:934
 msgid "Please select an image file to upload."
 msgstr ""
 
@@ -4038,15 +4636,11 @@ msgstr ""
 msgid "Political Compass Canvas"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:553
-msgid "Polygon"
-msgstr ""
-
-#: src/components/windows/TerritorySelector.jsx:415
+#: src/components/windows/TerritorySelector.jsx:992
 msgid "Polygon Click"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:411
+#: src/components/windows/Settings.jsx:644
 msgid "Potato Mode"
 msgstr ""
 
@@ -4092,11 +4686,11 @@ msgstr ""
 msgid "Press ${ bindX } to toggle showing of pixel activity"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:233
+#: src/components/windows/Settings.jsx:342
 msgid "Press Escape to cancel."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:228
+#: src/components/windows/Settings.jsx:337
 msgid "Press a key…"
 msgstr ""
 
@@ -4104,7 +4698,7 @@ msgstr ""
 msgid "Prev"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:176
+#: src/components/windows/Settings.jsx:285
 msgid "Preview"
 msgstr ""
 
@@ -4143,7 +4737,7 @@ msgstr ""
 msgid "Private faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1837
+#: src/components/windows/MyFactions.jsx:2156
 msgid "Processing..."
 msgstr ""
 
@@ -4156,67 +4750,72 @@ msgstr ""
 msgid "Profile banner"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:114
+#: src/components/windows/MyFactions.jsx:123
 msgid "Promote/demote and configure member permissions"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1008
+msgid "Propose Coalition-Wide Peace"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:972
+msgid "Propose Coalition-Wide Peace Treaty"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:241
 msgid "Propose NAP"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2434
+#: src/components/windows/MyFactions.jsx:2842
 msgid "Propose New NAP"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2503
+#: src/components/windows/MyFactions.jsx:2911
 msgid "Propose Non-Aggression Pact (NAP)"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:695
+#: src/components/windows/FactionSystemTab.jsx:782
 msgid "Propose a NAP / Treaty"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2039
+#: src/components/windows/MyFactions.jsx:2358
 msgid ""
 "Propose a non-aggression pact with another faction protecting defined "
 "territories."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:117
+#: src/components/windows/MyFactions.jsx:126
 msgid "Propose and manage Non-Aggression Pacts"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:548
-msgid "Protected Area"
+#: src/components/windows/TerritorySelector.jsx:1276
+msgid "Proposer"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:640
-#: src/components/windows/MyFactions.jsx:2290
+#: src/components/windows/TerritorySelector.jsx:979
+msgid "Proposer ceases activity here"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:716
+#: src/components/windows/TerritorySelector.jsx:176
+#: src/components/windows/TerritorySelector.jsx:941
+#: src/components/windows/TerritorySelector.jsx:1262
+msgid "Proposer's Territory"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:708
+#: src/components/windows/MyFactions.jsx:2696
 msgid "Protected Territory"
-msgstr ""
-
-#: src/components/windows/TerritorySelector.jsx:336
-#, javascript-format
-msgid "Protected freehand territory (${ worldPolygon.length } border points)."
-msgstr ""
-
-#: src/components/windows/TerritorySelector.jsx:335
-#, javascript-format
-msgid "Protected polygon with ${ worldPolygon.length } vertices."
-msgstr ""
-
-#: src/components/windows/TerritorySelector.jsx:395
-msgid "Protected rectangular territory."
 msgstr ""
 
 #: src/components/IIDTools.jsx:678
 msgid "Proxy check"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:107
+#: src/components/windows/DiplomaticNews.jsx:186
 msgid ""
-"Public record of war declarations, peace treaties, NAPs, unions, "
-"coalitions, and bilateral pacts."
+"Public record of war declarations, active wars, peace treaties, NAPs, "
+"unions, coalitions, and bilateral pacts."
 msgstr ""
 
 #: src/components/Admintools.jsx:248
@@ -4246,17 +4845,21 @@ msgstr ""
 msgid "Ranked"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:330
+#: src/components/windows/Statistics.jsx:334
 msgid "Ranking updates every 5 min. Daily rankings get reset at midnight UTC."
 msgstr ""
 
 #: src/components/PixelRankCounter.jsx:44
-#: src/components/windows/index.js:55
+#: src/components/windows/index.js:57
 msgid "Ranks"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:486
-msgid "Re-scan Template Pixels"
+#: src/components/windows/FactionSystemTab.jsx:1515
+msgid "Re-Propose Peace to Remaining Members"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:1165
+msgid "Re-scan Uploaded Template"
 msgstr ""
 
 #: src/components/windows/OIDCConsent.jsx:64
@@ -4277,31 +4880,29 @@ msgstr ""
 msgid "Recruit"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:429
-#: src/components/windows/TerritorySelector.jsx:553
+#: src/components/windows/TerritorySelector.jsx:1006
 msgid "Rectangle"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2668
+#: src/components/windows/MyFactions.jsx:3122
 msgid "Rectangle Tool"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:725
-#: src/components/FactionCoordination.jsx:726
-#: src/components/FactionCoordination.jsx:727
+#: src/components/FactionCoordination.jsx:880
+#: src/components/FactionCoordination.jsx:881
 msgid "Redo"
 msgstr ""
 
 #: src/components/ModLogTools.jsx:115
 #: src/components/RefreshPrompt.jsx:14
-#: src/components/windows/DiplomaticNews.jsx:111
+#: src/components/windows/DiplomaticNews.jsx:190
 #: src/components/windows/Faction.jsx:805
 #: src/components/windows/Modlog.jsx:53
 #: src/components/windows/User.jsx:291
 msgid "Refresh"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:111
+#: src/components/windows/DiplomaticNews.jsx:190
 msgid "Refreshing..."
 msgstr ""
 
@@ -4327,14 +4928,25 @@ msgstr ""
 msgid "Regularly update this data"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:608
-#: src/components/windows/FactionSystemTab.jsx:685
-#: src/components/windows/MyFactions.jsx:1847
-#: src/components/windows/MyFactions.jsx:2365
+#: src/components/windows/FactionSystemTab.jsx:675
+#: src/components/windows/FactionSystemTab.jsx:767
+#: src/components/windows/FactionSystemTab.jsx:1500
+#: src/components/windows/FactionSystemTab.jsx:1854
+#: src/components/windows/MyFactions.jsx:2166
+#: src/components/windows/MyFactions.jsx:2773
 msgid "Reject"
 msgstr ""
 
+#: src/components/windows/FactionSystemTab.jsx:1820
+msgid "Reject & Expel"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1410
+msgid "Reject & Expel Declarer"
+msgstr ""
+
 #: src/components/windows/FactionProfileView.jsx:254
+#: src/components/windows/FactionSystemTab.jsx:1457
 msgid "Rejected"
 msgstr ""
 
@@ -4344,9 +4956,9 @@ msgstr ""
 
 #: src/components/DeleteList.jsx:31
 #: src/components/IIDTools.jsx:804
-#: src/components/windows/FactionSystemTab.jsx:1565
-#: src/components/windows/MyFactions.jsx:1631
-#: src/components/windows/MyFactions.jsx:1674
+#: src/components/windows/FactionSystemTab.jsx:2072
+#: src/components/windows/MyFactions.jsx:1933
+#: src/components/windows/MyFactions.jsx:1976
 msgid "Remove"
 msgstr ""
 
@@ -4370,7 +4982,7 @@ msgstr ""
 msgid "Remove Roles"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1976
+#: src/components/windows/MyFactions.jsx:2295
 msgid "Remove Template"
 msgstr ""
 
@@ -4382,7 +4994,7 @@ msgstr ""
 msgid "Remove a Login method:"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:137
+#: src/components/windows/TreatyTermsBuilder.jsx:159
 msgid "Remove condition"
 msgstr ""
 
@@ -4401,12 +5013,12 @@ msgstr ""
 msgid "Represents ${ activeFactionTitle } as ${ activeFactionRoleName }"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2411
+#: src/components/windows/MyFactions.jsx:2819
 msgid "Request Termination"
 msgstr ""
 
 #: src/components/windows/FactionBrowser.jsx:20
-#: src/components/windows/MyFactions.jsx:89
+#: src/components/windows/MyFactions.jsx:98
 msgid "Request failed."
 msgstr ""
 
@@ -4414,7 +5026,7 @@ msgstr ""
 msgid "Request termination"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1283
+#: src/components/windows/FactionSystemTab.jsx:1718
 msgid "Request to join"
 msgstr ""
 
@@ -4430,7 +5042,7 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2721
+#: src/components/windows/MyFactions.jsx:3175
 msgid "Reset Both"
 msgstr ""
 
@@ -4470,7 +5082,7 @@ msgstr ""
 msgid "Retract"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:322
+#: src/components/windows/Statistics.jsx:326
 msgid "Retry"
 msgstr ""
 
@@ -4478,15 +5090,15 @@ msgstr ""
 msgid "Return to the game to watch or download it."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1480
+#: src/components/windows/MyFactions.jsx:1768
 msgid "Review NAP proposals"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:111
+#: src/components/windows/MyFactions.jsx:120
 msgid "Review and accept/reject join applications"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1315
+#: src/components/windows/FactionSystemTab.jsx:1750
 msgid "Review charter"
 msgstr ""
 
@@ -4500,11 +5112,11 @@ msgstr ""
 
 #: src/components/Table.jsx:35
 #: src/components/windows/FactionProfileView.jsx:191
-#: src/components/windows/MyFactions.jsx:1734
+#: src/components/windows/MyFactions.jsx:2036
 msgid "Role"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2867
+#: src/components/windows/MyFactions.jsx:3321
 msgid "Role / Rank"
 msgstr ""
 
@@ -4516,10 +5128,10 @@ msgstr ""
 msgid "Rotate the moving characters until they are upright"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2043
-#: src/components/windows/MyFactions.jsx:2055
-#: src/components/windows/MyFactions.jsx:2156
-#: src/components/windows/MyFactions.jsx:2163
+#: src/components/windows/MyFactions.jsx:2362
+#: src/components/windows/MyFactions.jsx:2374
+#: src/components/windows/MyFactions.jsx:2562
+#: src/components/windows/MyFactions.jsx:2569
 msgid "SOON"
 msgstr ""
 
@@ -4534,26 +5146,31 @@ msgstr ""
 #: src/components/windows/Faction.jsx:1513
 #: src/components/windows/Faction.jsx:1560
 #: src/components/windows/Faction.jsx:1634
-#: src/components/windows/MyFactions.jsx:1624
-#: src/components/windows/MyFactions.jsx:1667
+#: src/components/windows/MyFactions.jsx:1926
+#: src/components/windows/MyFactions.jsx:1969
 #: src/components/windows/OIDCConsent.jsx:315
+#: src/components/windows/Settings.jsx:167
 msgid "Save"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2746
+#: src/components/windows/MyFactions.jsx:3200
 msgid "Save & Return"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2782
+#: src/components/windows/MyFactions.jsx:3236
 msgid "Save Changes"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2948
+#: src/components/windows/MyFactions.jsx:3413
 msgid "Save Permissions"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1517
+#: src/components/windows/FactionSystemTab.jsx:2024
 msgid "Save Settings"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2478
+msgid "Save Tax"
 msgstr ""
 
 #: src/components/VipPersonalization.jsx:241
@@ -4564,8 +5181,12 @@ msgstr ""
 msgid "Save uploaded banner"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2782
-#: src/components/windows/MyFactions.jsx:2948
+#: src/components/windows/Settings.jsx:147
+msgid "Saved"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:3236
+#: src/components/windows/MyFactions.jsx:3413
 msgid "Saving..."
 msgstr ""
 
@@ -4578,14 +5199,18 @@ msgstr ""
 msgid "Scroll ${ mouseSymbol } mouse wheel or ${ touchSymbol } pinch to zoom"
 msgstr ""
 
+#: src/components/windows/TerritorySelector.jsx:1201
+msgid "Scroll or pinch to zoom · Right-drag or Pan tool to move"
+msgstr ""
+
 #: src/components/menus/mainMenu.js:99
 #: src/components/windows/Search.jsx:59
 #: src/components/windows/Search.jsx:92
-#: src/components/windows/index.js:54
+#: src/components/windows/index.js:56
 msgid "Search"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2061
+#: src/components/windows/MyFactions.jsx:2380
 msgid "Search Privacy"
 msgstr ""
 
@@ -4595,7 +5220,7 @@ msgstr ""
 msgid "Search Term"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1107
+#: src/components/windows/FactionSystemTab.jsx:1542
 msgid "Search alliances"
 msgstr ""
 
@@ -4603,7 +5228,8 @@ msgstr ""
 msgid "Search alternate accounts"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:98
+#: src/components/windows/FactionSystemTab.jsx:99
+#: src/components/windows/MyFactions.jsx:2932
 msgid "Search by faction name or tag"
 msgstr ""
 
@@ -4611,11 +5237,11 @@ msgstr ""
 msgid "Search by name or tag"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1111
+#: src/components/windows/FactionSystemTab.jsx:1546
 msgid "Search by pact or faction name"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:132
+#: src/components/windows/DiplomaticNews.jsx:212
 msgid "Search faction, pact, or headline"
 msgstr ""
 
@@ -4623,21 +5249,22 @@ msgstr ""
 msgid "Search factions"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:497
+#: src/components/windows/Settings.jsx:730
 msgid "Search settings"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:498
+#: src/components/windows/Settings.jsx:731
 msgid "Search settings…"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1100
+#: src/components/windows/FactionSystemTab.jsx:1535
 msgid ""
 "Search the directory, compare pact styles, and request to join with your "
 "faction."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:122
+#: src/components/windows/FactionSystemTab.jsx:123
+#: src/components/windows/MyFactions.jsx:2976
 msgid "Searching factions..."
 msgstr ""
 
@@ -4649,11 +5276,47 @@ msgstr ""
 msgid "See hidden users in member list"
 msgstr ""
 
+#: src/components/windows/MyFactions.jsx:2506
+msgid "Seize 1% Daily"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2502
+msgid "Seize 1% of treasury once per day"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:389
+msgid "Seize Daily 1%"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:416
+#: src/components/windows/FactionSystemTab.jsx:1255
+msgid "Seize Today's Dues"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1244
+msgid "Seize today's incoming 1% Union dues"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1249
+#, javascript-format
+msgid "Seized ${ amt } coins from today's Union dues."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:1191
+#, javascript-format
+msgid "Seized ${ seizedAmt } coins (daily 1% leader allowance)."
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:172
+#, javascript-format
+msgid "Seized ${ seizedStr } coins to your personal wallet."
+msgstr ""
+
 #: src/components/windows/Faction.jsx:1521
 msgid "Select Avatar of this Faction. Supported Formats: jpg, gif, png, webp"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2715
+#: src/components/windows/MyFactions.jsx:3169
 msgid "Select Entire Template for"
 msgstr ""
 
@@ -4661,8 +5324,8 @@ msgstr ""
 msgid "Select File"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:430
-#: src/components/windows/Settings.jsx:434
+#: src/components/windows/Settings.jsx:663
+#: src/components/windows/Settings.jsx:667
 msgid "Select Language"
 msgstr ""
 
@@ -4674,7 +5337,11 @@ msgstr ""
 msgid "Select a valid pwerlevel"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:197
+#: src/components/windows/FactionSystemTab.jsx:1280
+msgid "Select active enemy..."
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:219
 msgid "Select target faction's pact..."
 msgstr ""
 
@@ -4691,6 +5358,7 @@ msgid "Select your Avatar. Supported Formats: jpg, gif, png, webp"
 msgstr ""
 
 #: src/components/windows/Chat.jsx:552
+#: src/components/windows/MyFactions.jsx:2972
 msgid "Selected"
 msgstr ""
 
@@ -4699,24 +5367,36 @@ msgstr ""
 msgid "Selected Color"
 msgstr ""
 
+#: src/components/windows/TerritorySelector.jsx:1257
+msgid "Selected NAP Zones"
+msgstr ""
+
 #: src/components/windows/Modlog.jsx:35
 msgid "Selected moderation actions that happened within the past two weeks."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2718
+#: src/components/windows/MyFactions.jsx:3172
 msgid "Selection"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:725
+#: src/components/windows/FactionSystemTab.jsx:818
 msgid "Send NAP / Treaty Proposal"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1060
+#: src/components/windows/FactionSystemTab.jsx:1331
 msgid "Send invitation"
 msgstr ""
 
 #: src/components/LogInForm.jsx:210
 msgid "Sent you a mail with instructions to reset your password."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2656
+msgid "Sent — Awaiting Target Faction Approval"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:773
+msgid "Sent — awaiting target faction approval."
 msgstr ""
 
 #: src/core/pixelRanks.js:35
@@ -4743,8 +5423,8 @@ msgstr ""
 msgid "Set Password"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1906
-#: src/components/windows/MyFactions.jsx:1998
+#: src/components/windows/MyFactions.jsx:2225
+#: src/components/windows/MyFactions.jsx:2317
 msgid "Set Template"
 msgstr ""
 
@@ -4762,7 +5442,7 @@ msgid ""
 "with image upload and alpha layers)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2091
+#: src/components/windows/MyFactions.jsx:2410
 msgid "Set to Invite Only"
 msgstr ""
 
@@ -4773,12 +5453,12 @@ msgid ""
 msgstr ""
 
 #: src/components/menus/mainMenu.js:116
-#: src/components/windows/FactionSystemTab.jsx:1408
-#: src/components/windows/index.js:38
+#: src/components/windows/FactionSystemTab.jsx:1915
+#: src/components/windows/index.js:39
 msgid "Settings"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:518
+#: src/components/windows/Settings.jsx:751
 msgid "Settings categories"
 msgstr ""
 
@@ -4790,15 +5470,15 @@ msgstr ""
 msgid "Sever relations with an ally"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1490
+#: src/components/windows/FactionSystemTab.jsx:1997
 msgid "Shared Union Coordination Tool"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:439
+#: src/components/windows/FactionSystemTab.jsx:500
 msgid "Shared template uploaded."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:539
+#: src/components/windows/FactionSystemTab.jsx:606
 msgid "Shared templates"
 msgstr ""
 
@@ -4806,7 +5486,7 @@ msgstr ""
 msgid "Shift-drag an overlay to reposition it."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:267
+#: src/components/windows/Settings.jsx:376
 msgid "Show Active Zones"
 msgstr ""
 
@@ -4819,24 +5499,47 @@ msgstr ""
 msgid "Show Embedded"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:251
+#: src/components/windows/TerritorySelector.jsx:1109
+msgid "Show Faction Templates"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:360
 msgid "Show Grid"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:276
+#: src/components/windows/Settings.jsx:393
 msgid "Show Grid in white instead of black."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:259
+#: src/components/windows/Settings.jsx:368
 msgid "Show Pixel Activity"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:260
+#: src/components/windows/Settings.jsx:446
+msgid "Show War Declaration Pop-ups"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:384
+msgid "Show War Territory Halos"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:369
 msgid "Show circles where pixels are placed."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:268
+#: src/components/windows/Settings.jsx:377
 msgid "Show fire markers for recent pixel activity."
+msgstr ""
+
+#: src/components/windows/Settings.jsx:385
+msgid ""
+"Show glowing borders around friendly, enemy, and active combat zones during "
+"war."
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:887
+#: src/components/FactionCoordination.jsx:888
+msgid "Show marks"
 msgstr ""
 
 #: src/components/windows/Templates.jsx:102
@@ -4851,17 +5554,25 @@ msgstr ""
 msgid "Shrink"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:859
+#: src/components/windows/FactionSystemTab.jsx:1009
 msgid "Sign peace treaty"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:753
+#: src/components/windows/FactionSystemTab.jsx:846
 msgid "Signed Peace Treaties"
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:111
+msgid "Silenced by Union"
 msgstr ""
 
 #: src/components/VipPersonalization.jsx:98
 #: src/core/pixelRanks.js:61
 msgid "Silver"
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:1047
+msgid "Size"
 msgstr ""
 
 #: src/components/CooldownTools.jsx:262
@@ -4876,19 +5587,34 @@ msgstr ""
 msgid "Social Settings"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:38
+#: src/components/windows/Settings.jsx:48
 msgid "Sound"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:556
+#: src/components/windows/Settings.jsx:558
+msgid "Soundtrack volume"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:311
+msgid ""
+"Spend personal coins for instant 30-minute VIP passes. No Discord "
+"verification required."
 msgstr ""
 
 #: src/components/CanvasItem.jsx:90
 msgid "Stacking till"
 msgstr ""
 
+#: src/components/MusicBroadcastPanel.jsx:165
+msgid "Start Broadcast"
+msgstr ""
+
 #: src/components/ChaosTools.jsx:476
 msgid "Start Chaos Event"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2539
+#: src/components/windows/MyFactions.jsx:2988
 msgid "Start Date"
 msgstr ""
 
@@ -4909,18 +5635,18 @@ msgid "Start date"
 msgstr ""
 
 #: src/components/menus/mainMenu.js:108
-#: src/components/windows/FactionSystemTab.jsx:916
+#: src/components/windows/FactionSystemTab.jsx:1067
 #: src/components/windows/UserArea.jsx:173
-#: src/components/windows/index.js:50
+#: src/components/windows/index.js:51
 msgid "Statistics"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:305
+#: src/components/windows/Statistics.jsx:309
 msgid "Statistics sections"
 msgstr ""
 
 #: src/components/windows/Faction.jsx:95
-#: src/components/windows/MyFactions.jsx:1522
+#: src/components/windows/MyFactions.jsx:1811
 msgid "Stats"
 msgstr ""
 
@@ -4934,6 +5660,10 @@ msgstr ""
 
 #: src/components/LogInForm.jsx:157
 msgid "Stay logged in: "
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:174
+msgid "Stop"
 msgstr ""
 
 #: src/components/ChaosTools.jsx:261
@@ -4952,6 +5682,10 @@ msgstr ""
 msgid "Stop requiring Verification to Place"
 msgstr ""
 
+#: src/components/MusicBroadcastPanel.jsx:112
+msgid "Stopped"
+msgstr ""
+
 #: src/components/Admintools.jsx:243
 #: src/components/Admintools.jsx:431
 #: src/components/Canvastools.jsx:650
@@ -4961,15 +5695,14 @@ msgstr ""
 #: src/components/LogInForm.jsx:235
 #: src/components/windows/Faction.jsx:1206
 #: src/components/windows/Faction.jsx:1689
-#: src/components/windows/MyFactions.jsx:1439
 msgid "Submit"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2599
+#: src/components/windows/MyFactions.jsx:3053
 msgid "Submit NAP / Treaty Proposal"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2599
+#: src/components/windows/MyFactions.jsx:3053
 msgid "Submitting..."
 msgstr ""
 
@@ -4977,8 +5710,8 @@ msgstr ""
 msgid "Summon Bonus Void"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:31
-#: src/components/windows/TreatyTermsBuilder.jsx:14
+#: src/components/windows/FactionSystemTab.jsx:32
+#: src/components/windows/TreatyTermsBuilder.jsx:15
 msgid "Surrender restrictions"
 msgstr ""
 
@@ -4991,22 +5724,22 @@ msgstr ""
 msgid "Switched to ${ canvasName }"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1347
+#: src/components/windows/MyFactions.jsx:1625
 msgid "TAG (e.g. PXF)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:479
-#: src/components/windows/MyFactions.jsx:2621
-#: src/components/windows/MyFactions.jsx:2727
+#: src/components/windows/MyFactions.jsx:559
+#: src/components/windows/MyFactions.jsx:3075
+#: src/components/windows/MyFactions.jsx:3181
 msgid "TARGET"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1343
-#: src/components/windows/MyFactions.jsx:2098
+#: src/components/windows/MyFactions.jsx:1621
+#: src/components/windows/MyFactions.jsx:2417
 msgid "Tag"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1469
+#: src/components/windows/FactionSystemTab.jsx:1976
 msgid "Tag (2–5 chars)"
 msgstr ""
 
@@ -5018,29 +5751,26 @@ msgstr ""
 msgid "Tag must be at least 2 characters long."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1351
+#: src/components/windows/MyFactions.jsx:1629
 msgid "Tag of your faction (2-3 uppercase latin letters or numbers, e.g. PXF)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2715
-#: src/components/windows/MyFactions.jsx:2718
-#: src/components/windows/MyFactions.jsx:2727
+#: src/components/windows/MyFactions.jsx:3169
+#: src/components/windows/MyFactions.jsx:3172
+#: src/components/windows/MyFactions.jsx:3181
 msgid "Target"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2458
+#: src/components/windows/MyFactions.jsx:2866
 msgid "Target Canvas"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2621
+#: src/components/windows/MyFactions.jsx:2929
+#: src/components/windows/MyFactions.jsx:3075
 msgid "Target Faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2520
-msgid "Target Faction (TAG)"
-msgstr ""
-
-#: src/components/windows/TreatyTermsBuilder.jsx:190
+#: src/components/windows/TreatyTermsBuilder.jsx:212
 msgid "Target Pact"
 msgstr ""
 
@@ -5048,36 +5778,61 @@ msgstr ""
 msgid "Target a user by UID, IID, username, or nickname."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:698
-#: src/components/windows/FactionSystemTab.jsx:799
-#: src/components/windows/FactionSystemTab.jsx:835
-#: src/components/windows/FactionSystemTab.jsx:1212
+#: src/components/windows/FactionSystemTab.jsx:785
+#: src/components/windows/FactionSystemTab.jsx:912
+#: src/components/windows/FactionSystemTab.jsx:977
+#: src/components/windows/FactionSystemTab.jsx:1647
 msgid "Target faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2659
+#: src/components/windows/MyFactions.jsx:3113
 msgid ""
 "Target template preview is unavailable. The selected coordinates will be "
 "checked against the target faction template when you submit."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1918
+#: src/components/windows/MyFactions.jsx:2039
+msgid "Tax"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2467
+msgid "Tax % (0–5)"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:378
+msgid "Tax Exempt"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:377
+msgid "Tax Rate"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:3388
+msgid "Tax-Exempt Member"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2090
+#: src/components/windows/MyFactions.jsx:2093
+msgid "Taxed"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2237
 msgid "Template"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:436
+#: src/components/windows/TerritorySelector.jsx:1020
 msgid "Template Auto-Protect"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2449
+#: src/components/windows/MyFactions.jsx:2857
 msgid "Template Image (.png, .webp, .jpeg)"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2012
+#: src/components/windows/MyFactions.jsx:2331
 msgid "Template Management"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2298
+#: src/components/windows/MyFactions.jsx:2704
 msgid "Template Mask"
 msgstr ""
 
@@ -5085,33 +5840,37 @@ msgstr ""
 msgid "Template Name"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:248
+#: src/components/windows/TerritorySelector.jsx:677
 msgid "Template has no opaque pixels to protect."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:829
+#: src/components/windows/MyFactions.jsx:953
 msgid "Template upload failed."
 msgstr ""
 
-#: src/components/buttons/QuickAccessButtons.jsx:65
-#: src/components/buttons/QuickAccessButtons.jsx:66
+#: src/components/buttons/QuickAccessButtons.jsx:67
+#: src/components/buttons/QuickAccessButtons.jsx:68
 #: src/components/windows/Faction.jsx:94
-#: src/components/windows/MyFactions.jsx:1529
+#: src/components/windows/MyFactions.jsx:1818
 #: src/components/windows/Templates.jsx:61
-#: src/components/windows/index.js:46
+#: src/components/windows/index.js:47
 msgid "Templates"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:254
-#: src/components/windows/MyFactions.jsx:2260
+#: src/components/windows/MyFactions.jsx:2666
 msgid "Terminated"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2238
+#: src/components/windows/MyFactions.jsx:2644
 msgid "Termination approvals"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2560
+#: src/components/windows/TerritorySelector.jsx:697
+msgid "Territory"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:3009
 msgid "Territory Selection & Auto Template Protection"
 msgstr ""
 
@@ -5119,11 +5878,11 @@ msgstr ""
 msgid "Territory protected by NAP"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:409
+#: src/components/windows/TerritorySelector.jsx:986
 msgid "Territory selection tools"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:206
+#: src/components/windows/Settings.jsx:315
 msgid "That key is already assigned."
 msgstr ""
 
@@ -5140,7 +5899,7 @@ msgid ""
 "for orientation, can be downloaded from mega.nz here: "
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1260
+#: src/components/windows/FactionSystemTab.jsx:1695
 msgid "The coalition target cannot join the coalition."
 msgstr ""
 
@@ -5148,12 +5907,12 @@ msgstr ""
 msgid "The converted image could not be displayed."
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:34
+#: src/components/FactionCoordination.jsx:35
 #: src/components/windows/FactionSystemTab.jsx:17
 msgid "The faction server returned an invalid response."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:940
+#: src/components/windows/MyFactions.jsx:1069
 msgid "The image upload did not return a media ID."
 msgstr ""
 
@@ -5161,25 +5920,29 @@ msgstr ""
 msgid "The selected canvas has no usable color palette."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:86
+#: src/components/windows/MyFactions.jsx:95
 #, javascript-format
 msgid "The server returned a non-JSON response (HTTP ${ response.status })."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:85
+#: src/components/windows/MyFactions.jsx:94
 msgid "The server returned a non-JSON response."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:330
-#: src/components/windows/Settings.jsx:333
+#: src/components/windows/Settings.jsx:455
+#: src/components/windows/Settings.jsx:458
 msgid "Themes"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:749
+#: src/components/windows/FactionSystemTab.jsx:842
 msgid "There are no active wars involving this faction."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1855
+#: src/components/windows/DiplomaticNews.jsx:222
+msgid "There are no active wars right now."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2174
 msgid "There are no pending join applications."
 msgstr ""
 
@@ -5193,7 +5956,7 @@ msgstr ""
 msgid "This URL is not supported by our Media Player"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1259
+#: src/components/windows/FactionSystemTab.jsx:1694
 msgid "This bilateral alliance already has two factions."
 msgstr ""
 
@@ -5221,7 +5984,7 @@ msgstr ""
 msgid "This faction has no invites"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2040
+#: src/components/windows/MyFactions.jsx:2359
 msgid "This feature will be available soon."
 msgstr ""
 
@@ -5247,7 +6010,7 @@ msgstr ""
 msgid "This user has not password set"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2803
+#: src/components/windows/MyFactions.jsx:3257
 msgid "This will"
 msgstr ""
 
@@ -5277,7 +6040,7 @@ msgstr ""
 msgid "Timelapse maker"
 msgstr ""
 
-#: src/ui/PixelTransferController.js:119
+#: src/ui/PixelTransferController.js:120
 #: src/ui/PixelTransferController.js:270
 msgid "Timeout"
 msgstr ""
@@ -5292,7 +6055,7 @@ msgstr ""
 
 #: src/components/Table.jsx:27
 #: src/components/windows/Faction.jsx:1578
-#: src/components/windows/MyFactions.jsx:1383
+#: src/components/windows/MyFactions.jsx:1661
 msgid "Title"
 msgstr ""
 
@@ -5305,11 +6068,11 @@ msgid "Title must be at least 2 characters long."
 msgstr ""
 
 #: src/components/windows/Faction.jsx:1585
-#: src/components/windows/MyFactions.jsx:1390
+#: src/components/windows/MyFactions.jsx:1668
 msgid "Title of your faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2811
+#: src/components/windows/MyFactions.jsx:3265
 msgid "To confirm, type your faction name"
 msgstr ""
 
@@ -5318,8 +6081,8 @@ msgid "To use this page, enter your Password:"
 msgstr ""
 
 #: src/components/OnlineBox.jsx:93
-#: src/components/windows/MyFactions.jsx:1736
-#: src/components/windows/Statistics.jsx:93
+#: src/components/windows/MyFactions.jsx:2038
+#: src/components/windows/Statistics.jsx:95
 msgid "Today"
 msgstr ""
 
@@ -5327,40 +6090,40 @@ msgstr ""
 msgid "Today Placed Pixels"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1697
+#: src/components/windows/MyFactions.jsx:1999
 msgid "Today placed pixels"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:62
+#: src/components/CurrencyMenu.jsx:405
+msgid "Today's 1% Member Dues"
+msgstr ""
+
+#: src/components/windows/Settings.jsx:72
 msgid "Toggle Easter Egg"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:56
+#: src/components/windows/Settings.jsx:66
 msgid "Toggle Grid"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:58
+#: src/components/windows/Settings.jsx:68
 msgid "Toggle Historical View"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:63
+#: src/components/windows/Settings.jsx:73
 msgid "Toggle Pencil Mode"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:57
+#: src/components/windows/Settings.jsx:67
 msgid "Toggle Pixel Activity"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:59
+#: src/components/windows/Settings.jsx:69
 msgid "Toggle Sound"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:61
+#: src/components/windows/Settings.jsx:71
 msgid "Toggle Template Overlay"
-msgstr ""
-
-#: src/components/FactionCoordination.jsx:751
-msgid "Tools"
 msgstr ""
 
 #: src/core/chartSettings.js:31
@@ -5375,11 +6138,11 @@ msgstr ""
 msgid "Top 10 Players [pxls / day]"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:211
+#: src/components/windows/Statistics.jsx:213
 msgid "Top 10 Players from Yesterday"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1308
+#: src/components/windows/MyFactions.jsx:1586
 msgid "Top Factions by Total Pixels"
 msgstr ""
 
@@ -5392,7 +6155,7 @@ msgid "Top-left corner"
 msgstr ""
 
 #: src/components/OnlineBox.jsx:93
-#: src/components/windows/Statistics.jsx:92
+#: src/components/windows/Statistics.jsx:94
 msgid "Total"
 msgstr ""
 
@@ -5401,16 +6164,16 @@ msgid "Total Online Users"
 msgstr ""
 
 #: src/components/windows/FactionProfileView.jsx:156
-#: src/components/windows/MyFactions.jsx:1735
-#: src/components/windows/MyFactions.jsx:1873
+#: src/components/windows/MyFactions.jsx:2037
+#: src/components/windows/MyFactions.jsx:2192
 msgid "Total Pixels"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:209
+#: src/components/windows/Statistics.jsx:211
 msgid "Total Pixels per Faction"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:207
+#: src/components/windows/Statistics.jsx:209
 msgid "Total Pixels per Player"
 msgstr ""
 
@@ -5422,13 +6185,13 @@ msgstr ""
 msgid "Total Rank"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1724
+#: src/components/windows/FactionSystemTab.jsx:2231
 msgid "Total faction pixels"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1368
-#: src/components/windows/FactionSystemTab.jsx:1380
-#: src/components/windows/FactionSystemTab.jsx:1747
+#: src/components/windows/FactionSystemTab.jsx:1875
+#: src/components/windows/FactionSystemTab.jsx:1887
+#: src/components/windows/FactionSystemTab.jsx:2254
 msgid "Total pixels"
 msgstr ""
 
@@ -5437,11 +6200,24 @@ msgstr ""
 msgid "Total rating"
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:16
+#: src/components/windows/Settings.jsx:139
+msgid "Track"
+msgstr ""
+
+#: src/components/WarDeclarationPopup.jsx:282
+#, javascript-format
+msgid "Transmission from ${ attackerName }"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2438
+msgid "Treasury Balance"
+msgstr ""
+
+#: src/components/windows/DiplomaticNews.jsx:18
 msgid "Treaties & NAPs"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:656
+#: src/components/windows/FactionSystemTab.jsx:738
 msgid "Treaty clause"
 msgstr ""
 
@@ -5457,13 +6233,17 @@ msgstr ""
 msgid "Tribune"
 msgstr ""
 
+#: src/components/windows/TreatyTermsBuilder.jsx:271
+msgid "Tribute note (optional)"
+msgstr ""
+
 #: src/components/Canvastools.jsx:325
 msgid ""
 "Turn every pixel in area to 0 (YOU REALLY SHOULDN'T DO THAT ON ANY AREA "
 "THAT ISN'T ALREADY MOSTLY 0)"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:252
+#: src/components/windows/Settings.jsx:361
 msgid "Turn on grid to highlight pixel borders."
 msgstr ""
 
@@ -5487,7 +6267,7 @@ msgstr ""
 msgid "Ultra (0.1s / 0.05s VIP, 15m)"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:300
+#: src/components/windows/Statistics.jsx:304
 msgid "Unavailable"
 msgstr ""
 
@@ -5508,41 +6288,66 @@ msgstr ""
 msgid "Unblock Users"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:718
-#: src/components/FactionCoordination.jsx:719
-#: src/components/FactionCoordination.jsx:720
+#: src/components/FactionCoordination.jsx:873
+#: src/components/FactionCoordination.jsx:874
 msgid "Undo"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:526
+#: src/components/windows/TerritorySelector.jsx:1222
 msgid "Undo Point"
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:363
+#: src/components/CurrencyMenu.jsx:399
+#: src/components/CurrencyMenu.jsx:432
+#: src/components/FactionCoordination.jsx:921
+#: src/components/MusicBroadcastPanel.jsx:101
 #: src/components/Table.jsx:149
+#: src/components/windows/DiplomaticNews.jsx:70
 #: src/components/windows/FactionProfileView.jsx:130
-#: src/components/windows/FactionSystemTab.jsx:991
-#: src/components/windows/FactionSystemTab.jsx:1120
-#: src/components/windows/FactionSystemTab.jsx:1195
-#: src/components/windows/FactionSystemTab.jsx:1210
-#: src/components/windows/FactionSystemTab.jsx:1403
-#: src/components/windows/FactionSystemTab.jsx:1576
-#: src/components/windows/FactionSystemTab.jsx:1624
+#: src/components/windows/FactionProfileView.jsx:281
+#: src/components/windows/FactionSystemTab.jsx:1146
+#: src/components/windows/FactionSystemTab.jsx:1555
+#: src/components/windows/FactionSystemTab.jsx:1630
+#: src/components/windows/FactionSystemTab.jsx:1645
+#: src/components/windows/FactionSystemTab.jsx:1910
+#: src/components/windows/FactionSystemTab.jsx:2083
 msgid "Union"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:909
+#: src/components/MusicBroadcastPanel.jsx:118
+#, javascript-format
+msgid ""
+"Union \"${ unionOwnerName }\" is currently broadcasting music. Faction "
+"music is paused so tracks do not mix."
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:831
+#: src/components/FactionCoordination.jsx:832
+msgid "Union & Faction Coordination Tool"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:2131
+msgid "Union (30 Faction Coins)"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1060
 msgid "Union / Coalition Settings"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1453
+#: src/components/windows/FactionSystemTab.jsx:1960
 msgid "Union / Coalition settings saved."
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:26
+#: src/components/windows/DiplomaticNews.jsx:28
 msgid "Union Formed"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1509
+#: src/components/windows/FactionSystemTab.jsx:1800
+msgid "Union Leader War Approval (180 Union coins)"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:2016
 msgid "Union Leader faction only"
 msgstr ""
 
@@ -5550,18 +6355,54 @@ msgstr ""
 msgid "Union Members"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:405
+#: src/components/SoundtrackPlayer.jsx:45
+msgid "Union Music"
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:100
+msgid "Union Music Broadcast"
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:1075
+msgid "Union Shared"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1202
+msgid "Union Treasury"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:365
+msgid "Union War"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1802
+msgid "Union War Call (Accept or Leave Union)"
+msgstr ""
+
+#: src/components/MusicBroadcastPanel.jsx:87
+msgid "Union broadcast started! Active faction broadcasts have been silenced."
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:464
 msgid "Union created."
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:17
+#: src/components/windows/DiplomaticNews.jsx:19
 msgid "Unions & Coalitions"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1612
+#: src/components/windows/FactionSystemTab.jsx:2119
 msgid ""
 "Unions and Coalitions appear grouped on leaderboards. Bilateral Pacts can "
 "be held in multiples and stay separate on leaderboards."
+msgstr ""
+
+#: src/components/windows/FactionProfileView.jsx:275
+msgid "Unions, Coalitions & Bilateral Pacts"
+msgstr ""
+
+#: src/components/windows/DiplomaticNews.jsx:103
+msgid "Unknown"
 msgstr ""
 
 #: src/components/GlobalCaptcha.jsx:100
@@ -5602,20 +6443,24 @@ msgstr ""
 msgid "Until the browser closes"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1937
+#: src/components/MusicBroadcastPanel.jsx:165
+msgid "Update Broadcast"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2256
 msgid "Update in My Templates"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2446
+#: src/components/windows/MyFactions.jsx:2854
 msgid "Upload Faction Template"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2031
-#: src/components/windows/MyFactions.jsx:2491
+#: src/components/windows/MyFactions.jsx:2350
+#: src/components/windows/MyFactions.jsx:2899
 msgid "Upload Template"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2013
+#: src/components/windows/MyFactions.jsx:2332
 msgid "Upload a new image template to establish your faction canvas territory."
 msgstr ""
 
@@ -5627,26 +6472,20 @@ msgstr ""
 msgid "Upload images to canvas"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:555
+#: src/components/windows/FactionSystemTab.jsx:622
 msgid "Upload shared template"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:577
+#: src/components/windows/FactionSystemTab.jsx:644
 msgid "Upload template"
 msgstr ""
 
-#: src/components/windows/TerritorySelector.jsx:470
-msgid ""
-"Upload template image (.png / .webp) to auto-protect only its "
-"non-transparent pixels:"
-msgstr ""
-
-#: src/components/windows/MyFactions.jsx:115
+#: src/components/windows/MyFactions.jsx:124
 msgid "Upload, set, and delete faction canvas templates"
 msgstr ""
 
 #: src/components/windows/Chat.jsx:676
-#: src/components/windows/MyFactions.jsx:2491
+#: src/components/windows/MyFactions.jsx:2899
 msgid "Uploading..."
 msgstr ""
 
@@ -5654,18 +6493,18 @@ msgstr ""
 msgid "Use d, h, or m units (up to 10 years), or permanent."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:284
+#: src/components/windows/Settings.jsx:401
 msgid "Use our custom cursor"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:119
+#: src/components/windows/MyFactions.jsx:128
 msgid ""
 "Use the faction drawing tool to add private plans and arrows that only "
 "faction members can see"
 msgstr ""
 
 #: src/components/ManageVip.jsx:52
-#: src/components/windows/index.js:53
+#: src/components/windows/index.js:55
 msgid "User"
 msgstr ""
 
@@ -5673,10 +6512,10 @@ msgstr ""
 msgid "User Account"
 msgstr ""
 
-#: src/components/buttons/QuickAccessButtons.jsx:27
-#: src/components/buttons/QuickAccessButtons.jsx:28
+#: src/components/buttons/QuickAccessButtons.jsx:25
+#: src/components/buttons/QuickAccessButtons.jsx:26
 #: src/components/windows/UserArea.jsx:186
-#: src/components/windows/index.js:39
+#: src/components/windows/index.js:40
 msgid "User Area"
 msgstr ""
 
@@ -5745,6 +6584,10 @@ msgstr ""
 msgid "VIP STUDIO"
 msgstr ""
 
+#: src/components/CurrencyMenu.jsx:284
+msgid "VIP Shop"
+msgstr ""
+
 #: src/components/ManageVip.jsx:48
 msgid "VIP perks are currently disabled by server configuration."
 msgstr ""
@@ -5757,7 +6600,7 @@ msgstr ""
 msgid "VIP stack limits: Prince 10 min, King 14 min, Emperor 20 min."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2281
+#: src/components/windows/MyFactions.jsx:2687
 msgid "Validity Period"
 msgstr ""
 
@@ -5765,7 +6608,7 @@ msgstr ""
 msgid "Verify"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1196
+#: src/components/windows/FactionSystemTab.jsx:1631
 msgid "View pact details"
 msgstr ""
 
@@ -5773,7 +6616,11 @@ msgstr ""
 msgid "View pixel rank requirements"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2064
+#: src/components/FactionCoordination.jsx:943
+msgid "View-only on this layer."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2383
 msgid "Visible in search"
 msgstr ""
 
@@ -5781,36 +6628,76 @@ msgstr ""
 msgid "Void applies each tier's multiplier."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:401
+#: src/components/windows/Settings.jsx:561
+msgid "Volume for adaptive peace, war, and combat music."
+msgstr ""
+
+#: src/components/windows/Settings.jsx:634
 msgid "Volume for this sound effect."
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:22
+#: src/components/WarDeclarationPopup.jsx:280
+msgid "WAR DECLARATION"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:271
+msgid "Wallet"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:242
+msgid "Wallet & Economy"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:364
+msgid "War"
+msgstr ""
+
+#: src/components/windows/DiplomaticNews.jsx:24
 msgid "War Declared"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1029
+#: src/components/SoundtrackPlayer.jsx:53
+#: src/components/windows/Settings.jsx:607
+msgid "War Playlist"
+msgstr ""
+
+#: src/components/windows/DiplomaticNews.jsx:234
+#: src/components/windows/DiplomaticNews.jsx:240
+msgid "War Progress"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1305
+#, javascript-format
+msgid "War call sent to ${ cnt } ally faction(s)."
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1184
 msgid ""
 "War coalition grouped on leaderboards. If the Coalition Leader accepts a "
 "sever-coalition clause, the coalition dissolves."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1216
+#: src/components/windows/FactionSystemTab.jsx:1651
 msgid ""
 "War coalition · grouped on leaderboards; dissolves automatically if the "
 "Coalition Leader accepts a sever-coalition term."
 msgstr ""
 
-#: src/components/windows/DiplomaticNews.jsx:15
+#: src/components/WarDeclarationPopup.jsx:43
+#, javascript-format
+msgid "War declaring faction flag: ${ factionName }"
+msgstr ""
+
+#: src/components/windows/DiplomaticNews.jsx:17
 msgid "Wars"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:734
+#: src/components/windows/FactionSystemTab.jsx:827
 msgid "Wars & Peace Treaties"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1020
-#: src/components/windows/MyFactions.jsx:1564
+#: src/components/windows/FactionSystemTab.jsx:1175
+#: src/components/windows/MyFactions.jsx:1864
 msgid "Wars & Treaties"
 msgstr ""
 
@@ -5866,7 +6753,7 @@ msgstr ""
 msgid "Whitelisted"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1501
+#: src/components/windows/FactionSystemTab.jsx:2008
 msgid "Who can draw on the shared Union layer"
 msgstr ""
 
@@ -5874,7 +6761,6 @@ msgstr ""
 msgid "Why?"
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:824
 #: src/components/windows/Converter.jsx:458
 msgid "Width"
 msgstr ""
@@ -5887,7 +6773,7 @@ msgstr ""
 msgid "Wrong Color"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:567
+#: src/components/windows/FactionSystemTab.jsx:634
 msgid "X"
 msgstr ""
 
@@ -5896,13 +6782,13 @@ msgstr ""
 msgid "X, Y"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:572
+#: src/components/windows/FactionSystemTab.jsx:639
 msgid "Y"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:505
-#: src/components/windows/MyFactions.jsx:2629
-#: src/components/windows/MyFactions.jsx:2733
+#: src/components/windows/MyFactions.jsx:585
+#: src/components/windows/MyFactions.jsx:3083
+#: src/components/windows/MyFactions.jsx:3187
 msgid "YOU"
 msgstr ""
 
@@ -5918,7 +6804,7 @@ msgstr ""
 msgid "Yes, really delete Me"
 msgstr ""
 
-#: src/components/windows/Statistics.jsx:94
+#: src/components/windows/Statistics.jsx:96
 msgid "Yesterday"
 msgstr ""
 
@@ -5944,7 +6830,7 @@ msgstr ""
 msgid "You are logged in as ${ name }."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2959
+#: src/components/windows/MyFactions.jsx:3427
 msgid "You are not a member of any faction yet."
 msgstr ""
 
@@ -5993,7 +6879,7 @@ msgstr ""
 msgid "You have no notifications."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1352
+#: src/components/windows/FactionSystemTab.jsx:1787
 msgid "You have no pending alliance requests."
 msgstr ""
 
@@ -6058,31 +6944,56 @@ msgstr ""
 msgid "You must enter at least one identifier"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1201
+#: src/components/windows/MyFactions.jsx:1439
 msgid "You must select both an avatar and a banner for your faction"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:3426
+msgid ""
+"You need to be a member of a faction to manage NAPs, wars, treaties, and "
+"alliances."
 msgstr ""
 
 #: src/components/GlobalCaptcha.jsx:94
 msgid "You took too long, try again."
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2718
+#: src/components/MusicBroadcastPanel.jsx:144
+msgid "YouTube or Spotify link"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:3172
 msgid "Your"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:290
+msgid "Your Balance"
 msgstr ""
 
 #: src/components/GlobalCaptcha.jsx:98
 msgid "Your Browser looks shady"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2511
-#: src/components/windows/MyFactions.jsx:2629
-#: src/components/windows/MyFactions.jsx:2715
-#: src/components/windows/MyFactions.jsx:2733
+#: src/components/windows/MyFactions.jsx:2919
+#: src/components/windows/MyFactions.jsx:3083
+#: src/components/windows/MyFactions.jsx:3169
+#: src/components/windows/MyFactions.jsx:3187
+#: src/components/windows/TerritorySelector.jsx:170
 msgid "Your Faction"
 msgstr ""
 
 #: src/ui/PixelTransferController.js:267
 msgid "Your Internet Provider is banned from this game"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1385
+msgid ""
+"Your Union Leader approved entering this war. Accept to join the war, or "
+"leave the Union (you cannot rejoin until this war ends)."
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1386
+msgid "Your ally is summoning your faction to join their active war."
 msgstr ""
 
 #: src/components/BanInfo.jsx:116
@@ -6103,22 +7014,18 @@ msgid ""
 "other applications. You can set it now:"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1211
+#: src/components/windows/MyFactions.jsx:1449
 msgid "Your faction avatar and banner must finish uploading first"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1249
+#: src/components/windows/FactionSystemTab.jsx:1684
 msgid ""
 "Your faction is already in a Union or Coalition. You may still join "
 "multiple Bilateral Pacts freely."
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:339
+#: src/components/windows/FactionSystemTab.jsx:398
 msgid "Your faction joined the alliance."
-msgstr ""
-
-#: src/components/windows/MyFactions.jsx:2051
-msgid "Your faction must have an active template to propose NAPs"
 msgstr ""
 
 #: src/store/middleware/notifications.js:32
@@ -6141,26 +7048,38 @@ msgstr ""
 msgid "Your timelapse is ready to view and download."
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:817
-#: src/components/FactionCoordination.jsx:818
+#: src/components/windows/TerritorySelector.jsx:747
+#: src/components/windows/TerritorySelector.jsx:911
+#: src/components/windows/TerritorySelector.jsx:1233
+msgid "Zone"
+msgstr ""
+
+#: src/components/windows/TerritorySelector.jsx:934
+msgid "Zone purpose"
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:1016
+#: src/components/FactionCoordination.jsx:1017
+#: src/components/windows/TerritorySelector.jsx:1068
 msgid "Zoom in"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:312
+#: src/components/windows/Settings.jsx:429
 msgid "Zoom in on canvas taps instead of placing pixels."
 msgstr ""
 
-#: src/components/FactionCoordination.jsx:811
-#: src/components/FactionCoordination.jsx:812
+#: src/components/FactionCoordination.jsx:1010
+#: src/components/FactionCoordination.jsx:1011
+#: src/components/windows/TerritorySelector.jsx:1075
 msgid "Zoom out"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:506
+#: src/components/windows/MyFactions.jsx:586
 #, javascript-format
 msgid "[${ factionTag }] Your Territory"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:480
+#: src/components/windows/MyFactions.jsx:560
 #, javascript-format
 msgid "[${ targetTag }] Their Territory"
 msgstr ""
@@ -6169,11 +7088,11 @@ msgstr ""
 msgid "a hidden faction"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1024
+#: src/components/windows/FactionSystemTab.jsx:1179
 msgid "active non-aggression treaties"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1022
+#: src/components/windows/FactionSystemTab.jsx:1177
 msgid "active wars involving your faction"
 msgstr ""
 
@@ -6186,7 +7105,12 @@ msgstr ""
 msgid "and ${ canvas.req } Pixels set"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1103
+#: src/components/windows/FactionSystemTab.jsx:1435
+#: src/components/windows/FactionSystemTab.jsx:1835
+msgid "approved"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1538
 msgid "available"
 msgstr ""
 
@@ -6198,11 +7122,34 @@ msgstr ""
 msgid "check compliance here"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:113
+#: src/components/CurrencyMenu.jsx:373
+#: src/components/CurrencyMenu.jsx:401
+#: src/components/windows/FactionSystemTab.jsx:1203
+#: src/components/windows/MyFactions.jsx:2439
+msgid "coins"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:1208
+msgid "coins (donations can never be withdrawn)."
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:30
+msgid "coins/day"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2452
+msgid "coins/day tribute from"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2457
+msgid "coins/day tribute to"
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:135
 msgid "condition"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:113
+#: src/components/windows/TreatyTermsBuilder.jsx:135
 msgid "conditions"
 msgstr ""
 
@@ -6219,36 +7166,40 @@ msgstr ""
 msgid "download here"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1681
+#: src/components/windows/FactionSystemTab.jsx:2188
 msgid "e.g. BRU"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:242
+#: src/components/windows/TreatyTermsBuilder.jsx:286
 msgid "e.g. Demilitarized zone or reparations"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:239
+#: src/components/windows/TreatyTermsBuilder.jsx:281
 msgid "e.g. No pixel placement inside protected border"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2524
-msgid "e.g. PXF"
-msgstr ""
-
-#: src/components/windows/TreatyTermsBuilder.jsx:241
+#: src/components/windows/TreatyTermsBuilder.jsx:283
 msgid "e.g. Pact name or severance deadline"
 msgstr ""
 
-#: src/components/windows/TreatyTermsBuilder.jsx:237
+#: src/components/windows/TreatyTermsBuilder.jsx:285
+msgid "e.g. Paid daily from loser treasury"
+msgstr ""
+
+#: src/components/windows/TreatyTermsBuilder.jsx:279
 msgid "e.g. Withdraw from northern sector [120, -40]"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:996
-#: src/components/windows/FactionSystemTab.jsx:1193
+#: src/components/windows/FactionSystemTab.jsx:1151
+#: src/components/windows/FactionSystemTab.jsx:1628
 msgid "factions"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2805
+#: src/components/MusicBroadcastPanel.jsx:145
+msgid "https://open.spotify.com/... or https://youtu.be/..."
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:3259
 msgid ""
 "including all member associations, channel messages, uploaded templates, "
 "and non-aggression pacts."
@@ -6262,15 +7213,31 @@ msgstr ""
 msgid "lift"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:1722
+#: src/components/FactionCoordination.jsx:1073
+msgid "mark"
+msgstr ""
+
+#: src/components/FactionCoordination.jsx:1073
+msgid "marks"
+msgstr ""
+
+#: src/components/windows/MyFactions.jsx:2442
+msgid "max 5%"
+msgstr ""
+
+#: src/components/windows/FactionSystemTab.jsx:2229
 msgid "members"
+msgstr ""
+
+#: src/components/CurrencyMenu.jsx:340
+msgid "min"
 msgstr ""
 
 #: src/components/ChaosTools.jsx:355
 msgid "minutes"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1336
+#: src/components/windows/MyFactions.jsx:1614
 msgid "name"
 msgstr ""
 
@@ -6278,23 +7245,28 @@ msgstr ""
 msgid "or login with:"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2238
+#: src/components/windows/MyFactions.jsx:2644
 msgid "other faction"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2803
+#: src/components/windows/MyFactions.jsx:3257
 msgid "permanently delete"
+msgstr ""
+
+#: src/components/windows/DiplomaticNews.jsx:243
+#: src/components/windows/DiplomaticNews.jsx:246
+msgid "px"
 msgstr ""
 
 #: src/components/windows/Help.jsx:94
 msgid "recommended"
 msgstr ""
 
-#: src/components/windows/FactionSystemTab.jsx:744
+#: src/components/windows/FactionSystemTab.jsx:837
 msgid "since"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2803
+#: src/components/windows/MyFactions.jsx:3257
 msgid "the faction"
 msgstr ""
 
@@ -6302,7 +7274,7 @@ msgstr ""
 msgid "times used"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:1387
+#: src/components/windows/MyFactions.jsx:1665
 msgid "title"
 msgstr ""
 
@@ -6319,7 +7291,7 @@ msgstr ""
 msgid "y out of bounds"
 msgstr ""
 
-#: src/components/windows/MyFactions.jsx:2238
+#: src/components/windows/MyFactions.jsx:2644
 msgid "your faction"
 msgstr ""
 
@@ -6327,7 +7299,7 @@ msgstr ""
 msgid "z out of bounds"
 msgstr ""
 
-#: src/components/windows/index.js:44
+#: src/components/windows/index.js:45
 msgctxt "media-player"
 msgid "Player"
 msgstr ""
