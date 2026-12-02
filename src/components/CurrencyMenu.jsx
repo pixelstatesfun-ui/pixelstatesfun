@@ -7,15 +7,14 @@
 /* eslint-disable max-len */
 
 import {
-  useCallback, useContext, useEffect, useRef, useState,
+  useCallback, useEffect, useRef, useState,
 } from 'preact/hooks';
 import { t } from 'ttag';
 import { useDispatch, useSelector, shallowEqual } from '../store/react-redux/index.js';
 import { fetchMe } from '../store/actions/thunks.js';
 import { api } from '../utils/utag.js';
 import { PIXELS_PER_COIN, VIP_SHOP_ITEMS } from '../utils/economyRules.js';
-import { isAnyOverlayMenuOrWindowOpen } from '../utils/hudVisibility.js';
-import MenuContext from './context/menu.js';
+import { hasNewlyOpenedWindow } from '../utils/hudVisibility.js';
 
 const REFRESH_MS = 20_000;
 
@@ -54,20 +53,11 @@ function formatRemainingMinutes(expiresAt) {
 
 const CurrencyMenu = () => {
   const dispatch = useDispatch();
-  const menuContext = useContext(MenuContext);
-  const openMenuId = menuContext?.openMenuId || null;
-  const [isLoggedIn, windows, showWindows, alertOpen] = useSelector((state) => [
+  const [isLoggedIn, windows, alertOpen] = useSelector((state) => [
     Boolean(state.user?.name),
     state.windows?.windows || [],
-    state.windows?.showWindows ?? true,
     Boolean(state.alert?.open),
   ], shallowEqual);
-  const hudHidden = isAnyOverlayMenuOrWindowOpen({
-    windows,
-    showWindows,
-    alertOpen,
-    openMenuId,
-  });
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('wallet');
   const [economy, setEconomy] = useState(null);
@@ -78,6 +68,7 @@ const CurrencyMenu = () => {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const containerRef = useRef(null);
+  const seenWindowIdsRef = useRef([]);
 
   const loadEconomy = useCallback(async () => {
     if (!isLoggedIn) return;
@@ -108,10 +99,12 @@ const CurrencyMenu = () => {
   }, [isLoggedIn, loadEconomy]);
 
   useEffect(() => {
-    if (hudHidden && open) {
+    const { hasNewWindow, nextIds } = hasNewlyOpenedWindow(seenWindowIdsRef.current, windows);
+    seenWindowIdsRef.current = nextIds;
+    if (open && (hasNewWindow || alertOpen)) {
       setOpen(false);
     }
-  }, [hudHidden, open]);
+  }, [windows, alertOpen, open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -131,7 +124,7 @@ const CurrencyMenu = () => {
     };
   }, [open]);
 
-  if (!isLoggedIn || hudHidden) return null;
+  if (!isLoggedIn) return null;
 
   const balance = Number(economy?.balance || 0);
   const dailyEarned = Number(economy?.dailyEarned || 0);

@@ -13,7 +13,7 @@
 /* eslint-disable max-len */
 
 import {
-  useCallback, useContext, useEffect, useRef, useState,
+  useCallback, useEffect, useRef, useState,
 } from 'preact/hooks';
 import { t } from 'ttag';
 import { useSelector, shallowEqual } from '../store/react-redux/index.js';
@@ -28,11 +28,9 @@ import {
   buildYoutubeTransportCommands,
   computeMusicDockLeft,
   getSpotifyUri,
-  isAnyOverlayMenuOrWindowOpen,
   parseYoutubeMessageEvent,
 } from '../utils/hudVisibility.js';
 import { setWarTerritoryState } from '../ui/WarTerritoryOverlay.js';
-import MenuContext from './context/menu.js';
 
 const WAR_POLL_MS = 30_000;
 const BROADCAST_POLL_MS = 8_000;
@@ -141,8 +139,6 @@ const PauseIcon = () => (
 );
 
 const SoundtrackPlayer = () => {
-  const menuContext = useContext(MenuContext);
-  const openMenuId = menuContext?.openMenuId || null;
   const [
     isLoggedIn,
     canvasId,
@@ -155,9 +151,6 @@ const SoundtrackPlayer = () => {
     unionMusicEnabled,
     customMusicUrl,
     moodPlaylists,
-    windows,
-    showWindows,
-    alertOpen,
   ] = useSelector((state) => [
     Boolean(state.user?.name),
     state.canvas?.canvasId ?? 0,
@@ -170,9 +163,6 @@ const SoundtrackPlayer = () => {
     state.gui?.unionMusicEnabled ?? true,
     state.gui?.customMusicUrl || '',
     state.gui?.moodPlaylists || {},
-    state.windows?.windows || [],
-    state.windows?.showWindows ?? true,
-    Boolean(state.alert?.open),
   ], shallowEqual);
 
   const [warData, setWarData] = useState({ isAtWar: false, combatZones: [] });
@@ -194,13 +184,6 @@ const SoundtrackPlayer = () => {
   const currentMoodRef = useRef(null);
   const currentTrackRef = useRef('');
   const fadeTimerRef = useRef(null);
-
-  const hudHidden = isAnyOverlayMenuOrWindowOpen({
-    windows,
-    showWindows,
-    alertOpen,
-    openMenuId,
-  });
 
   const effectiveVolume = mute
     ? 0
@@ -438,7 +421,7 @@ const SoundtrackPlayer = () => {
       window.removeEventListener('resize', measure);
       if (observer) observer.disconnect();
     };
-  }, [activeSource.mode, externalEmbedUrl, hudHidden]);
+  }, [activeSource.mode, externalEmbedUrl]);
 
   // Send raw postMessage commands to the hidden YouTube iframe
   const postYoutubeMessage = useCallback((payload) => {
@@ -698,55 +681,53 @@ const SoundtrackPlayer = () => {
         )}
       </div>
 
-      {!hudHidden && (
-        <aside
-          className={`music-dock minimized provider-${externalProvider} source-${activeSource.sourceType}`}
-          style={dockStyle}
-          aria-label={t`Active Music Player`}
+      <aside
+        className={`music-dock minimized provider-${externalProvider} source-${activeSource.sourceType}`}
+        style={dockStyle}
+        aria-label={t`Active Music Player`}
+      >
+        <div className="music-dock-meta">
+          <span className={`music-dock-badge source-${activeSource.sourceType}`}>
+            {badgeText}
+          </span>
+          <span className="music-dock-title" title={subtitle}>
+            {subtitle}
+          </span>
+        </div>
+        <div
+          className="music-dock-controls"
+          role="group"
+          aria-label={t`Music playback controls`}
         >
-          <div className="music-dock-meta">
-            <span className={`music-dock-badge source-${activeSource.sourceType}`}>
-              {badgeText}
-            </span>
-            <span className="music-dock-title" title={subtitle}>
-              {subtitle}
-            </span>
-          </div>
-          <div
-            className="music-dock-controls"
-            role="group"
-            aria-label={t`Music playback controls`}
+          <button
+            type="button"
+            className="music-dock-btn"
+            aria-label={t`Previous track`}
+            title={t`Previous track`}
+            onClick={() => handleTransport('prev')}
           >
-            <button
-              type="button"
-              className="music-dock-btn"
-              aria-label={t`Previous track`}
-              title={t`Previous track`}
-              onClick={() => handleTransport('prev')}
-            >
-              <PrevIcon />
-            </button>
-            <button
-              type="button"
-              className={`music-dock-btn primary${isPlaying ? ' playing' : ''}`}
-              aria-label={isPlaying ? t`Pause music` : t`Play music`}
-              title={isPlaying ? t`Pause` : t`Play`}
-              onClick={() => handleTransport(isPlaying ? 'pause' : 'play')}
-            >
-              {isPlaying ? <PauseIcon /> : <PlayIcon />}
-            </button>
-            <button
-              type="button"
-              className="music-dock-btn"
-              aria-label={t`Next track`}
-              title={t`Next track`}
-              onClick={() => handleTransport('next')}
-            >
-              <NextIcon />
-            </button>
-          </div>
-        </aside>
-      )}
+            <PrevIcon />
+          </button>
+          <button
+            type="button"
+            className={`music-dock-btn primary${isPlaying ? ' playing' : ''}`}
+            aria-label={isPlaying ? t`Pause music` : t`Play music`}
+            title={isPlaying ? t`Pause` : t`Play`}
+            onClick={() => handleTransport(isPlaying ? 'pause' : 'play')}
+          >
+            {isPlaying ? <PauseIcon /> : <PlayIcon />}
+          </button>
+          <button
+            type="button"
+            className="music-dock-btn"
+            aria-label={t`Next track`}
+            title={t`Next track`}
+            onClick={() => handleTransport('next')}
+          >
+            <NextIcon />
+          </button>
+        </div>
+      </aside>
     </>
   );
 };

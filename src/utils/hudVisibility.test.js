@@ -2,74 +2,43 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  isAnyOverlayMenuOrWindowOpen,
+  hasNewlyOpenedWindow,
   getSpotifyUri,
   buildYoutubeTransportCommands,
   parseYoutubeMessageEvent,
   computeMusicDockLeft,
 } from './hudVisibility.js';
 
-test('isAnyOverlayMenuOrWindowOpen hides HUD for menu windows but keeps it visible for floating desktop Chat', () => {
-  assert.equal(
-    isAnyOverlayMenuOrWindowOpen({ windows: [], showWindows: true, alertOpen: false, openMenuId: null }),
-    false,
-  );
-  // Floating desktop Chat must NOT hide QuickAccessButtons / CurrencyMenu / SoundtrackPlayer
-  assert.equal(
-    isAnyOverlayMenuOrWindowOpen({
-      windows: [{ windowId: 1, windowType: 'CHAT', open: true, hidden: false, fullscreen: false }],
-      showWindows: true,
-    }),
-    false,
-  );
-  // Maximized Chat on desktop MUST hide HUD
-  assert.equal(
-    isAnyOverlayMenuOrWindowOpen({
-      windows: [{ windowId: 1, windowType: 'CHAT', open: true, hidden: false, fullscreen: true }],
-      showWindows: true,
-    }),
-    true,
-  );
-  // Mobile Chat (showWindows === false renders fullscreen) MUST hide HUD
-  assert.equal(
-    isAnyOverlayMenuOrWindowOpen({
-      windows: [{ windowId: 1, windowType: 'CHAT', open: true, hidden: false, fullscreen: false }],
-      showWindows: false,
-    }),
-    true,
-  );
-  // Opening a menu window alongside floating desktop Chat MUST hide HUD
-  assert.equal(
-    isAnyOverlayMenuOrWindowOpen({
-      windows: [
-        { windowId: 1, windowType: 'CHAT', open: true, hidden: false, fullscreen: false },
-        { windowId: 2, windowType: 'USERAREA', open: true, hidden: false, fullscreen: false },
-      ],
-      showWindows: true,
-    }),
-    true,
-  );
-  // Hidden or closed windows must NOT hide HUD
-  assert.equal(
-    isAnyOverlayMenuOrWindowOpen({
-      windows: [{ windowId: 2, windowType: 'USERAREA', open: true, hidden: true }],
-      showWindows: true,
-    }),
-    false,
-  );
-  assert.equal(
-    isAnyOverlayMenuOrWindowOpen({
-      windows: [{ windowId: 2, windowType: 'USERAREA', open: false, hidden: false }],
-      showWindows: true,
-    }),
-    false,
-  );
-});
+test('hasNewlyOpenedWindow detects only newly opened visible windows', () => {
+  const initial = hasNewlyOpenedWindow([], [
+    { windowId: 1, windowType: 'CHAT', open: true, hidden: false },
+  ]);
+  assert.equal(initial.hasNewWindow, true);
+  assert.deepEqual(initial.nextIds, [1]);
 
-test('isAnyOverlayMenuOrWindowOpen hides HUD when alert or main menu is open', () => {
-  assert.equal(isAnyOverlayMenuOrWindowOpen({ alertOpen: true }), true);
-  assert.equal(isAnyOverlayMenuOrWindowOpen({ openMenuId: 'mm' }), true);
-  assert.equal(isAnyOverlayMenuOrWindowOpen({ openMenuId: 'chatctx' }), false);
+  // Same window staying open does NOT trigger again
+  const steady = hasNewlyOpenedWindow(initial.nextIds, [
+    { windowId: 1, windowType: 'CHAT', open: true, hidden: false },
+  ]);
+  assert.equal(steady.hasNewWindow, false);
+  assert.deepEqual(steady.nextIds, [1]);
+
+  // Opening a new menu window triggers hasNewWindow
+  const openedMenu = hasNewlyOpenedWindow(steady.nextIds, [
+    { windowId: 1, windowType: 'CHAT', open: true, hidden: false },
+    { windowId: 2, windowType: 'USERAREA', open: true, hidden: false },
+  ]);
+  assert.equal(openedMenu.hasNewWindow, true);
+  assert.deepEqual(openedMenu.nextIds, [1, 2]);
+
+  // Hidden or closed windows are ignored
+  const ignored = hasNewlyOpenedWindow(steady.nextIds, [
+    { windowId: 1, windowType: 'CHAT', open: true, hidden: false },
+    { windowId: 3, windowType: 'SETTINGS', open: true, hidden: true },
+    { windowId: 4, windowType: 'FIRE', open: false, hidden: false },
+  ]);
+  assert.equal(ignored.hasNewWindow, false);
+  assert.deepEqual(ignored.nextIds, [1]);
 });
 
 test('getSpotifyUri formats valid Spotify media descriptors', () => {

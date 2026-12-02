@@ -1,26 +1,25 @@
 /*
- * Pure helpers for HUD overlay visibility (hiding floating HUD widgets when
- * any window, alert modal, or main menu is open) and tape-deck music player
- * transport/positioning logic.
+ * Pure helpers for detecting newly opened windows (used to auto-close the
+ * expanded currency popover) and tape-deck music player transport/positioning.
  */
 
-export function isAnyOverlayMenuOrWindowOpen({
-  windows = [],
-  showWindows = true,
-  alertOpen = false,
-  openMenuId = null,
-} = {}) {
-  if (alertOpen) return true;
-  if (openMenuId === 'mm') return true;
-  if (!Array.isArray(windows)) return false;
-  return windows.some((win) => {
-    if (!win || !win.open || win.hidden) return false;
-    // Desktop players keep the small floating Chat box open during normal gameplay
-    if (win.windowType === 'CHAT' && showWindows && !win.fullscreen) {
-      return false;
+export function hasNewlyOpenedWindow(prevIds = [], windows = []) {
+  const prevSet = new Set(Array.isArray(prevIds) ? prevIds : []);
+  if (!Array.isArray(windows)) {
+    return { hasNewWindow: false, nextIds: [] };
+  }
+  const nextIds = [];
+  let hasNewWindow = false;
+  for (let i = 0; i < windows.length; i += 1) {
+    const win = windows[i];
+    if (win && win.open && !win.hidden && win.windowId !== undefined) {
+      nextIds.push(win.windowId);
+      if (!prevSet.has(win.windowId)) {
+        hasNewWindow = true;
+      }
     }
-    return true;
-  });
+  }
+  return { hasNewWindow, nextIds };
 }
 
 export function getSpotifyUri(media) {
