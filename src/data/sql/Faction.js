@@ -12,6 +12,8 @@ import {
   FACTION_FLAGS, USER_FACTION_FLAGS, FACTION_ROLE_FLAGS, FACTION_PERMISSIONS,
   INVITE_FLAGS,
 } from '../../core/constants.js';
+import { ensureEconomyAndWarSchema } from '../../core/economy.js';
+import { resolveEffectiveFactionTaxRate } from '../../utils/economyRules.js';
 
 export async function recordFactionPixelPlacement(factionId, userId, pixelCount) {
   const faction = Number(factionId);
@@ -765,11 +767,13 @@ export async function joinFactionPublic(uid, ipString, factionName) {
  */
 export async function getFactionInfo(name) {
   try {
+    await ensureEconomyAndWarSchema();
     let model = await pool.query(
       // eslint-disable-next-line max-len
       `SELECT f.id AS sqlFid, f.name, f.title, f.description, f.memberCount, f.flags, f.cid AS channelId,
 f.rankCode, rankThreshold.title AS rankTitle, f.totalPixels,
 IF(f.dailyPixelsDate = UTC_DATE(), f.dailyPixels, 0) AS dailyTotalPixels,
+COALESCE(fe.balance, 0) AS treasuryBalance, fe.taxRate AS taxRate,
 CONCAT(a.shortId, ':', a.extension) AS avatarId,
 CONCAT(b.shortId, ':', b.extension) AS bannerId,
 BIN_TO_UUID(fr.uuid) AS 'roles.frid',
@@ -781,6 +785,7 @@ fr.factionlvl AS 'roles.factionlvl' FROM Factions f
   LEFT JOIN FactionRoles fr ON fr.fid = f.id
   LEFT JOIN Media frm ON frm.id = fr.customFlag
   LEFT JOIN FactionRankThresholds rankThreshold ON rankThreshold.rankCode = f.rankCode
+  LEFT JOIN FactionEconomy fe ON fe.factionId = f.id
 WHERE f.name = CONVERT(? USING ascii)`,
       [name],
     );
@@ -790,6 +795,8 @@ WHERE f.name = CONVERT(? USING ascii)`,
       model.isPrivate = (model.flags & (0x01 << FACTION_FLAGS.PRIV)) !== 0;
       // whether or not joinable without invite
       model.isPublic = (model.flags & (0x01 << FACTION_FLAGS.PUBLIC)) !== 0;
+      model.treasuryBalance = Number(model.treasuryBalance || 0);
+      model.taxRate = resolveEffectiveFactionTaxRate(model.taxRate);
       delete model.flags;
       for (let i = 0; i < model.roles.length; i += 1) {
         const role = model.roles[i];

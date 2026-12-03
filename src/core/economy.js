@@ -8,11 +8,13 @@ import redis from '../data/redis/client.js';
 import { TILE_SIZE } from './constants.js';
 import { ACTIVITY_CELL_SIZE, getActivePixelZones } from '../data/redis/activePixelZones.js';
 import {
+  DEFAULT_FACTION_TAX_PERCENT,
   PIXELS_PER_COIN,
   calculatePixelCoinAccrual,
   calculateIncrementalMemberTax,
   calculateUnionDailyDues,
   clampTributeAmount,
+  resolveEffectiveFactionTaxRate,
 } from '../utils/economyRules.js';
 import { getEnemyTerritoryHitMasks } from './warTerritoryMaskServer.js';
 import {
@@ -52,11 +54,14 @@ export function ensureEconomyAndWarSchema() {
       'CREATE TABLE IF NOT EXISTS FactionEconomy ('
       + 'factionId bigint unsigned NOT NULL,'
       + 'balance bigint NOT NULL DEFAULT 0,'
-      + 'taxRate decimal(4,2) NOT NULL DEFAULT 0.00,'
+      + 'taxRate decimal(4,2) NOT NULL DEFAULT 3.00,'
       + 'lastLeaderSeizeDate date DEFAULT NULL,'
       + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
       + 'PRIMARY KEY (factionId)'
       + ')',
+    );
+    await safeExec(
+      'ALTER TABLE FactionEconomy ALTER COLUMN taxRate SET DEFAULT 3.00',
     );
     await safeExec(
       'CREATE TABLE IF NOT EXISTS FactionMemberEconomy ('
@@ -269,8 +274,8 @@ export async function debitFactionCoins(connection, factionId, amount, kind, not
   const cost = Math.max(0, Math.floor(Number(amount) || 0));
   if (cost <= 0) return true;
   await connection.query(
-    'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0)',
-    [factionId],
+    'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
+    [factionId, DEFAULT_FACTION_TAX_PERCENT],
   );
   const rows = await connection.query(
     'SELECT balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
@@ -299,9 +304,9 @@ export async function creditFactionCoins(connection, factionId, amount, kind, no
   const credit = Math.max(0, Math.floor(Number(amount) || 0));
   if (credit <= 0) return;
   await connection.query(
-    'INSERT INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, ?, 0) '
+    'INSERT INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, ?, ?) '
     + 'ON DUPLICATE KEY UPDATE balance = balance + VALUES(balance)',
-    [factionId, credit],
+    [factionId, credit, DEFAULT_FACTION_TAX_PERCENT],
   );
   await recordLedgerEntry(connection, {
     entityType: 'faction',
@@ -404,8 +409,8 @@ async function settleSingleTribute(tributeId, today) {
     const receiverId = Number(rows[0].receiverFactionId);
     const wanted = clampTributeAmount(rows[0].dailyAmount);
     await connection.query(
-      'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0), (?, 0, 0)',
-      [payerId, receiverId],
+      'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?), (?, 0, ?)',
+      [payerId, DEFAULT_FACTION_TAX_PERCENT, receiverId, DEFAULT_FACTION_TAX_PERCENT],
     );
     const payerRows = await connection.query(
       'SELECT balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
@@ -447,8 +452,8 @@ async function settleSingleTribute(tributeId, today) {
 
 async function collectSingleMemberUnionDues(connection, unionId, fid) {
   await connection.query(
-    'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0)',
-    [fid],
+    'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
+    [fid, DEFAULT_FACTION_TAX_PERCENT],
   );
   const fRows = await connection.query(
     'SELECT balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
@@ -757,14 +762,14 @@ export async function recordPixelCoinsAndWarProgress({
 
       if (fid > 0) {
         await connection.query(
-          'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0)',
-          [fid],
+          'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
+          [fid, DEFAULT_FACTION_TAX_PERCENT],
         );
         const fRows = await connection.query(
           'SELECT taxRate FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
           [fid],
         );
-        const taxRate = Number(fRows[0]?.taxRate || 0);
+        const taxRate = resolveEffectiveFactionTaxRate(fRows[0]?.taxRate);
         if (taxRate > 0) {
           await connection.query(
             'INSERT IGNORE INTO FactionMemberEconomy (factionId, userId, taxExempt, dailyTaxPaid, lastTaxDate) '

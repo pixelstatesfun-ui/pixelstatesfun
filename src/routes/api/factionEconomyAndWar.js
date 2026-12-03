@@ -23,7 +23,11 @@ import {
   getActiveCombatZonesForFaction,
 } from '../../core/economy.js';
 import {
+  USER_FACTION_FLAGS,
+} from '../../core/constants.js';
+import {
   COST_UNION_WAR_APPROVAL,
+  DEFAULT_FACTION_TAX_PERCENT,
   PIXELS_PER_COIN,
   VIP_SHOP_ITEMS,
   clampFactionTaxRate,
@@ -32,6 +36,7 @@ import {
   calculateUnionLeaderSeizure,
   calculateWarProgress,
   evaluateVipShopPurchase,
+  resolveEffectiveFactionTaxRate,
 } from '../../utils/economyRules.js';
 import {
   evaluateCoalitionPeaceVotes,
@@ -226,7 +231,7 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
     ]);
 
     const fBal = Number(feRows[0]?.balance || 0);
-    const fTax = Number(feRows[0]?.taxRate || 0);
+    const fTax = resolveEffectiveFactionTaxRate(feRows[0]?.taxRate);
     const fLastSeize = feRows[0]?.lastLeaderSeizeDate
       ? String(feRows[0].lastLeaderSeizeDate).slice(0, 10)
       : null;
@@ -321,7 +326,85 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
   });
 });
 
-// Personal in-game VIP shop (30m PrinceVIP / KingVIP / EmperorVIP - no Discord required)
+// Public player coin balance lookup for player profile views (no PII)
+router.get('/economy/player/:uid', async (req, res) => {
+  await ensureEconomyAndWarSchema();
+  const targetUid = parseId(req.params.uid, 'uid');
+  const rows = await pool.query(
+    'SELECT balance FROM UserEconomy WHERE userId = ? LIMIT 1',
+    [targetUid],
+  );
+  res.json({
+    uid: targetUid,
+    coinBalance: Number(rows[0]?.balance || 0),
+  });
+});
+
+// Wealth Rankings leaderboard (richest Factions, Unions, and Players)
+router.get('/economy/leaderboard', ensureAuth, async (req, res) => {
+  await ensureEconomyAndWarSchema();
+  await settleDailyEconomyDues();
+  const hiddenFlag = 0x01 << USER_FACTION_FLAGS.HIDDEN;
+
+  const [factionRows, unionRows, playerRows] = await Promise.all([
+    pool.query(
+      'SELECT f.id, f.name AS slug, f.tag, f.title AS name, f.memberCount, '
+      + 'COALESCE(fe.balance, 0) AS balance, fe.taxRate AS taxRate '
+      + 'FROM Factions f '
+      + 'LEFT JOIN FactionEconomy fe ON fe.factionId = f.id '
+      + 'ORDER BY COALESCE(fe.balance, 0) DESC, f.memberCount DESC, f.id ASC '
+      + 'LIMIT 25',
+    ),
+    pool.query(
+      'SELECT a.id, a.name, a.tag, COALESCE(ue.balance, 0) AS balance, '
+      + '(SELECT COUNT(*) FROM FactionAllianceMembers am WHERE am.allianceId = a.id) AS memberCount '
+      + 'FROM FactionAlliances a '
+      + 'LEFT JOIN UnionEconomy ue ON ue.allianceId = a.id '
+      + 'WHERE a.status = \'active\' AND a.allianceType = \'union\' '
+      + 'ORDER BY COALESCE(ue.balance, 0) DESC, a.id ASC '
+      + 'LIMIT 25',
+    ),
+    pool.query(
+      'SELECT u.id, u.name, COALESCE(ue.balance, 0) AS balance, '
+      + '(SELECT f.tag FROM UserFactions uf '
+      + '  INNER JOIN Factions f ON f.id = uf.fid '
+      + '  WHERE uf.uid = u.id AND (uf.flags & ?) = 0 '
+      + '  ORDER BY uf.joined DESC LIMIT 1) AS factionTag '
+      + 'FROM UserEconomy ue '
+      + 'INNER JOIN Users u ON u.id = ue.userId '
+      + 'ORDER BY COALESCE(ue.balance, 0) DESC, u.id ASC '
+      + 'LIMIT 25',
+      [hiddenFlag],
+    ),
+  ]);
+
+  res.json({
+    factions: factionRows.map((row) => ({
+      id: Number(row.id),
+      slug: row.slug || String(row.tag || '').toLowerCase(),
+      tag: row.tag || '',
+      name: row.name || row.tag || '',
+      memberCount: Number(row.memberCount || 0),
+      balance: Number(row.balance || 0),
+      taxRate: resolveEffectiveFactionTaxRate(row.taxRate),
+    })),
+    unions: unionRows.map((row) => ({
+      id: Number(row.id),
+      name: row.name || '',
+      tag: row.tag || null,
+      memberCount: Number(row.memberCount || 0),
+      balance: Number(row.balance || 0),
+    })),
+    players: playerRows.map((row) => ({
+      id: Number(row.id),
+      name: row.name || '',
+      factionTag: row.factionTag || null,
+      balance: Number(row.balance || 0),
+    })),
+  });
+});
+
+// Personal in-game VIP shop (1h PrinceVIP / KingVIP / EmperorVIP - no Discord required)
 router.post('/economy/shop/buy-vip', ensureAuth, async (req, res) => {
   await ensureEconomyAndWarSchema();
   const itemId = String(req.body?.itemId || '').trim();
@@ -484,8 +567,8 @@ router.post('/economy/faction/:id/seize', ensureAuth, async (req, res) => {
     const mem = await getMemberRole(conn, uid, factionId);
     failIf(!mem || !mem.isLeader, 403, 'Only the Faction Leader can seize daily treasury funds.');
     await conn.query(
-      'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, 0)',
-      [factionId],
+      'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
+      [factionId, DEFAULT_FACTION_TAX_PERCENT],
     );
     const [row] = await conn.query(
       'SELECT balance, lastLeaderSeizeDate FROM FactionEconomy WHERE factionId = ? FOR UPDATE',

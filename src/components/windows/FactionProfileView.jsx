@@ -8,6 +8,7 @@ import { useState } from 'preact/hooks';
 import { t } from 'ttag';
 import { cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
+import { resolveEffectiveFactionTaxRate } from '../../utils/economyRules.js';
 import useLink from '../hooks/link.js';
 
 const ROLE_NAMES = {
@@ -163,6 +164,21 @@ const FactionProfileView = ({
               <strong className="statvalue">{Number(profile.todayPixels ?? profile.dailyPixels).toLocaleString()}</strong>
             </div>
           )}
+        </div>
+
+        <div className="faction-unified-economy-grid">
+          <div className="faction-unified-stat faction-unified-stat-treasury">
+            <span className="stattext">{t`Faction Treasury`}</span>
+            <strong className="statvalue">
+              {Number(profile.treasuryBalance ?? profile.balance ?? 0).toLocaleString()} {t`coins`}
+            </strong>
+          </div>
+          <div className="faction-unified-stat faction-unified-stat-tax">
+            <span className="stattext">{t`Tax Rate`}</span>
+            <strong className="statvalue">
+              {resolveEffectiveFactionTaxRate(profile.taxRate)}%
+            </strong>
+          </div>
         </div>
 
         <div className="form-actions faction-unified-actions">

@@ -48,7 +48,9 @@ import {
   COST_CREATE_UNION,
   COST_DECLARE_WAR,
   COST_UNION_WAR_APPROVAL,
+  DEFAULT_FACTION_TAX_PERCENT,
   clampTributeAmount,
+  resolveEffectiveFactionTaxRate,
 } from '../../utils/economyRules.js';
 import {
   debitFactionCoins,
@@ -576,6 +578,7 @@ async function removeFileQuietly(filePath) {
 }
 
 async function getFactionDetails(factionId) {
+  await ensureEconomyAndWarSchema();
   const rows = await pool.query(
     'SELECT f.id, f.tag, f.title AS name, f.description, f.color, f.flagUrl, f.rankCode, '
     + 'rankThreshold.title AS rankTitle, '
@@ -585,7 +588,8 @@ async function getFactionDetails(factionId) {
     + 'ownerProfile.customFlag AS ownerFlag, channel.name AS channelName, '
     + 'channel.type AS channelType, channel.lastMessage AS channelLastTs, '
     + 'CONCAT(factionAvatar.shortId, \':\', factionAvatar.extension) AS factionAvatar, '
-    + 'CONCAT(factionBanner.shortId, \':\', factionBanner.extension) AS factionBanner '
+    + 'CONCAT(factionBanner.shortId, \':\', factionBanner.extension) AS factionBanner, '
+    + 'COALESCE(fe.balance, 0) AS treasuryBalance, fe.taxRate AS taxRate '
     + 'FROM Factions f LEFT JOIN Users owner ON owner.id = f.ownerId '
     + 'LEFT JOIN Profiles ownerProfile ON ownerProfile.uid = owner.id '
     + 'LEFT JOIN Media ownerAvatar ON ownerAvatar.id = ownerProfile.avatar '
@@ -593,6 +597,7 @@ async function getFactionDetails(factionId) {
     + 'LEFT JOIN Media factionAvatar ON factionAvatar.id = f.avatar '
     + 'LEFT JOIN Media factionBanner ON factionBanner.id = f.banner '
     + 'LEFT JOIN FactionRankThresholds rankThreshold ON rankThreshold.rankCode = f.rankCode '
+    + 'LEFT JOIN FactionEconomy fe ON fe.factionId = f.id '
     + 'WHERE f.id = ?',
     [factionId],
   );
@@ -625,6 +630,8 @@ function serializeFaction(row) {
       lastTs: row.channelLastTs ? new Date(row.channelLastTs).getTime() : null,
     } : null,
     memberCount: Number(row.memberCount) || 0,
+    treasuryBalance: Number(row.treasuryBalance || 0),
+    taxRate: resolveEffectiveFactionTaxRate(row.taxRate),
     rankCode: row.rankCode || 'chiefdom',
     rankTitle: row.rankTitle || 'Chiefdom',
     isPrivate: Boolean(row.flags & (1 << FACTION_FLAGS.PRIV)),
@@ -898,6 +905,8 @@ router.get('/:id/profile', async (req, res) => {
       isPrivate: true,
       createdAt: faction.createdAt,
       memberCount: faction.memberCount,
+      treasuryBalance: faction.treasuryBalance,
+      taxRate: faction.taxRate,
     } });
     return;
   }
@@ -1526,6 +1535,7 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
 router.get('/alliances', async (req, res) => {
   requireWarsEnabled();
   await ensureDiplomacySchema();
+  await ensureEconomyAndWarSchema();
   const category = typeof req.query.category === 'string'
     && ['alliance', 'coalition', 'union'].includes(req.query.category)
     ? req.query.category : '';
@@ -1534,8 +1544,11 @@ router.get('/alliances', async (req, res) => {
     + 'a.avatarFileName, a.bannerFileName, '
     + 'a.sharedCoordinationEnabled, a.coordinationDrawMode, '
     + 'a.founderFactionId, '
+    + 'COALESCE(ue.balance, 0) AS treasuryBalance, '
     + '(SELECT COUNT(*) FROM FactionAllianceMembers am WHERE am.allianceId = a.id) AS memberCount '
-    + 'FROM FactionAlliances a WHERE a.status = \'active\' '
+    + 'FROM FactionAlliances a '
+    + 'LEFT JOIN UnionEconomy ue ON ue.allianceId = a.id '
+    + 'WHERE a.status = \'active\' '
     + 'AND (? = \'\' OR a.allianceType = ?) ORDER BY a.createdAt DESC LIMIT 100',
     [category, category],
   );
@@ -1564,6 +1577,7 @@ router.get('/alliances', async (req, res) => {
         coordinationDrawMode: row.coordinationDrawMode || 'all_members',
         terms: parseJson(row.terms, []),
         memberCount: Number(row.memberCount) || 0,
+        treasuryBalance: row.allianceType === 'union' ? Number(row.treasuryBalance || 0) : null,
         members,
         memberFactionIds: members.map((m) => m.factionId),
       };
@@ -3390,6 +3404,10 @@ router.post('/create', async (req, res) => {
       await connection.query(
         'INSERT INTO UserFactions (uid, fid, `role`) VALUES (?, ?, ?)',
         [req.user.id, newFactionId, 'owner'],
+      );
+      await connection.query(
+        'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
+        [newFactionId, DEFAULT_FACTION_TAX_PERCENT],
       );
       await connection.query(
         'INSERT INTO UserChannels (uid, cid, lastRead) VALUES (?, ?, NOW())',

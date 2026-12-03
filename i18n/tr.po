@@ -2626,8 +2626,8 @@ msgstr "VIP Mağazası"
 msgid "Active VIP"
 msgstr "Aktif VIP"
 
-msgid "Spend personal coins for instant 30-minute VIP passes. No Discord verification required."
-msgstr "Kişisel oyun paranızla anında 30 dakikalık VIP geçişleri satın alın. Discord doğrulaması gerekmez."
+msgid "Spend personal coins for instant 1-hour VIP passes. No Discord verification required."
+msgstr "Kişisel oyun paranızla anında 1 saatlik VIP geçişleri satın alın. Discord doğrulaması gerekmez."
 
 msgid "No Discord verification required"
 msgstr "Discord doğrulaması gerektirmez"
@@ -2761,3 +2761,47 @@ msgstr "Yalnızca Örgüt Lideri tüm örgüt üyelerine YouTube veya Spotify ya
 msgid "Union \"${ unionOwnerName }\" is currently broadcasting music. Faction music is paused so tracks do not mix."
 msgstr "\"${ unionOwnerName }\" Birliği şu anda müzik yayını yapıyor. Müziklerin karışmaması için örgüt müziği susturuldu."
 
+msgid "1 hour"
+msgstr "1 saat"
+
+msgid "Extend +1h (${ itemCost })"
+msgstr "+1 sa Uzat (${ itemCost })"
+
+msgid "${ itemName } extended by +1 hour!"
+msgstr "${ itemName } süresi +1 saat uzatıldı!"
+
+msgid "${ itemName } activated for 1 hour!"
+msgstr "${ itemName } 1 saatliğine etkinleştirildi!"
+
+msgid "Wealth Rankings"
+msgstr "Servet Sıralaması"
+
+msgid "Unions"
+msgstr "Unionlar"
+
+msgid "Players"
+msgstr "Oyuncular"
+
+msgid "Coins"
+msgstr "Oyun Parası"
+
+msgid "coins"
+msgstr "para"
+
+msgid "Faction Treasury"
+msgstr "Klan Hazinesi"
+
+msgid "Tax Rate"
+msgstr "Vergi Oranı"
+
+msgid "Could not load wealth rankings."
+msgstr "Servet sıralaması yüklenemedi."
+
+msgid "No entries yet."
+msgstr "Henüz kayıt yok."
+
+msgid "members"
+msgstr "üye"
+
+msgid "factions"
+msgstr "klan"

@@ -7,6 +7,7 @@ import {
   USERLVL, THREEPID_PROVIDERS, USER_FLAGS, USER_FACTION_FLAGS,
 } from '../../core/constants.js';
 import { ADMIN_IDS, VIP_ENABLED } from '../../core/config.js';
+import { ensureEconomyAndWarSchema } from '../../core/economy.js';
 
 export { USERLVL, THREEPID_PROVIDERS, USER_FLAGS };
 
@@ -209,9 +210,11 @@ export async function getUserInfo(uidOrUsername) {
     return null;
   }
   try {
+    await ensureEconomyAndWarSchema();
     let model = await pool.query(
       /* eslint-disable max-len */
       `SELECT u.id AS uid, u.name, u.flags, u.userlvl,
+COALESCE(ue.balance, 0) AS coinBalance,
 DATEDIFF(CURRENT_TIMESTAMP(), u.createdAt) AS age,
 (SELECT s.country FROM Sessions s
   WHERE s.uid = u.id AND s.country != 'xx'
@@ -241,6 +244,7 @@ af.title AS activeFactionTitle,
 f.title AS 'factions.title',
 f.name AS 'factions.name'
 FROM Users u
+    LEFT JOIN UserEconomy ue ON ue.userId = u.id
     LEFT JOIN Profiles p ON p.uid = u.id
     LEFT JOIN Media a ON a.id = p.avatar
     LEFT JOIN Media b ON b.id = p.banner
@@ -260,6 +264,7 @@ WHERE ${Number(uidOrUsername) ? 'u.id = ?' : 'u.username = ?'}`,
 
     model = nestQuery(model);
     if (model) {
+      model.coinBalance = Number(model.coinBalance || 0);
       model.isPrivate = (model.flags & (0x01 << USER_FLAGS.PRIV)) !== 0;
       model.flagUnlocked = (
         model.flags & (0x01 << USER_FLAGS.COUNTRY_FLAG_UNLOCKED)

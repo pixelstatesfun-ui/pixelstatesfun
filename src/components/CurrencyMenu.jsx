@@ -1,8 +1,9 @@
 /*
  * In-Game Currency HUD button & popover menu positioned immediately to the right
  * of #menubutton. Displays player coin balance, daily earnings, Personal VIP Shop
- * (30m PrinceVIP/KingVIP/EmperorVIP, no Discord required), Faction & Union
- * treasuries, non-withdrawable donations, and leader daily seizure controls.
+ * (1h PrinceVIP/KingVIP/EmperorVIP, no Discord required), Wealth Rankings
+ * (richest Factions, Unions, and Players), Faction & Union treasuries,
+ * non-withdrawable donations, and leader daily seizure controls.
  */
 /* eslint-disable max-len */
 
@@ -15,6 +16,7 @@ import { fetchMe } from '../store/actions/thunks.js';
 import { api } from '../utils/utag.js';
 import { PIXELS_PER_COIN, VIP_SHOP_ITEMS } from '../utils/economyRules.js';
 import { hasNewlyOpenedWindow } from '../utils/hudVisibility.js';
+import useLink from './hooks/link.js';
 
 const REFRESH_MS = 20_000;
 
@@ -53,6 +55,7 @@ function formatRemainingMinutes(expiresAt) {
 
 const CurrencyMenu = () => {
   const dispatch = useDispatch();
+  const link = useLink();
   const [isLoggedIn, windows, alertOpen] = useSelector((state) => [
     Boolean(state.user?.name),
     state.windows?.windows || [],
@@ -60,7 +63,11 @@ const CurrencyMenu = () => {
   ], shallowEqual);
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('wallet');
+  const [wealthCategory, setWealthCategory] = useState('factions');
   const [economy, setEconomy] = useState(null);
+  const [leaderboard, setLeaderboard] = useState(null);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [leaderboardError, setLeaderboardError] = useState('');
   const [donateTarget, setDonateTarget] = useState('faction');
   const [donateAmount, setDonateAmount] = useState('10');
   const [busy, setBusy] = useState(false);
@@ -80,15 +87,35 @@ const CurrencyMenu = () => {
     }
   }, [isLoggedIn]);
 
+  const loadLeaderboard = useCallback(async () => {
+    if (!isLoggedIn) return;
+    setLeaderboardLoading(true);
+    setLeaderboardError('');
+    try {
+      const data = await fetchEconomyJson('/api/factions/economy/leaderboard');
+      setLeaderboard(data);
+    } catch (err) {
+      setLeaderboardError(err.message || t`Could not load wealth rankings.`);
+    } finally {
+      setLeaderboardLoading(false);
+    }
+  }, [isLoggedIn]);
+
   useEffect(() => {
     if (!isLoggedIn) {
       setEconomy(null);
+      setLeaderboard(null);
       setOpen(false);
       return undefined;
     }
     void loadEconomy();
     const timer = window.setInterval(loadEconomy, REFRESH_MS);
-    const onRefresh = () => { void loadEconomy(); };
+    const onRefresh = () => {
+      void loadEconomy();
+      if (open && activeTab === 'wealth') {
+        void loadLeaderboard();
+      }
+    };
     window.addEventListener('economyupdate', onRefresh);
     window.addEventListener('economyupdated', onRefresh);
     return () => {
@@ -96,7 +123,7 @@ const CurrencyMenu = () => {
       window.removeEventListener('economyupdate', onRefresh);
       window.removeEventListener('economyupdated', onRefresh);
     };
-  }, [isLoggedIn, loadEconomy]);
+  }, [isLoggedIn, loadEconomy, loadLeaderboard, open, activeTab]);
 
   useEffect(() => {
     const { hasNewWindow, nextIds } = hasNewlyOpenedWindow(seenWindowIdsRef.current, windows);
@@ -206,9 +233,13 @@ const CurrencyMenu = () => {
       const itemName = item.name;
       const mins = item.durationMinutes;
       if (res.extended) {
-        setNotice(t`${itemName} extended by +${mins} minutes!`);
+        setNotice(mins === 60
+          ? t`${itemName} extended by +1 hour!`
+          : t`${itemName} extended by +${mins} minutes!`);
       } else {
-        setNotice(t`${itemName} activated for ${mins} minutes!`);
+        setNotice(mins === 60
+          ? t`${itemName} activated for 1 hour!`
+          : t`${itemName} activated for ${mins} minutes!`);
       }
       await loadEconomy();
       dispatch(fetchMe());
@@ -225,6 +256,11 @@ const CurrencyMenu = () => {
   const formattedDaily = dailyEarned.toLocaleString();
   const activeVipLabel = getTierLabel(vip.tier);
   const activeVipRemaining = vip.isPermanent ? t`Permanent` : formatRemainingMinutes(vip.expiresAt);
+  const wealthRows = wealthCategory === 'unions'
+    ? (leaderboard?.unions || [])
+    : wealthCategory === 'players'
+      ? (leaderboard?.players || [])
+      : (leaderboard?.factions || []);
 
   return (
     <div ref={containerRef} className={`currency-hud-anchor${open ? ' open' : ''}`}>
@@ -238,7 +274,12 @@ const CurrencyMenu = () => {
         onClick={() => {
           const next = !open;
           setOpen(next);
-          if (next) void loadEconomy();
+          if (next) {
+            void loadEconomy();
+            if (activeTab === 'wealth') {
+              void loadLeaderboard();
+            }
+          }
         }}
       >
         <svg className="currency-coin-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -270,47 +311,190 @@ const CurrencyMenu = () => {
             </button>
           </div>
 
-          <div className="currency-tab-bar" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'wallet'}
-              className={`currency-tab-btn${activeTab === 'wallet' ? ' active' : ''}`}
-              onClick={() => {
-                setActiveTab('wallet');
-                setError('');
-                setNotice('');
-              }}
-            >
-              {t`Wallet`}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'shop'}
-              className={`currency-tab-btn${activeTab === 'shop' ? ' active' : ''}`}
-              onClick={() => {
-                setActiveTab('shop');
-                setError('');
-                setNotice('');
-              }}
-            >
-              {t`VIP Shop`}
-            </button>
+          <div className="currency-tab-stack">
+            <div className="currency-tab-bar" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'wallet'}
+                className={`currency-tab-btn${activeTab === 'wallet' ? ' active' : ''}`}
+                onClick={() => {
+                  setActiveTab('wallet');
+                  setError('');
+                  setNotice('');
+                }}
+              >
+                {t`Wallet`}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'shop'}
+                className={`currency-tab-btn${activeTab === 'shop' ? ' active' : ''}`}
+                onClick={() => {
+                  setActiveTab('shop');
+                  setError('');
+                  setNotice('');
+                }}
+              >
+                {t`VIP Shop`}
+              </button>
+            </div>
+            <div className="currency-wealth-tab-row" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'wealth'}
+                className={`currency-tab-btn currency-wealth-tab-btn${activeTab === 'wealth' ? ' active' : ''}`}
+                onClick={() => {
+                  setActiveTab('wealth');
+                  setError('');
+                  setNotice('');
+                  void loadLeaderboard();
+                }}
+              >
+                {t`Wealth Rankings`}
+              </button>
+            </div>
           </div>
 
-          <div className="currency-stats-row">
-            <div className="currency-stat-box">
-              <span>{t`Your Balance`}</span>
-              <strong>{formattedBalance}</strong>
+          {activeTab !== 'wealth' && (
+            <div className="currency-stats-row">
+              <div className="currency-stat-box">
+                <span>{t`Your Balance`}</span>
+                <strong>{formattedBalance}</strong>
+              </div>
+              <div className="currency-stat-box">
+                <span>{t`Earned Today`}</span>
+                <strong>+{formattedDaily}</strong>
+              </div>
             </div>
-            <div className="currency-stat-box">
-              <span>{t`Earned Today`}</span>
-              <strong>+{formattedDaily}</strong>
-            </div>
-          </div>
+          )}
 
-          {activeTab === 'shop' ? (
+          {activeTab === 'wealth' ? (
+            <div className="currency-wealth-panel">
+              <div className="currency-wealth-controls">
+                <div className="currency-wealth-subtabs" role="tablist" aria-label={t`Wealth Rankings`}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={wealthCategory === 'factions'}
+                    className={`currency-wealth-subtab${wealthCategory === 'factions' ? ' active' : ''}`}
+                    onClick={() => setWealthCategory('factions')}
+                  >
+                    {t`Factions`}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={wealthCategory === 'unions'}
+                    className={`currency-wealth-subtab${wealthCategory === 'unions' ? ' active' : ''}`}
+                    onClick={() => setWealthCategory('unions')}
+                  >
+                    {t`Unions`}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={wealthCategory === 'players'}
+                    className={`currency-wealth-subtab${wealthCategory === 'players' ? ' active' : ''}`}
+                    onClick={() => setWealthCategory('players')}
+                  >
+                    {t`Players`}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="currency-wealth-refresh"
+                  disabled={leaderboardLoading}
+                  onClick={() => { void loadLeaderboard(); }}
+                >
+                  {leaderboardLoading ? '...' : t`Refresh`}
+                </button>
+              </div>
+
+              {leaderboardError && (
+                <p className="currency-feedback error" role="alert">{leaderboardError}</p>
+              )}
+
+              {leaderboardLoading && !leaderboard ? (
+                <p className="currency-wealth-empty">{t`Loading...`}</p>
+              ) : wealthRows.length === 0 ? (
+                <p className="currency-wealth-empty">{t`No entries yet.`}</p>
+              ) : (
+                <ol className="currency-wealth-list">
+                  {wealthRows.map((entry, idx) => {
+                    const rank = idx + 1;
+                    const rankClass = rank <= 3 ? ` rank-${rank}` : '';
+                    const entryAmount = Number(entry.balance || 0).toLocaleString();
+                    if (wealthCategory === 'factions') {
+                      return (
+                        <li key={`f-${entry.id}`} className="currency-wealth-row">
+                          <span className={`currency-wealth-rank${rankClass}`}>#{rank}</span>
+                          <button
+                            type="button"
+                            className="currency-wealth-name-btn"
+                            onClick={() => {
+                              setOpen(false);
+                              link('FACTION', {
+                                target: 'blank',
+                                args: { name: entry.slug || String(entry.tag || '').toLowerCase() },
+                              });
+                            }}
+                          >
+                            <span className="currency-wealth-primary">
+                              [{entry.tag}] {entry.name}
+                            </span>
+                            <small className="currency-wealth-meta">
+                              {entry.memberCount} {t`members`} · {t`Tax Rate`}: {entry.taxRate}%
+                            </small>
+                          </button>
+                          <span className="currency-wealth-amount">{entryAmount}</span>
+                        </li>
+                      );
+                    }
+                    if (wealthCategory === 'unions') {
+                      return (
+                        <li key={`u-${entry.id}`} className="currency-wealth-row">
+                          <span className={`currency-wealth-rank${rankClass}`}>#{rank}</span>
+                          <div className="currency-wealth-name-static">
+                            <span className="currency-wealth-primary">
+                              {entry.tag ? `[${entry.tag}] ` : ''}{entry.name}
+                            </span>
+                            <small className="currency-wealth-meta">
+                              {entry.memberCount} {t`factions`}
+                            </small>
+                          </div>
+                          <span className="currency-wealth-amount">{entryAmount}</span>
+                        </li>
+                      );
+                    }
+                    return (
+                      <li key={`p-${entry.id}`} className="currency-wealth-row">
+                        <span className={`currency-wealth-rank${rankClass}`}>#{rank}</span>
+                        <button
+                          type="button"
+                          className="currency-wealth-name-btn"
+                          onClick={() => {
+                            setOpen(false);
+                            link('USER', {
+                              target: 'blank',
+                              args: { username: entry.id },
+                            });
+                          }}
+                        >
+                          <span className="currency-wealth-primary">
+                            {entry.factionTag ? `[${entry.factionTag}] ` : ''}{entry.name}
+                          </span>
+                        </button>
+                        <span className="currency-wealth-amount">{entryAmount}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
+          ) : activeTab === 'shop' ? (
             <div className="currency-vip-shop">
               {vip.tier > 0 && (
                 <div className="currency-vip-active-banner">
@@ -322,7 +506,7 @@ const CurrencyMenu = () => {
                 </div>
               )}
               <small className="currency-vip-shop-note">
-                {t`Spend personal coins for instant 30-minute VIP passes. No Discord verification required.`}
+                {t`Spend personal coins for instant 1-hour VIP passes. No Discord verification required.`}
               </small>
               <div className="currency-vip-list">
                 {shopItems.map((item) => {
@@ -334,6 +518,7 @@ const CurrencyMenu = () => {
                   const tierClass = item.tier >= 3 ? 'emperor' : (item.tier === 2 ? 'king' : 'prince');
                   const itemMins = item.durationMinutes;
                   const itemCost = item.cost;
+                  const durationLabel = itemMins === 60 ? t`1 hour` : `${itemMins} ${t`min`}`;
 
                   let btnLabel = t`Buy (${itemCost})`;
                   if (buyingItemId === item.id) {
@@ -343,7 +528,9 @@ const CurrencyMenu = () => {
                   } else if (isBlockedHigher) {
                     btnLabel = t`Higher Active`;
                   } else if (isSameTimed) {
-                    btnLabel = t`Extend +${itemMins}m (${itemCost})`;
+                    btnLabel = itemMins === 60
+                      ? t`Extend +1h (${itemCost})`
+                      : t`Extend +${itemMins}m (${itemCost})`;
                   }
 
                   return (
@@ -351,7 +538,7 @@ const CurrencyMenu = () => {
                       <div className="currency-vip-info">
                         <div className="currency-vip-title-row">
                           <strong className={`currency-vip-name tier-${tierClass}`}>{item.name}</strong>
-                          <span className="currency-vip-duration">{itemMins} {t`min`}</span>
+                          <span className="currency-vip-duration">{durationLabel}</span>
                         </div>
                         <small className="currency-vip-meta">
                           {t`No Discord verification required`}

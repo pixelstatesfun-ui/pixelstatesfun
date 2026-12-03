@@ -11,7 +11,7 @@ import RiSave3Line from '../../icons/RiSave3Line.svg';
 import IoTrashOutline from '../../icons/IoTrashOutline.svg';
 import IoIosRefresh from '../../icons/IoIosRefresh.svg';
 
-import { cdn } from '../../utils/utag.js';
+import { api, cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import {
   validateFactionName,
@@ -70,6 +70,7 @@ const Faction = () => {
   const [memberData, setMemberData] = useState(null);
   const [banData, setBanData] = useState(null);
   const [inviteData, setInviteData] = useState(null);
+  const [economyFallback, setEconomyFallback] = useState(null);
 
   const {
     args: { activeTab = 'overview', name },
@@ -125,6 +126,28 @@ const Faction = () => {
       setFactionData(reqFactionData);
     })();
   }, [factionData, name]);
+
+  useEffect(() => {
+    const f = factionData?.faction;
+    if (!f || (f.treasuryBalance !== undefined && f.taxRate !== undefined) || !f.sqlFid) {
+      return undefined;
+    }
+    let mounted = true;
+    fetch(api`/api/factions/${f.sqlFid}/profile`, { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (mounted && data?.faction) {
+          setEconomyFallback({
+            treasuryBalance: Number(data.faction.treasuryBalance || 0),
+            taxRate: data.faction.taxRate,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [factionData]);
 
   /*
    * populate powerlvls in members data
@@ -793,6 +816,8 @@ const Faction = () => {
       naps: faction.naps || [],
       alliances: faction.alliances || [],
       todayPixels: faction.dailyTotalPixels ?? faction.todayPixels,
+      treasuryBalance: faction.treasuryBalance ?? economyFallback?.treasuryBalance,
+      taxRate: faction.taxRate ?? economyFallback?.taxRate,
     };
     const extraActions = (
       <>

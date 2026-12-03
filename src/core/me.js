@@ -9,11 +9,13 @@ import {
   USE_MAILER, TIMEBLOCK_USERS, TIMEBLOCK_IPS, VIP_ENABLED,
 } from './config.js';
 import { CHANNEL_TYPES, THREEPID_PROVIDERS, USERLVL } from './constants.js';
+import pool from '../data/sql/mariadb.js';
 import { getUserChatData } from '../data/sql/Channel.js';
 import { getTpid } from '../data/sql/ThreePID.js';
 import chatProvider from './ChatProvider.js';
 import { getCooldownPayload } from './CooldownManager.js';
 import { getPixelRank } from './pixelRanks.js';
+import { ensureEconomyAndWarSchema } from './economy.js';
 
 export default async function getMe(user, ip, lang) {
   let id;
@@ -54,11 +56,17 @@ export default async function getMe(user, ip, lang) {
    * make sure ip.getAllowance() if fetched here to make a user.touch() possible
    * later
    */
-  const [ranks, chatData,, discordTpid] = await Promise.all([
+  const [ranks, chatData,, discordTpid, coinBalance] = await Promise.all([
     (user) ? getUserRanks(id) : null,
     (user) ? getUserChatData(id) : null,
     user && ip.getAllowance(),
     (user) ? getTpid(id, THREEPID_PROVIDERS.DISCORD) : null,
+    (user)
+      ? ensureEconomyAndWarSchema()
+          .then(() => pool.query('SELECT balance FROM UserEconomy WHERE userId = ? LIMIT 1', [id]))
+          .then((rows) => Number(rows[0]?.balance || 0))
+          .catch(() => 0)
+      : 0,
   ]);
 
   user?.touch(ip.ipString);
@@ -76,6 +84,7 @@ export default async function getMe(user, ip, lang) {
   const me = {
     id, name, username, userlvl, vipTier: VIP_ENABLED ? vipTier : 0,
     vipEnabled: VIP_ENABLED,
+    coinBalance: Number(coinBalance || 0),
     ...cooldownPayload,
     havePassword, blockDm, priv,
     channels, blocked,

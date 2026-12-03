@@ -15,7 +15,7 @@ import { t } from 'ttag';
 
 import { USERLVL } from '../../core/constants.js';
 import { getStaffIconName } from '../../utils/flagMapping.js';
-import { cdn, u } from '../../utils/utag.js';
+import { api, cdn, u } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import UserMessages from '../UserMessages.jsx';
 import UserNotifications from '../UserNotifications.jsx';
@@ -127,11 +127,42 @@ const UserArea = () => {
     name,
     havePassword,
     uid,
+    storeCoinBalance,
   ] = useSelector((state) => [
     state.user.name,
     state.user.havePassword,
     state.user.id,
+    state.user.coinBalance,
   ], shallowEqual);
+  const [liveCoins, setLiveCoins] = useState(null);
+  useEffect(() => {
+    if (!uid) {
+      setLiveCoins(null);
+      return undefined;
+    }
+    let mounted = true;
+    const loadCoins = async () => {
+      try {
+        const res = await fetch(api`/api/factions/economy/me`, { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (mounted && data && Number.isFinite(Number(data.balance))) {
+          setLiveCoins(Number(data.balance));
+        }
+      } catch {
+        // Ignore transient economy fetch failures
+      }
+    };
+    void loadCoins();
+    const onEconomyChange = () => { void loadCoins(); };
+    window.addEventListener('economyupdate', onEconomyChange);
+    window.addEventListener('economyupdated', onEconomyChange);
+    return () => {
+      mounted = false;
+      window.removeEventListener('economyupdate', onEconomyChange);
+      window.removeEventListener('economyupdated', onEconomyChange);
+    };
+  }, [uid]);
   const [
     totalPixels,
     dailyTotalPixels,
@@ -143,6 +174,7 @@ const UserArea = () => {
     state.ranks.ranking,
     state.ranks.dailyRanking,
   ], shallowEqual);
+  const displayCoins = liveCoins !== null ? liveCoins : Number(storeCoinBalance || 0);
   const pixelRank = getPixelRank(totalPixels);
   const discordLinkSucceeded = new URLSearchParams(
     window.location.search,
@@ -317,6 +349,10 @@ const UserArea = () => {
             <div className="userarea-stat">
               <span>{t`Pixels placed`}</span>
               <strong>{totalPixels.toLocaleString()}</strong>
+            </div>
+            <div className="userarea-stat">
+              <span>{t`Coins`}</span>
+              <strong>{displayCoins.toLocaleString()}</strong>
             </div>
           </div>
           {discordLinkSucceeded && (

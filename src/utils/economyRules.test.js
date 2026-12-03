@@ -6,11 +6,13 @@ import {
   COST_DECLARE_WAR,
   COST_CREATE_UNION,
   COST_UNION_WAR_APPROVAL,
+  DEFAULT_FACTION_TAX_PERCENT,
   MAX_FACTION_TAX_PERCENT,
   MAX_TRIBUTE_PER_DAY,
   PIXELS_PER_COIN,
   SOUNDTRACK_PLAYLISTS,
   clampFactionTaxRate,
+  resolveEffectiveFactionTaxRate,
   clampTributeAmount,
   calculatePixelCoinAccrual,
   calculateIncrementalMemberTax,
@@ -34,6 +36,7 @@ test('economy cost constants match specification', () => {
   assert.equal(COST_DECLARE_WAR, 90);
   assert.equal(COST_CREATE_UNION, 30);
   assert.equal(COST_UNION_WAR_APPROVAL, 180);
+  assert.equal(DEFAULT_FACTION_TAX_PERCENT, 3);
   assert.equal(MAX_FACTION_TAX_PERCENT, 5);
   assert.equal(MAX_TRIBUTE_PER_DAY, 25);
   assert.equal(PIXELS_PER_COIN, 1000);
@@ -63,10 +66,16 @@ test('pixel-to-coin accrual awards 1 coin per 1000 pixels and preserves remainde
   assert.equal(progress, 5);
 });
 
-test('tax rate and tribute amounts clamp strictly within limits', () => {
+test('tax rate and tribute amounts clamp strictly within limits and default to 3%', () => {
   assert.equal(clampFactionTaxRate(-2), 0);
   assert.equal(clampFactionTaxRate(3.5), 3.5);
   assert.equal(clampFactionTaxRate(12), 5);
+  assert.equal(resolveEffectiveFactionTaxRate(null), 3);
+  assert.equal(resolveEffectiveFactionTaxRate(undefined), 3);
+  assert.equal(resolveEffectiveFactionTaxRate(''), 3);
+  assert.equal(resolveEffectiveFactionTaxRate(0), 0);
+  assert.equal(resolveEffectiveFactionTaxRate('4.5'), 4.5);
+  assert.equal(resolveEffectiveFactionTaxRate(9), 5);
   assert.equal(clampTributeAmount(0), 0);
   assert.equal(clampTributeAmount(15), 15);
   assert.equal(clampTributeAmount(100), 25);

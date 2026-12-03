@@ -15,6 +15,10 @@ import WindowContext from '../context/window.js';
 import {
   validateFactionName, validateFactionTag, validateFactionTitle, validateDescription,
 } from '../../utils/validation.js';
+import {
+  DEFAULT_FACTION_TAX_PERCENT,
+  resolveEffectiveFactionTaxRate,
+} from '../../utils/economyRules.js';
 import { api, cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import {
@@ -282,7 +286,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
   const [installingTemplate, setInstallingTemplate] = useState(false);
   const [installSuccessMessage, setInstallSuccessMessage] = useState('');
   const [factionEconomy, setFactionEconomy] = useState(null);
-  const [taxRateDraft, setTaxRateDraft] = useState('0');
+  const [taxRateDraft, setTaxRateDraft] = useState(String(DEFAULT_FACTION_TAX_PERCENT));
   const [donateDraft, setDonateDraft] = useState('25');
   const [economyBusy, setEconomyBusy] = useState(false);
   const [economyNotice, setEconomyNotice] = useState('');
@@ -434,7 +438,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
       const res = await requestJson('/api/factions/economy/me');
       setFactionEconomy(res);
       if (res?.faction) {
-        setTaxRateDraft(String(res.faction.taxRate ?? 0));
+        setTaxRateDraft(String(resolveEffectiveFactionTaxRate(res.faction.taxRate)));
       }
     } catch {
       // ignore economy fetch error if guest
@@ -1998,6 +2002,15 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                 <div className="faction-home-stat">{t`Pixels`}: {formatPixels(totalPixelsCount)}</div>
                 <div className="faction-home-stat">{t`Today placed pixels`}: {formatPixels(todayPixelsCount)}</div>
                 <div className="faction-home-stat">{t`Members`}: {memberCount}</div>
+                <div className="faction-home-stat">
+                  {t`Faction Treasury`}:{' '}
+                  {Number(factionEconomy?.faction?.balance ?? myFactionDetails?.treasuryBalance ?? 0).toLocaleString()}{' '}
+                  {t`coins`}
+                </div>
+                <div className="faction-home-stat">
+                  {t`Tax Rate`}:{' '}
+                  {resolveEffectiveFactionTaxRate(factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate)}%
+                </div>
                 <div className="faction-home-stat">{t`Created date`}: {formatFactionDate(createdDate)}</div>
                 <div className="faction-home-desc">{descriptionText}</div>
               </div>
@@ -2439,7 +2452,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                       <strong>{Number(factionEconomy?.faction?.balance || 0).toLocaleString()} {t`coins`}</strong>
                       {' · '}
                       {t`Daily Member Tax`}:{' '}
-                      <strong>{Number(factionEconomy?.faction?.taxRate || 0)}%</strong> ({t`max 5%`})
+                      <strong>{resolveEffectiveFactionTaxRate(factionEconomy?.faction?.taxRate)}%</strong> ({t`max 5%`})
                     </p>
                     <p className="faction-economy-hint">
                       {t`Members can donate coins (non-withdrawable). Only the Faction Leader can seize up to 1% of the treasury once per day.`}

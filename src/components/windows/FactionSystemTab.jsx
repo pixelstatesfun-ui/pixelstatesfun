@@ -1195,70 +1195,82 @@ const FactionSystemTab = ({
                           ))}</ul>
                         </section>
                       )}
-                      {alliance.allianceType === 'union' && data.economy?.union
-                        && Number(data.economy.union.allianceId) === Number(alliance.id) && (
-                        <section className="union-treasury-panel">
-                          <div className="union-treasury-head">
-                            <h5>{t`Union Treasury`}</h5>
-                            <strong>{Number(data.economy.union.balance || 0).toLocaleString()} {t`coins`}</strong>
-                          </div>
-                          <small className="union-treasury-meta">
-                            {t`Collects 1% daily dues from each member faction's treasury. Today's dues:`}{' '}
-                            <strong>{Number(data.economy.union.dailyDuesToday || 0).toLocaleString()}</strong>{' '}
-                            {t`coins (donations can never be withdrawn).`}
-                          </small>
-                          <div className="union-treasury-actions">
-                            <div className="faction-economy-inline-form">
-                              <input
-                                type="number"
-                                min="1"
-                                step="1"
-                                value={unionDonateAmount}
-                                onInput={(e) => setUnionDonateAmount(e.currentTarget.value)}
-                              />
-                              <button
-                                type="button"
-                                className="faction-btn sm"
-                                onClick={async () => {
-                                  const amt = Math.floor(Number(unionDonateAmount) || 0);
-                                  if (amt < 1) return;
-                                  const ok = await submitJson('/economy/donate', 'POST', {
-                                    targetType: 'union',
-                                    targetId: alliance.id,
-                                    amount: amt,
-                                  });
-                                  if (ok) {
-                                    setMessage(t`Donation sent to Union Treasury.`);
-                                    window.dispatchEvent(new CustomEvent('economyupdated'));
-                                  }
-                                }}
-                              >
-                                {t`Donate to Union`}
-                              </button>
+                      {alliance.allianceType === 'union' && (() => {
+                        const matchedUnionEcon = data.economy?.union
+                          && Number(data.economy.union.allianceId) === Number(alliance.id)
+                          ? data.economy.union
+                          : null;
+                        const unionBalance = Number(
+                          matchedUnionEcon?.balance ?? alliance.treasuryBalance ?? 0,
+                        );
+                        return (
+                          <section className="union-treasury-panel">
+                            <div className="union-treasury-head">
+                              <h5>{t`Union Treasury`}</h5>
+                              <strong>{unionBalance.toLocaleString()} {t`coins`}</strong>
                             </div>
-                            {data.economy.union.isUnionLeader && (
-                              <button
-                                type="button"
-                                className="faction-btn sm"
-                                disabled={!data.economy.union.canSeizeToday}
-                                title={data.economy.union.seizeReason || t`Seize today's incoming 1% Union dues`}
-                                onClick={async () => {
-                                  const res = await submitJson(`/economy/union/${alliance.id}/seize`, 'POST', {});
-                                  if (res) {
-                                    const amt = Number(res.seized || 0);
-                                    setMessage(t`Seized ${amt} coins from today's Union dues.`);
-                                    window.dispatchEvent(new CustomEvent('economyupdated'));
-                                  }
-                                }}
-                              >
-                                {data.economy.union.canSeizeToday
-                                  ? `${t`Seize Today's Dues`} (+${data.economy.union.seizeAmount})`
-                                  : t`No Dues to Seize Today`}
-                              </button>
+                            {matchedUnionEcon && (
+                              <>
+                                <small className="union-treasury-meta">
+                                  {t`Collects 1% daily dues from each member faction's treasury. Today's dues:`}{' '}
+                                  <strong>{Number(matchedUnionEcon.dailyDuesToday || 0).toLocaleString()}</strong>{' '}
+                                  {t`coins (donations can never be withdrawn).`}
+                                </small>
+                                <div className="union-treasury-actions">
+                                  <div className="faction-economy-inline-form">
+                                    <input
+                                      type="number"
+                                      min="1"
+                                      step="1"
+                                      value={unionDonateAmount}
+                                      onInput={(e) => setUnionDonateAmount(e.currentTarget.value)}
+                                    />
+                                    <button
+                                      type="button"
+                                      className="faction-btn sm"
+                                      onClick={async () => {
+                                        const amt = Math.floor(Number(unionDonateAmount) || 0);
+                                        if (amt < 1) return;
+                                        const ok = await submitJson('/economy/donate', 'POST', {
+                                          targetType: 'union',
+                                          targetId: alliance.id,
+                                          amount: amt,
+                                        });
+                                        if (ok) {
+                                          setMessage(t`Donation sent to Union Treasury.`);
+                                          window.dispatchEvent(new CustomEvent('economyupdated'));
+                                        }
+                                      }}
+                                    >
+                                      {t`Donate to Union`}
+                                    </button>
+                                  </div>
+                                  {matchedUnionEcon.isUnionLeader && (
+                                    <button
+                                      type="button"
+                                      className="faction-btn sm"
+                                      disabled={!matchedUnionEcon.canSeizeToday}
+                                      title={matchedUnionEcon.seizeReason || t`Seize today's incoming 1% Union dues`}
+                                      onClick={async () => {
+                                        const res = await submitJson(`/economy/union/${alliance.id}/seize`, 'POST', {});
+                                        if (res) {
+                                          const amt = Number(res.seized || 0);
+                                          setMessage(t`Seized ${amt} coins from today's Union dues.`);
+                                          window.dispatchEvent(new CustomEvent('economyupdated'));
+                                        }
+                                      }}
+                                    >
+                                      {matchedUnionEcon.canSeizeToday
+                                        ? `${t`Seize Today's Dues`} (+${matchedUnionEcon.seizeAmount})`
+                                        : t`No Dues to Seize Today`}
+                                    </button>
+                                  )}
+                                </div>
+                              </>
                             )}
-                          </div>
-                        </section>
-                      )}
+                          </section>
+                        );
+                      })()}
                       {alliance.allianceType === 'union' && data.economy?.union
                         && Number(data.economy.union.allianceId) === Number(alliance.id) && (
                         <section className="union-music-panel">
@@ -1646,6 +1658,14 @@ const FactionSystemTab = ({
                             {alliance.targetFactionId
                               ? ` · ${t`Target faction`} #${alliance.targetFactionId}` : ''}
                           </p>
+                          {alliance.allianceType === 'union' && (
+                            <div className="union-profile-treasury">
+                              <span>{t`Union Treasury`}</span>
+                              <strong>
+                                {Number(alliance.treasuryBalance || 0).toLocaleString()} {t`coins`}
+                              </strong>
+                            </div>
+                          )}
                           <p className="faction-alliance-mechanics">
                             {alliance.allianceType === 'coalition'
                               ? t`War coalition · grouped on leaderboards; dissolves automatically if the Coalition Leader accepts a sever-coalition term.`

@@ -7,7 +7,7 @@ import { useSelector, useStore } from '../../store/react-redux/index.js';
 import { t, jt } from 'ttag';
 
 import IoIosRefresh from '../../icons/IoIosRefresh.svg';
-import { cdn } from '../../utils/utag.js';
+import { api, cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import WindowContext from '../context/window.js';
 import useLink from '../hooks/link.js';
@@ -61,6 +61,7 @@ const User = () => {
    * } | null
    */
   const [userData, setUserData] = useState(null);
+  const [fallbackCoins, setFallbackCoins] = useState(null);
   const [errors, setErrors] = useState([]);
   const pixelRank = userData
     ? (userData.pixelRank || getPixelRank(userData.totalPixels)) : null;
@@ -88,6 +89,24 @@ const User = () => {
       setUserData(reqUserData);
     })();
   }, [userData, uidOrUsername]);
+
+  useEffect(() => {
+    if (!userData || userData.coinBalance !== undefined || !userData.uid) {
+      return undefined;
+    }
+    let mounted = true;
+    fetch(api`/api/factions/economy/player/${userData.uid}`, { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (mounted && data && Number.isFinite(Number(data.coinBalance))) {
+          setFallbackCoins(Number(data.coinBalance));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [userData]);
 
   if (!userData) {
     return (
@@ -236,6 +255,12 @@ const User = () => {
           <div className="userarea-stat">
             <span>{t`Total Rank`}</span>
             <strong>{userData.ranking ? `#${userData.ranking}` : 'N/A'}</strong>
+          </div>
+          <div className="userarea-stat">
+            <span>{t`Coins`}</span>
+            <strong>
+              {Number(userData.coinBalance ?? fallbackCoins ?? 0).toLocaleString()}
+            </strong>
           </div>
           <div className="userarea-stat">
             <span>{t`Age`}</span>

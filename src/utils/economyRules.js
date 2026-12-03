@@ -8,6 +8,7 @@ export const COST_DECLARE_WAR = 90;
 export const COST_CREATE_UNION = 30;
 export const COST_UNION_WAR_APPROVAL = 180;
 
+export const DEFAULT_FACTION_TAX_PERCENT = 3;
 export const MAX_FACTION_TAX_PERCENT = 5;
 export const MAX_TRIBUTE_PER_DAY = 25;
 export const FACTION_LEADER_DAILY_SEIZE_PERCENT = 1;
@@ -62,6 +63,22 @@ export function clampFactionTaxRate(rawRate) {
   const num = Number(rawRate);
   if (!Number.isFinite(num) || num <= 0) return 0;
   return Math.min(MAX_FACTION_TAX_PERCENT, Math.round(num * 100) / 100);
+}
+
+/**
+ * Resolves a faction's effective tax rate from persisted DB state, defaulting
+ * to DEFAULT_FACTION_TAX_PERCENT (3%) when no explicit rate has been saved yet
+ * while preserving explicit 0% overrides.
+ */
+export function resolveEffectiveFactionTaxRate(rawRate) {
+  if (rawRate === null || rawRate === undefined || rawRate === '') {
+    return DEFAULT_FACTION_TAX_PERCENT;
+  }
+  const num = Number(rawRate);
+  if (!Number.isFinite(num)) {
+    return DEFAULT_FACTION_TAX_PERCENT;
+  }
+  return clampFactionTaxRate(num);
 }
 
 /**
@@ -241,33 +258,40 @@ export function isPointInWarZone(x, y, zones = [], padding = 192) {
 
 export const VIP_SHOP_ITEMS = [
   {
-    id: 'prince_30m',
+    id: 'prince_60m',
     tier: 1,
     name: 'PrinceVIP',
-    durationMinutes: 30,
+    durationMinutes: 60,
     cost: 40,
     requiresDiscord: false,
   },
   {
-    id: 'king_30m',
+    id: 'king_60m',
     tier: 2,
     name: 'KingVIP',
-    durationMinutes: 30,
+    durationMinutes: 60,
     cost: 80,
     requiresDiscord: false,
   },
   {
-    id: 'emperor_30m',
+    id: 'emperor_60m',
     tier: 3,
     name: 'EmperorVIP',
-    durationMinutes: 30,
+    durationMinutes: 60,
     cost: 140,
     requiresDiscord: false,
   },
 ];
 
+const LEGACY_VIP_ITEM_ALIASES = new Map([
+  ['prince_30m', 'prince_60m'],
+  ['king_30m', 'king_60m'],
+  ['emperor_30m', 'emperor_60m'],
+]);
+
 export function getVipShopItem(itemId) {
-  return VIP_SHOP_ITEMS.find((it) => it.id === itemId) || null;
+  const canonicalId = LEGACY_VIP_ITEM_ALIASES.get(itemId) || itemId;
+  return VIP_SHOP_ITEMS.find((it) => it.id === canonicalId) || null;
 }
 
 /**
