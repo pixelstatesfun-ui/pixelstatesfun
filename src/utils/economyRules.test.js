@@ -195,15 +195,18 @@ test('war progress tug-of-war balances accurately', () => {
 });
 
 test('soundtrack playlists are deduplicated and mood selection prioritizes combat > war > peace', () => {
-  assert.equal(SOUNDTRACK_PLAYLISTS.peace.length, 4);
-  assert.equal(SOUNDTRACK_PLAYLISTS.war.length, 3);
+  assert.equal(SOUNDTRACK_PLAYLISTS.peace.length, 6);
+  assert.equal(SOUNDTRACK_PLAYLISTS.war.length, 4);
   assert.equal(SOUNDTRACK_PLAYLISTS.combat.length, 5);
+  assert.ok(SOUNDTRACK_PLAYLISTS.peace.includes('/assets/aistudio/Mana_Two_-_Part_2_68b491c3.mp3'));
+  assert.ok(SOUNDTRACK_PLAYLISTS.peace.includes('/assets/aistudio/Mana_Two_-_Part_3_1b1024c9.mp3'));
+  assert.ok(SOUNDTRACK_PLAYLISTS.war.includes('/assets/aistudio/Gothamlicious_93a68499.mp3'));
   const all = [
     ...SOUNDTRACK_PLAYLISTS.peace,
     ...SOUNDTRACK_PLAYLISTS.war,
     ...SOUNDTRACK_PLAYLISTS.combat,
   ];
-  assert.equal(new Set(all).size, 12);
+  assert.equal(new Set(all).size, 15);
 
   assert.equal(selectSoundtrackMood({ isAtWar: false, inActiveCombat: false }), 'peace');
   assert.equal(selectSoundtrackMood({ isAtWar: true, inActiveCombat: false }), 'war');

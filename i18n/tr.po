@@ -2805,3 +2805,85 @@ msgstr "üye"
 
 msgid "factions"
 msgstr "klan"
+
+msgid "Place on Canvas"
+msgstr "Haritada Yerleştir"
+
+msgid "Place Here"
+msgstr "Buraya Yerleştir"
+
+msgid "Following Cursor"
+msgstr "İmleci Takip Ediyor"
+
+msgid "Follow Cursor"
+msgstr "İmlece Bağla"
+
+msgid "Pinned"
+msgstr "Sabitlendi"
+
+msgid "Pin"
+msgstr "Sabitle"
+
+msgid "Anchor: Center"
+msgstr "Hiza: Merkez"
+
+msgid "Anchor: Top-Left"
+msgstr "Hiza: Sol Üst"
+
+msgid "Template Placement Controls"
+msgstr "Şablon Yerleştirme Kontrolleri"
+
+msgid "Attach back to cursor (Space)"
+msgstr "Tekrar imlece bağla (Boşluk)"
+
+msgid "Pin position to fine-tune (Space)"
+msgstr "İnce ayar için konumu sabitle (Boşluk)"
+
+msgid "Switch cursor alignment anchor"
+msgstr "İmleç hizalama noktasını değiştir"
+
+msgid "Fine-tune position"
+msgstr "Konuma ince ayar yap"
+
+msgid "Move left 1px"
+msgstr "1 piksel sola kaydır"
+
+msgid "Move up 1px"
+msgstr "1 piksel yukarı kaydır"
+
+msgid "Move down 1px"
+msgstr "1 piksel aşağı kaydır"
+
+msgid "Move right 1px"
+msgstr "1 piksel sağa kaydır"
+
+msgid "Opacity"
+msgstr "Opaklık"
+
+msgid "Preview Opacity"
+msgstr "Önizleme Opaklığı"
+
+msgid "Drag template or use Arrow keys (1px) · Double-click or Enter to place"
+msgstr "Şablonu sürükleyin veya Yön tuşlarını (1px) kullanın · Yerleştirmek için çift tıklayın veya Enter'a basın"
+
+msgid "Move cursor to aim · Click to pin · Drag or scroll to navigate · Esc to cancel"
+msgstr "İmleçle taşıyın · Sabitlemek için tıklayın · Gezinmek için sürükleyin veya yakınlaştırın · İptal için Esc"
+
+msgid "New Template"
+msgstr "Yeni Şablon"
+
+msgid "Select an image file first to place it with your cursor"
+msgstr "İmleçle yerleştirmek için önce bir görsel dosyası seçin"
+
+msgid "Position this template directly on the map with your cursor"
+msgstr "Bu şablonu doğrudan haritada fare imlecinizle konumlandırın"
+
+msgid "Reposition this template directly on the map with your cursor"
+msgstr "Bu şablonun yerini doğrudan haritada fare imlecinizle değiştirin"
+
+msgid "Cursor placement is available on 2D canvases"
+msgstr "İmleçle yerleştirme 2D tuvallerde kullanılabilir"
+
+msgid "Click \"Place on Canvas\" while adding a template, or \"Move\" on any saved template, to drag and align it directly on the map with your cursor."
+msgstr "Şablon eklerken \"Haritada Yerleştir\" butonuna veya kayıtlı bir şablonda \"Taşı\" butonuna tıklayarak şablonu doğrudan haritada fare imlecinizle konumlandırabilirsiniz."
+

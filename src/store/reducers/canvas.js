@@ -14,6 +14,7 @@ import {
   CANVAS_TYPES,
 } from '../../core/constants.js';
 import { getVipBrushSizes } from '../../core/vip.js';
+import { clampBrushSizeForVip } from '../../utils/vipCooldownDebt.js';
 
 /**
  * checks if toggling historical view is neccessary
@@ -403,11 +404,26 @@ export default function canvasReducer(
       const stateWithCooldowns = action.canvasCooldowns
         ? applyCanvasCooldownMap(state, action.canvasCooldowns)
         : state;
+      const clampedBrushSize = typeof action.vipTier === 'number'
+        ? clampBrushSizeForVip(
+            stateWithCooldowns.brushSize,
+            action.vipTier,
+            action.vipEnabled ?? true,
+          )
+        : stateWithCooldowns.brushSize;
       return setRendererTypeIfNeccessary({
         ...stateWithCooldowns,
+        brushSize: clampedBrushSize,
         replacementMessage: action.replacementMessage || null,
         replacementInterval: action.replacementInterval || null,
       });
+    }
+
+    case 's/LOGOUT': {
+      return {
+        ...state,
+        brushSize: clampBrushSizeForVip(state.brushSize, 0, true),
+      };
     }
 
     case 'UPDATE_INTERVAL_ACTIVE': {

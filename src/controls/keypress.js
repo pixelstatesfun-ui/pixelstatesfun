@@ -17,6 +17,13 @@ import {
 } from '../store/actions/index.js';
 import { toggleOVEnabled } from '../store/actions/templates.js';
 import { notify, switchPencilMode } from '../store/actions/thunks.js';
+import {
+  isTemplatePlacementActive,
+  nudgeTemplatePlacement,
+  confirmTemplatePlacement,
+  cancelTemplatePlacement,
+  toggleTemplatePlacementPin,
+} from '../ui/TemplatePlacementOverlay.js';
 
 const DEFAULT_KEY_BINDINGS = {
   grid: 'KeyG',
@@ -88,7 +95,56 @@ export function createKeyDownHandler(store) {
   });
 
   return (event) => {
-    if (isEditableTarget(event.target) || event.repeat) {
+    if (isEditableTarget(event.target)) {
+      return;
+    }
+
+    if (isTemplatePlacementActive()) {
+      const step = event.shiftKey ? 10 : 1;
+      const canvasSize = store.getState().canvas?.canvasSize || 65536;
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        nudgeTemplatePlacement(0, -step, canvasSize);
+        return;
+      }
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        nudgeTemplatePlacement(0, step, canvasSize);
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        nudgeTemplatePlacement(-step, 0, canvasSize);
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        nudgeTemplatePlacement(step, 0, canvasSize);
+        return;
+      }
+      if (!event.repeat) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          cancelTemplatePlacement();
+          return;
+        }
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          confirmTemplatePlacement();
+          return;
+        }
+        if (event.code === 'Space') {
+          event.preventDefault();
+          toggleTemplatePlacementPin();
+          return;
+        }
+        if (event.key === 'Shift') {
+          return;
+        }
+      }
+    }
+
+    if (event.repeat) {
       return;
     }
 

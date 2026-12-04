@@ -11,8 +11,10 @@ import {
   DAILY_CRANKED_KEY,
   PREV_DAY_TOP_KEY,
 } from './ranks.js';
+import { reconcileVipCooldownState } from '../../utils/vipCooldownDebt.js';
 
 const PREFIX = 'cd';
+const DEBT_PREFIX = 'cddebt';
 
 /**
  * checks how many of the given pixels can be set,
@@ -199,6 +201,121 @@ export async function setCoolDown(
     });
   }
   return true;
+}
+
+/**
+ * Reconcile a user's active cooldown keys and background VIP debt key for one
+ * cooldown bucket (`canvasCdId`):
+ * - If active cooldown exceeds `targetCdsMs` (e.g., VIP expired/downgraded),
+ *   trims active cooldown to `targetCdsMs` and parks the excess in
+ *   `cddebt:<canvasCdId>:id:<userId>` so it ticks down in real time.
+ * - If the user has active VIP (`vipTier > 0`) and parked background debt
+ *   still remains, restores the remaining debt onto active cooldown (capped at
+ *   `targetCdsMs`, leaving any remainder parked).
+ */
+export async function reconcileUserVipCooldown(
+  ipString,
+  userId,
+  canvasCdId,
+  vipTier,
+  targetCdsMs,
+) {
+  const uid = Number(userId) || 0;
+  const targetCds = Math.floor(Number(targetCdsMs) || 0);
+  if (uid <= 0 || targetCds <= 0) {
+    return {
+      action: 'noop',
+      changed: false,
+      nextCdMs: 0,
+      nextDebtMs: 0,
+      deltaMs: 0,
+    };
+  }
+
+  const idCdKey = `${PREFIX}:${canvasCdId}:id:${uid}`;
+  const ipCdKey = ipString ? `${PREFIX}:${canvasCdId}:ip:${ipString}` : null;
+  const debtKey = `${DEBT_PREFIX}:${canvasCdId}:id:${uid}`;
+
+  const [rawIdTtl, rawIpTtl, rawDebtTtl] = await Promise.all([
+    client.pTTL(idCdKey),
+    ipCdKey ? client.pTTL(ipCdKey) : Promise.resolve(-2),
+    client.pTTL(debtKey),
+  ]);
+
+  const idCdMs = rawIdTtl > 0 ? rawIdTtl : 0;
+  const ipCdMs = rawIpTtl > 0 ? rawIpTtl : 0;
+  const existingDebtMs = rawDebtTtl > 0 ? rawDebtTtl : 0;
+
+  const result = reconcileVipCooldownState({
+    vipTier: Number(vipTier) || 0,
+    idCdMs,
+    ipCdMs,
+    existingDebtMs,
+    targetCdsMs: targetCds,
+  });
+
+  if (!result.changed) {
+    return result;
+  }
+
+  const ops = [];
+  if (result.updateId) {
+    if (result.nextCdMs > 0) {
+      ops.push(client.set(idCdKey, '', { PX: result.nextCdMs }));
+    } else {
+      ops.push(client.del(idCdKey));
+    }
+  }
+  if (result.updateIp && ipCdKey) {
+    const shouldWriteIp = (result.action === 'park' && ipCdMs > result.nextCdMs)
+      || (result.action === 'restore' && result.nextCdMs > ipCdMs);
+    if (shouldWriteIp) {
+      if (result.nextCdMs > 0) {
+        ops.push(client.set(ipCdKey, '', { PX: result.nextCdMs }));
+      } else {
+        ops.push(client.del(ipCdKey));
+      }
+    }
+  }
+  if (result.nextDebtMs > 0) {
+    ops.push(client.set(debtKey, '1', { PX: result.nextDebtMs }));
+  } else if (existingDebtMs > 0) {
+    ops.push(client.del(debtKey));
+  }
+
+  if (ops.length > 0) {
+    await Promise.all(ops);
+  }
+  return result;
+}
+
+/**
+ * Reconcile VIP cooldown state across a list of `{ canvasCdId, targetCdsMs }`
+ * cooldown buckets (deduplicated by `canvasCdId`).
+ */
+export async function reconcileUserVipCooldownForCanvases(
+  ipString,
+  userId,
+  vipTier,
+  canvasSpecs,
+) {
+  if (!Number(userId) || !Array.isArray(canvasSpecs) || !canvasSpecs.length) {
+    return [];
+  }
+  const seen = new Set();
+  const uniqueSpecs = [];
+  for (const spec of canvasSpecs) {
+    const key = String(spec.canvasCdId);
+    if (!seen.has(key)) {
+      seen.add(key);
+      uniqueSpecs.push(spec);
+    }
+  }
+  return Promise.all(
+    uniqueSpecs.map(({ canvasCdId, targetCdsMs }) => (
+      reconcileUserVipCooldown(ipString, userId, canvasCdId, vipTier, targetCdsMs)
+    )),
+  );
 }
 
 /**

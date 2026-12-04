@@ -29,6 +29,8 @@ import {
 } from '../../store/actions/fetch.js';
 import {
   applyPatches,
+  selectCanvas,
+  setViewCoordinates,
 } from '../../store/actions/index.js';
 import FileUpload from '../FileUpload.jsx';
 import useProfile from '../hooks/useProfile.js';
@@ -41,6 +43,7 @@ import TreatyTermsBuilder, { formatTreatyTermSummary } from './TreatyTermsBuilde
 import TerritorySelector from './TerritorySelector.jsx';
 import MusicBroadcastPanel from '../MusicBroadcastPanel.jsx';
 import templateLoader from '../../ui/templateLoader.js';
+import { startTemplatePlacement } from '../../ui/TemplatePlacementOverlay.js';
 import { toggleOVEnabled } from '../../store/actions/templates.js';
 import {
   MENU_MODES,
@@ -275,12 +278,24 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
     profile.factions,
   ]);
 
-  const [totalPixels, factionRanking, currentUserId, userTemplatesList, ovEnabled] = useSelector((state) => [
+  const [
+    totalPixels,
+    factionRanking,
+    currentUserId,
+    userTemplatesList,
+    ovEnabled,
+    activeCanvasId,
+    canvasesMap,
+    canvasView,
+  ] = useSelector((state) => [
     state.ranks.totalPixels,
     state.ranks.factionRanking,
     state.user.id,
     state.templates?.list || [],
     state.templates?.ovEnabled || false,
+    state.canvas?.canvasId,
+    state.canvas?.canvases || {},
+    state.canvas?.view || [0, 0],
   ], shallowEqual);
 
   const [installingTemplate, setInstallingTemplate] = useState(false);
@@ -2903,6 +2918,59 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                         onChange={(e) => setTemplateY(Number(e.target.value))}
                       />
                     </div>
+                  </div>
+                  <div className="faction-modal-field" style={{ marginTop: '4px' }}>
+                    <button
+                      type="button"
+                      className="faction-btn template-place-btn"
+                      style={{ width: '100%', justifyContent: 'center' }}
+                      disabled={
+                        (!templateFile && !activeTemplate?.templateUrl)
+                        || Number(templateCanvasId) === 7
+                      }
+                      title={(() => {
+                        if (Number(templateCanvasId) === 7) {
+                          return t`Cursor placement is available on 2D canvases`;
+                        }
+                        if (!templateFile && !activeTemplate?.templateUrl) {
+                          return t`Select an image file first to place it with your cursor`;
+                        }
+                        return t`Position this template directly on the map with your cursor`;
+                      })()}
+                      onClick={async () => {
+                        const imageSource = templateFile
+                          || (activeTemplate?.templateUrl ? cdn`${activeTemplate.templateUrl}` : null);
+                        if (!imageSource) return;
+                        const targetId = String(templateCanvasId ?? 0);
+                        const targetSize = Number(canvasesMap?.[targetId]?.size) || 65536;
+                        if (String(activeCanvasId) !== targetId) {
+                          dispatch(selectCanvas(targetId));
+                        }
+                        const hasCoords = Number.isFinite(Number(templateX))
+                          && Number.isFinite(Number(templateY))
+                          && (Number(templateX) !== 0 || Number(templateY) !== 0);
+                        const startX = hasCoords ? Number(templateX) : Math.floor(canvasView?.[0] || 0);
+                        const startY = hasCoords ? Number(templateY) : Math.floor(canvasView?.[1] || 0);
+                        if (hasCoords) {
+                          dispatch(setViewCoordinates([startX, startY]));
+                        }
+                        await startTemplatePlacement({
+                          imageSource,
+                          canvasId: targetId,
+                          initialX: startX,
+                          initialY: startY,
+                          startPinned: false,
+                          title: factionTemplateTitle,
+                          canvasSize: targetSize,
+                          onConfirm: ({ x, y }) => {
+                            setTemplateX(x);
+                            setTemplateY(y);
+                          },
+                        });
+                      }}
+                    >
+                      {t`Place on Canvas`}
+                    </button>
                   </div>
                   <div className="faction-modal-actions">
                     <button type="button" className="faction-btn" onClick={() => setShowUploadTemplateModal(false)}>

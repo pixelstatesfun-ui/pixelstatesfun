@@ -1,5 +1,4 @@
 /******/ (function() { // webpackBootstrap
-/******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
 /***/ "./src/icons/FaLink.svg":
@@ -8,6 +7,7 @@
   \******************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
 var _path;
@@ -29,6 +29,7 @@ const SvgFaLink = props => /*#__PURE__*/React.createElement("svg", _extends({
   \************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
 var _path, _path2;
@@ -62,6 +63,7 @@ const SvgIoIosRefresh = props => /*#__PURE__*/React.createElement("svg", _extend
   \**************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
@@ -142,6 +144,7 @@ const BadgeList = ({
   \***********************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
 /* harmony import */ var _icons_FaLink_svg__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../icons/FaLink.svg */ "./src/icons/FaLink.svg");
@@ -199,6 +202,7 @@ const ClipboardCopyField = ({
   \*****************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
@@ -886,6 +890,7 @@ const CurrencyMenu = () => {
   \************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
@@ -1070,6 +1075,7 @@ const MusicBroadcastPanel = ({
   \*******************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
 /* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
@@ -1436,6 +1442,7 @@ function PixelRankBadge({
   \**********************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
 /* harmony import */ var _PixelRankBadge_jsx__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./PixelRankBadge.jsx */ "./src/components/PixelRankBadge.jsx");
@@ -1536,12 +1543,720 @@ function PixelRankProgress({
 
 /***/ }),
 
+/***/ "./src/components/SettingsItem.jsx":
+/*!*****************************************!*\
+  !*** ./src/components/SettingsItem.jsx ***!
+  \*****************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+const SettingsItem = ({
+  title,
+  keyBind,
+  value,
+  onToggle,
+  children,
+  deactivated
+}) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+  className: "setitem",
+  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("div", {
+    className: "setrow",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("h3", {
+      className: "settitle",
+      children: [title, " ", keyBind && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("kbd", {
+        children: keyBind
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("label", {
+      className: "settings-switch",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("input", {
+        type: "checkbox",
+        role: "switch",
+        "aria-label": title,
+        checked: value,
+        onChange: onToggle,
+        disabled: deactivated,
+        className: "settings-checkbox"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsxs)("span", {
+        className: "settings-switch-track",
+        "aria-hidden": "true",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("svg", {
+          className: "settings-switch-enabled",
+          width: "14",
+          height: "11",
+          viewBox: "0 0 14 11",
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+            d: "M11.264 0L5.26 6.004 2.103 2.847 0 4.95l5.26 5.26 8.108-8.107L11.264 0"
+          })
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("svg", {
+          className: "settings-switch-disabled",
+          width: "10",
+          height: "10",
+          viewBox: "0 0 10 10",
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("path", {
+            d: "M9.9 2.12L7.78 0 4.95 2.828 2.12 0 0 2.12l2.83 2.83L0 7.776 2.123 9.9 4.95 7.07 7.78 9.9 9.9 7.776 7.072 4.95 9.9 2.12"
+          })
+        })]
+      })]
+    })]
+  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+    className: "modaldesc",
+    children: children
+  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+    className: "modaldivider"
+  })]
+});
+/* harmony default export */ __webpack_exports__["default"] = (SettingsItem);
+
+/***/ }),
+
+/***/ "./src/components/SettingsItemSelect.jsx":
+/*!***********************************************!*\
+  !*** ./src/components/SettingsItemSelect.jsx ***!
+  \***********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/**
+ *
+ */
+
+
+
+const SettingsItemSelect = ({
+  title,
+  keyBind,
+  values,
+  selected,
+  onSelect,
+  icon,
+  children
+}) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("div", {
+  className: "setitem",
+  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("div", {
+    className: "setrow",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsxs)("h3", {
+      className: "settitle",
+      children: [title, " ", keyBind && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("kbd", {
+        children: keyBind
+      })]
+    }), icon && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("img", {
+      alt: "",
+      src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_0__.cdn)`${icon}`
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("select", {
+      value: selected,
+      onChange: e => {
+        const sel = e.target;
+        onSelect(sel.options[sel.selectedIndex].value);
+      },
+      children: values.map(value => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("option", {
+        value: value,
+        children: value
+      }, value))
+    })]
+  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
+    className: "modaldesc",
+    children: children
+  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("div", {
+    className: "modaldivider"
+  })]
+});
+/* harmony default export */ __webpack_exports__["default"] = (SettingsItemSelect);
+
+/***/ }),
+
+/***/ "./src/components/TemplateItem.jsx":
+/*!*****************************************!*\
+  !*** ./src/components/TemplateItem.jsx ***!
+  \*****************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../ui/templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
+/* harmony import */ var _store_actions_templates_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../store/actions/templates.js */ "./src/store/actions/templates.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/**
+ * Item for list of Tamplates
+ */
+
+
+
+
+
+
+
+
+
+const TemplateItem = ({
+  enabled,
+  title,
+  canvasId,
+  x,
+  y,
+  width,
+  height,
+  imageId,
+  startEditing
+}) => {
+  const imgRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const canvases = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.canvas.canvases);
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    (async () => {
+      if (!imageId || !imgRef.current) {
+        return;
+      }
+      const previewImg = await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__["default"].getTemplate(imageId);
+      if (!previewImg) {
+        return;
+      }
+      const bitmap = await createImageBitmap(previewImg);
+      imgRef.current.getContext('bitmaprenderer').transferFromImageBitmap(bitmap);
+      bitmap.close();
+    })();
+  }, [imageId]);
+  const handleMoveOnCanvas = async evt => {
+    evt.stopPropagation();
+    const previewImg = await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__["default"].getTemplate(imageId);
+    if (!previewImg) return;
+    const targetCanvasSize = Number(canvases?.[canvasId]?.size) || 65536;
+    dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__.selectCanvas)(canvasId));
+    dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__.setViewCoordinates)([x + width / 2, y + height / 2]));
+    await (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_6__.startTemplatePlacement)({
+      imageSource: previewImg,
+      canvasId,
+      initialX: x,
+      initialY: y,
+      startPinned: false,
+      title,
+      canvasSize: targetCanvasSize,
+      onConfirm: ({
+        x: nextX,
+        y: nextY
+      }) => {
+        dispatch((0,_store_actions_templates_js__WEBPACK_IMPORTED_MODULE_4__.changeTemplate)(title, {
+          x: nextX,
+          y: nextY
+        }));
+      }
+    });
+  };
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+    className: enabled ? 'tmpitm' : 'tmpitm disabled',
+    style: {
+      cursor: 'pointer'
+    },
+    onClick: () => dispatch((0,_store_actions_templates_js__WEBPACK_IMPORTED_MODULE_4__.changeTemplate)(title, {
+      enabled: !enabled
+    })),
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+      className: "tmpitm-preview",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("canvas", {
+        className: "tmpitm-img",
+        ref: imgRef,
+        width: width,
+        height: height
+      }, "showimg")
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+      className: "tmpitm-desc",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("h4", {
+        children: title
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("p", {
+        children: ["Tuval", ":\xA0", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+          children: canvases[canvasId]?.title
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("p", {
+        children: ["Kordinatlar", ":\xA0", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+          children: `${x},${y}`
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("p", {
+        children: ["Boyutlar", ":\xA0", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+          children: `${width} x ${height}`
+        })]
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+      className: "tmpitm-actions",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+        onClick: evt => {
+          evt.stopPropagation();
+          startEditing(title);
+        },
+        type: "button",
+        children: "D\xFCzenle"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+        onClick: handleMoveOnCanvas,
+        type: "button",
+        title: "Bu \u015Fablonun yerini do\u011Frudan haritada fare imlecinizle de\u011Fi\u015Ftirin",
+        children: "Ta\u015F\u0131"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+        onClick: evt => {
+          evt.stopPropagation();
+          dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__.selectCanvas)(canvasId));
+          dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__.setViewCoordinates)([x + width / 2, y + height / 2]));
+        },
+        type: "button",
+        children: "Git"
+      })]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(TemplateItem));
+
+/***/ }),
+
+/***/ "./src/components/TemplateItemEdit.jsx":
+/*!*********************************************!*\
+  !*** ./src/components/TemplateItemEdit.jsx ***!
+  \*********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../ui/templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/* harmony import */ var _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/**
+ * Item for list of Tamplates
+ */
+
+
+
+
+
+
+
+
+
+
+const TemplateItemEdit = ({
+  title: initTitle,
+  canvasId: initCanvasId,
+  x: initX,
+  y: initY,
+  imageId,
+  stopEditing
+}) => {
+  const [initCoords] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => [Number.isNaN(parseInt(initX, 10)) || Number.isNaN(parseInt(initY, 10)) ? null : [initX, initY]], [initX, initY]);
+  const [coords, setCoords] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(initCoords);
+  const [coordsText, setCoordsText] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(() => initCoords ? initCoords.join('_') : '');
+  const [dimensions, setDimensions] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [title, setTitle] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(initTitle || '');
+  const [file, setFile] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [titleUnique, setTitleUnique] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(true);
+  const [placingBusy, setPlacingBusy] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const imgRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const fileRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  const [storeCanvasId, canvases, templateList, currentView] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => [state.canvas.canvasId, state.canvas.canvases, state.templates.list, state.canvas.view], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.shallowEqual);
+  const [canvasId, selectTargetCanvas] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(initCanvasId ?? storeCanvasId);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    (async () => {
+      if (!imageId || !imgRef.current) {
+        return;
+      }
+      const previewImg = await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__["default"].getTemplate(imageId);
+      if (!previewImg) {
+        return;
+      }
+      const bitmap = await createImageBitmap(previewImg);
+      const canvas = imgRef.current;
+      const {
+        width,
+        height
+      } = bitmap;
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap);
+      setDimensions([width, height]);
+      bitmap.close();
+    })();
+  }, [imageId]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!file || !imgRef.current) {
+      return;
+    }
+    (async () => {
+      const bitmap = await createImageBitmap(file);
+      const canvas = imgRef.current;
+      const {
+        width,
+        height
+      } = bitmap;
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap);
+      setDimensions([width, height]);
+      bitmap.close();
+    })();
+  }, [file]);
+  const canPlaceOnCanvas = Boolean((file || imageId) && !placingBusy);
+  const canSubmit = (file || imageId) && titleUnique && coords && title && dimensions;
+  const handlePlaceOnCanvas = async () => {
+    if (!canPlaceOnCanvas) return;
+    setPlacingBusy(true);
+    try {
+      const imageSource = file || (imageId ? await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__["default"].getTemplate(imageId) : null);
+      if (!imageSource) return;
+      const targetCanvasId = String(canvasId ?? storeCanvasId ?? '0');
+      const targetCanvasSize = Number(canvases?.[targetCanvasId]?.size) || 65536;
+      if (String(storeCanvasId) !== targetCanvasId) {
+        dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__.selectCanvas)(targetCanvasId));
+      }
+      const [w, h] = dimensions || [0, 0];
+      let startX = Math.floor((currentView?.[0] || 0) - w / 2);
+      let startY = Math.floor((currentView?.[1] || 0) - h / 2);
+      if (coords && Number.isFinite(Number(coords[0])) && Number.isFinite(Number(coords[1]))) {
+        startX = Number(coords[0]);
+        startY = Number(coords[1]);
+        dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__.setViewCoordinates)([startX + w / 2, startY + h / 2]));
+      }
+      await (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_6__.startTemplatePlacement)({
+        imageSource,
+        canvasId: targetCanvasId,
+        initialX: startX,
+        initialY: startY,
+        startPinned: false,
+        title: title || "Yeni \u015Eablon",
+        canvasSize: targetCanvasSize,
+        onConfirm: ({
+          x,
+          y
+        }) => {
+          setCoords([x, y]);
+          setCoordsText(`${x}_${y}`);
+        }
+      });
+    } finally {
+      setPlacingBusy(false);
+    }
+  };
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+    className: "tmpitm",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+      className: "tmpitm-preview",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("canvas", {
+        className: "tmpitm-img",
+        ref: imgRef,
+        style: {
+          opacity: 0.4
+        }
+      }, "editimg"), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+        className: "template-file-select",
+        onClick: () => fileRef.current?.click(),
+        type: "button",
+        children: "Dosya Se\xE7"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("input", {
+        type: "file",
+        accept: "image/*",
+        ref: fileRef,
+        style: {
+          display: 'none'
+        },
+        onChange: evt => {
+          const picked = evt.target.files?.[0];
+          setDimensions(null);
+          setFile(picked || null);
+          if (picked && !initTitle && !title.trim()) {
+            const suggested = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_7__.deriveDefaultTemplateTitle)(picked.name, templateList.map(z => z.title));
+            setTitle(suggested);
+            setTitleUnique(true);
+          }
+        }
+      }, "hinpt")]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+      className: "tmpitm-desc",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h4", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("input", {
+          value: title,
+          style: {
+            width: '10em'
+          },
+          type: "text",
+          onChange: evt => {
+            const newTitle = evt.target.value;
+            setTitleUnique(newTitle === initTitle || !templateList.some(z => z.title === newTitle));
+            setTitle(newTitle);
+          },
+          placeholder: "\u015Eablon Ad\u0131"
+        })
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("p", {
+        children: ["Tuval", ":\xA0", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("select", {
+            value: canvasId,
+            onChange: e => {
+              const sel = e.target;
+              selectTargetCanvas(sel.options[sel.selectedIndex].value);
+            },
+            children: Object.keys(canvases).filter(c => !canvases[c].v && !canvases[c].ed).map(canvas => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("option", {
+              value: canvas,
+              children: canvases[canvas].title
+            }, canvas))
+          })
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("p", {
+        className: "tmpitm-coords-row",
+        children: ["Kordinatlar", ":\xA0", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
+          className: "tmpitm-coords-controls",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("input", {
+            type: "text",
+            value: coordsText,
+            style: {
+              display: 'inline-block',
+              maxWidth: '8em'
+            },
+            placeholder: "X_Y or URL",
+            onInput: evt => {
+              const raw = evt.target.value;
+              setCoordsText(raw);
+              const co = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_4__.coordsFromString)(raw.trim());
+              if (co) {
+                setCoords(co);
+              } else {
+                setCoords(null);
+              }
+            },
+            onChange: evt => {
+              const co = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_4__.coordsFromString)(evt.target.value.trim());
+              if (co) {
+                setCoordsText(co.join('_'));
+              }
+              setCoords(co);
+            }
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+            type: "button",
+            className: "template-place-btn",
+            disabled: !canPlaceOnCanvas,
+            title: !file && !imageId ? "\u0130mle\xE7le yerle\u015Ftirmek i\xE7in \xF6nce bir g\xF6rsel dosyas\u0131 se\xE7in" : "Bu \u015Fablonu do\u011Frudan haritada fare imlecinizle konumland\u0131r\u0131n",
+            onClick: handlePlaceOnCanvas,
+            children: placingBusy ? "Y\xFCkleniyor..." : "Haritada Yerle\u015Ftir"
+          })]
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("p", {
+        children: ["Boyutlar", ":\xA0", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+          children: dimensions ? dimensions.join(' x ') : 'N/A'
+        })]
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+      className: "tmpitm-actions",
+      children: [initTitle && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+        onClick: () => {
+          stopEditing(initTitle);
+          _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__["default"].deleteTemplate(initTitle);
+        },
+        type: "button",
+        children: "Sil"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+        onClick: () => stopEditing(title),
+        type: "button",
+        children: "Geri D\xF6n"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+        disabled: !canSubmit,
+        onClick: async () => {
+          if (!canSubmit || !imgRef.current) {
+            return;
+          }
+          const [x, y] = coords;
+          if (!initTitle) {
+            await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__["default"].addFile(file, title, canvasId, x, y);
+          } else {
+            if (file && imageId) {
+              await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__["default"].updateFile(imageId, file);
+            }
+            if (initTitle && (initTitle !== title || initX !== x || initY !== y || initCanvasId !== canvasId)) {
+              _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_3__["default"].changeTemplate(initTitle, {
+                title,
+                canvasId,
+                x,
+                y
+              });
+            }
+          }
+          stopEditing(initTitle);
+        },
+        type: "button",
+        children: "Kaydet"
+      })]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(TemplateItemEdit));
+
+/***/ }),
+
+/***/ "./src/components/TemplatePlacementBar.jsx":
+/*!*************************************************!*\
+  !*** ./src/components/TemplatePlacementBar.jsx ***!
+  \*************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/* harmony import */ var _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Floating HUD toolbar displayed during interactive cursor-based template
+ * placement mode. Shows live top-left (X, Y) coordinates, Follow/Pin toggle,
+ * Center/Top-Left anchor toggle, 1px nudge controls, opacity slider, and
+ * Confirm / Cancel actions.
+ */
+
+
+
+
+
+
+
+const TemplatePlacementBar = () => {
+  const [placement, setPlacement] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(() => ({
+    ...(0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.getTemplatePlacementState)()
+  }));
+  const canvasSize = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.canvas?.canvasSize || 65536);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    setPlacement({
+      ...(0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.getTemplatePlacementState)()
+    });
+    return (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.subscribeTemplatePlacement)(next => {
+      setPlacement(next);
+    });
+  }, []);
+  if (!placement.active) {
+    return null;
+  }
+  const isCenter = placement.anchor === _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_4__.PLACEMENT_ANCHOR_CENTER;
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    className: "template-placement-bar",
+    role: "toolbar",
+    "aria-label": "\u015Eablon Yerle\u015Ftirme Kontrolleri",
+    "data-testid": "template-placement-bar",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "template-placement-row",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("span", {
+        className: `template-placement-status ${placement.pinned ? 'is-pinned' : 'is-following'}`,
+        "data-testid": "placement-status",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          className: "template-placement-dot",
+          "aria-hidden": "true"
+        }), placement.pinned ? "Sabitlendi" : "\u0130mleci Takip Ediyor"]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "template-placement-coords",
+        "data-testid": "placement-coords",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+          children: `X: ${placement.x}, Y: ${placement.y}`
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          className: "template-placement-dims",
+          children: `${placement.width}×${placement.height}`
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "template-placement-actions",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "template-placement-btn",
+          onClick: () => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.toggleTemplatePlacementPin)(),
+          title: placement.pinned ? "Tekrar imlece ba\u011Fla (Bo\u015Fluk)" : "\u0130nce ayar i\xE7in konumu sabitle (Bo\u015Fluk)",
+          children: placement.pinned ? "\u0130mlece Ba\u011Fla" : "Sabitle"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "template-placement-btn",
+          onClick: () => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.setPlacementAnchor)(isCenter ? _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_4__.PLACEMENT_ANCHOR_TOP_LEFT : _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_4__.PLACEMENT_ANCHOR_CENTER),
+          title: "\u0130mle\xE7 hizalama noktas\u0131n\u0131 de\u011Fi\u015Ftir",
+          children: isCenter ? "Hiza: Merkez" : "Hiza: Sol \xDCst"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "template-placement-btn primary",
+          onClick: () => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.confirmTemplatePlacement)(),
+          children: "Buraya Yerle\u015Ftir"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "template-placement-btn danger",
+          onClick: () => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.cancelTemplatePlacement)(),
+          children: "Geri D\xF6n"
+        })]
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "template-placement-subrow",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "template-placement-nudge",
+        role: "group",
+        "aria-label": "Konuma ince ayar yap",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "template-placement-nudge-btn",
+          "aria-label": "1 piksel sola kayd\u0131r",
+          onClick: () => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.nudgeTemplatePlacement)(-1, 0, canvasSize),
+          children: "\u2190"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "template-placement-nudge-btn",
+          "aria-label": "1 piksel yukar\u0131 kayd\u0131r",
+          onClick: () => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.nudgeTemplatePlacement)(0, -1, canvasSize),
+          children: "\u2191"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "template-placement-nudge-btn",
+          "aria-label": "1 piksel a\u015Fa\u011F\u0131 kayd\u0131r",
+          onClick: () => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.nudgeTemplatePlacement)(0, 1, canvasSize),
+          children: "\u2193"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "template-placement-nudge-btn",
+          "aria-label": "1 piksel sa\u011Fa kayd\u0131r",
+          onClick: () => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.nudgeTemplatePlacement)(1, 0, canvasSize),
+          children: "\u2192"
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("label", {
+        className: "template-placement-opacity",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          children: "Opakl\u0131k"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("input", {
+          type: "range",
+          min: "15",
+          max: "100",
+          step: "5",
+          "aria-label": "\xD6nizleme Opakl\u0131\u011F\u0131",
+          value: placement.opacity,
+          onInput: e => (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_3__.setPlacementOpacity)(Number(e.currentTarget.value))
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          children: `${placement.opacity}%`
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+        className: "template-placement-hint",
+        children: placement.pinned ? "\u015Eablonu s\xFCr\xFCkleyin veya Y\xF6n tu\u015Flar\u0131n\u0131 (1px) kullan\u0131n \xB7 Yerle\u015Ftirmek i\xE7in \xE7ift t\u0131klay\u0131n veya Enter'a bas\u0131n" : "\u0130mle\xE7le ta\u015F\u0131y\u0131n \xB7 Sabitlemek i\xE7in t\u0131klay\u0131n \xB7 Gezinmek i\xE7in s\xFCr\xFCkleyin veya yak\u0131nla\u015Ft\u0131r\u0131n \xB7 \u0130ptal i\xE7in Esc"
+      })]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(TemplatePlacementBar));
+
+/***/ }),
+
 /***/ "./src/components/VipBanner.jsx":
 /*!**************************************!*\
   !*** ./src/components/VipBanner.jsx ***!
   \**************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
 /* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
@@ -1586,6 +2301,7 @@ const VipBanner = ({
   \***************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
@@ -1947,6 +2663,7 @@ const DiplomaticNews = () => {
   \*******************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
@@ -2297,6 +3014,7 @@ const FactionProfileView = ({
   \*****************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var _TreatyTermsBuilder_jsx__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./TreatyTermsBuilder.jsx */ "./src/components/windows/TreatyTermsBuilder.jsx");
@@ -4301,12 +5019,199 @@ const FactionSystemTab = ({
 
 /***/ }),
 
+/***/ "./src/components/windows/Templates.jsx":
+/*!**********************************************!*\
+  !*** ./src/components/windows/Templates.jsx ***!
+  \**********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var js_file_download__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! js-file-download */ "./node_modules/js-file-download/file-download.js");
+/* harmony import */ var js_file_download__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(js_file_download__WEBPACK_IMPORTED_MODULE_2__);
+/* harmony import */ var _TemplateItem_jsx__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../TemplateItem.jsx */ "./src/components/TemplateItem.jsx");
+/* harmony import */ var _TemplateItemEdit_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../TemplateItemEdit.jsx */ "./src/components/TemplateItemEdit.jsx");
+/* harmony import */ var _SettingsItem_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../SettingsItem.jsx */ "./src/components/SettingsItem.jsx");
+/* harmony import */ var _SettingsItemSelect_jsx__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../SettingsItemSelect.jsx */ "./src/components/SettingsItemSelect.jsx");
+/* harmony import */ var _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../ui/templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _store_actions_templates_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../store/actions/templates.js */ "./src/store/actions/templates.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Settings for minimap / overlay
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+const Templates = () => {
+  const [showAdd, setShowAdd] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [list, oVEnabled, oSmallPxls, oOpacity, pencilMode] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(state => [state.templates.list, state.templates.ovEnabled, state.templates.oSmallPxls, state.templates.oOpacity, state.canvas.pencilMode], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.shallowEqual);
+  const [editingIndices, setEditingIndices] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const close = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(() => setShowAdd(false), []);
+  const importRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  const pencilModesAvailable = ["Se\xE7ili Renk", "\u015Eablondan"];
+  if (window.ssv?.backupurl) pencilModesAvailable.push("Ge\xE7mi\u015Ften");
+  const toggleEditing = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(title => {
+    const index = list.findIndex(z => z.title === title);
+    const ind = editingIndices.indexOf(index);
+    setEditingIndices(ind === -1 ? [...editingIndices, index] : editingIndices.toSpliced(ind, 1));
+  }, [list, editingIndices]);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)("div", {
+    className: "content userarea templates-area",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("h2", {
+      children: "\u015Eablonlar"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)("section", {
+      className: "userarea-panel templates-intro",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("p", {
+        children: // eslint-disable-next-line max-len
+        "S\xFCrekli tek bir renk atmaktan s\u0131k\u0131ld\u0131n m\u0131? Bir \xE7izim yapmak istedin ancak piksel sayarak \xE7izmek istemiyor musun? \u015Eablonlar sana bu konuda yard\u0131m olacak! \u015Eablonlar tuvalin \xFCzerinde istedi\u011Finiz resmi koyman\u0131z\u0131 ve b\xF6ylece rahatl\u0131kla \xE7izim yapman\u0131z\u0131 sa\u011Flar. \u015Eablondaki bir piksel tuvaldeki bir piksele denk gelecektir."
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("p", {
+        children: // eslint-disable-next-line max-len
+        "\u015Eablon eklerken \"Haritada Yerle\u015Ftir\" butonuna veya kay\u0131tl\u0131 bir \u015Fablonda \"Ta\u015F\u0131\" butonuna t\u0131klayarak \u015Fablonu do\u011Frudan haritada fare imlecinizle konumland\u0131rabilirsiniz."
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)("section", {
+      className: "userarea-panel templates-options",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_SettingsItemSelect_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {
+        title: "Pencil Mode",
+        values: pencilModesAvailable,
+        selected: pencilModesAvailable[pencilMode],
+        keyBind: "B",
+        onSelect: mode => {
+          const selectedMode = pencilModesAvailable.indexOf(mode);
+          if (selectedMode >= _core_constants_js__WEBPACK_IMPORTED_MODULE_9__.PENCIL_MODE.COLOR) {
+            dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_8__.selectPencilMode)(selectedMode));
+          }
+        },
+        children: // eslint-disable-next-line max-len
+        "Choose whether the pencil uses your selected color, enabled templates, or canvas history."
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_SettingsItem_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
+        title: "Overlay'i Etkinle\u015Ftir",
+        keyBind: "T",
+        value: oVEnabled,
+        onToggle: () => dispatch((0,_store_actions_templates_js__WEBPACK_IMPORTED_MODULE_10__.toggleOVEnabled)()),
+        children: "\u015Eablonlar\u0131 tuval \xFCzerinde g\xF6ster."
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_SettingsItem_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
+        title: "Yak\u0131nla\u015Ft\u0131rmada Pikselleri K\xFC\xE7\xFClt",
+        value: oSmallPxls,
+        onToggle: () => dispatch((0,_store_actions_templates_js__WEBPACK_IMPORTED_MODULE_10__.toggleSmallPxls)()),
+        children: "B\xFCy\xFCk \xF6l\xE7eklerde \u015Fablonun piksellerini k\xFC\xE7\xFCk kareler halinde g\xF6ster."
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)("div", {
+        className: "setitem templates-opacity",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)("div", {
+          className: "setrow",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("h3", {
+            className: "settitle",
+            children: "Overlay Opakl\u0131\u011F\u0131"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("div", {
+            style: {
+              textAlign: 'right'
+            },
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("input", {
+              type: "number",
+              value: oOpacity,
+              style: {
+                maxWidth: '6em'
+              },
+              step: "1",
+              min: "10",
+              max: "100",
+              onChange: evt => dispatch((0,_store_actions_templates_js__WEBPACK_IMPORTED_MODULE_10__.setOvOpacity)(evt.target.value))
+            })
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("div", {
+          className: "modaldesc",
+          children: "Overlay'in y\xFCzde olarak opakl\u0131\u011F\u0131."
+        })]
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)("section", {
+      className: "templates-list",
+      children: [list.map(({
+        enabled,
+        imageId,
+        canvasId,
+        title,
+        x,
+        y,
+        width,
+        height
+      }, index) => editingIndices.includes(index) ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_TemplateItemEdit_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {
+        enabled: enabled,
+        title: title,
+        imageId: imageId,
+        canvasId: canvasId,
+        x: x,
+        y: y,
+        stopEditing: toggleEditing
+      }, index) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_TemplateItem_jsx__WEBPACK_IMPORTED_MODULE_3__["default"], {
+        enabled: enabled,
+        title: title,
+        imageId: imageId,
+        canvasId: canvasId,
+        x: x,
+        y: y,
+        width: width,
+        height: height,
+        startEditing: toggleEditing
+      }, index)), showAdd && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_TemplateItemEdit_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {
+        stopEditing: close
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)("div", {
+      className: "userarea-actions templates-actions",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("button", {
+        type: "button",
+        onClick: () => showAdd ? close() : setShowAdd(true),
+        children: showAdd ? "\u015Eablon Eklemekten Vazge\xE7" : "\u015Eablon Ekle"
+      }), list.some(z => z.enabled) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("button", {
+        type: "button",
+        onClick: async () => {
+          const data = await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_7__["default"].exportEnabledTemplates();
+          if (data) {
+            js_file_download__WEBPACK_IMPORTED_MODULE_2___default()(JSON.stringify(data), 'PixelStatesTemplates.json');
+          }
+        },
+        children: "Etkin olan \u015Fablonlar\u0131 d\u0131\u015Fa aktar"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("button", {
+        type: "button",
+        onClick: () => importRef.current?.click(),
+        children: "\u015Eablonlar\u0131 i\xE7e aktar"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("input", {
+        type: "file",
+        ref: importRef,
+        style: {
+          display: 'none'
+        },
+        onChange: evt => {
+          _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_7__["default"].importTemplates(evt.target.files?.[0]);
+        }
+      }, "impin")]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (Templates);
+
+/***/ }),
+
 /***/ "./src/components/windows/TerritorySelector.jsx":
 /*!******************************************************!*\
   !*** ./src/components/windows/TerritorySelector.jsx ***!
   \******************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
@@ -5531,6 +6436,7 @@ const TerritorySelector = ({
   \*******************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   SEVER_TARGET_KINDS: function() { return /* binding */ SEVER_TARGET_KINDS; },
@@ -5811,6 +6717,7 @@ const TreatyTermsBuilder = ({
   \*****************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
@@ -6198,6 +7105,7 @@ const User = () => {
   \*******************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
 /* harmony import */ var _utils_Subscription_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/Subscription.js */ "./src/store/react-redux/utils/Subscription.js");
@@ -6259,12 +7167,58 @@ function Provider(providerProps) {
 
 /***/ }),
 
+/***/ "./node_modules/js-file-download/file-download.js":
+/*!********************************************************!*\
+  !*** ./node_modules/js-file-download/file-download.js ***!
+  \********************************************************/
+/***/ (function(module) {
+
+module.exports = function(data, filename, mime, bom) {
+    var blobData = (typeof bom !== 'undefined') ? [bom, data] : [data]
+    var blob = new Blob(blobData, {type: mime || 'application/octet-stream'});
+    if (typeof window.navigator.msSaveBlob !== 'undefined') {
+        // IE workaround for "HTML7007: One or more blob URLs were
+        // revoked by closing the blob for which they were created.
+        // These URLs will no longer resolve as the data backing
+        // the URL has been freed."
+        window.navigator.msSaveBlob(blob, filename);
+    }
+    else {
+        var blobURL = (window.URL && window.URL.createObjectURL) ? window.URL.createObjectURL(blob) : window.webkitURL.createObjectURL(blob);
+        var tempLink = document.createElement('a');
+        tempLink.style.display = 'none';
+        tempLink.href = blobURL;
+        tempLink.setAttribute('download', filename);
+
+        // Safari thinks _blank anchor are pop ups. We only want to set _blank
+        // target if the browser does not support the HTML5 download attribute.
+        // This allows you to download files in desktop safari if pop up blocking
+        // is enabled.
+        if (typeof tempLink.download === 'undefined') {
+            tempLink.setAttribute('target', '_blank');
+        }
+
+        document.body.appendChild(tempLink);
+        tempLink.click();
+
+        // Fixes "webkit blob resource error 1"
+        setTimeout(function() {
+            document.body.removeChild(tempLink);
+            window.URL.revokeObjectURL(blobURL);
+        }, 200)
+    }
+}
+
+
+/***/ }),
+
 /***/ "./node_modules/preact/compat/dist/compat.module.js":
 /*!**********************************************************!*\
   !*** ./node_modules/preact/compat/dist/compat.module.js ***!
   \**********************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   Children: function() { return /* binding */ L; },
@@ -6328,6 +7282,7 @@ function g(n,t){for(var e in t)n[e]=t[e];return n}function E(n,t){for(var e in n
   \***************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   Component: function() { return /* binding */ C; },
@@ -6355,6 +7310,7 @@ var n,l,u,t,i,r,o,e,f,c,s,a,h,p,v,y,d={},w=[],_=/acit|ex(?:s|g|n|p|$)|rph|grid|o
   \********************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   useCallback: function() { return /* binding */ q; },
@@ -6383,6 +7339,7 @@ var t,r,u,i,o=0,f=[],c=preact__WEBPACK_IMPORTED_MODULE_0__.options,e=c.__b,a=c._
   \*******************************************************************/
 /***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   Fragment: function() { return /* reexport safe */ preact__WEBPACK_IMPORTED_MODULE_0__.Fragment; },
@@ -6400,12 +7357,165 @@ var t=/["&<]/;function n(r){if(0===r.length||!1===t.test(r))return r;for(var e=0
 
 /***/ }),
 
+/***/ "./preview-tmp/mock-templateLoader.js":
+/*!********************************************!*\
+  !*** ./preview-tmp/mock-templateLoader.js ***!
+  \********************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   bindPreviewTemplateStore: function() { return /* binding */ bindPreviewTemplateStore; },
+/* harmony export */   getLoadedTemplateImage: function() { return /* binding */ getLoadedTemplateImage; },
+/* harmony export */   loadImageFromFile: function() { return /* binding */ loadImageFromFile; },
+/* harmony export */   makeSampleTemplateFile: function() { return /* binding */ makeSampleTemplateFile; }
+/* harmony export */ });
+/*
+ * In-memory template loader shim for the standalone live preview.
+ * Matches the production templateLoader API used by TemplateItem & TemplateItemEdit.
+ */
+
+const imageStore = new Map();
+let storeRef = null;
+function bindPreviewTemplateStore(store) {
+  storeRef = store;
+}
+function loadImageFromFile(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => resolve(img);
+    img.onerror = err => {
+      URL.revokeObjectURL(url);
+      reject(err);
+    };
+    img.src = url;
+  });
+}
+function makeSampleTemplateFile(kind = 'flag') {
+  const c = document.createElement('canvas');
+  if (kind === 'castle') {
+    c.width = 40;
+    c.height = 36;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 40, 36);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(4, 12, 32, 22);
+    ctx.fillRect(2, 6, 10, 28);
+    ctx.fillRect(28, 6, 10, 28);
+    ctx.fillRect(15, 2, 10, 14);
+    ctx.fillStyle = '#cbd5e1';
+    for (let x = 2; x <= 10; x += 4) ctx.fillRect(x, 4, 2, 3);
+    for (let x = 28; x <= 36; x += 4) ctx.fillRect(x, 4, 2, 3);
+    for (let x = 15; x <= 23; x += 4) ctx.fillRect(x, 0, 2, 3);
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(16, 22, 8, 12);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(6, 14, 3, 4);
+    ctx.fillRect(31, 14, 3, 4);
+    ctx.fillRect(19, 8, 2, 4);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(20, 14, 1, 5);
+    ctx.fillRect(21, 14, 5, 3);
+  } else {
+    c.width = 48;
+    c.height = 32;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(0, 0, 48, 32);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(19, 16, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(21.5, 16, 6.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(29, 14, 5, 4);
+    ctx.fillRect(30, 13, 3, 6);
+  }
+  return new Promise(resolve => {
+    c.toBlob(blob => {
+      const filename = kind === 'castle' ? 'kale_sablonu.png' : 'anadolu_bayrak.png';
+      resolve(new File([blob], filename, {
+        type: 'image/png'
+      }));
+    }, 'image/png');
+  });
+}
+function getLoadedTemplateImage(imageId) {
+  return imageStore.get(imageId) || null;
+}
+const templateLoader = {
+  async getTemplate(imageId) {
+    return imageStore.get(imageId) || null;
+  },
+  async addFile(file, title, canvasId, x, y) {
+    const img = await loadImageFromFile(file);
+    const imageId = `tpl-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+    imageStore.set(imageId, img);
+    if (storeRef) {
+      storeRef.dispatch({
+        type: 's/LIST_TEMPLATE',
+        imageId,
+        title,
+        canvasId: String(canvasId),
+        x: Math.round(Number(x) || 0),
+        y: Math.round(Number(y) || 0),
+        width: img.naturalWidth || img.width,
+        height: img.naturalHeight || img.height
+      });
+    }
+    return null;
+  },
+  async updateFile(imageId, file) {
+    const img = await loadImageFromFile(file);
+    imageStore.set(imageId, img);
+    if (storeRef) {
+      storeRef.dispatch({
+        type: 's/UPD_TEMPLATE_IMG',
+        imageId,
+        width: img.naturalWidth || img.width,
+        height: img.naturalHeight || img.height
+      });
+    }
+  },
+  changeTemplate(title, props) {
+    if (storeRef) {
+      storeRef.dispatch({
+        type: 's/CHG_TEMPLATE',
+        title,
+        props
+      });
+    }
+  },
+  deleteTemplate(title) {
+    if (storeRef) {
+      storeRef.dispatch({
+        type: 's/REM_TEMPLATE',
+        title
+      });
+    }
+  },
+  async seedDefaults() {
+    if (imageStore.size > 0) return;
+    const flagFile = await makeSampleTemplateFile('flag');
+    await this.addFile(flagFile, 'Anadolu Bayrağı', '0', 76, -54);
+  }
+};
+/* harmony default export */ __webpack_exports__["default"] = (templateLoader);
+
+/***/ }),
+
 /***/ "./src/components/context/window.js":
 /*!******************************************!*\
   !*** ./src/components/context/window.js ***!
   \******************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
 /*
@@ -6440,6 +7550,7 @@ const WindowContext = (0,preact__WEBPACK_IMPORTED_MODULE_0__.createContext)();
   \**************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   openWindowPopUp: function() { return /* binding */ openWindowPopUp; }
@@ -6546,6 +7657,7 @@ function useLink() {
   \**************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   buildPopUpUrl: function() { return /* binding */ buildPopUpUrl; },
@@ -6601,12 +7713,231 @@ function buildPopUpUrl(windowType, argsIn) {
 
 /***/ }),
 
+/***/ "./src/controls/keypress.js":
+/*!**********************************!*\
+  !*** ./src/controls/keypress.js ***!
+  \**********************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   createKeyDownHandler: function() { return /* binding */ createKeyDownHandler; },
+/* harmony export */   createKeyUpHandler: function() { return /* binding */ createKeyUpHandler; }
+/* harmony export */ });
+/* harmony import */ var _utils_clipboard_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../utils/clipboard.js */ "./src/utils/clipboard.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _store_actions_templates_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/actions/templates.js */ "./src/store/actions/templates.js");
+/* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/actions/thunks.js */ "./src/store/actions/thunks.js");
+/* harmony import */ var _ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/*
+ * keypress actions
+ */
+
+
+
+
+
+
+const DEFAULT_KEY_BINDINGS = {
+  grid: 'KeyG',
+  pixelNotify: 'KeyX',
+  historicalView: 'KeyH',
+  mute: 'KeyM',
+  copyCoordinates: 'KeyR',
+  overlay: 'KeyT',
+  easterEgg: 'KeyL',
+  pencilMode: 'KeyB'
+};
+const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
+const pressedMovementKeys = new Set();
+function updateCameraMovement(store, event, pressed) {
+  const {
+    code
+  } = event;
+  if (!movementKeys.has(code) || pressed && (event.ctrlKey || event.metaKey || event.altKey)) {
+    return false;
+  }
+  if (pressed) {
+    pressedMovementKeys.add(code);
+  } else {
+    pressedMovementKeys.delete(code);
+  }
+  const horizontal = pressedMovementKeys.has('KeyD') ? 1 : pressedMovementKeys.has('KeyA') ? -1 : 0;
+  const vertical = pressedMovementKeys.has('KeyS') ? 1 : pressedMovementKeys.has('KeyW') ? -1 : 0;
+  store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.setMoveU)(horizontal));
+  store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.setMoveV)(vertical));
+  return true;
+}
+function isEditableTarget(target) {
+  return target.nodeName === 'INPUT' || target.nodeName === 'TEXTAREA' || target.nodeName === 'SELECT' || target.isContentEditable;
+}
+function createKeyUpHandler(store) {
+  return event => {
+    if (updateCameraMovement(store, event, false)) {
+      return;
+    }
+
+    /*
+     * key char
+     */
+    switch (event.key) {
+      case 'Shift':
+      case 'CapsLock':
+        store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.setHoldPaint)(false));
+        break;
+      default:
+    }
+  };
+}
+function createKeyDownHandler(store) {
+  window.addEventListener('blur', () => {
+    pressedMovementKeys.clear();
+    store.dispatch({
+      type: 's/CANCEL_MOVE'
+    });
+  });
+  return event => {
+    if (isEditableTarget(event.target)) {
+      return;
+    }
+    if ((0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__.isTemplatePlacementActive)()) {
+      const step = event.shiftKey ? 10 : 1;
+      const canvasSize = store.getState().canvas?.canvasSize || 65536;
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__.nudgeTemplatePlacement)(0, -step, canvasSize);
+        return;
+      }
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__.nudgeTemplatePlacement)(0, step, canvasSize);
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__.nudgeTemplatePlacement)(-step, 0, canvasSize);
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__.nudgeTemplatePlacement)(step, 0, canvasSize);
+        return;
+      }
+      if (!event.repeat) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__.cancelTemplatePlacement)();
+          return;
+        }
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__.confirmTemplatePlacement)();
+          return;
+        }
+        if (event.code === 'Space') {
+          event.preventDefault();
+          (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_4__.toggleTemplatePlacementPin)();
+          return;
+        }
+        if (event.key === 'Shift') {
+          return;
+        }
+      }
+    }
+    if (event.repeat) {
+      return;
+    }
+    if (movementKeys.has(event.code) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      updateCameraMovement(store, event, true);
+      return;
+    }
+    let {
+      key
+    } = event;
+    const keyBindings = {
+      ...DEFAULT_KEY_BINDINGS,
+      ...store.getState().gui.keyBindings
+    };
+    const letterCode = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : null;
+    const matchesBinding = binding => event.code === keyBindings[binding] || letterCode === keyBindings[binding];
+    const num = Number(key);
+    if (!Number.isNaN(num) && num > 0 && !Object.values(keyBindings).includes(event.code)) {
+      // switch to canvas on num keys
+      const {
+        canvases,
+        canvasId: curCanvasId
+      } = store.getState().canvas;
+      const canvasIds = Object.keys(canvases).filter(id => !canvases[id].hid);
+      if (num <= canvasIds.length) {
+        const canvasId = canvasIds[num - 1];
+        if (canvasId !== curCanvasId) {
+          store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.selectCanvas)(canvasId));
+          const canvasName = canvases[canvasId].title;
+          store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)(`${canvasName} tuvaline geçildi`));
+        }
+      }
+      return;
+    }
+    if (matchesBinding('pencilMode')) {
+      store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.switchPencilMode)());
+      return;
+    }
+
+    /*
+     * key char
+     */
+    switch (event.key) {
+      case 'Control':
+        store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.selectHoverColor)(-1));
+        return;
+      case 'Shift':
+        store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.setHoldPaint)(true, true));
+        return;
+      default:
+    }
+    if (matchesBinding('grid')) {
+      store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.toggleGrid)());
+      store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)(store.getState().gui.showGrid ? "Izgara A\xC7IK" : "Izgara KAPALI"));
+    } else if (matchesBinding('historicalView')) {
+      if (window.ssv?.backupurl) {
+        store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.toggleHistoricalView)());
+      } else {
+        store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)("History is not configured on this server."));
+      }
+    } else if (matchesBinding('pixelNotify')) {
+      store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.togglePixelNotify)());
+      store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)(store.getState().gui.showPixelNotify ? "Piksel Bildirimleri A\xC7IK" : "Piksel Bildirimleri KAPALI"));
+    } else if (matchesBinding('mute')) {
+      store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.toggleMute)());
+      store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)(store.getState().gui.mute ? "Ses Kapat\u0131ld\u0131" : "Ses A\xE7\u0131ld\u0131"));
+    } else if (matchesBinding('copyCoordinates')) {
+      const {
+        hover
+      } = store.getState().canvas;
+      const text = hover.join('_');
+      (0,_utils_clipboard_js__WEBPACK_IMPORTED_MODULE_0__["default"])(text);
+      store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)("Kopyaland\u0131"));
+    } else if (matchesBinding('overlay')) {
+      store.dispatch((0,_store_actions_templates_js__WEBPACK_IMPORTED_MODULE_2__.toggleOVEnabled)());
+      store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)(store.getState().templates.ovEnabled ? "\u015Eablon A\xC7IK" : "\u015Eablon KAPALI"));
+    } else if (matchesBinding('easterEgg')) {
+      store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.toggleEasterEgg)());
+      store.dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)(store.getState().gui.easterEgg ? "Easter Egg A\xC7IK" : "Easter Egg KAPALI"));
+    }
+  };
+}
+
+/***/ }),
+
 /***/ "./src/core/constants.js":
 /*!*******************************!*\
   !*** ./src/core/constants.js ***!
   \*******************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   APISOCKET_USER_NAME: function() { return /* binding */ APISOCKET_USER_NAME; },
@@ -6892,6 +8223,7 @@ const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
   \********************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   PIXEL_RANKS: function() { return /* binding */ PIXEL_RANKS; },
@@ -6940,6 +8272,7 @@ function getPixelRankById(rankId) {
   \****************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   addPopUp: function() { return /* binding */ addPopUp; },
@@ -7017,6 +8350,7 @@ window.addEventListener('beforeunload', () => {
   \***************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   base64ToBuffer: function() { return /* binding */ base64ToBuffer; },
@@ -7955,6 +9289,7 @@ function constructMediaUrl(shortId, extension, filename) {
   \****************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   VIP_AVATAR_GLOWS: function() { return /* binding */ VIP_AVATAR_GLOWS; },
@@ -8097,6 +9432,7 @@ function hasVipBannerDimensions(width, height) {
   \************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   fetchWithTimeout: function() { return /* binding */ fetchWithTimeout; },
@@ -8892,6 +10228,7 @@ function requestBanMe(code) {
   \************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   applyPatches: function() { return /* binding */ applyPatches; },
@@ -9520,6 +10857,7 @@ function propagateMe(state) {
   \*************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   addChatChannel: function() { return /* binding */ addChatChannel; },
@@ -9638,12 +10976,98 @@ function receiveCooldownUpdate(cooldownData) {
 
 /***/ }),
 
+/***/ "./src/store/actions/templates.js":
+/*!****************************************!*\
+  !*** ./src/store/actions/templates.js ***!
+  \****************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   changeTemplate: function() { return /* binding */ changeTemplate; },
+/* harmony export */   listTemplate: function() { return /* binding */ listTemplate; },
+/* harmony export */   receivedTemplate: function() { return /* binding */ receivedTemplate; },
+/* harmony export */   removeTemplate: function() { return /* binding */ removeTemplate; },
+/* harmony export */   setOvOpacity: function() { return /* binding */ setOvOpacity; },
+/* harmony export */   templatesReady: function() { return /* binding */ templatesReady; },
+/* harmony export */   toggleOVEnabled: function() { return /* binding */ toggleOVEnabled; },
+/* harmony export */   toggleSmallPxls: function() { return /* binding */ toggleSmallPxls; },
+/* harmony export */   updatedTemplateImage: function() { return /* binding */ updatedTemplateImage; }
+/* harmony export */ });
+/*
+ * actions for templates
+ */
+
+function listTemplate(imageId, title, canvasId, x, y, width, height) {
+  return {
+    type: 's/LIST_TEMPLATE',
+    imageId,
+    title,
+    canvasId,
+    x,
+    y,
+    width,
+    height
+  };
+}
+function templatesReady() {
+  return {
+    type: 'TEMPLATES_READY'
+  };
+}
+function removeTemplate(title) {
+  return {
+    type: 's/REM_TEMPLATE',
+    title
+  };
+}
+function changeTemplate(title, props) {
+  return {
+    type: 's/CHG_TEMPLATE',
+    title,
+    props
+  };
+}
+function toggleOVEnabled() {
+  return {
+    type: 's/TGL_OVENABLED'
+  };
+}
+function toggleSmallPxls() {
+  return {
+    type: 's/TGL_SMALLPXLS'
+  };
+}
+function setOvOpacity(opacity) {
+  return {
+    type: 's/SET_O_OPACITY',
+    opacity
+  };
+}
+function receivedTemplate() {
+  return {
+    type: 'REC_TEMPLATE'
+  };
+}
+function updatedTemplateImage(imageId, width, height) {
+  return {
+    type: 's/UPD_TEMPLATE_IMG',
+    imageId,
+    width,
+    height
+  };
+}
+
+/***/ }),
+
 /***/ "./src/store/actions/thunks.js":
 /*!*************************************!*\
   !*** ./src/store/actions/thunks.js ***!
   \*************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   changeFaction: function() { return /* binding */ changeFaction; },
@@ -10070,6 +11494,7 @@ function initTimer() {
   \**************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   changeWindowType: function() { return /* binding */ changeWindowType; },
@@ -10240,6 +11665,7 @@ function openChatWindow() {
   \*****************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   ReactReduxContext: function() { return /* binding */ ReactReduxContext; }
@@ -10271,6 +11697,7 @@ const ReactReduxContext = getContext();
   \****************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   createDispatchHook: function() { return /* binding */ createDispatchHook; },
@@ -10332,6 +11759,7 @@ const useDispatch = /* #__PURE__ */createDispatchHook();
   \********************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   createReduxContextHook: function() { return /* binding */ createReduxContextHook; },
@@ -10388,6 +11816,7 @@ const useReduxContext = /* #__PURE__ */createReduxContextHook();
   \****************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   createSelectorHook: function() { return /* binding */ createSelectorHook; },
@@ -10540,6 +11969,7 @@ const useSelector = /* #__PURE__ */createSelectorHook();
   \*************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   createStoreHook: function() { return /* binding */ createStoreHook; },
@@ -10595,6 +12025,7 @@ const useStore = /* #__PURE__ */createStoreHook();
   \****************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   Provider: function() { return /* reexport safe */ _components_Provider_jsx__WEBPACK_IMPORTED_MODULE_1__["default"]; },
@@ -10629,6 +12060,7 @@ __webpack_require__.r(__webpack_exports__);
   \*****************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   createSubscription: function() { return /* binding */ createSubscription; }
@@ -10776,6 +12208,7 @@ function createSubscription(store, parentSub) {
   \*****************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": function() { return /* binding */ shallowEqual; }
@@ -10811,6 +12244,7 @@ function shallowEqual(objA, objB) {
   \*************************************************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   useSyncExternalStoreWithSelector: function() { return /* binding */ useSyncExternalStoreWithSelector; }
@@ -10924,12 +12358,455 @@ function useSyncExternalStoreWithSelector(subscribe, getSnapshot, getServerSnaps
 
 /***/ }),
 
+/***/ "./src/ui/TemplatePlacementOverlay.js":
+/*!********************************************!*\
+  !*** ./src/ui/TemplatePlacementOverlay.js ***!
+  \********************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   cancelTemplatePlacement: function() { return /* binding */ cancelTemplatePlacement; },
+/* harmony export */   confirmTemplatePlacement: function() { return /* binding */ confirmTemplatePlacement; },
+/* harmony export */   getTemplatePlacementState: function() { return /* binding */ getTemplatePlacementState; },
+/* harmony export */   getTemplatePlacementVersion: function() { return /* binding */ getTemplatePlacementVersion; },
+/* harmony export */   isTemplatePlacementActive: function() { return /* binding */ isTemplatePlacementActive; },
+/* harmony export */   nudgeTemplatePlacement: function() { return /* binding */ nudgeTemplatePlacement; },
+/* harmony export */   pinTemplatePlacement: function() { return /* binding */ pinTemplatePlacement; },
+/* harmony export */   placeAtWorldPoint: function() { return /* binding */ placeAtWorldPoint; },
+/* harmony export */   renderTemplatePlacementOverlay: function() { return /* binding */ renderTemplatePlacementOverlay; },
+/* harmony export */   setPlacementAnchor: function() { return /* binding */ setPlacementAnchor; },
+/* harmony export */   setPlacementOpacity: function() { return /* binding */ setPlacementOpacity; },
+/* harmony export */   setPlacementOrigin: function() { return /* binding */ setPlacementOrigin; },
+/* harmony export */   startTemplatePlacement: function() { return /* binding */ startTemplatePlacement; },
+/* harmony export */   subscribeTemplatePlacement: function() { return /* binding */ subscribeTemplatePlacement; },
+/* harmony export */   toggleTemplatePlacementPin: function() { return /* binding */ toggleTemplatePlacementPin; },
+/* harmony export */   unpinTemplatePlacement: function() { return /* binding */ unpinTemplatePlacement; },
+/* harmony export */   updatePlacementFromCursor: function() { return /* binding */ updatePlacementFromCursor; }
+/* harmony export */ });
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
+/*
+ * Interactive Cursor-Based Template Placement Controller & 2D Canvas Overlay.
+ *
+ * Allows players to move a live 1:1 pixel-accurate preview of their template
+ * directly across the game canvas with the mouse/touch cursor, pin & nudge it
+ * pixel-by-pixel, and confirm exact (X, Y) coordinates without typing them.
+ */
+
+
+
+const listeners = new Set();
+const placementState = {
+  active: false,
+  canvasId: null,
+  image: null,
+  width: 0,
+  height: 0,
+  x: 0,
+  y: 0,
+  pinned: false,
+  anchor: _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.PLACEMENT_ANCHOR_CENTER,
+  opacity: _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.DEFAULT_PLACEMENT_OPACITY,
+  title: '',
+  onConfirm: null,
+  onCancel: null,
+  version: 0
+};
+function notifyListeners() {
+  placementState.version += 1;
+  const snapshot = {
+    ...placementState
+  };
+  listeners.forEach(fn => {
+    try {
+      fn(snapshot);
+    } catch (err) {
+      console.error('TemplatePlacement listener error:', err);
+    }
+  });
+}
+async function resolveImageSource(imageSource) {
+  if (!imageSource) return null;
+  if (typeof HTMLCanvasElement !== 'undefined' && imageSource instanceof HTMLCanvasElement) {
+    if (!imageSource.width || !imageSource.height) return null;
+    return {
+      image: imageSource,
+      width: imageSource.width,
+      height: imageSource.height
+    };
+  }
+  if (typeof HTMLImageElement !== 'undefined' && imageSource instanceof HTMLImageElement) {
+    const w = imageSource.naturalWidth || imageSource.width;
+    const h = imageSource.naturalHeight || imageSource.height;
+    if (!w || !h) return null;
+    return {
+      image: imageSource,
+      width: w,
+      height: h
+    };
+  }
+  if (typeof Blob !== 'undefined' && imageSource instanceof Blob) {
+    if (typeof createImageBitmap === 'function' && typeof document !== 'undefined') {
+      const bitmap = await createImageBitmap(imageSource);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      return {
+        image: canvas,
+        width: canvas.width,
+        height: canvas.height
+      };
+    }
+    const objUrl = URL.createObjectURL(imageSource);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Failed to decode template image'));
+        el.src = objUrl;
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      return {
+        image: canvas,
+        width: canvas.width,
+        height: canvas.height
+      };
+    } finally {
+      URL.revokeObjectURL(objUrl);
+    }
+  }
+  if (typeof imageSource === 'string') {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = 'anonymous';
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Failed to load template image URL'));
+      el.src = imageSource;
+    });
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) return null;
+    return {
+      image: img,
+      width: w,
+      height: h
+    };
+  }
+  return null;
+}
+function getTemplatePlacementState() {
+  return placementState;
+}
+function isTemplatePlacementActive() {
+  return placementState.active;
+}
+function getTemplatePlacementVersion() {
+  return placementState.version;
+}
+function subscribeTemplatePlacement(listener) {
+  if (typeof listener !== 'function') return () => {};
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+async function startTemplatePlacement({
+  imageSource,
+  canvasId,
+  initialX = 0,
+  initialY = 0,
+  startPinned = false,
+  title = '',
+  anchor = _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.PLACEMENT_ANCHOR_CENTER,
+  opacity = _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.DEFAULT_PLACEMENT_OPACITY,
+  canvasSize = 65536,
+  onConfirm = null,
+  onCancel = null
+} = {}) {
+  const loaded = await resolveImageSource(imageSource);
+  if (!loaded || !loaded.width || !loaded.height) {
+    return false;
+  }
+  const [clampedX, clampedY] = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.clampPlacementOrigin)(initialX, initialY, loaded.width, loaded.height, canvasSize);
+  placementState.active = true;
+  placementState.canvasId = String(canvasId ?? '0');
+  placementState.image = loaded.image;
+  placementState.width = loaded.width;
+  placementState.height = loaded.height;
+  placementState.x = clampedX;
+  placementState.y = clampedY;
+  placementState.pinned = Boolean(startPinned);
+  placementState.anchor = anchor === _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.PLACEMENT_ANCHOR_TOP_LEFT ? _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.PLACEMENT_ANCHOR_TOP_LEFT : _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.PLACEMENT_ANCHOR_CENTER;
+  placementState.opacity = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.clampPlacementOpacity)(opacity);
+  placementState.title = String(title || '').trim();
+  placementState.onConfirm = typeof onConfirm === 'function' ? onConfirm : null;
+  placementState.onCancel = typeof onCancel === 'function' ? onCancel : null;
+  notifyListeners();
+  return true;
+}
+function updatePlacementFromCursor(worldX, worldY, canvasSize = 65536) {
+  if (!placementState.active || placementState.pinned) return false;
+  const [nx, ny] = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.computePlacementOrigin)({
+    cursorWorldX: worldX,
+    cursorWorldY: worldY,
+    width: placementState.width,
+    height: placementState.height,
+    anchor: placementState.anchor,
+    canvasSize
+  });
+  if (nx === placementState.x && ny === placementState.y) {
+    return false;
+  }
+  placementState.x = nx;
+  placementState.y = ny;
+  notifyListeners();
+  return true;
+}
+function setPlacementOrigin(x, y, canvasSize = 65536) {
+  if (!placementState.active) return false;
+  const [nx, ny] = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.clampPlacementOrigin)(x, y, placementState.width, placementState.height, canvasSize);
+  if (nx === placementState.x && ny === placementState.y) {
+    return false;
+  }
+  placementState.x = nx;
+  placementState.y = ny;
+  notifyListeners();
+  return true;
+}
+function placeAtWorldPoint(worldX, worldY, canvasSize = 65536, pin = true) {
+  if (!placementState.active) return false;
+  const [nx, ny] = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.computePlacementOrigin)({
+    cursorWorldX: worldX,
+    cursorWorldY: worldY,
+    width: placementState.width,
+    height: placementState.height,
+    anchor: placementState.anchor,
+    canvasSize
+  });
+  placementState.x = nx;
+  placementState.y = ny;
+  placementState.pinned = Boolean(pin);
+  notifyListeners();
+  return true;
+}
+function pinTemplatePlacement() {
+  if (!placementState.active || placementState.pinned) return;
+  placementState.pinned = true;
+  notifyListeners();
+}
+function unpinTemplatePlacement() {
+  if (!placementState.active || !placementState.pinned) return;
+  placementState.pinned = false;
+  notifyListeners();
+}
+function toggleTemplatePlacementPin() {
+  if (!placementState.active) return;
+  placementState.pinned = !placementState.pinned;
+  notifyListeners();
+}
+function nudgeTemplatePlacement(dx, dy, canvasSize = 65536) {
+  if (!placementState.active) return;
+  const [nx, ny] = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.nudgePlacementOrigin)({
+    x: placementState.x,
+    y: placementState.y,
+    dx,
+    dy,
+    width: placementState.width,
+    height: placementState.height,
+    canvasSize
+  });
+  placementState.x = nx;
+  placementState.y = ny;
+  placementState.pinned = true;
+  notifyListeners();
+}
+function setPlacementAnchor(anchor) {
+  if (!placementState.active) return;
+  const next = anchor === _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.PLACEMENT_ANCHOR_TOP_LEFT ? _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.PLACEMENT_ANCHOR_TOP_LEFT : _utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.PLACEMENT_ANCHOR_CENTER;
+  if (next === placementState.anchor) return;
+  placementState.anchor = next;
+  notifyListeners();
+}
+function setPlacementOpacity(opacity) {
+  if (!placementState.active) return;
+  const next = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.clampPlacementOpacity)(opacity);
+  if (next === placementState.opacity) return;
+  placementState.opacity = next;
+  notifyListeners();
+}
+function resetPlacementState() {
+  placementState.active = false;
+  placementState.canvasId = null;
+  placementState.image = null;
+  placementState.width = 0;
+  placementState.height = 0;
+  placementState.x = 0;
+  placementState.y = 0;
+  placementState.pinned = false;
+  placementState.title = '';
+  placementState.onConfirm = null;
+  placementState.onCancel = null;
+  notifyListeners();
+}
+function confirmTemplatePlacement() {
+  if (!placementState.active) return null;
+  const result = {
+    x: placementState.x,
+    y: placementState.y,
+    canvasId: placementState.canvasId,
+    width: placementState.width,
+    height: placementState.height
+  };
+  const cb = placementState.onConfirm;
+  resetPlacementState();
+  if (cb) {
+    cb(result);
+  }
+  return result;
+}
+function cancelTemplatePlacement() {
+  if (!placementState.active) return;
+  const cb = placementState.onCancel;
+  resetPlacementState();
+  if (cb) {
+    cb();
+  }
+}
+
+/**
+ * Renders the live 1:1 ghost template preview, precision alignment frame,
+ * origin indicator, and floating coordinate badge directly onto Renderer2D.
+ */
+function renderTemplatePlacementOverlay(ctx, canvasId, viewport, view, viewscale) {
+  if (!placementState.active || !placementState.image) return;
+  if (placementState.canvasId !== null && String(placementState.canvasId) !== String(canvasId)) {
+    return;
+  }
+  const {
+    image,
+    x,
+    y,
+    width,
+    height,
+    opacity,
+    pinned
+  } = placementState;
+  const [sx, sy] = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_0__.worldToScreen)(view, viewscale, viewport, [x, y]);
+  const sw = width * viewscale;
+  const sh = height * viewscale;
+  ctx.save();
+
+  // 1. Crisp pixel-art ghost preview
+  ctx.imageSmoothingEnabled = false;
+  ctx.globalAlpha = (0,_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_1__.clampPlacementOpacity)(opacity) / 100;
+  ctx.drawImage(image, sx, sy, sw, sh);
+  ctx.globalAlpha = 1;
+
+  // 2. High-contrast dual-stroke alignment border (cyan while moving, emerald when pinned)
+  const accentColor = pinned ? '#22c55e' : '#38bdf8';
+  const frameW = Math.max(2, sw);
+  const frameH = Math.max(2, sh);
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([]);
+  ctx.strokeRect(sx - 0.5, sy - 0.5, frameW + 1, frameH + 1);
+  ctx.strokeStyle = accentColor;
+  ctx.lineWidth = 1.75;
+  ctx.setLineDash(pinned ? [] : [7, 4]);
+  ctx.strokeRect(sx - 0.5, sy - 0.5, frameW + 1, frameH + 1);
+  ctx.setLineDash([]);
+
+  // 3. Corner brackets when template is large enough on screen
+  if (frameW >= 24 && frameH >= 24) {
+    const arm = Math.min(14, Math.floor(Math.min(frameW, frameH) / 3));
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    // Top-left
+    ctx.moveTo(sx, sy + arm);
+    ctx.lineTo(sx, sy);
+    ctx.lineTo(sx + arm, sy);
+    // Top-right
+    ctx.moveTo(sx + frameW - arm, sy);
+    ctx.lineTo(sx + frameW, sy);
+    ctx.lineTo(sx + frameW, sy + arm);
+    // Bottom-left
+    ctx.moveTo(sx, sy + frameH - arm);
+    ctx.lineTo(sx, sy + frameH);
+    ctx.lineTo(sx + arm, sy + frameH);
+    // Bottom-right
+    ctx.moveTo(sx + frameW - arm, sy + frameH);
+    ctx.lineTo(sx + frameW, sy + frameH);
+    ctx.lineTo(sx + frameW, sy + frameH - arm);
+    ctx.stroke();
+  } else {
+    // Locator ring + crosshair when zoomed way out so tiny templates remain easy to spot
+    const cx = sx + frameW / 2;
+    const cy = sy + frameH / 2;
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 20, cy);
+    ctx.lineTo(cx + 20, cy);
+    ctx.moveTo(cx, cy - 20);
+    ctx.lineTo(cx, cy + 20);
+    ctx.stroke();
+  }
+
+  // 4. Top-left origin marker dot (shows exact template X,Y pixel corner)
+  ctx.fillStyle = accentColor;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 5. Compact floating coordinate tag right above the template
+  const label = `X: ${x}, Y: ${y} · ${width}×${height}`;
+  ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+  const textW = ctx.measureText(label).width;
+  const padX = 8;
+  const boxW = textW + padX * 2;
+  const boxH = 22;
+  const tagX = Math.max(8, Math.min(viewport.width - boxW - 8, sx));
+  const tagY = sy - boxH - 8 >= 64 ? sy - boxH - 8 : Math.min(viewport.height - boxH - 8, sy + frameH + 8);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+  ctx.strokeStyle = accentColor;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.roundRect?.(tagX, tagY, boxW, boxH, 6);
+  if (!ctx.roundRect) {
+    ctx.rect(tagX, tagY, boxW, boxH);
+  }
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#f8fafc';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, tagX + padX, tagY + boxH / 2);
+  ctx.restore();
+}
+
+/***/ }),
+
 /***/ "./src/ui/WarTerritoryOverlay.js":
 /*!***************************************!*\
   !*** ./src/ui/WarTerritoryOverlay.js ***!
   \***************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   getWarTerritoryState: function() { return /* binding */ getWarTerritoryState; },
@@ -11226,6 +13103,7 @@ function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewscale) {
   \*****************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   MAX_SNAPSHOT_HEIGHT: function() { return /* binding */ MAX_SNAPSHOT_HEIGHT; },
@@ -11372,6 +13250,7 @@ function getIntersectingTiles(wx1, wy1, wx2, wy2, canvasSize, zoom) {
   \********************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   copyCanvasToClipboard: function() { return /* binding */ copyCanvasToClipboard; }
@@ -11434,6 +13313,7 @@ async function copyTextToClipboard(text) {
   \***********************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   COST_CREATE_FACTION: function() { return /* binding */ COST_CREATE_FACTION; },
@@ -11498,8 +13378,8 @@ function calculatePixelCoinAccrual({
   };
 }
 const SOUNDTRACK_PLAYLISTS = {
-  peace: ['/assets/aistudio/Fireflies_and_Stardust_28d557e8.mp3', '/assets/aistudio/A_Very_Brady_Special_5b7d3a5d.mp3', '/assets/aistudio/Wholesome_9eadc79a.mp3', '/assets/aistudio/Royal_Coupling_893735fa.mp3'],
-  war: ['/assets/aistudio/Vanishing_76c7857f.mp3', '/assets/aistudio/The_Britons_00e766ef.mp3', '/assets/aistudio/Industrial_Cinematic_bfe3cf4e.mp3'],
+  peace: ['/assets/aistudio/Fireflies_and_Stardust_28d557e8.mp3', '/assets/aistudio/A_Very_Brady_Special_5b7d3a5d.mp3', '/assets/aistudio/Wholesome_9eadc79a.mp3', '/assets/aistudio/Royal_Coupling_893735fa.mp3', '/assets/aistudio/Mana_Two_-_Part_2_68b491c3.mp3', '/assets/aistudio/Mana_Two_-_Part_3_1b1024c9.mp3'],
+  war: ['/assets/aistudio/Vanishing_76c7857f.mp3', '/assets/aistudio/The_Britons_00e766ef.mp3', '/assets/aistudio/Industrial_Cinematic_bfe3cf4e.mp3', '/assets/aistudio/Gothamlicious_93a68499.mp3'],
   combat: ['/assets/aistudio/Corruption_46194f2d.mp3', '/assets/aistudio/Final_Battle_of_the_Dark_Wizards_f4b4321a.mp3', '/assets/aistudio/Killers_5a47315f.mp3', '/assets/aistudio/Death_and_Axes_b4b59a09.mp3', '/assets/aistudio/Strength_of_the_Titans_7b97a925.mp3']
 };
 
@@ -11826,6 +13706,7 @@ function evaluateVipShopPurchase({
   \**********************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": function() { return /* binding */ mapFlag; },
@@ -11874,6 +13755,7 @@ function mapFlag(userlvl, country, flagUnlocked = false) {
   \************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   buildYoutubeTransportCommands: function() { return /* binding */ buildYoutubeTransportCommands; },
@@ -12043,6 +13925,7 @@ function computeMusicDockLeft({
   \**********************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   addIdToFilename: function() { return /* binding */ addIdToFilename; },
@@ -12123,6 +14006,7 @@ function getUrlsFromMediaIdAndName(mediaId, name = 'm') {
   \*********************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   parseMusicUrl: function() { return /* binding */ parseMusicUrl; },
@@ -12351,12 +14235,155 @@ function resolveActiveMusicSource({
 
 /***/ }),
 
+/***/ "./src/utils/templatePlacement.js":
+/*!****************************************!*\
+  !*** ./src/utils/templatePlacement.js ***!
+  \****************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DEFAULT_PLACEMENT_OPACITY: function() { return /* binding */ DEFAULT_PLACEMENT_OPACITY; },
+/* harmony export */   MAX_PLACEMENT_OPACITY: function() { return /* binding */ MAX_PLACEMENT_OPACITY; },
+/* harmony export */   MIN_PLACEMENT_OPACITY: function() { return /* binding */ MIN_PLACEMENT_OPACITY; },
+/* harmony export */   PLACEMENT_ANCHOR_CENTER: function() { return /* binding */ PLACEMENT_ANCHOR_CENTER; },
+/* harmony export */   PLACEMENT_ANCHOR_TOP_LEFT: function() { return /* binding */ PLACEMENT_ANCHOR_TOP_LEFT; },
+/* harmony export */   clampPlacementOpacity: function() { return /* binding */ clampPlacementOpacity; },
+/* harmony export */   clampPlacementOrigin: function() { return /* binding */ clampPlacementOrigin; },
+/* harmony export */   computePlacementOrigin: function() { return /* binding */ computePlacementOrigin; },
+/* harmony export */   deriveDefaultTemplateTitle: function() { return /* binding */ deriveDefaultTemplateTitle; },
+/* harmony export */   hitTestPlacementBox: function() { return /* binding */ hitTestPlacementBox; },
+/* harmony export */   nudgePlacementOrigin: function() { return /* binding */ nudgePlacementOrigin; }
+/* harmony export */ });
+/*
+ * Pure coordinate, bounds, anchor, and hit-test helpers for interactive
+ * cursor-based template placement on 2D canvases.
+ */
+
+const PLACEMENT_ANCHOR_CENTER = 'center';
+const PLACEMENT_ANCHOR_TOP_LEFT = 'top-left';
+const DEFAULT_PLACEMENT_OPACITY = 75;
+const MIN_PLACEMENT_OPACITY = 15;
+const MAX_PLACEMENT_OPACITY = 100;
+
+/**
+ * Clamps template placement opacity percentage to [15, 100].
+ */
+function clampPlacementOpacity(raw) {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return DEFAULT_PLACEMENT_OPACITY;
+  return Math.max(MIN_PLACEMENT_OPACITY, Math.min(MAX_PLACEMENT_OPACITY, Math.round(num)));
+}
+
+/**
+ * Clamps a template's top-left origin (x, y) inside canvas world bounds so the
+ * template stays addressable on the canvas.
+ */
+function clampPlacementOrigin(x, y, width = 1, height = 1, canvasSize = 65536) {
+  const safeX = Number.isFinite(Number(x)) ? Math.round(Number(x)) : 0;
+  const safeY = Number.isFinite(Number(y)) ? Math.round(Number(y)) : 0;
+  const size = Number(canvasSize);
+  if (!Number.isFinite(size) || size <= 0) {
+    return [safeX, safeY];
+  }
+  const half = Math.floor(size / 2);
+  const w = Math.max(1, Math.floor(Number(width) || 1));
+  const h = Math.max(1, Math.floor(Number(height) || 1));
+  const minX = -half;
+  const minY = -half;
+  const maxX = Math.max(minX, half - Math.min(w, size));
+  const maxY = Math.max(minY, half - Math.min(h, size));
+  return [Math.max(minX, Math.min(maxX, safeX)), Math.max(minY, Math.min(maxY, safeY))];
+}
+
+/**
+ * Computes integer top-left template coordinates [x, y] from a cursor world
+ * position using either 'center' or 'top-left' anchor mode.
+ */
+function computePlacementOrigin({
+  cursorWorldX = 0,
+  cursorWorldY = 0,
+  width = 1,
+  height = 1,
+  anchor = PLACEMENT_ANCHOR_CENTER,
+  canvasSize = 65536
+} = {}) {
+  const cx = Number.isFinite(Number(cursorWorldX)) ? Number(cursorWorldX) : 0;
+  const cy = Number.isFinite(Number(cursorWorldY)) ? Number(cursorWorldY) : 0;
+  const w = Math.max(1, Math.floor(Number(width) || 1));
+  const h = Math.max(1, Math.floor(Number(height) || 1));
+  const rawX = anchor === PLACEMENT_ANCHOR_TOP_LEFT ? Math.floor(cx) : Math.floor(cx - w / 2);
+  const rawY = anchor === PLACEMENT_ANCHOR_TOP_LEFT ? Math.floor(cy) : Math.floor(cy - h / 2);
+  return clampPlacementOrigin(rawX, rawY, w, h, canvasSize);
+}
+
+/**
+ * Nudges an active template's origin by (dx, dy) world pixels, clamped to canvas bounds.
+ */
+function nudgePlacementOrigin({
+  x = 0,
+  y = 0,
+  dx = 0,
+  dy = 0,
+  width = 1,
+  height = 1,
+  canvasSize = 65536
+} = {}) {
+  const nx = (Number(x) || 0) + (Number(dx) || 0);
+  const ny = (Number(y) || 0) + (Number(dy) || 0);
+  return clampPlacementOrigin(nx, ny, width, height, canvasSize);
+}
+
+/**
+ * Checks whether a world-space pointer coordinate lies inside the placed
+ * template bounding box (with optional screen-aware hit margin in world px).
+ */
+function hitTestPlacementBox({
+  worldX,
+  worldY,
+  x,
+  y,
+  width,
+  height,
+  marginWorld = 0
+} = {}) {
+  if (!Number.isFinite(worldX) || !Number.isFinite(worldY) || !Number.isFinite(x) || !Number.isFinite(y)) {
+    return false;
+  }
+  const w = Math.max(1, Number(width) || 1);
+  const h = Math.max(1, Number(height) || 1);
+  const pad = Math.max(0, Number(marginWorld) || 0);
+  return worldX >= x - pad && worldX <= x + w + pad && worldY >= y - pad && worldY <= y + h + pad;
+}
+
+/**
+ * Derives a clean, unique default template name from an uploaded filename.
+ */
+function deriveDefaultTemplateTitle(fileName, existingTitles = []) {
+  const base = String(fileName || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 40) || 'Template';
+  const taken = new Set((Array.isArray(existingTitles) ? existingTitles : []).map(item => String(item || '').trim().toLowerCase()));
+  if (!taken.has(base.toLowerCase())) {
+    return base;
+  }
+  for (let i = 2; i <= 99; i += 1) {
+    const candidate = `${base} ${i}`;
+    if (!taken.has(candidate.toLowerCase())) {
+      return candidate;
+    }
+  }
+  return `${base} ${Date.now().toString().slice(-4)}`;
+}
+
+/***/ }),
+
 /***/ "./src/utils/tileCache.js":
 /*!********************************!*\
   !*** ./src/utils/tileCache.js ***!
   \********************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   buildVersionedTileUrl: function() { return /* binding */ buildVersionedTileUrl; },
@@ -12432,6 +14459,7 @@ function buildVersionedTileUrl(baseUrl, zoom, maxTiledZoom = 8, now = Date.now()
   \***************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   api: function() { return /* binding */ api; },
@@ -12524,6 +14552,7 @@ function api(strings, ...values) {
   \*******************************************/
 /***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
 
+"use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   __DO_NOT_USE__ActionTypes: function() { return /* binding */ actionTypes_default; },
@@ -12953,6 +14982,18 @@ function isAction(action) {
 /******/ 	}
 /******/ 	
 /************************************************************************/
+/******/ 	/* webpack/runtime/compat get default export */
+/******/ 	!function() {
+/******/ 		// getDefaultExport function for compatibility with non-harmony modules
+/******/ 		__webpack_require__.n = function(module) {
+/******/ 			var getter = module && module.__esModule ?
+/******/ 				function() { return module['default']; } :
+/******/ 				function() { return module; };
+/******/ 			__webpack_require__.d(getter, { a: getter });
+/******/ 			return getter;
+/******/ 		};
+/******/ 	}();
+/******/ 	
 /******/ 	/* webpack/runtime/define property getters */
 /******/ 	!function() {
 /******/ 		// define getter functions for harmony exports
@@ -12983,23 +15024,38 @@ function isAction(action) {
 /******/ 	
 /************************************************************************/
 var __webpack_exports__ = {};
-// This entry need to be wrapped in an IIFE because it need to be isolated against other modules in the chunk.
+// This entry need to be wrapped in an IIFE because it need to be in strict mode.
 !function() {
+"use strict";
 /*!*******************************!*\
   !*** ./preview-tmp/entry.jsx ***!
   \*******************************/
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
-/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
+/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
 /* harmony import */ var _src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../src/store/react-redux/index.js */ "./src/store/react-redux/index.js");
 /* harmony import */ var _src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../src/components/context/window.js */ "./src/components/context/window.js");
 /* harmony import */ var _src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../src/components/CurrencyMenu.jsx */ "./src/components/CurrencyMenu.jsx");
 /* harmony import */ var _src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../src/components/windows/FactionProfileView.jsx */ "./src/components/windows/FactionProfileView.jsx");
 /* harmony import */ var _src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../src/components/windows/FactionSystemTab.jsx */ "./src/components/windows/FactionSystemTab.jsx");
 /* harmony import */ var _src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../src/components/windows/User.jsx */ "./src/components/windows/User.jsx");
-/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
-/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/* harmony import */ var _src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../src/components/windows/Templates.jsx */ "./src/components/windows/Templates.jsx");
+/* harmony import */ var _src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../src/components/TemplatePlacementBar.jsx */ "./src/components/TemplatePlacementBar.jsx");
+/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
+/* harmony import */ var _src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../src/ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/* harmony import */ var _src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../src/utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
+/* harmony import */ var _src_core_utils_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../src/core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../src/controls/keypress.js */ "./src/controls/keypress.js");
+/* harmony import */ var _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./mock-templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+
+
 
 
 
@@ -13035,41 +15091,159 @@ const initialState = {
     blocked: []
   },
   gui: {
-    showPixelNotify: false
+    showPixelNotify: false,
+    keyBindings: {}
   },
   canvas: {
-    canvasId: 0,
+    canvasId: '0',
     canvasIdent: 'd',
+    canvasSize: 65536,
+    view: [110, -40],
+    hover: [110, -40],
     canvases: {
       0: {
         ident: 'd',
-        title: 'Earth'
+        title: 'Earth',
+        size: 65536
+      },
+      1: {
+        ident: 'm',
+        title: 'Moon',
+        size: 1024
       }
     }
+  },
+  templates: {
+    ovEnabled: true,
+    ovOpacity: 75,
+    smallPxls: false,
+    list: []
   }
 };
 function reducer(state = initialState, action) {
-  if (action.type === 'PREVIEW_OPEN_WINDOW') {
-    return {
-      ...state,
-      windows: {
-        ...state.windows,
-        lastOpened: action.payload
+  switch (action.type) {
+    case 'PREVIEW_OPEN_WINDOW':
+      return {
+        ...state,
+        windows: {
+          ...state.windows,
+          lastOpened: action.payload
+        }
+      };
+    case 'PREVIEW_SET_COINS':
+      return {
+        ...state,
+        user: {
+          ...state.user,
+          coinBalance: action.coinBalance
+        }
+      };
+    case 'SELECT_CANVAS':
+      {
+        const cid = String(action.canvasId ?? '0');
+        const sz = state.canvas.canvases[cid]?.size || 65536;
+        return {
+          ...state,
+          canvas: {
+            ...state.canvas,
+            canvasId: cid,
+            canvasSize: sz
+          }
+        };
       }
-    };
-  }
-  if (action.type === 'PREVIEW_SET_COINS') {
-    return {
-      ...state,
-      user: {
-        ...state.user,
-        coinBalance: action.coinBalance
+    case 'SET_VIEW_COORDINATES':
+      {
+        if (!Array.isArray(action.view)) return state;
+        return {
+          ...state,
+          canvas: {
+            ...state.canvas,
+            view: [Number(action.view[0]) || 0, Number(action.view[1]) || 0]
+          }
+        };
       }
-    };
+    case 's/LIST_TEMPLATE':
+      {
+        const exists = state.templates.list.some(t => t.title === action.title);
+        if (exists) return state;
+        return {
+          ...state,
+          templates: {
+            ...state.templates,
+            list: [...state.templates.list, {
+              imageId: action.imageId,
+              title: action.title,
+              canvasId: String(action.canvasId),
+              x: action.x,
+              y: action.y,
+              width: action.width,
+              height: action.height,
+              enabled: true
+            }]
+          }
+        };
+      }
+    case 's/CHG_TEMPLATE':
+      return {
+        ...state,
+        templates: {
+          ...state.templates,
+          list: state.templates.list.map(t => t.title === action.title ? {
+            ...t,
+            ...action.props
+          } : t)
+        }
+      };
+    case 's/REM_TEMPLATE':
+      return {
+        ...state,
+        templates: {
+          ...state.templates,
+          list: state.templates.list.filter(t => t.title !== action.title)
+        }
+      };
+    case 's/UPD_TEMPLATE_IMG':
+      return {
+        ...state,
+        templates: {
+          ...state.templates,
+          list: state.templates.list.map(t => t.imageId === action.imageId ? {
+            ...t,
+            width: action.width,
+            height: action.height
+          } : t)
+        }
+      };
+    case 's/TGL_OVENABLED':
+      return {
+        ...state,
+        templates: {
+          ...state.templates,
+          ovEnabled: !state.templates.ovEnabled
+        }
+      };
+    case 's/TGL_SMALLPXLS':
+      return {
+        ...state,
+        templates: {
+          ...state.templates,
+          smallPxls: !state.templates.smallPxls
+        }
+      };
+    case 's/SET_O_OPACITY':
+      return {
+        ...state,
+        templates: {
+          ...state.templates,
+          ovOpacity: action.opacity
+        }
+      };
+    default:
+      return state;
   }
-  return state;
 }
-const store = (0,redux__WEBPACK_IMPORTED_MODULE_10__.createStore)(reducer);
+const store = (0,redux__WEBPACK_IMPORTED_MODULE_17__.createStore)(reducer);
+(0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__.bindPreviewTemplateStore)(store);
 
 // Minimal thunk support so CurrencyMenu's dispatch(fetchMe()) works cleanly
 const origDispatch = store.dispatch;
@@ -13084,6 +15258,7 @@ store.dispatch = action => {
   }
   return origDispatch(action);
 };
+window.addEventListener('keydown', (0,_src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_14__.createKeyDownHandler)(store));
 const SAMPLE_FACTION_PROFILES = {
   10: {
     id: 10,
@@ -13154,12 +15329,366 @@ const SAMPLE_FACTION_PROFILES = {
     }]
   }
 };
+function TemplatePlacementPlayground() {
+  const canvasRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
+  const [placementActive, setPlacementActive] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [windowOpen, setWindowOpen] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(true);
+  const [scale, setScale] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(4);
+  const [hoverWorld, setHoverWorld] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)([110, -40]);
+  const [paintedPixels, setPaintedPixels] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(() => [{
+    x: 148,
+    y: -32,
+    color: '#38bdf8'
+  }, {
+    x: 149,
+    y: -32,
+    color: '#38bdf8'
+  }, {
+    x: 148,
+    y: -31,
+    color: '#38bdf8'
+  }]);
+  const [statusNote, setStatusNote] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
+  const view = (0,_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(s => s.canvas.view);
+  const canvasId = (0,_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(s => s.canvas.canvasId);
+  const canvasSize = (0,_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(s => s.canvas.canvasSize);
+  const templates = (0,_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(s => s.templates.list);
+  const ovEnabled = (0,_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(s => s.templates.ovEnabled);
+  const ovOpacity = (0,_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(s => s.templates.ovOpacity);
+  const viewRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(view);
+  viewRef.current = view;
+  const scaleRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(scale);
+  scaleRef.current = scale;
+  const dragRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)({
+    mode: null,
+    grabOffset: [0, 0],
+    startPt: [0, 0],
+    startView: [110, -40]
+  });
+  const winBodyRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__["default"].seedDefaults().then(() => {
+      window.setTimeout(() => {
+        if (winBodyRef.current) {
+          winBodyRef.current.scrollTop = winBodyRef.current.scrollHeight;
+        }
+      }, 80);
+    });
+  }, []);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.subscribeTemplatePlacement)(snap => {
+    setPlacementActive(Boolean(snap.active));
+  }), []);
+  const setView = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useCallback)(nextView => {
+    store.dispatch({
+      type: 'SET_VIEW_COORDINATES',
+      view: nextView
+    });
+  }, []);
+  const toWorld = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useCallback)((clientX, clientY) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return [0, 0];
+    const rect = canvas.getBoundingClientRect();
+    return (0,_src_core_utils_js__WEBPACK_IMPORTED_MODULE_13__.screenToWorld)(viewRef.current, scaleRef.current, canvas, [clientX - rect.left, clientY - rect.top]);
+  }, []);
+
+  // Main 2D Canvas render loop (world grid + landmarks + saved templates + placement ghost)
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    let raf = 0;
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+      const h = Math.max(1, Math.round(rect.height || window.innerHeight - 52));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext('2d');
+      const curView = viewRef.current;
+      const curScale = scaleRef.current;
+
+      // Ocean background
+      ctx.fillStyle = '#182436';
+      ctx.fillRect(0, 0, w, h);
+      const toScreenX = wx => (wx - curView[0]) * curScale + w / 2;
+      const toScreenY = wy => (wy - curView[1]) * curScale + h / 2;
+
+      // Stylized pixel-map landmasses for realistic visual anchoring
+      const lands = [{
+        x: 20,
+        y: -90,
+        w: 190,
+        h: 95,
+        color: '#27384d'
+      }, {
+        x: 50,
+        y: -105,
+        w: 110,
+        h: 20,
+        color: '#27384d'
+      }, {
+        x: -75,
+        y: -70,
+        w: 85,
+        h: 65,
+        color: '#243447'
+      }, {
+        x: 165,
+        y: -15,
+        w: 70,
+        h: 60,
+        color: '#223143'
+      }];
+      lands.forEach(l => {
+        ctx.fillStyle = l.color;
+        ctx.fillRect(Math.floor(toScreenX(l.x)), Math.floor(toScreenY(l.y)), Math.ceil(l.w * curScale), Math.ceil(l.h * curScale));
+      });
+
+      // Subtle coordinate grid (16px blocks; 1px pixel grid when zoomed in >= 6x)
+      const majorStep = 16 * curScale;
+      if (majorStep >= 10) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.13)';
+        ctx.lineWidth = 1;
+        const offX = ((w / 2 - curView[0] * curScale) % majorStep + majorStep) % majorStep;
+        const offY = ((h / 2 - curView[1] * curScale) % majorStep + majorStep) % majorStep;
+        for (let sx = offX; sx < w; sx += majorStep) {
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+          ctx.stroke();
+        }
+        for (let sy = offY; sy < h; sy += majorStep) {
+          ctx.beginPath();
+          ctx.moveTo(0, sy);
+          ctx.lineTo(w, sy);
+          ctx.stroke();
+        }
+      }
+      if (curScale >= 6) {
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        const offX = ((w / 2 - curView[0] * curScale) % curScale + curScale) % curScale;
+        const offY = ((h / 2 - curView[1] * curScale) % curScale + curScale) % curScale;
+        for (let sx = offX; sx < w; sx += curScale) {
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+          ctx.stroke();
+        }
+        for (let sy = offY; sy < h; sy += curScale) {
+          ctx.beginPath();
+          ctx.moveTo(0, sy);
+          ctx.lineTo(w, sy);
+          ctx.stroke();
+        }
+      }
+
+      // User-painted test pixels (to verify placement mode never paints accidentally)
+      paintedPixels.forEach(px => {
+        ctx.fillStyle = px.color;
+        ctx.fillRect(Math.floor(toScreenX(px.x)), Math.floor(toScreenY(px.y)), Math.max(1, Math.ceil(curScale)), Math.max(1, Math.ceil(curScale)));
+      });
+
+      // Render enabled saved templates on the map
+      if (ovEnabled) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = Math.max(0.15, Math.min(1, (ovOpacity || 75) / 100));
+        templates.forEach(tpl => {
+          if (!tpl.enabled || String(tpl.canvasId) !== String(canvasId)) return;
+          const img = (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__.getLoadedTemplateImage)(tpl.imageId);
+          if (!img) return;
+          ctx.drawImage(img, toScreenX(tpl.x), toScreenY(tpl.y), tpl.width * curScale, tpl.height * curScale);
+        });
+        ctx.restore();
+      }
+
+      // Render live interactive placement overlay when active
+      if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
+        (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.renderTemplatePlacementOverlay)(ctx, canvasId, canvas, curView, curScale);
+      }
+      raf = window.requestAnimationFrame(draw);
+    };
+    raf = window.requestAnimationFrame(draw);
+    return () => window.cancelAnimationFrame(raf);
+  }, [canvasId, templates, ovEnabled, ovOpacity, paintedPixels]);
+  const handleQuickSample = async kind => {
+    const sampleFile = await (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__.makeSampleTemplateFile)(kind);
+    const title = kind === 'castle' ? 'Kale Şablonu' : 'Anadolu Bayrağı';
+    // Try opening TemplateItemEdit if possible, or inject sample directly into file input if open
+    const fileInput = document.querySelector('#wm input[type="file"]');
+    if (fileInput) {
+      const dt = new DataTransfer();
+      dt.items.add(sampleFile);
+      fileInput.files = dt.files;
+      fileInput.dispatchEvent(new Event('change', {
+        bubbles: true
+      }));
+      setStatusNote(`"${sampleFile.name}" yüklendi — şimdi "Haritada Yerleştir" butonuna tıkla!`);
+      setTimeout(() => setStatusNote(null), 4000);
+      return;
+    }
+    // Otherwise add it as a ready template on the map
+    const uniqueTitle = templates.some(t => t.title === title) ? `${title} ${templates.length + 1}` : title;
+    await _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__["default"].addFile(sampleFile, uniqueTitle, canvasId, Math.round(viewRef.current[0] - 20), Math.round(viewRef.current[1] - 16));
+    setStatusNote(`"${uniqueTitle}" eklendi — yanındaki "Taşı" butonuyla imleçle taşıyabilirsin!`);
+    setTimeout(() => setStatusNote(null), 4000);
+  };
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+    className: "tpl-preview-viewport",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("canvas", {
+      ref: canvasRef,
+      className: "tpl-preview-canvas",
+      style: {
+        cursor: placementActive ? 'crosshair' : 'grab'
+      },
+      onContextMenu: e => {
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) e.preventDefault();
+      },
+      onMouseDown: e => {
+        const [wx, wy] = toWorld(e.clientX, e.clientY);
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
+          const p = (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.getTemplatePlacementState)();
+          const isLeft = e.button === 0;
+          const inside = isLeft && p.pinned && (0,_src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_12__.hitTestPlacementBox)({
+            worldX: wx,
+            worldY: wy,
+            x: p.x,
+            y: p.y,
+            width: p.width,
+            height: p.height,
+            marginWorld: 10 / scaleRef.current
+          });
+          dragRef.current = {
+            mode: inside ? 'drag-tpl' : 'pan',
+            button: e.button,
+            grabOffset: [wx - p.x, wy - p.y],
+            startPt: [e.clientX, e.clientY],
+            startView: [...viewRef.current]
+          };
+          return;
+        }
+        dragRef.current = {
+          mode: 'pan',
+          button: e.button,
+          grabOffset: [0, 0],
+          startPt: [e.clientX, e.clientY],
+          startView: [...viewRef.current]
+        };
+      },
+      onMouseMove: e => {
+        const [wx, wy] = toWorld(e.clientX, e.clientY);
+        setHoverWorld([Math.floor(wx), Math.floor(wy)]);
+        const d = dragRef.current;
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
+          if (d.mode === 'drag-tpl') {
+            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.setPlacementOrigin)(Math.round(wx - d.grabOffset[0]), Math.round(wy - d.grabOffset[1]), canvasSize);
+            return;
+          }
+          if (d.mode === 'pan') {
+            const dx = e.clientX - d.startPt[0];
+            const dy = e.clientY - d.startPt[1];
+            if (Math.abs(dx) >= 4 || Math.abs(dy) >= 4) {
+              setView([d.startView[0] - dx / scaleRef.current, d.startView[1] - dy / scaleRef.current]);
+            }
+            return;
+          }
+          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.updatePlacementFromCursor)(wx, wy, canvasSize);
+          return;
+        }
+        if (d.mode === 'pan') {
+          const dx = e.clientX - d.startPt[0];
+          const dy = e.clientY - d.startPt[1];
+          if (Math.abs(dx) >= 4 || Math.abs(dy) >= 4) {
+            setView([d.startView[0] - dx / scaleRef.current, d.startView[1] - dy / scaleRef.current]);
+          }
+        }
+      },
+      onMouseUp: e => {
+        const d = dragRef.current;
+        const moved = Math.abs(e.clientX - d.startPt[0]) >= 6 || Math.abs(e.clientY - d.startPt[1]) >= 6;
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
+          if (d.mode === 'pan' && d.button === 0 && !moved) {
+            const [wx, wy] = toWorld(e.clientX, e.clientY);
+            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.placeAtWorldPoint)(wx, wy, canvasSize, true);
+          }
+          dragRef.current.mode = null;
+          return;
+        }
+        // Normal mode click places a test pixel (to prove placement mode protects canvas!)
+        if (d.mode === 'pan' && d.button === 0 && !moved) {
+          const [wx, wy] = toWorld(e.clientX, e.clientY);
+          setPaintedPixels(prev => [...prev.slice(-150), {
+            x: Math.floor(wx),
+            y: Math.floor(wy),
+            color: '#fbbf24'
+          }]);
+        }
+        dragRef.current.mode = null;
+      },
+      onDoubleClick: () => {
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
+          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.confirmTemplatePlacement)();
+        }
+      },
+      onWheel: e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+        setScale(s => Math.max(1, Math.min(24, Number((s * factor).toFixed(2)))));
+      }
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+      className: "tpl-preview-hud-bottom",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+        className: "tpl-coord-pill",
+        children: ["(", hoverWorld[0], ", ", hoverWorld[1], ") \xB7 ", scale.toFixed(1), "x"]
+      }), !placementActive && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+        type: "button",
+        className: "tpl-open-win-btn",
+        onClick: () => setWindowOpen(o => !o),
+        children: windowOpen ? 'Şablon Penceresini Gizle' : 'Şablonlar Penceresini Aç'
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+      id: "wm",
+      className: "tpl-preview-wm",
+      style: {
+        display: placementActive || !windowOpen ? 'none' : 'flex'
+      },
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+        className: "tpl-preview-win-header",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
+          children: "\u015Eablonlar (Canl\u0131 Test)"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+          className: "tpl-preview-quick-btns",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+            type: "button",
+            onClick: () => handleQuickSample('castle'),
+            title: "H\u0131zl\u0131 test i\xE7in \xF6rnek piksel-art g\xF6rseli y\xFCkle",
+            children: "+ \xD6rnek Kale Ekle"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+            type: "button",
+            onClick: () => setWindowOpen(false),
+            "aria-label": "Kapat",
+            children: "\u2715"
+          })]
+        })]
+      }), statusNote && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+        className: "tpl-preview-note",
+        children: statusNote
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+        className: "tpl-preview-win-body",
+        ref: winBodyRef,
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_8__["default"], {})
+      })]
+    })]
+  });
+}
 function WarHaloDemoCanvas() {
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const canvas = document.getElementById('war-halo-demo-canvas');
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_8__.setWarTerritoryState)(0, {
+    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_10__.setWarTerritoryState)(0, {
       isAtWar: true,
       ownTemplates: [],
       enemyTemplates: [],
@@ -13174,7 +15703,6 @@ function WarHaloDemoCanvas() {
     const draw = () => {
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      // subtle pixel grid
       ctx.strokeStyle = 'rgba(255,255,255,0.06)';
       ctx.lineWidth = 1;
       for (let x = 0; x < canvas.width; x += 20) {
@@ -13189,12 +15717,11 @@ function WarHaloDemoCanvas() {
         ctx.lineTo(canvas.width, y);
         ctx.stroke();
       }
-      // simulated interior pixels inside combat zone
       ctx.fillStyle = '#1e3a8a';
       ctx.fillRect(180, 120, 140, 160);
       ctx.fillStyle = '#991b1b';
       ctx.fillRect(320, 120, 140, 160);
-      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_8__.renderWarTerritoryOverlay)(ctx, 0, {
+      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_10__.renderWarTerritoryOverlay)(ctx, 0, {
         width: canvas.width,
         height: canvas.height
       }, [0, 0], 1);
@@ -13203,7 +15730,7 @@ function WarHaloDemoCanvas() {
     rafId = window.requestAnimationFrame(draw);
     return () => window.cancelAnimationFrame(rafId);
   }, []);
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("canvas", {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("canvas", {
     id: "war-halo-demo-canvas",
     width: "640",
     height: "400",
@@ -13218,7 +15745,7 @@ function WarHaloDemoCanvas() {
   });
 }
 function PreviewApp() {
-  const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('economy');
+  const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('templates');
   const [selectedFactionId, setSelectedFactionId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(10);
   const [selectedUser, setSelectedUser] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('MustafaTR');
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
@@ -13239,91 +15766,99 @@ function PreviewApp() {
     return () => window.removeEventListener('preview:navigate', onNav);
   }, []);
   const currentFactionProfile = SAMPLE_FACTION_PROFILES[selectedFactionId] || SAMPLE_FACTION_PROFILES[10];
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
     store: store,
-    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
       className: "preview-shell",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("header", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("header", {
         className: "preview-toolbar",
         role: "navigation",
         "aria-label": "\xD6nizleme G\xF6r\xFCn\xFCmleri",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
           className: "preview-brand",
           children: "PixelStates Canl\u0131 \xD6nizleme"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
           className: "preview-tabs",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+            type: "button",
+            className: activeView === 'templates' ? 'active' : '',
+            onClick: () => setActiveView('templates'),
+            children: "\u015Eablon Yerle\u015Ftirme"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
             type: "button",
             className: activeView === 'economy' ? 'active' : '',
             onClick: () => setActiveView('economy'),
             children: "C\xFCzdan & Ekonomi"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
             type: "button",
             className: activeView === 'faction' ? 'active' : '',
             onClick: () => setActiveView('faction'),
             children: "Klan Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
             type: "button",
             className: activeView === 'user' ? 'active' : '',
             onClick: () => setActiveView('user'),
             children: "Oyuncu Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
             type: "button",
             className: activeView === 'union' ? 'active' : '',
             onClick: () => setActiveView('union'),
             children: "Union Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
             type: "button",
             className: activeView === 'halo' ? 'active' : '',
             onClick: () => setActiveView('halo'),
             children: "\xC7at\u0131\u015Fma Halosu"
           })]
         })]
-      }), activeView === 'economy' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("main", {
+      }), activeView === 'templates' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
+        className: "preview-stage preview-templates-stage",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(TemplatePlacementPlayground, {})
+      }), activeView === 'economy' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("main", {
         className: "preview-stage preview-canvas-stage",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
           className: "preview-hud-mock",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
             id: "menubutton",
             className: "actionbuttons",
             title: "Men\xFC",
             children: "\u2630"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {})]
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {})]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
           className: "preview-hint",
-          children: ["Sol \xFCstteki coin butonuna t\u0131klayarak ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("strong", {
+          children: ["Sol \xFCstteki coin butonuna t\u0131klayarak ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("strong", {
             children: "C\xFCzdan"
-          }), ", ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("strong", {
+          }), ", ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("strong", {
             children: "VIP Ma\u011Fazas\u0131 (1 saat)"
-          }), " ve ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("strong", {
+          }), " ve ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("strong", {
             children: "Servet S\u0131ralamas\u0131"
           }), " men\xFClerini test edebilirsin."]
         })]
-      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("main", {
+      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
               children: "Klan Profili (Faction List)"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 10 ? 'active' : '',
                 onClick: () => setSelectedFactionId(10),
                 children: "[AND] %3 Varsay\u0131lan"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 11 ? 'active' : '',
                 onClick: () => setSelectedFactionId(11),
                 children: "[AKD] %5 Vergi"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
               profile: currentFactionProfile,
               userId: 101,
               myFaction: {
@@ -13333,31 +15868,31 @@ function PreviewApp() {
             })
           })]
         })
-      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("main", {
+      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
               children: "Oyuncu Profili"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'MustafaTR' ? 'active' : '',
                 onClick: () => setSelectedUser('MustafaTR'),
                 children: "MustafaTR"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'KaanPasha' ? 'active' : '',
                 onClick: () => setSelectedUser('KaanPasha'),
                 children: "KaanPasha"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
               value: {
                 args: {
                   username: selectedUser
@@ -13366,46 +15901,46 @@ function PreviewApp() {
                 setTitle: () => {},
                 close: () => {}
               },
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {})
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {})
             }, selectedUser)
           })]
         })
-      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("main", {
+      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
               children: "Unionlar & Union Profili"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {
               tab: "alliances",
               profile: true
             })
           })]
         })
-      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("main", {
+      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
               children: "Aktif \xC7at\u0131\u015Fma B\xF6lgesi Halosu (Sar\u0131 \xB7 %45 G\xF6r\xFCn\xFCrl\xFCk)"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(WarHaloDemoCanvas, {})
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(WarHaloDemoCanvas, {})
           })]
         })
       })]
     })
   });
 }
-(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(PreviewApp, {}), document.getElementById('app'));
+(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(PreviewApp, {}), document.getElementById('app'));
 }();
 /******/ })()
 ;

@@ -10,6 +10,7 @@ import { t } from 'ttag';
 import templateLoader from '../ui/templateLoader.js';
 import { changeTemplate } from '../store/actions/templates.js';
 import { selectCanvas, setViewCoordinates } from '../store/actions/index.js';
+import { startTemplatePlacement } from '../ui/TemplatePlacementOverlay.js';
 
 const TemplateItem = ({
   enabled, title, canvasId, x, y, width, height, imageId, startEditing,
@@ -33,6 +34,27 @@ const TemplateItem = ({
       bitmap.close();
     })();
   }, [imageId]);
+
+  const handleMoveOnCanvas = async (evt) => {
+    evt.stopPropagation();
+    const previewImg = await templateLoader.getTemplate(imageId);
+    if (!previewImg) return;
+    const targetCanvasSize = Number(canvases?.[canvasId]?.size) || 65536;
+    dispatch(selectCanvas(canvasId));
+    dispatch(setViewCoordinates([x + width / 2, y + height / 2]));
+    await startTemplatePlacement({
+      imageSource: previewImg,
+      canvasId,
+      initialX: x,
+      initialY: y,
+      startPinned: false,
+      title,
+      canvasSize: targetCanvasSize,
+      onConfirm: ({ x: nextX, y: nextY }) => {
+        dispatch(changeTemplate(title, { x: nextX, y: nextY }));
+      },
+    });
+  };
 
   return (
     <div
@@ -70,6 +92,13 @@ const TemplateItem = ({
           type="button"
         >
           {t`Edit`}
+        </button>
+        <button
+          onClick={handleMoveOnCanvas}
+          type="button"
+          title={t`Reposition this template directly on the map with your cursor`}
+        >
+          {t`Move`}
         </button>
         <button
           onClick={(evt) => {

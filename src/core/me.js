@@ -13,7 +13,9 @@ import pool from '../data/sql/mariadb.js';
 import { getUserChatData } from '../data/sql/Channel.js';
 import { getTpid } from '../data/sql/ThreePID.js';
 import chatProvider from './ChatProvider.js';
-import { getCooldownPayload } from './CooldownManager.js';
+import {
+  getCooldownPayload, reconcileUserVipCooldownAllCanvases,
+} from './CooldownManager.js';
 import { getPixelRank } from './pixelRanks.js';
 import { ensureEconomyAndWarSchema } from './economy.js';
 
@@ -78,6 +80,14 @@ export default async function getMe(user, ip, lang) {
       ...channels,
       ...chatData.channels,
     };
+  }
+
+  if (user && id > 0) {
+    await reconcileUserVipCooldownAllCanvases(
+      id,
+      VIP_ENABLED ? vipTier : 0,
+      ip?.ipString || null,
+    );
   }
 
   const cooldownPayload = await getCooldownPayload(user, ip);

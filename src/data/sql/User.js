@@ -8,6 +8,9 @@ import {
 } from '../../core/constants.js';
 import { ADMIN_IDS, VIP_ENABLED } from '../../core/config.js';
 import { ensureEconomyAndWarSchema } from '../../core/economy.js';
+import {
+  reconcileUserVipCooldownAllCanvases,
+} from '../../core/CooldownManager.js';
 
 export { USERLVL, THREEPID_PROVIDERS, USER_FLAGS };
 
@@ -667,6 +670,7 @@ export async function setUserVipTier(id, vipTier, expires = null) {
 WHERE id = ?`,
       [vipTier, (vipTier > 0) ? expires : null, id],
     );
+    await reconcileUserVipCooldownAllCanvases(id, vipTier, null);
     return true;
   } catch (error) {
     console.error(`SQL Error on setUserVipTier: ${error.message}`);
@@ -704,6 +708,9 @@ WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= NOW()`,
     await pool.query(
       `UPDATE Users SET vipTier = 0, vipExpires = NULL
 WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= NOW()`,
+    );
+    await Promise.all(
+      expired.map((row) => reconcileUserVipCooldownAllCanvases(row.id, 0, null)),
     );
   }
   return expired;

@@ -43,6 +43,11 @@ import {
   hasWarTerritoriesForCanvas,
   renderWarTerritoryOverlay,
 } from './WarTerritoryOverlay.js';
+import {
+  getTemplatePlacementVersion,
+  isTemplatePlacementActive,
+  renderTemplatePlacementOverlay,
+} from './TemplatePlacementOverlay.js';
 import pixelNotify from './PixelNotify.js';
 import { cdn } from '../utils/utag.js';
 import {
@@ -121,6 +126,7 @@ class Renderer2D extends Renderer {
   lastActiveZoneAnimation = 0;
   lastWarHaloAnimation = 0;
   activeZonesVersion = -1;
+  templatePlacementVersion = -1;
   lastShowPixelNotify = false;
   lastShowWarHalos = true;
   // --
@@ -799,6 +805,11 @@ class Renderer2D extends Renderer {
       this.warTerritoryVersion = warVersion;
       this.forceNextSubrender = true;
     }
+    const placementVersion = getTemplatePlacementVersion();
+    if (placementVersion !== this.templatePlacementVersion) {
+      this.templatePlacementVersion = placementVersion;
+      this.forceNextSubrender = true;
+    }
     const shouldRefreshActiveZones = (
       showActiveZones
       && viewscale <= 0.25
@@ -835,14 +846,17 @@ class Renderer2D extends Renderer {
     }
 
     // if we have to render placeholder
+    const placementActive = isTemplatePlacementActive();
     const doRenderPlaceholder = (
-      viewscale >= 3
+      !placementActive
+      && viewscale >= 3
       && !fetchingPixel
       && (hover || this.hover)
       && !isPotato
     );
     const doRenderPotatoPlaceholder = (
-      viewscale >= 3
+      !placementActive
+      && viewscale >= 3
       && !fetchingPixel
       && (hover !== this.hover
         || this.forceNextRender
@@ -947,6 +961,16 @@ class Renderer2D extends Renderer {
     }
     if (hover && doRenderPotatoPlaceholder) {
       renderPotatoPlaceholder(state, viewport, _view, viewscale);
+    }
+
+    if (placementActive) {
+      renderTemplatePlacementOverlay(
+        viewportCtx,
+        state.canvas.canvasId,
+        viewport,
+        _view,
+        viewscale,
+      );
     }
   }
 

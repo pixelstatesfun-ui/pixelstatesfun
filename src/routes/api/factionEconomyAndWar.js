@@ -10,6 +10,9 @@ import redis from '../../data/redis/client.js';
 import canvases from '../../core/canvases.js';
 import socketEvents from '../../socket/socketEvents.js';
 import {
+  reconcileUserVipCooldownAllCanvases,
+} from '../../core/CooldownManager.js';
+import {
   ensureEconomyAndWarSchema,
   getUtcDateString,
   settleDailyEconomyDues,
@@ -463,6 +466,17 @@ router.post('/economy/shop/buy-vip', ensureAuth, async (req, res) => {
       item: evaluation.item,
     };
   });
+
+  // Restore any parked background VIP stack debt before reloading the live session
+  try {
+    await reconcileUserVipCooldownAllCanvases(
+      uid,
+      out.vipTier,
+      req.ip || null,
+    );
+  } catch {
+    // Non-fatal cooldown reconciliation failure
+  }
 
   // Immediately refresh live WebSocket session so cooldowns, brush size & badges update right away
   try {

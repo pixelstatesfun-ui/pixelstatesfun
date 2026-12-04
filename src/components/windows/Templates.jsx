@@ -66,7 +66,12 @@ const Templates = () => {
             t`Tired of always spaming one single color? Want to create art instead, but you have to count pixels from some other image? Templates can help you with that! Templates can show as overlay and you can draw over them. One pixel on the template, should be one pixel on the canvas.`
           }
         </p>
-        <p>{t`Shift-drag an overlay to reposition it.`}</p>
+        <p>
+          {
+            // eslint-disable-next-line max-len
+            t`Click "Place on Canvas" while adding a template, or "Move" on any saved template, to drag and align it directly on the map with your cursor.`
+          }
+        </p>
       </section>
       <section className="userarea-panel templates-options">
         <SettingsItemSelect

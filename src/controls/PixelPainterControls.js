@@ -26,6 +26,17 @@ import { PENCIL_MODE } from '../core/constants.js';
 import templateLoader from '../ui/templateLoader.js';
 import { getActivePixelZoneAt } from '../ui/ActivePixelZones.js';
 import { buildFilteredColorBrushStamp } from '../utils/brushFilter.js';
+import { clampBrushSizeForVip } from '../utils/vipCooldownDebt.js';
+import {
+  isTemplatePlacementActive,
+  getTemplatePlacementState,
+  subscribeTemplatePlacement,
+  updatePlacementFromCursor,
+  setPlacementOrigin,
+  placeAtWorldPoint,
+  confirmTemplatePlacement,
+} from '../ui/TemplatePlacementOverlay.js';
+import { hitTestPlacementBox } from '../utils/templatePlacement.js';
 
 class PixelPainterControls {
   store;
@@ -61,6 +72,12 @@ class PixelPainterControls {
   coolDownDelta = false;
   hotspotCandidate = null;
   hotspotFlight = null;
+  // interactive template placement drag/pan state
+  isPlacementDragging = false;
+  isPlacementPanning = false;
+  placementPanButton = 0;
+  placementGrabOffset = [0, 0];
+  lastPlacementClickTime = 0;
 
   constructor(renderer, viewport, store) {
     this.store = store;
@@ -69,6 +86,7 @@ class PixelPainterControls {
 
     this.onMouseDown = this.onMouseDown.bind(this);
     this.onAuxClick = this.onAuxClick.bind(this);
+    this.onContextMenu = this.onContextMenu.bind(this);
     this.onMouseOut = this.onMouseOut.bind(this);
     this.onMouseMove = this.onMouseMove.bind(this);
     this.onWheel = this.onWheel.bind(this);
@@ -78,6 +96,7 @@ class PixelPainterControls {
     this.onTouchMove = this.onTouchMove.bind(this);
 
     viewport.addEventListener('auxclick', this.onAuxClick, false);
+    viewport.addEventListener('contextmenu', this.onContextMenu, false);
     viewport.addEventListener('mousedown', this.onMouseDown, false);
     viewport.addEventListener('mousemove', this.onMouseMove, false);
     viewport.addEventListener('mouseup', this.onMouseUp, false);
@@ -87,11 +106,31 @@ class PixelPainterControls {
     viewport.addEventListener('touchmove', this.onTouchMove, false);
     viewport.addEventListener('mouseout', this.onMouseOut, false);
     viewport.addEventListener('touchcancel', this.onMouseOut, false);
+    this.unsubscribePlacement = subscribeTemplatePlacement((snap) => {
+      if (!snap.active) {
+        this.isPlacementDragging = false;
+        this.isPlacementPanning = false;
+        this.setCursor('default');
+      } else if (!snap.pinned) {
+        this.viewport.style.cursor = 'crosshair';
+      }
+    });
     this.setCursor('default');
   }
 
   // eslint-disable-next-line class-methods-use-this
-  dispose() {}
+  onContextMenu(event) {
+    if (isTemplatePlacementActive()) {
+      event.preventDefault();
+    }
+  }
+
+  dispose() {
+    if (this.unsubscribePlacement) {
+      this.unsubscribePlacement();
+      this.unsubscribePlacement = null;
+    }
+  }
 
   gotCoolDownDelta(delta) {
     this.coolDownDelta = true;
@@ -175,6 +214,46 @@ class PixelPainterControls {
     event.preventDefault();
     document.activeElement.blur();
 
+    if (isTemplatePlacementActive()) {
+      if (event.button === 0 || event.button === 2) {
+        this.hotspotFlight = null;
+        this.renderer.cancelStoreViewInState();
+        this.isClicking = true;
+        const { clientX, clientY } = event;
+        this.clickTapStartTime = Date.now();
+        this.clickTapStartCoords = [clientX, clientY];
+        this.clickTapStartView = this.renderer.view;
+        this.placementPanButton = event.button;
+
+        const placement = getTemplatePlacementState();
+        const [worldX, worldY] = this.screenToWorld([clientX, clientY]);
+        const hitMargin = 10 / Math.max(0.05, this.renderer.viewscale);
+        const insideTemplate = placement.pinned && hitTestPlacementBox({
+          worldX,
+          worldY,
+          x: placement.x,
+          y: placement.y,
+          width: placement.width,
+          height: placement.height,
+          marginWorld: hitMargin,
+        });
+
+        if (event.button === 0 && insideTemplate) {
+          this.isPlacementDragging = true;
+          this.isPlacementPanning = false;
+          this.placementGrabOffset = [worldX - placement.x, worldY - placement.y];
+          this.viewport.style.cursor = 'grabbing';
+        } else {
+          this.isPlacementDragging = false;
+          this.isPlacementPanning = true;
+          if (event.button === 2) {
+            this.viewport.style.cursor = 'grabbing';
+          }
+        }
+      }
+      return;
+    }
+
     if (event.button === 0) {
       this.hotspotFlight = null;
       this.renderer.cancelStoreViewInState();
@@ -239,6 +318,54 @@ class PixelPainterControls {
 
   onMouseUp(event) {
     event.preventDefault();
+
+    if (isTemplatePlacementActive()) {
+      const { clientX, clientY } = event;
+      const coordsDiff = [
+        Math.abs(this.clickTapStartCoords[0] - clientX),
+        Math.abs(this.clickTapStartCoords[1] - clientY),
+      ];
+      const movedSmall = coordsDiff[0] < 6 && coordsDiff[1] < 6;
+
+      if (this.isPlacementDragging) {
+        this.isPlacementDragging = false;
+        this.isClicking = false;
+        const now = Date.now();
+        if (movedSmall && now - this.lastPlacementClickTime < 350) {
+          this.lastPlacementClickTime = 0;
+          this.viewport.style.cursor = '';
+          confirmTemplatePlacement();
+          this.setCursor('default');
+          return;
+        }
+        if (movedSmall) {
+          this.lastPlacementClickTime = now;
+        }
+        this.viewport.style.cursor = 'grab';
+        return;
+      }
+
+      if (this.isPlacementPanning) {
+        const panBtn = this.placementPanButton;
+        this.isPlacementPanning = false;
+        this.isClicking = false;
+        if (panBtn === 0 && movedSmall) {
+          const state = this.store.getState();
+          const [worldX, worldY] = this.screenToWorld([clientX, clientY]);
+          placeAtWorldPoint(worldX, worldY, state.canvas.canvasSize, true);
+          this.lastPlacementClickTime = Date.now();
+          this.viewport.style.cursor = 'grab';
+        } else {
+          this.renderer.storeViewInState();
+          const placement = getTemplatePlacementState();
+          this.viewport.style.cursor = placement.pinned ? 'default' : 'crosshair';
+        }
+        return;
+      }
+
+      this.isClicking = false;
+      return;
+    }
 
     if (event.button === 0 && this.isShiftPanning) {
       this.isClicking = false;
@@ -325,7 +452,11 @@ class PixelPainterControls {
       return;
     }
     const { viewscale: scale } = renderer;
-    const { brushSize } = state.canvas;
+    const brushSize = clampBrushSizeForVip(
+      state.canvas.brushSize,
+      state.user?.vipTier || 0,
+      state.user?.vipEnabled !== false,
+    );
 
     if (state.gui.autoZoomIn && scale < 8) {
       renderer.updateView([cell[0], cell[1], 12]);
@@ -498,9 +629,34 @@ class PixelPainterControls {
       this.tapStartDist = PixelPainterControls.getMultiTouchDistance(event);
       this.isMultiTap = true;
       this.wasEverMultiTap = true;
+      this.isPlacementDragging = false;
+      this.isPlacementPanning = false;
     } else {
       this.isMultiTap = false;
       this.wasEverMultiTap = false;
+      if (isTemplatePlacementActive()) {
+        const placement = getTemplatePlacementState();
+        const [worldX, worldY] = this.screenToWorld(this.clickTapStartCoords);
+        const hitMargin = 18 / Math.max(0.05, this.renderer.viewscale);
+        const insideTemplate = hitTestPlacementBox({
+          worldX,
+          worldY,
+          x: placement.x,
+          y: placement.y,
+          width: placement.width,
+          height: placement.height,
+          marginWorld: hitMargin,
+        });
+        if (insideTemplate) {
+          this.isPlacementDragging = true;
+          this.isPlacementPanning = false;
+          this.placementGrabOffset = [worldX - placement.x, worldY - placement.y];
+        } else {
+          this.isPlacementDragging = false;
+          this.isPlacementPanning = true;
+        }
+        return;
+      }
       const state = this.store.getState();
       if (state.gui.showActiveZones) {
         this.hotspotCandidate = getActivePixelZoneAt(
@@ -539,6 +695,30 @@ class PixelPainterControls {
     }
 
     const { store, renderer } = this;
+    if (isTemplatePlacementActive()) {
+      const wasDragging = this.isPlacementDragging;
+      this.isPlacementDragging = false;
+      this.isPlacementPanning = false;
+      if (!this.wasEverMultiTap && !wasDragging) {
+        const [clientX, clientY] = getTapOrClickCenter(event);
+        const { clickTapStartCoords, clickTapStartTime } = this;
+        const coordsDiff = [
+          Math.abs(clickTapStartCoords[0] - clientX),
+          Math.abs(clickTapStartCoords[1] - clientY),
+        ];
+        if (clickTapStartTime > Date.now() - 580
+          && coordsDiff[0] < 8 && coordsDiff[1] < 8
+        ) {
+          const state = this.store.getState();
+          const [worldX, worldY] = this.screenToWorld([clientX, clientY]);
+          placeAtWorldPoint(worldX, worldY, state.canvas.canvasSize, true);
+        }
+      }
+      renderer.storeViewInState();
+      this.clearTabTimeout();
+      return;
+    }
+
     if (!this.wasEverMultiTap) {
       const [clientX, clientY] = getTapOrClickCenter(event);
       const { clickTapStartCoords, clickTapStartTime } = this;
@@ -607,6 +787,29 @@ class PixelPainterControls {
       const [x, y] = this.renderer.view;
       this.renderer.updateView([x, y, clickTapStartView[2] * pinchScale]);
     }
+    // pan or drag template during placement mode
+    if (isTemplatePlacementActive() && !multiTouch) {
+      if (this.isPlacementDragging) {
+        const [worldX, worldY] = this.screenToWorld([clientX, clientY]);
+        const [ox, oy] = this.placementGrabOffset;
+        setPlacementOrigin(
+          Math.round(worldX - ox),
+          Math.round(worldY - oy),
+          state.canvas.canvasSize,
+        );
+        return;
+      }
+      const [lastPosX, lastPosY] = clickTapStartView;
+      const deltaX = clientX - clickTapStartCoords[0];
+      const deltaY = clientY - clickTapStartCoords[1];
+      const { viewscale: scale } = this.renderer;
+      this.renderer.updateView([
+        lastPosX - (deltaX / scale),
+        lastPosY - (deltaY / scale),
+      ]);
+      return;
+    }
+
     // pan
     if (!state.gui.holdPaint || multiTouch) {
       const [lastPosX, lastPosY] = clickTapStartView;
@@ -756,6 +959,54 @@ class PixelPainterControls {
     const { clientX, clientY } = event;
     const { renderer, isClicking } = this;
     const { viewscale } = renderer;
+
+    if (isTemplatePlacementActive()) {
+      const state = this.store.getState();
+      if (this.isPlacementDragging && isClicking) {
+        const [worldX, worldY] = this.screenToWorld([clientX, clientY]);
+        const [ox, oy] = this.placementGrabOffset;
+        setPlacementOrigin(
+          Math.round(worldX - ox),
+          Math.round(worldY - oy),
+          state.canvas.canvasSize,
+        );
+        return;
+      }
+      if (this.isPlacementPanning && isClicking) {
+        const [lastPosX, lastPosY] = this.clickTapStartView;
+        const deltaX = clientX - this.clickTapStartCoords[0];
+        const deltaY = clientY - this.clickTapStartCoords[1];
+        if (Math.abs(deltaX) >= 4 || Math.abs(deltaY) >= 4) {
+          this.viewport.style.cursor = 'grabbing';
+          this.renderer.updateView([
+            lastPosX - (deltaX / viewscale),
+            lastPosY - (deltaY / viewscale),
+          ]);
+        }
+        return;
+      }
+      this.setHoverFromScrrenCoor([clientX, clientY]);
+      const [worldX, worldY] = this.screenToWorld([clientX, clientY]);
+      const placement = getTemplatePlacementState();
+      if (!placement.pinned) {
+        updatePlacementFromCursor(worldX, worldY, state.canvas.canvasSize);
+        this.viewport.style.cursor = 'crosshair';
+      } else {
+        const hitMargin = 10 / Math.max(0.05, viewscale);
+        const overTemplate = hitTestPlacementBox({
+          worldX,
+          worldY,
+          x: placement.x,
+          y: placement.y,
+          width: placement.width,
+          height: placement.height,
+          marginWorld: hitMargin,
+        });
+        this.viewport.style.cursor = overTemplate ? 'grab' : 'default';
+      }
+      return;
+    }
+
     if (isClicking) {
       if (this.hotspotCandidate) return;
       if (this.isShiftPanning) {
@@ -820,6 +1071,8 @@ class PixelPainterControls {
     this.setCursor('default');
     store.dispatch(unsetHover());
     this.isClicking = false;
+    this.isPlacementDragging = false;
+    this.isPlacementPanning = false;
     this.hotspotCandidate = null;
     if (this.isShiftPanning) {
       this.renderer.storeViewInState();

@@ -41,11 +41,14 @@ export const SOUNDTRACK_PLAYLISTS = {
     '/assets/aistudio/A_Very_Brady_Special_5b7d3a5d.mp3',
     '/assets/aistudio/Wholesome_9eadc79a.mp3',
     '/assets/aistudio/Royal_Coupling_893735fa.mp3',
+    '/assets/aistudio/Mana_Two_-_Part_2_68b491c3.mp3',
+    '/assets/aistudio/Mana_Two_-_Part_3_1b1024c9.mp3',
   ],
   war: [
     '/assets/aistudio/Vanishing_76c7857f.mp3',
     '/assets/aistudio/The_Britons_00e766ef.mp3',
     '/assets/aistudio/Industrial_Cinematic_bfe3cf4e.mp3',
+    '/assets/aistudio/Gothamlicious_93a68499.mp3',
   ],
   combat: [
     '/assets/aistudio/Corruption_46194f2d.mp3',

@@ -6,14 +6,14 @@ import {
   getBrushPixels, getPixelFromChunkOffset, isIntervalActive,
 } from './utils.js';
 import logger, { PixelLogger } from './logger.js';
-import allowPlace, { allowPlaceBrush } from '../data/redis/cooldown.js';
+import allowPlace, {
+  allowPlaceBrush, reconcileUserVipCooldown,
+} from '../data/redis/cooldown.js';
 import {
   CANVAS_ID as VOID_CANVAS_ID, getEventActive, getEventArea,
 } from '../data/redis/Event.js';
-import {
-  isVipBrushSizeAllowed,
-} from './vip.js';
 import { VIP_ENABLED } from './config.js';
+import { clampBrushSizeForVip } from '../utils/vipCooldownDebt.js';
 import { flushPixelCache, setPixelByOffset } from './setPixel.js';
 import {
   getCooldownForUser, getCooldownReserve, isZeroCooldownAllowed,
@@ -278,6 +278,22 @@ export default async function drawByOffsets(
     }
 
     const factionId = user?.activeFactionId || 0;
+    const canvasCdId = canvas.linkcd ?? canvasId;
+    if (userId > 0 && cds > 0) {
+      try {
+        await reconcileUserVipCooldown(
+          ipString,
+          userId,
+          canvasCdId,
+          VIP_ENABLED ? (user?.vipTier || 0) : 0,
+          cds,
+        );
+      } catch (error) {
+        logger.error(
+          `Failed to reconcile VIP cooldown for user ${userId}: ${error.message}`,
+        );
+      }
+    }
     let changedPxlCnt;
     [
       retCode,
@@ -292,7 +308,7 @@ export default async function drawByOffsets(
       ip.country,
       ranked,
       canvasId,
-      canvas.linkcd ?? canvasId,
+      canvasCdId,
       i, j,
       clrIgnore,
       blankColorIndex,
@@ -444,22 +460,24 @@ export async function drawBrushByOffsets(
   deferPixelFlush = false,
 ) {
   const canvas = canvases[canvasId];
+  const validBrushSizes = [1, 3, 5, 7, 9, 10];
   let retCode = 4;
   if (!canvas || canvas.ed) {
     retCode = 1;
-  } else if (canvas.v || !isVipBrushSizeAllowed(
-    size, user?.vipTier || 0, VIP_ENABLED,
-  )) {
+  } else if (canvas.v || !validBrushSizes.includes(size)) {
     retCode = 5;
   } else if (i >= canvas.size / TILE_SIZE) {
     retCode = 2;
   } else if (j >= canvas.size / TILE_SIZE) {
     retCode = 3;
   } else if (offset < TILE_SIZE * TILE_SIZE) {
+    const effectiveSize = clampBrushSizeForVip(
+      size, user?.vipTier || 0, VIP_ENABLED,
+    );
     const [x, y] = getPixelFromChunkOffset(
       i, j, offset, canvas.size,
     );
-    const brushPixels = getBrushPixels(canvas.size, x, y, size);
+    const brushPixels = getBrushPixels(canvas.size, x, y, effectiveSize);
     const pixels = brushPixels.map(([, , pixelOffset]) => [
       pixelOffset, color,
     ]);
@@ -506,6 +524,7 @@ export async function drawBrushBatchByOffsets(
     return emptyResult;
   }
   const canvas = canvases[canvasId];
+  const validBrushSizes = [1, 3, 5, 7, 9, 10];
   const pixelPoints = [];
   for (let stampIndex = 0; stampIndex < stamps.length; stampIndex += 1) {
     const stamp = stamps[stampIndex];
@@ -516,9 +535,7 @@ export async function drawBrushBatchByOffsets(
       emptyResult.retCode = 1;
       return emptyResult;
     }
-    if (canvas.v || !isVipBrushSizeAllowed(
-      size, user?.vipTier || 0, VIP_ENABLED,
-    )) {
+    if (canvas.v || !validBrushSizes.includes(size)) {
       emptyResult.retCode = 5;
       return emptyResult;
     }
@@ -534,8 +551,11 @@ export async function drawBrushBatchByOffsets(
       emptyResult.retCode = 4;
       return emptyResult;
     }
+    const effectiveSize = clampBrushSizeForVip(
+      size, user?.vipTier || 0, VIP_ENABLED,
+    );
     const [x, y] = getPixelFromChunkOffset(i, j, offset, canvas.size);
-    const brushPixels = getBrushPixels(canvas.size, x, y, size);
+    const brushPixels = getBrushPixels(canvas.size, x, y, effectiveSize);
     if (pixelPoints.length + brushPixels.length > 100) {
       emptyResult.retCode = 5;
       return emptyResult;
@@ -583,15 +603,14 @@ export async function drawTemplateBrushBatchByOffsets(
     return emptyResult;
   }
   const canvas = canvases[canvasId];
+  const validBrushSizes = [1, 3, 5, 7, 9, 10];
   const pixelPoints = [];
   for (let stampIndex = 0; stampIndex < stamps.length; stampIndex += 1) {
     const stamp = stamps[stampIndex];
     const {
       i, j, offset, size, templateMask, templateColors,
     } = stamp;
-    if (!canvas || canvas.ed || canvas.v
-      || !isVipBrushSizeAllowed(size, user?.vipTier || 0, VIP_ENABLED)
-    ) {
+    if (!canvas || canvas.ed || canvas.v || !validBrushSizes.includes(size)) {
       emptyResult.retCode = (!canvas || canvas.ed) ? 1 : 5;
       return emptyResult;
     }
@@ -625,14 +644,19 @@ export async function drawTemplateBrushBatchByOffsets(
       emptyResult.retCode = 4;
       return emptyResult;
     }
+    const effectiveSize = clampBrushSizeForVip(
+      size, user?.vipTier || 0, VIP_ENABLED,
+    );
     const [x, y] = getPixelFromChunkOffset(i, j, offset, canvas.size);
-    const brushPixels = getBrushPixels(canvas.size, x, y, size);
+    const brushPixels = getBrushPixels(canvas.size, x, y, effectiveSize);
     const radius = Math.floor(size / 2);
     const stampPixelPoints = [];
     for (const [pixelI, pixelJ, pixelOffset, pixelX, pixelY] of brushPixels) {
       const colorIndex = (pixelY - y + radius) * size
         + pixelX - x + radius;
-      if (templateMask[colorIndex >> 3] & (1 << (colorIndex & 7))) {
+      if (colorIndex >= 0 && colorIndex < pixelCount
+        && (templateMask[colorIndex >> 3] & (1 << (colorIndex & 7)))
+      ) {
         stampPixelPoints.push([
           pixelI,
           pixelJ,
@@ -642,13 +666,22 @@ export async function drawTemplateBrushBatchByOffsets(
         ]);
       }
     }
-    if (!stampPixelPoints.length
-      || pixelPoints.length + stampPixelPoints.length > 100
-    ) {
+    if (pixelPoints.length + stampPixelPoints.length > 100) {
+      emptyResult.retCode = 5;
+      return emptyResult;
+    }
+    if (!stampPixelPoints.length) {
+      if (effectiveSize < size) {
+        continue;
+      }
       emptyResult.retCode = 5;
       return emptyResult;
     }
     pixelPoints.push(...stampPixelPoints);
+  }
+
+  if (!pixelPoints.length) {
+    return emptyResult;
   }
 
   const { i, j } = stamps[0];

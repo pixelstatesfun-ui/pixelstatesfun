@@ -16,6 +16,8 @@ const config = {
     alias: {
       react: 'preact/compat',
       'react-dom': 'preact/compat',
+      [path.join(rootDir, 'src', 'ui', 'templateLoader.js')]: path.join(rootDir, 'preview-tmp', 'mock-templateLoader.js'),
+      [path.join(rootDir, 'src', 'ui', 'templateLoader')]: path.join(rootDir, 'preview-tmp', 'mock-templateLoader.js'),
     },
   },
   plugins: [

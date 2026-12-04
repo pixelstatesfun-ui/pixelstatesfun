@@ -4,11 +4,16 @@
 
 import { useRef, useState, useEffect, useMemo } from 'preact/hooks';
 import { memo } from 'preact/compat';
-import { useSelector, shallowEqual } from '../store/react-redux/index.js';
+import {
+  useDispatch, useSelector, shallowEqual,
+} from '../store/react-redux/index.js';
 import { t } from 'ttag';
 
 import templateLoader from '../ui/templateLoader.js';
 import { coordsFromString } from '../core/utils.js';
+import { selectCanvas, setViewCoordinates } from '../store/actions/index.js';
+import { startTemplatePlacement } from '../ui/TemplatePlacementOverlay.js';
+import { deriveDefaultTemplateTitle } from '../utils/templatePlacement.js';
 
 const TemplateItemEdit = ({
   title: initTitle,
@@ -23,22 +28,29 @@ const TemplateItemEdit = ({
   ], [initX, initY]);
 
   const [coords, setCoords] = useState(initCoords);
+  const [coordsText, setCoordsText] = useState(
+    () => (initCoords ? initCoords.join('_') : ''),
+  );
   const [dimensions, setDimensions] = useState(null);
   const [title, setTitle] = useState(initTitle || '');
   const [file, setFile] = useState(null);
   const [titleUnique, setTitleUnique] = useState(true);
+  const [placingBusy, setPlacingBusy] = useState(false);
   const imgRef = useRef();
   const fileRef = useRef();
+  const dispatch = useDispatch();
   const [
     storeCanvasId,
     canvases,
     templateList,
+    currentView,
   ] = useSelector((state) => [
     state.canvas.canvasId,
     state.canvas.canvases,
     state.templates.list,
+    state.canvas.view,
   ], shallowEqual);
-  const [canvasId, selectCanvas] = useState(initCanvasId ?? storeCanvasId);
+  const [canvasId, selectTargetCanvas] = useState(initCanvasId ?? storeCanvasId);
 
   useEffect(() => {
     (async () => {
@@ -76,8 +88,49 @@ const TemplateItemEdit = ({
     })();
   }, [file]);
 
+  const canPlaceOnCanvas = Boolean((file || imageId) && !placingBusy);
   const canSubmit = (file || imageId)
     && titleUnique && coords && title && dimensions;
+
+  const handlePlaceOnCanvas = async () => {
+    if (!canPlaceOnCanvas) return;
+    setPlacingBusy(true);
+    try {
+      const imageSource = file || (imageId ? await templateLoader.getTemplate(imageId) : null);
+      if (!imageSource) return;
+
+      const targetCanvasId = String(canvasId ?? storeCanvasId ?? '0');
+      const targetCanvasSize = Number(canvases?.[targetCanvasId]?.size) || 65536;
+      if (String(storeCanvasId) !== targetCanvasId) {
+        dispatch(selectCanvas(targetCanvasId));
+      }
+
+      const [w, h] = dimensions || [0, 0];
+      let startX = Math.floor((currentView?.[0] || 0) - w / 2);
+      let startY = Math.floor((currentView?.[1] || 0) - h / 2);
+      if (coords && Number.isFinite(Number(coords[0])) && Number.isFinite(Number(coords[1]))) {
+        startX = Number(coords[0]);
+        startY = Number(coords[1]);
+        dispatch(setViewCoordinates([startX + w / 2, startY + h / 2]));
+      }
+
+      await startTemplatePlacement({
+        imageSource,
+        canvasId: targetCanvasId,
+        initialX: startX,
+        initialY: startY,
+        startPinned: false,
+        title: title || t`New Template`,
+        canvasSize: targetCanvasSize,
+        onConfirm: ({ x, y }) => {
+          setCoords([x, y]);
+          setCoordsText(`${x}_${y}`);
+        },
+      });
+    } finally {
+      setPlacingBusy(false);
+    }
+  };
 
   return (
     <div className="tmpitm">
@@ -100,8 +153,17 @@ const TemplateItemEdit = ({
           ref={fileRef}
           style={{ display: 'none' }}
           onChange={(evt) => {
+            const picked = evt.target.files?.[0];
             setDimensions(null);
-            setFile(evt.target.files?.[0]);
+            setFile(picked || null);
+            if (picked && !initTitle && !title.trim()) {
+              const suggested = deriveDefaultTemplateTitle(
+                picked.name,
+                templateList.map((z) => z.title),
+              );
+              setTitle(suggested);
+              setTitleUnique(true);
+            }
           }}
         />
       </div>
@@ -112,8 +174,11 @@ const TemplateItemEdit = ({
           type="text"
           onChange={(evt) => {
             const newTitle = evt.target.value;
-            setTitleUnique(!templateList.some((z) => z.title === newTitle));
-            setTitle(evt.target.value);
+            setTitleUnique(
+              newTitle === initTitle
+              || !templateList.some((z) => z.title === newTitle),
+            );
+            setTitle(newTitle);
           }}
           placeholder={t`Template Name`}
         /></h4>
@@ -122,7 +187,7 @@ const TemplateItemEdit = ({
             value={canvasId}
             onChange={(e) => {
               const sel = e.target;
-              selectCanvas(sel.options[sel.selectedIndex].value);
+              selectTargetCanvas(sel.options[sel.selectedIndex].value);
             }}
           >
             {Object.keys(canvases)
@@ -135,24 +200,49 @@ const TemplateItemEdit = ({
               )}
           </select></span>
         </p>
-        <p>
+        <p className="tmpitm-coords-row">
           {t`Coordinates`}:&nbsp;
-          <span><input
-            type="text"
-            defaultValue={coords && coords.join('_')}
-            style={{
-              display: 'inline-block',
-              maxWidth: '8em',
-            }}
-            placeholder="X_Y or URL"
-            onChange={(evt) => {
-              const co = coordsFromString(evt.target.value.trim());
-              if (co) {
-                evt.target.value = co.join('_');
+          <span className="tmpitm-coords-controls">
+            <input
+              type="text"
+              value={coordsText}
+              style={{
+                display: 'inline-block',
+                maxWidth: '8em',
+              }}
+              placeholder="X_Y or URL"
+              onInput={(evt) => {
+                const raw = evt.target.value;
+                setCoordsText(raw);
+                const co = coordsFromString(raw.trim());
+                if (co) {
+                  setCoords(co);
+                } else {
+                  setCoords(null);
+                }
+              }}
+              onChange={(evt) => {
+                const co = coordsFromString(evt.target.value.trim());
+                if (co) {
+                  setCoordsText(co.join('_'));
+                }
+                setCoords(co);
+              }}
+            />
+            <button
+              type="button"
+              className="template-place-btn"
+              disabled={!canPlaceOnCanvas}
+              title={
+                !file && !imageId
+                  ? t`Select an image file first to place it with your cursor`
+                  : t`Position this template directly on the map with your cursor`
               }
-              setCoords(co);
-            }}
-          /></span>
+              onClick={handlePlaceOnCanvas}
+            >
+              {placingBusy ? t`Loading...` : t`Place on Canvas`}
+            </button>
+          </span>
         </p>
         <p>
           {t`Dimensions`}:&nbsp;<span>

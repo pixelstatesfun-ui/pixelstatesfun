@@ -20,6 +20,9 @@ import { USERLVL } from './constants.js';
 import logger, { ModtoolsLogger } from './logger.js';
 import canvases from './canvases.js';
 import { getEventActive } from '../data/redis/Event.js';
+import {
+  reconcileUserVipCooldownForCanvases,
+} from '../data/redis/cooldown.js';
 
 let cachedChaosEvent = null;
 let cachedPermanentCooldown = null;
@@ -205,6 +208,37 @@ export function getCooldownReserve(canvasId, canvasDefault = null, vipTier = 0) 
     return cachedPermanentCooldown.cds;
   }
   return canvasDefault ?? 60000;
+}
+
+export async function reconcileUserVipCooldownAllCanvases(
+  userId,
+  vipTier = 0,
+  ipString = null,
+) {
+  const uid = Number(userId) || 0;
+  if (uid <= 0) {
+    return [];
+  }
+  const effectiveTier = VIP_ENABLED ? (Number(vipTier) || 0) : 0;
+  const specs = Object.entries(canvases)
+    .filter(([, canvas]) => canvas && !canvas.ed)
+    .map(([id, canvas]) => ({
+      canvasCdId: canvas.linkcd ?? id,
+      targetCdsMs: getCooldownReserve(id, canvas.cds, effectiveTier),
+    }));
+  try {
+    return await reconcileUserVipCooldownForCanvases(
+      ipString,
+      uid,
+      effectiveTier,
+      specs,
+    );
+  } catch (error) {
+    logger.error(
+      `Failed to reconcile VIP cooldown debt for user ${uid}: ${error.message}`,
+    );
+    return [];
+  }
 }
 
 export function getEffectiveCanvasCooldowns(canvasId = null) {
@@ -777,6 +811,7 @@ export default {
   getChaosState,
   getPermanentState,
   getCooldownReserve,
+  reconcileUserVipCooldownAllCanvases,
   getEffectiveCanvasCooldowns,
   getEffectiveVipMultipliers,
   getCooldownPayload,
