@@ -7,6 +7,7 @@ import CurrencyMenu from '../src/components/CurrencyMenu.jsx';
 import FactionProfileView from '../src/components/windows/FactionProfileView.jsx';
 import FactionSystemTab from '../src/components/windows/FactionSystemTab.jsx';
 import User from '../src/components/windows/User.jsx';
+import { setWarTerritoryState, renderWarTerritoryOverlay } from '../src/ui/WarTerritoryOverlay.js';
 
 const initialState = {
   user: {
@@ -122,6 +123,54 @@ const SAMPLE_FACTION_PROFILES = {
   },
 };
 
+function WarHaloDemoCanvas() {
+  useEffect(() => {
+    const canvas = document.getElementById('war-halo-demo-canvas');
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    setWarTerritoryState(0, {
+      isAtWar: true,
+      ownTemplates: [],
+      enemyTemplates: [],
+      combatZones: [
+        { minX: -140, minY: -80, maxX: 140, maxY: 80 },
+      ],
+    });
+    let rafId = 0;
+    const draw = () => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // subtle pixel grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 20) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 20) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+      // simulated interior pixels inside combat zone
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(180, 120, 140, 160);
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(320, 120, 140, 160);
+      renderWarTerritoryOverlay(ctx, 0, { width: canvas.width, height: canvas.height }, [0, 0], 1);
+      rafId = window.requestAnimationFrame(draw);
+    };
+    rafId = window.requestAnimationFrame(draw);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  return (
+    <canvas
+      id="war-halo-demo-canvas"
+      width="640"
+      height="400"
+      style={{ width: '100%', maxWidth: '640px', height: 'auto', display: 'block', margin: '0 auto', borderRadius: '8px' }}
+    />
+  );
+}
+
 function PreviewApp() {
   const [activeView, setActiveView] = useState('economy');
   const [selectedFactionId, setSelectedFactionId] = useState(10);
@@ -177,6 +226,13 @@ function PreviewApp() {
               onClick={() => setActiveView('union')}
             >
               Union Profili
+            </button>
+            <button
+              type="button"
+              className={activeView === 'halo' ? 'active' : ''}
+              onClick={() => setActiveView('halo')}
+            >
+              Çatışma Halosu
             </button>
           </div>
         </header>
@@ -275,6 +331,19 @@ function PreviewApp() {
               </div>
               <div className="preview-window-body">
                 <FactionSystemTab tab="alliances" profile />
+              </div>
+            </div>
+          </main>
+        )}
+
+        {activeView === 'halo' && (
+          <main className="preview-stage">
+            <div className="preview-window-card">
+              <div className="preview-window-header">
+                <span>Aktif Çatışma Bölgesi Halosu (Sarı · %45 Görünürlük)</span>
+              </div>
+              <div className="preview-window-body">
+                <WarHaloDemoCanvas />
               </div>
             </div>
           </main>

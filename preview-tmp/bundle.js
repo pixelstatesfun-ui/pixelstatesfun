@@ -10924,6 +10924,302 @@ function useSyncExternalStoreWithSelector(subscribe, getSnapshot, getServerSnaps
 
 /***/ }),
 
+/***/ "./src/ui/WarTerritoryOverlay.js":
+/*!***************************************!*\
+  !*** ./src/ui/WarTerritoryOverlay.js ***!
+  \***************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   getWarTerritoryState: function() { return /* binding */ getWarTerritoryState; },
+/* harmony export */   hasWarTerritoriesForCanvas: function() { return /* binding */ hasWarTerritoriesForCanvas; },
+/* harmony export */   renderWarTerritoryOverlay: function() { return /* binding */ renderWarTerritoryOverlay; },
+/* harmony export */   setWarTerritoryState: function() { return /* binding */ setWarTerritoryState; }
+/* harmony export */ });
+/*
+ * Exterior-Only Smooth Pulsing Halo Overlay for Renderer2D.
+ *
+ * Renders a soft, organic, shape-conforming pulsing halo strictly OUTSIDE:
+ * - Friendly territories (own faction + bilateral allies + Union + Coalition):
+ *   soft pulsing BLUE exterior halo.
+ * - Hostile territories (war enemies + enemy bilateral allies + Union + Coalition):
+ *   soft pulsing RED exterior halo.
+ * - Active combat zones (regions where opposing warring sides are actively
+ *   placing pixels simultaneously): soft pulsing YELLOW exterior halo (45% max visibility).
+ *
+ * Uses `destination-out` interior cutout so ZERO tint covers pixels inside
+ * territories or combat zones.
+ */
+
+const warTerritoryState = {
+  canvasId: null,
+  isAtWar: false,
+  ownTemplates: [],
+  enemyTemplates: [],
+  combatZones: [],
+  version: 0
+};
+const MAX_MASK_IMAGE_CACHE = 120;
+const maskImageCache = new Map();
+
+// Reusable offscreen layers for smooth low-overhead pulsing animation
+let maskScratchCanvas = null;
+let blueHaloCanvas = null;
+let redHaloCanvas = null;
+let yellowHaloCanvas = null;
+let cachedLayerKey = '';
+let hasBluePixels = false;
+let hasRedPixels = false;
+let hasYellowPixels = false;
+function ensureOffscreenCanvas(existing, width, height) {
+  if (typeof document === 'undefined') return null;
+  const canvas = existing || document.createElement('canvas');
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  return canvas;
+}
+function getLoadedMaskImage(maskDataUrl) {
+  if (!maskDataUrl || typeof Image === 'undefined') return null;
+  const existing = maskImageCache.get(maskDataUrl);
+  if (existing) {
+    return existing.ready ? existing.img : null;
+  }
+  if (maskImageCache.size >= MAX_MASK_IMAGE_CACHE) {
+    const oldestKey = maskImageCache.keys().next().value;
+    if (oldestKey !== undefined) maskImageCache.delete(oldestKey);
+  }
+  const img = new Image();
+  const entry = {
+    img,
+    ready: false
+  };
+  maskImageCache.set(maskDataUrl, entry);
+  img.onload = () => {
+    entry.ready = true;
+    warTerritoryState.version += 1;
+  };
+  img.onerror = () => {
+    maskImageCache.delete(maskDataUrl);
+  };
+  img.src = maskDataUrl;
+  return null;
+}
+function setWarTerritoryState(canvasId, data) {
+  warTerritoryState.canvasId = Number(canvasId);
+  warTerritoryState.isAtWar = Boolean(data?.isAtWar);
+  warTerritoryState.ownTemplates = Array.isArray(data?.ownTemplates) ? data.ownTemplates : [];
+  warTerritoryState.enemyTemplates = Array.isArray(data?.enemyTemplates) ? data.enemyTemplates : [];
+  warTerritoryState.combatZones = Array.isArray(data?.combatZones) ? data.combatZones : [];
+  warTerritoryState.version += 1;
+  cachedLayerKey = '';
+
+  // Pre-warm silhouette mask images right when payload arrives
+  if (warTerritoryState.isAtWar) {
+    for (let i = 0; i < warTerritoryState.ownTemplates.length; i += 1) {
+      getLoadedMaskImage(warTerritoryState.ownTemplates[i]?.maskDataUrl);
+    }
+    for (let i = 0; i < warTerritoryState.enemyTemplates.length; i += 1) {
+      getLoadedMaskImage(warTerritoryState.enemyTemplates[i]?.maskDataUrl);
+    }
+  }
+}
+function getWarTerritoryState() {
+  return warTerritoryState;
+}
+function hasWarTerritoriesForCanvas(canvasId) {
+  if (!warTerritoryState.isAtWar) return false;
+  if (Number(warTerritoryState.canvasId) !== Number(canvasId)) return false;
+  return warTerritoryState.ownTemplates.length > 0 || warTerritoryState.enemyTemplates.length > 0 || warTerritoryState.combatZones.length > 0;
+}
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+function applyExteriorBloom(hCtx, scratchCanvas, viewscale, palette) {
+  const scaleFactor = Math.max(0.8, Math.min(1.45, Math.sqrt(Math.max(0.2, viewscale))));
+  const outerBlur = Math.round(24 * scaleFactor);
+  const midBlur = Math.round(13 * scaleFactor);
+  const rimBlur = Math.round(5 * scaleFactor);
+  hCtx.save();
+  hCtx.globalCompositeOperation = 'source-over';
+  hCtx.shadowOffsetX = 0;
+  hCtx.shadowOffsetY = 0;
+  hCtx.shadowColor = palette.outer;
+  hCtx.shadowBlur = outerBlur;
+  hCtx.drawImage(scratchCanvas, 0, 0);
+  hCtx.shadowColor = palette.mid;
+  hCtx.shadowBlur = midBlur;
+  hCtx.drawImage(scratchCanvas, 0, 0);
+  hCtx.shadowColor = palette.rim;
+  hCtx.shadowBlur = rimBlur;
+  hCtx.drawImage(scratchCanvas, 0, 0);
+
+  // Carve out the EXACT interior so the halo stays strictly exterior-only
+  hCtx.shadowBlur = 0;
+  hCtx.shadowColor = 'transparent';
+  hCtx.globalCompositeOperation = 'destination-out';
+  hCtx.drawImage(scratchCanvas, 0, 0);
+  hCtx.restore();
+}
+
+/**
+ * Renders one side's smoothed exterior-only territory glow into `targetCanvas`.
+ */
+function buildSideExteriorHalo(targetCanvas, scratchCanvas, territories, vpW, vpH, viewX, viewY, viewscale, isFriendly) {
+  const sCtx = scratchCanvas.getContext('2d');
+  const hCtx = targetCanvas.getContext('2d');
+  if (!sCtx || !hCtx) return false;
+  sCtx.clearRect(0, 0, vpW, vpH);
+  hCtx.clearRect(0, 0, vpW, vpH);
+
+  // Keep silhouette contours soft and organic rather than harshly stair-stepped
+  sCtx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in sCtx) {
+    sCtx.imageSmoothingQuality = 'high';
+  }
+  let drawnCount = 0;
+  for (let i = 0; i < territories.length; i += 1) {
+    const tpl = territories[i];
+    if (!tpl?.maskDataUrl) continue;
+    const img = getLoadedMaskImage(tpl.maskDataUrl);
+    if (!img) continue;
+    const w = Number(tpl.width) || 0;
+    const h = Number(tpl.height) || 0;
+    if (w <= 0 || h <= 0) continue;
+    const sx = vpW / 2 + (Number(tpl.x) - viewX) * viewscale;
+    const sy = vpH / 2 + (Number(tpl.y) - viewY) * viewscale;
+    const sw = w * viewscale;
+    const sh = h * viewscale;
+
+    // Cull completely offscreen territories (with halo margin)
+    if (sx + sw < -48 || sy + sh < -48 || sx > vpW + 48 || sy > vpH + 48) {
+      continue;
+    }
+    if (sw < 1.5 && sh < 1.5) continue;
+    sCtx.drawImage(img, sx, sy, sw, sh);
+    drawnCount += 1;
+  }
+  if (drawnCount === 0) return false;
+  let palette;
+  if (isFriendly) {
+    palette = {
+      outer: 'rgba(37, 99, 235, 0.88)',
+      mid: 'rgba(59, 130, 246, 0.9)',
+      rim: 'rgba(147, 197, 253, 0.95)'
+    };
+  } else {
+    palette = {
+      outer: 'rgba(220, 38, 38, 0.88)',
+      mid: 'rgba(239, 68, 68, 0.9)',
+      rim: 'rgba(252, 165, 165, 0.95)'
+    };
+  }
+  applyExteriorBloom(hCtx, scratchCanvas, viewscale, palette);
+  return true;
+}
+
+/**
+ * Renders soft exterior-only YELLOW pulsing halos around active combat zones
+ * where opposing warring factions are clashing simultaneously.
+ */
+function buildCombatZonesYellowHalo(targetCanvas, scratchCanvas, combatZones, vpW, vpH, viewX, viewY, viewscale) {
+  const sCtx = scratchCanvas.getContext('2d');
+  const hCtx = targetCanvas.getContext('2d');
+  if (!sCtx || !hCtx) return false;
+  sCtx.clearRect(0, 0, vpW, vpH);
+  hCtx.clearRect(0, 0, vpW, vpH);
+  let drawnCount = 0;
+  sCtx.save();
+  sCtx.fillStyle = '#ffffff';
+  for (let i = 0; i < combatZones.length; i += 1) {
+    const zone = combatZones[i];
+    if (!zone) continue;
+    const minX = Number(zone.minX);
+    const minY = Number(zone.minY);
+    const maxX = Number(zone.maxX);
+    const maxY = Number(zone.maxY);
+    if (!Number.isFinite(minX) || !Number.isFinite(minY) || !Number.isFinite(maxX) || !Number.isFinite(maxY)) {
+      continue;
+    }
+    const sx = vpW / 2 + (minX - viewX) * viewscale;
+    const sy = vpH / 2 + (minY - viewY) * viewscale;
+    const sw = Math.max(1, (maxX - minX) * viewscale);
+    const sh = Math.max(1, (maxY - minY) * viewscale);
+    if (sx + sw < -48 || sy + sh < -48 || sx > vpW + 48 || sy > vpH + 48) {
+      continue;
+    }
+    if (sw < 1.5 && sh < 1.5) continue;
+    const cornerRadius = Math.min(14, Math.max(2, Math.min(sw, sh) * 0.18));
+    drawRoundedRectPath(sCtx, sx, sy, sw, sh, cornerRadius);
+    sCtx.fill();
+    drawnCount += 1;
+  }
+  sCtx.restore();
+  if (drawnCount === 0) return false;
+  applyExteriorBloom(hCtx, scratchCanvas, viewscale, {
+    outer: 'rgba(234, 179, 8, 0.88)',
+    mid: 'rgba(250, 204, 21, 0.92)',
+    rim: 'rgba(254, 240, 138, 0.98)'
+  });
+  return true;
+}
+function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewscale) {
+  if (!hasWarTerritoriesForCanvas(canvasId)) return;
+  const vpW = Math.max(1, Math.floor(viewport.width));
+  const vpH = Math.max(1, Math.floor(viewport.height));
+  const [viewX, viewY] = view;
+  const nextKey = `${canvasId}:${vpW}:${vpH}:${viewX.toFixed(2)}:${viewY.toFixed(2)}:${viewscale.toFixed(4)}:${warTerritoryState.version}`;
+  if (nextKey !== cachedLayerKey) {
+    maskScratchCanvas = ensureOffscreenCanvas(maskScratchCanvas, vpW, vpH);
+    blueHaloCanvas = ensureOffscreenCanvas(blueHaloCanvas, vpW, vpH);
+    redHaloCanvas = ensureOffscreenCanvas(redHaloCanvas, vpW, vpH);
+    yellowHaloCanvas = ensureOffscreenCanvas(yellowHaloCanvas, vpW, vpH);
+    if (!maskScratchCanvas || !blueHaloCanvas || !redHaloCanvas || !yellowHaloCanvas) {
+      return;
+    }
+    hasBluePixels = buildSideExteriorHalo(blueHaloCanvas, maskScratchCanvas, warTerritoryState.ownTemplates, vpW, vpH, viewX, viewY, viewscale, true);
+    hasRedPixels = buildSideExteriorHalo(redHaloCanvas, maskScratchCanvas, warTerritoryState.enemyTemplates, vpW, vpH, viewX, viewY, viewscale, false);
+    hasYellowPixels = buildCombatZonesYellowHalo(yellowHaloCanvas, maskScratchCanvas, warTerritoryState.combatZones, vpW, vpH, viewX, viewY, viewscale);
+    cachedLayerKey = nextKey;
+  }
+  if (!hasBluePixels && !hasRedPixels && !hasYellowPixels) return;
+
+  // Calm, slow breathing glow (~4.5s full cycle)
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const wave = 0.5 + 0.5 * Math.sin(now * 0.0014);
+  const pulseAlpha = 0.28 + 0.62 * wave;
+  const combatYellowAlpha = 0.32 + 0.13 * wave; // Caps cleanly at 45% visibility
+
+  ctx.save();
+  ctx.globalAlpha = pulseAlpha;
+  if (hasBluePixels && blueHaloCanvas) {
+    ctx.drawImage(blueHaloCanvas, 0, 0);
+  }
+  if (hasRedPixels && redHaloCanvas) {
+    ctx.drawImage(redHaloCanvas, 0, 0);
+  }
+  if (hasYellowPixels && yellowHaloCanvas) {
+    ctx.globalAlpha = combatYellowAlpha;
+    ctx.drawImage(yellowHaloCanvas, 0, 0);
+  }
+  ctx.restore();
+}
+
+/***/ }),
+
 /***/ "./src/utils/canvasSnapshotMath.js":
 /*!*****************************************!*\
   !*** ./src/utils/canvasSnapshotMath.js ***!
@@ -12695,14 +12991,16 @@ var __webpack_exports__ = {};
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
-/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
+/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
 /* harmony import */ var _src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../src/store/react-redux/index.js */ "./src/store/react-redux/index.js");
 /* harmony import */ var _src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../src/components/context/window.js */ "./src/components/context/window.js");
 /* harmony import */ var _src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../src/components/CurrencyMenu.jsx */ "./src/components/CurrencyMenu.jsx");
 /* harmony import */ var _src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../src/components/windows/FactionProfileView.jsx */ "./src/components/windows/FactionProfileView.jsx");
 /* harmony import */ var _src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../src/components/windows/FactionSystemTab.jsx */ "./src/components/windows/FactionSystemTab.jsx");
 /* harmony import */ var _src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../src/components/windows/User.jsx */ "./src/components/windows/User.jsx");
-/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
 
 
 
@@ -12771,7 +13069,7 @@ function reducer(state = initialState, action) {
   }
   return state;
 }
-const store = (0,redux__WEBPACK_IMPORTED_MODULE_9__.createStore)(reducer);
+const store = (0,redux__WEBPACK_IMPORTED_MODULE_10__.createStore)(reducer);
 
 // Minimal thunk support so CurrencyMenu's dispatch(fetchMe()) works cleanly
 const origDispatch = store.dispatch;
@@ -12856,6 +13154,69 @@ const SAMPLE_FACTION_PROFILES = {
     }]
   }
 };
+function WarHaloDemoCanvas() {
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const canvas = document.getElementById('war-halo-demo-canvas');
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_8__.setWarTerritoryState)(0, {
+      isAtWar: true,
+      ownTemplates: [],
+      enemyTemplates: [],
+      combatZones: [{
+        minX: -140,
+        minY: -80,
+        maxX: 140,
+        maxY: 80
+      }]
+    });
+    let rafId = 0;
+    const draw = () => {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // subtle pixel grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 20) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 20) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+      // simulated interior pixels inside combat zone
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(180, 120, 140, 160);
+      ctx.fillStyle = '#991b1b';
+      ctx.fillRect(320, 120, 140, 160);
+      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_8__.renderWarTerritoryOverlay)(ctx, 0, {
+        width: canvas.width,
+        height: canvas.height
+      }, [0, 0], 1);
+      rafId = window.requestAnimationFrame(draw);
+    };
+    rafId = window.requestAnimationFrame(draw);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("canvas", {
+    id: "war-halo-demo-canvas",
+    width: "640",
+    height: "400",
+    style: {
+      width: '100%',
+      maxWidth: '640px',
+      height: 'auto',
+      display: 'block',
+      margin: '0 auto',
+      borderRadius: '8px'
+    }
+  });
+}
 function PreviewApp() {
   const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('economy');
   const [selectedFactionId, setSelectedFactionId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(10);
@@ -12878,86 +13239,91 @@ function PreviewApp() {
     return () => window.removeEventListener('preview:navigate', onNav);
   }, []);
   const currentFactionProfile = SAMPLE_FACTION_PROFILES[selectedFactionId] || SAMPLE_FACTION_PROFILES[10];
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
     store: store,
-    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
       className: "preview-shell",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("header", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("header", {
         className: "preview-toolbar",
         role: "navigation",
         "aria-label": "\xD6nizleme G\xF6r\xFCn\xFCmleri",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
           className: "preview-brand",
           children: "PixelStates Canl\u0131 \xD6nizleme"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
           className: "preview-tabs",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
             type: "button",
             className: activeView === 'economy' ? 'active' : '',
             onClick: () => setActiveView('economy'),
             children: "C\xFCzdan & Ekonomi"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
             type: "button",
             className: activeView === 'faction' ? 'active' : '',
             onClick: () => setActiveView('faction'),
             children: "Klan Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
             type: "button",
             className: activeView === 'user' ? 'active' : '',
             onClick: () => setActiveView('user'),
             children: "Oyuncu Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
             type: "button",
             className: activeView === 'union' ? 'active' : '',
             onClick: () => setActiveView('union'),
             children: "Union Profili"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+            type: "button",
+            className: activeView === 'halo' ? 'active' : '',
+            onClick: () => setActiveView('halo'),
+            children: "\xC7at\u0131\u015Fma Halosu"
           })]
         })]
-      }), activeView === 'economy' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("main", {
+      }), activeView === 'economy' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("main", {
         className: "preview-stage preview-canvas-stage",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
           className: "preview-hud-mock",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
             id: "menubutton",
             className: "actionbuttons",
             title: "Men\xFC",
             children: "\u2630"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {})]
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {})]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
           className: "preview-hint",
-          children: ["Sol \xFCstteki coin butonuna t\u0131klayarak ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("strong", {
+          children: ["Sol \xFCstteki coin butonuna t\u0131klayarak ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("strong", {
             children: "C\xFCzdan"
-          }), ", ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("strong", {
+          }), ", ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("strong", {
             children: "VIP Ma\u011Fazas\u0131 (1 saat)"
-          }), " ve ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("strong", {
+          }), " ve ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("strong", {
             children: "Servet S\u0131ralamas\u0131"
           }), " men\xFClerini test edebilirsin."]
         })]
-      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("main", {
+      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
               children: "Klan Profili (Faction List)"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 10 ? 'active' : '',
                 onClick: () => setSelectedFactionId(10),
                 children: "[AND] %3 Varsay\u0131lan"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 11 ? 'active' : '',
                 onClick: () => setSelectedFactionId(11),
                 children: "[AKD] %5 Vergi"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
               profile: currentFactionProfile,
               userId: 101,
               myFaction: {
@@ -12967,31 +13333,31 @@ function PreviewApp() {
             })
           })]
         })
-      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("main", {
+      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
               children: "Oyuncu Profili"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'MustafaTR' ? 'active' : '',
                 onClick: () => setSelectedUser('MustafaTR'),
                 children: "MustafaTR"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'KaanPasha' ? 'active' : '',
                 onClick: () => setSelectedUser('KaanPasha'),
                 children: "KaanPasha"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
               value: {
                 args: {
                   username: selectedUser
@@ -13000,32 +13366,46 @@ function PreviewApp() {
                 setTitle: () => {},
                 close: () => {}
               },
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {})
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {})
             }, selectedUser)
           })]
         })
-      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("main", {
+      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
               children: "Unionlar & Union Profili"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {
               tab: "alliances",
               profile: true
             })
+          })]
+        })
+      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("main", {
+        className: "preview-stage",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+          className: "preview-window-card",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+            className: "preview-window-header",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+              children: "Aktif \xC7at\u0131\u015Fma B\xF6lgesi Halosu (Sar\u0131 \xB7 %45 G\xF6r\xFCn\xFCrl\xFCk)"
+            })
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+            className: "preview-window-body",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(WarHaloDemoCanvas, {})
           })]
         })
       })]
     })
   });
 }
-(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(PreviewApp, {}), document.getElementById('app'));
+(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(PreviewApp, {}), document.getElementById('app'));
 }();
 /******/ })()
 ;

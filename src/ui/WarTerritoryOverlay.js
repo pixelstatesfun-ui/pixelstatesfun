@@ -7,7 +7,7 @@
  * - Hostile territories (war enemies + enemy bilateral allies + Union + Coalition):
  *   soft pulsing RED exterior halo.
  * - Active combat zones (regions where opposing warring sides are actively
- *   placing pixels simultaneously): soft pulsing ORANGE exterior halo.
+ *   placing pixels simultaneously): soft pulsing YELLOW exterior halo (45% max visibility).
  *
  * Uses `destination-out` interior cutout so ZERO tint covers pixels inside
  * territories or combat zones.
@@ -29,11 +29,11 @@ const maskImageCache = new Map();
 let maskScratchCanvas = null;
 let blueHaloCanvas = null;
 let redHaloCanvas = null;
-let orangeHaloCanvas = null;
+let yellowHaloCanvas = null;
 let cachedLayerKey = '';
 let hasBluePixels = false;
 let hasRedPixels = false;
-let hasOrangePixels = false;
+let hasYellowPixels = false;
 
 function ensureOffscreenCanvas(existing, width, height) {
   if (typeof document === 'undefined') return null;
@@ -222,10 +222,10 @@ function buildSideExteriorHalo(
 }
 
 /**
- * Renders soft exterior-only ORANGE pulsing halos around active combat zones
+ * Renders soft exterior-only YELLOW pulsing halos around active combat zones
  * where opposing warring factions are clashing simultaneously.
  */
-function buildCombatZonesOrangeHalo(
+function buildCombatZonesYellowHalo(
   targetCanvas,
   scratchCanvas,
   combatZones,
@@ -281,9 +281,9 @@ function buildCombatZonesOrangeHalo(
   if (drawnCount === 0) return false;
 
   applyExteriorBloom(hCtx, scratchCanvas, viewscale, {
-    outer: 'rgba(234, 88, 12, 0.9)',
-    mid: 'rgba(249, 115, 22, 0.92)',
-    rim: 'rgba(253, 186, 116, 0.98)',
+    outer: 'rgba(234, 179, 8, 0.88)',
+    mid: 'rgba(250, 204, 21, 0.92)',
+    rim: 'rgba(254, 240, 138, 0.98)',
   });
   return true;
 }
@@ -300,8 +300,8 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
     maskScratchCanvas = ensureOffscreenCanvas(maskScratchCanvas, vpW, vpH);
     blueHaloCanvas = ensureOffscreenCanvas(blueHaloCanvas, vpW, vpH);
     redHaloCanvas = ensureOffscreenCanvas(redHaloCanvas, vpW, vpH);
-    orangeHaloCanvas = ensureOffscreenCanvas(orangeHaloCanvas, vpW, vpH);
-    if (!maskScratchCanvas || !blueHaloCanvas || !redHaloCanvas || !orangeHaloCanvas) {
+    yellowHaloCanvas = ensureOffscreenCanvas(yellowHaloCanvas, vpW, vpH);
+    if (!maskScratchCanvas || !blueHaloCanvas || !redHaloCanvas || !yellowHaloCanvas) {
       return;
     }
 
@@ -327,8 +327,8 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
       viewscale,
       false,
     );
-    hasOrangePixels = buildCombatZonesOrangeHalo(
-      orangeHaloCanvas,
+    hasYellowPixels = buildCombatZonesYellowHalo(
+      yellowHaloCanvas,
       maskScratchCanvas,
       warTerritoryState.combatZones,
       vpW,
@@ -340,12 +340,13 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
     cachedLayerKey = nextKey;
   }
 
-  if (!hasBluePixels && !hasRedPixels && !hasOrangePixels) return;
+  if (!hasBluePixels && !hasRedPixels && !hasYellowPixels) return;
 
   // Calm, slow breathing glow (~4.5s full cycle)
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const wave = 0.5 + 0.5 * Math.sin(now * 0.0014);
   const pulseAlpha = 0.28 + 0.62 * wave;
+  const combatYellowAlpha = 0.32 + 0.13 * wave; // Caps cleanly at 45% visibility
 
   ctx.save();
   ctx.globalAlpha = pulseAlpha;
@@ -355,8 +356,9 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
   if (hasRedPixels && redHaloCanvas) {
     ctx.drawImage(redHaloCanvas, 0, 0);
   }
-  if (hasOrangePixels && orangeHaloCanvas) {
-    ctx.drawImage(orangeHaloCanvas, 0, 0);
+  if (hasYellowPixels && yellowHaloCanvas) {
+    ctx.globalAlpha = combatYellowAlpha;
+    ctx.drawImage(yellowHaloCanvas, 0, 0);
   }
   ctx.restore();
 }
