@@ -25,8 +25,12 @@ import {
 import { PENCIL_MODE } from '../core/constants.js';
 import templateLoader from '../ui/templateLoader.js';
 import { getActivePixelZoneAt } from '../ui/ActivePixelZones.js';
-import { buildFilteredColorBrushStamp } from '../utils/brushFilter.js';
+import {
+  buildFilteredColorBrushStamp,
+  buildTiled13x13BrushStamps,
+} from '../utils/brushFilter.js';
 import { clampBrushSizeForVip } from '../utils/vipCooldownDebt.js';
+import { isBoostActive } from '../utils/inventoryAndChests.js';
 import {
   isTemplatePlacementActive,
   getTemplatePlacementState,
@@ -452,10 +456,12 @@ class PixelPainterControls {
       return;
     }
     const { viewscale: scale } = renderer;
+    const hasBrush13Boost = isBoostActive(state.user?.brush13Expires);
     const brushSize = clampBrushSizeForVip(
       state.canvas.brushSize,
       state.user?.vipTier || 0,
       state.user?.vipEnabled !== false,
+      hasBrush13Boost,
     );
 
     if (state.gui.autoZoomIn && scale < 8) {
@@ -508,6 +514,46 @@ class PixelPainterControls {
     if (brushSize > 1) {
       if (state.gui.animateBrush && !state.gui.holdPaint) {
         snapBrushMotion(state, cell);
+      }
+      if (brushSize === 13) {
+        const isOverlay = state.gui.holdPaint
+          && state.canvas.pencilMode === PENCIL_MODE.OVERLAY;
+        const tiledStamps = buildTiled13x13BrushStamps({
+          canvasSize,
+          centerX: x,
+          centerY: y,
+          getChunkOfPixel,
+          getOffsetOfPixel,
+          clrIgnore: state.canvas.clrIgnore,
+          palette: state.canvas.palette,
+          getTargetAndExistingColor: (pixelX, pixelY) => {
+            const existingColor = renderer.getColorIndexOfPixel(pixelX, pixelY);
+            if (isOverlay) {
+              const rgb = templateLoader.getColorOfPixel(
+                state.canvas.canvasId,
+                pixelX,
+                pixelY,
+              );
+              if (!rgb) return null;
+              const targetColor = state.canvas.palette.getClosestIndexOfColor(...rgb);
+              return { targetColor, existingColor };
+            }
+            return { targetColor: selectedColor, existingColor };
+          },
+        });
+        tiledStamps.forEach((stamp) => {
+          pixelTransferController.tryPlaceBrush(
+            stamp.i,
+            stamp.j,
+            stamp.offset,
+            stamp.size,
+            selectedColor,
+            stamp.brushPixels,
+            stamp.templateColors,
+            stamp.templateMask,
+          );
+        });
+        return;
       }
       const brushCells = getBrushPixels(canvasSize, x, y, brushSize);
       const brushPoints = brushCells.map(([

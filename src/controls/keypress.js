@@ -14,6 +14,8 @@ import {
   setHoldPaint,
   setMoveU,
   setMoveV,
+  setMoveW,
+  zoomStep,
 } from '../store/actions/index.js';
 import { toggleOVEnabled } from '../store/actions/templates.js';
 import { notify, switchPencilMode } from '../store/actions/thunks.js';
@@ -34,10 +36,37 @@ const DEFAULT_KEY_BINDINGS = {
   overlay: 'KeyT',
   easterEgg: 'KeyL',
   pencilMode: 'KeyB',
+  zoomOut: 'KeyQ',
+  zoomIn: 'KeyE',
 };
 
 const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 const pressedMovementKeys = new Set();
+const pressedZoomKeys = new Map();
+
+function getMergedKeyBindings(store) {
+  return {
+    ...DEFAULT_KEY_BINDINGS,
+    ...store.getState().gui.keyBindings,
+  };
+}
+
+function matchesKeyBinding(event, keyBindings, binding) {
+  const letterCode = /^[a-z]$/i.test(event.key)
+    ? `Key${event.key.toUpperCase()}`
+    : null;
+  return event.code === keyBindings[binding]
+    || letterCode === keyBindings[binding];
+}
+
+function syncZoomMove(store) {
+  let zoomDir = 0;
+  for (const dir of pressedZoomKeys.values()) {
+    zoomDir += dir;
+  }
+  const clamped = zoomDir > 0 ? 1 : (zoomDir < 0 ? -1 : 0);
+  store.dispatch(setMoveW(clamped));
+}
 
 function updateCameraMovement(store, event, pressed) {
   const { code } = event;
@@ -71,6 +100,12 @@ function isEditableTarget(target) {
 
 export function createKeyUpHandler(store) {
   return (event) => {
+    if (pressedZoomKeys.has(event.code)) {
+      pressedZoomKeys.delete(event.code);
+      syncZoomMove(store);
+      return;
+    }
+
     if (updateCameraMovement(store, event, false)) {
       return;
     }
@@ -91,6 +126,7 @@ export function createKeyUpHandler(store) {
 export function createKeyDownHandler(store) {
   window.addEventListener('blur', () => {
     pressedMovementKeys.clear();
+    pressedZoomKeys.clear();
     store.dispatch({ type: 's/CANCEL_MOVE' });
   });
 
@@ -148,6 +184,28 @@ export function createKeyDownHandler(store) {
       return;
     }
 
+    const keyBindings = getMergedKeyBindings(store);
+    const matchesBinding = (binding) => (
+      matchesKeyBinding(event, keyBindings, binding)
+    );
+
+    if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (matchesBinding('zoomOut')) {
+        event.preventDefault();
+        store.dispatch(zoomStep(-1));
+        pressedZoomKeys.set(event.code, -1);
+        syncZoomMove(store);
+        return;
+      }
+      if (matchesBinding('zoomIn')) {
+        event.preventDefault();
+        store.dispatch(zoomStep(1));
+        pressedZoomKeys.set(event.code, 1);
+        syncZoomMove(store);
+        return;
+      }
+    }
+
     if (movementKeys.has(event.code)
       && !event.ctrlKey
       && !event.metaKey
@@ -158,19 +216,7 @@ export function createKeyDownHandler(store) {
       return;
     }
 
-    let { key } = event;
-
-    const keyBindings = {
-      ...DEFAULT_KEY_BINDINGS,
-      ...store.getState().gui.keyBindings,
-    };
-    const letterCode = /^[a-z]$/i.test(key)
-      ? `Key${key.toUpperCase()}`
-      : null;
-    const matchesBinding = (binding) => (
-      event.code === keyBindings[binding]
-      || letterCode === keyBindings[binding]
-    );
+    const { key } = event;
 
     const num = Number(key);
     if (!Number.isNaN(num) && num > 0

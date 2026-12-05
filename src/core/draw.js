@@ -22,7 +22,10 @@ import { getState } from './SharedState.js';
 import canvases from './canvases.js';
 import { setFlagOfUser } from '../data/sql/User.js';
 import { recordFactionPixelPlacement } from '../data/sql/Faction.js';
-import { recordPixelCoinsAndWarProgress } from './economy.js';
+import {
+  getUserActiveBoosts,
+  recordPixelCoinsAndWarProgress,
+} from './economy.js';
 import { checkFactionNapProtection } from './factionTerritory.js';
 import { recordPixelActivity } from '../data/redis/activePixelZones.js';
 
@@ -151,10 +154,18 @@ export default async function drawByOffsets(
     const canSkipPixelCooldown = isAdmin || canCleanWithoutCooldown
       || isZeroCooldownAllowed(user, 'pixel', canvasId);
     const voidActive = await getEventActive();
-    const { bcd, pcd } = getCooldownForUser(
-      canvas, user, ip, canvasId, voidActive,
-    );
     const userId = user?.id || 0;
+    const activeBoosts = userId ? await getUserActiveBoosts(userId) : null;
+    const effectiveUser = (user && activeBoosts)
+      ? {
+          ...user,
+          cdBoostExpires: activeBoosts.cdBoostExpires,
+          brush13Expires: activeBoosts.brush13Expires,
+        }
+      : user;
+    const { bcd, pcd } = getCooldownForUser(
+      canvas, effectiveUser, ip, canvasId, voidActive,
+    );
     const cds = getCooldownReserve(
       canvasId, canvas.cds, user?.vipTier || 0,
     );
@@ -471,8 +482,9 @@ export async function drawBrushByOffsets(
   } else if (j >= canvas.size / TILE_SIZE) {
     retCode = 3;
   } else if (offset < TILE_SIZE * TILE_SIZE) {
+    const activeBoosts = user?.id ? await getUserActiveBoosts(user.id) : null;
     const effectiveSize = clampBrushSizeForVip(
-      size, user?.vipTier || 0, VIP_ENABLED,
+      size, user?.vipTier || 0, VIP_ENABLED, Boolean(activeBoosts?.brush13Active),
     );
     const [x, y] = getPixelFromChunkOffset(
       i, j, offset, canvas.size,
@@ -525,6 +537,8 @@ export async function drawBrushBatchByOffsets(
   }
   const canvas = canvases[canvasId];
   const validBrushSizes = [1, 3, 5, 7, 9, 10];
+  const activeBoosts = user?.id ? await getUserActiveBoosts(user.id) : null;
+  const hasBrush13Boost = Boolean(activeBoosts?.brush13Active);
   const pixelPoints = [];
   for (let stampIndex = 0; stampIndex < stamps.length; stampIndex += 1) {
     const stamp = stamps[stampIndex];
@@ -552,7 +566,7 @@ export async function drawBrushBatchByOffsets(
       return emptyResult;
     }
     const effectiveSize = clampBrushSizeForVip(
-      size, user?.vipTier || 0, VIP_ENABLED,
+      size, user?.vipTier || 0, VIP_ENABLED, hasBrush13Boost,
     );
     const [x, y] = getPixelFromChunkOffset(i, j, offset, canvas.size);
     const brushPixels = getBrushPixels(canvas.size, x, y, effectiveSize);
@@ -604,6 +618,8 @@ export async function drawTemplateBrushBatchByOffsets(
   }
   const canvas = canvases[canvasId];
   const validBrushSizes = [1, 3, 5, 7, 9, 10];
+  const activeBoosts = user?.id ? await getUserActiveBoosts(user.id) : null;
+  const hasBrush13Boost = Boolean(activeBoosts?.brush13Active);
   const pixelPoints = [];
   for (let stampIndex = 0; stampIndex < stamps.length; stampIndex += 1) {
     const stamp = stamps[stampIndex];
@@ -645,7 +661,7 @@ export async function drawTemplateBrushBatchByOffsets(
       return emptyResult;
     }
     const effectiveSize = clampBrushSizeForVip(
-      size, user?.vipTier || 0, VIP_ENABLED,
+      size, user?.vipTier || 0, VIP_ENABLED, hasBrush13Boost,
     );
     const [x, y] = getPixelFromChunkOffset(i, j, offset, canvas.size);
     const brushPixels = getBrushPixels(canvas.size, x, y, effectiveSize);

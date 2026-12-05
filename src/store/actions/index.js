@@ -270,10 +270,11 @@ export function selectPencilMode(value) {
   };
 }
 
-export function cycleBrushSize(vipTier = 0) {
+export function cycleBrushSize(vipTier = 0, hasBrush13Boost = false) {
   return {
     type: 's/CYCLE_BRUSH_SIZE',
     vipTier,
+    hasBrush13Boost: Boolean(hasBrush13Boost),
   };
 }
 
@@ -355,6 +356,13 @@ export function setScale(scale, zoompoint) {
     type: 'SET_SCALE',
     scale,
     zoompoint,
+  };
+}
+
+export function zoomStep(direction) {
+  return {
+    type: 'ZOOM_STEP',
+    direction,
   };
 }
 

@@ -183,7 +183,7 @@ export function getOffsetOfPixel(
 }
 
 export function getBrushPixels(canvasSize, x, y, size) {
-  const allowedSizes = [1, 3, 5, 7, 9, 10];
+  const allowedSizes = [1, 3, 5, 7, 9, 10, 13];
   if (!allowedSizes.includes(size)) {
     throw new Error(`Invalid brush size: ${size}`);
   }

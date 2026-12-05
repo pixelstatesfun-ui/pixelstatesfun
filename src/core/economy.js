@@ -200,11 +200,165 @@ export function ensureEconomyAndWarSchema() {
       + 'PRIMARY KEY (scopeType, scopeId)'
       + ')',
     );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS UserInventory ('
+      + 'userId int unsigned NOT NULL,'
+      + 'itemId varchar(48) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'quantity int unsigned NOT NULL DEFAULT 0,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (userId, itemId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS UserActiveBoosts ('
+      + 'userId int unsigned NOT NULL,'
+      + 'cdBoostExpires datetime DEFAULT NULL,'
+      + 'brush13Expires datetime DEFAULT NULL,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (userId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS MarketplaceListings ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'sellerId int unsigned NOT NULL,'
+      + 'itemId varchar(48) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'quantity int unsigned NOT NULL,'
+      + 'totalPrice bigint unsigned NOT NULL,'
+      + 'status varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'active\','
+      + 'buyerId int unsigned DEFAULT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY MarketplaceListings_status (status, createdAt),'
+      + 'KEY MarketplaceListings_seller (sellerId, status)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS RareDropAnnouncements ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'userId int unsigned NOT NULL,'
+      + 'playerName varchar(64) NOT NULL,'
+      + 'chestId varchar(48) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
+      + 'itemName varchar(120) NOT NULL,'
+      + 'itemNameTr varchar(120) NOT NULL,'
+      + 'chance decimal(6,2) NOT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY RareDropAnnouncements_created (createdAt)'
+      + ')',
+    );
   })().catch((err) => {
     economySchemaPromise = null;
     throw err;
   });
   return economySchemaPromise;
+}
+
+const userBoostCache = new Map();
+const USER_BOOST_CACHE_TTL_MS = 3000;
+
+export function invalidateUserBoostCache(userId) {
+  const uid = Number(userId) || 0;
+  if (uid > 0) {
+    userBoostCache.delete(uid);
+  }
+}
+
+export async function getUserActiveBoosts(userId) {
+  const uid = Number(userId) || 0;
+  if (uid <= 0) {
+    return {
+      cdBoostExpires: null,
+      brush13Expires: null,
+      cdBoostActive: false,
+      brush13Active: false,
+    };
+  }
+  const now = Date.now();
+  const cached = userBoostCache.get(uid);
+  if (cached && cached.expiresAt > now) {
+    const cdExp = cached.cdBoostExpires;
+    const brExp = cached.brush13Expires;
+    return {
+      cdBoostExpires: cdExp,
+      brush13Expires: brExp,
+      cdBoostActive: Boolean(cdExp && cdExp.getTime() > now),
+      brush13Active: Boolean(brExp && brExp.getTime() > now),
+    };
+  }
+  try {
+    await ensureEconomyAndWarSchema();
+    const rows = await pool.query(
+      'SELECT cdBoostExpires, brush13Expires FROM UserActiveBoosts WHERE userId = ? LIMIT 1',
+      [uid],
+    );
+    const cdBoostExpires = rows[0]?.cdBoostExpires ? new Date(rows[0].cdBoostExpires) : null;
+    const brush13Expires = rows[0]?.brush13Expires ? new Date(rows[0].brush13Expires) : null;
+    const validCd = cdBoostExpires && Number.isFinite(cdBoostExpires.getTime()) && cdBoostExpires.getTime() > now
+      ? cdBoostExpires : null;
+    const validBrush = brush13Expires && Number.isFinite(brush13Expires.getTime()) && brush13Expires.getTime() > now
+      ? brush13Expires : null;
+    userBoostCache.set(uid, {
+      cdBoostExpires: validCd,
+      brush13Expires: validBrush,
+      expiresAt: now + USER_BOOST_CACHE_TTL_MS,
+    });
+    if (userBoostCache.size > 5000) {
+      userBoostCache.delete(userBoostCache.keys().next().value);
+    }
+    return {
+      cdBoostExpires: validCd,
+      brush13Expires: validBrush,
+      cdBoostActive: Boolean(validCd),
+      brush13Active: Boolean(validBrush),
+    };
+  } catch {
+    return {
+      cdBoostExpires: null,
+      brush13Expires: null,
+      cdBoostActive: false,
+      brush13Active: false,
+    };
+  }
+}
+
+export async function addUserInventoryItem(connection, userId, itemId, quantity = 1) {
+  const uid = Number(userId) || 0;
+  const qty = Math.floor(Number(quantity) || 0);
+  if (uid <= 0 || qty <= 0) return;
+  await connection.query(
+    'INSERT INTO UserInventory (userId, itemId, quantity) VALUES (?, ?, ?) '
+    + 'ON DUPLICATE KEY UPDATE quantity = quantity + VALUES(quantity)',
+    [uid, String(itemId), qty],
+  );
+}
+
+export async function consumeUserInventoryItem(connection, userId, itemId, quantity = 1) {
+  const uid = Number(userId) || 0;
+  const qty = Math.floor(Number(quantity) || 0);
+  if (uid <= 0 || qty <= 0) return false;
+  const rows = await connection.query(
+    'SELECT quantity FROM UserInventory WHERE userId = ? AND itemId = ? FOR UPDATE',
+    [uid, String(itemId)],
+  );
+  const owned = Number(rows[0]?.quantity || 0);
+  if (owned < qty) {
+    return false;
+  }
+  const remaining = owned - qty;
+  if (remaining <= 0) {
+    await connection.query(
+      'DELETE FROM UserInventory WHERE userId = ? AND itemId = ?',
+      [uid, String(itemId)],
+    );
+  } else {
+    await connection.query(
+      'UPDATE UserInventory SET quantity = ? WHERE userId = ? AND itemId = ?',
+      [remaining, uid, String(itemId)],
+    );
+  }
+  return true;
 }
 
 export function getUtcDateString(date = new Date()) {

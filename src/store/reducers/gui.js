@@ -39,6 +39,8 @@ const initialState = {
     overlay: 'KeyT',
     easterEgg: 'KeyL',
     pencilMode: 'KeyB',
+    zoomOut: 'KeyQ',
+    zoomIn: 'KeyE',
   },
   chatCompact: false,
   hideVoidMessages: false,

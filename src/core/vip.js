@@ -45,7 +45,15 @@ export function isPremiumTier(vipTier) {
   return vipTier >= VIP_TIER.KING;
 }
 
-export function isVipBrushSizeAllowed(size, vipTier, vipEnabled = true) {
+export function isVipBrushSizeAllowed(
+  size,
+  vipTier,
+  vipEnabled = true,
+  hasBrush13Boost = false,
+) {
+  if (size === 13) {
+    return Boolean(hasBrush13Boost);
+  }
   if (![1, 3, 5, 7, 9, 10].includes(size)) {
     return false;
   }
@@ -61,10 +69,14 @@ export function isVipBrushSizeAllowed(size, vipTier, vipEnabled = true) {
   return vipTier >= VIP_TIER.EMPEROR;
 }
 
-export function getVipBrushSizes(vipTier) {
-  return [1, 3, 5, 7, 9, 10].filter(
+export function getVipBrushSizes(vipTier, hasBrush13Boost = false) {
+  const sizes = [1, 3, 5, 7, 9, 10].filter(
     (size) => isVipBrushSizeAllowed(size, vipTier),
   );
+  if (hasBrush13Boost) {
+    sizes.push(13);
+  }
+  return sizes;
 }
 
 export function getVipTierName(vipTier) {

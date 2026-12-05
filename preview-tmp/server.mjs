@@ -1,20 +1,87 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { VIP_SHOP_ITEMS, DEFAULT_FACTION_TAX_PERCENT, evaluateVipShopPurchase } from '../src/utils/economyRules.js';
+import {
+  ITEM_CATALOG,
+  CHEST_DEFINITIONS,
+  rollChestDrop,
+  isRareProfitableDrop,
+  isBoostActive,
+  evaluateCdBoostActivation,
+  evaluateBrush13Activation,
+  validateMarketplaceListing,
+  validateMarketplacePurchase,
+} from '../src/utils/inventoryAndChests.js';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
 const PORT = 3000;
 
 const state = {
-  userCoins: 1450,
+  userId: 101,
+  userName: 'MustafaTR',
+  userCoins: 2450,
   todayEarnedCoins: 34.5,
   totalPixels: 184200,
   vipTier: 1,
   vipExpiresAt: new Date(Date.now() + 22 * 60_000).toISOString(),
+  cdBoostExpires: null,
+  brush13Expires: null,
   factionTreasury: 48250,
   factionTaxRate: DEFAULT_FACTION_TAX_PERCENT,
   unionTreasury: 92400,
+  inventory: {
+    chest_broken: 4,
+    chest_old_bundle: 3,
+    chest_treasure: 2,
+    vip_prince_1h: 2,
+    vip_king_1h: 1,
+    vip_emperor_1h: 1,
+    boost_cd_10_1h: 2,
+    boost_brush_13_1h: 1,
+  },
+  nextListingId: 205,
+  listings: [
+    {
+      id: 201,
+      sellerId: 102,
+      sellerName: 'KaanPasha',
+      itemId: 'boost_cd_10_1h',
+      quantity: 1,
+      totalPrice: 270,
+      createdAt: new Date(Date.now() - 180_000).toISOString(),
+    },
+    {
+      id: 202,
+      sellerId: 103,
+      sellerName: 'ZeynepArt',
+      itemId: 'boost_brush_13_1h',
+      quantity: 1,
+      totalPrice: 290,
+      createdAt: new Date(Date.now() - 360_000).toISOString(),
+    },
+    {
+      id: 203,
+      sellerId: 102,
+      sellerName: 'KaanPasha',
+      itemId: 'vip_emperor_1h',
+      quantity: 2,
+      totalPrice: 250,
+      createdAt: new Date(Date.now() - 600_000).toISOString(),
+    },
+    {
+      id: 204,
+      sellerId: 103,
+      sellerName: 'ZeynepArt',
+      itemId: 'chest_treasure',
+      quantity: 1,
+      totalPrice: 215,
+      createdAt: new Date(Date.now() - 900_000).toISOString(),
+    },
+  ],
+  nextAnnouncementId: 1,
+  rareAnnouncements: [],
 };
 
 const USERS = {
@@ -134,6 +201,49 @@ function readJsonBody(req) {
   });
 }
 
+function formatListing(l) {
+  return {
+    id: l.id,
+    sellerId: l.sellerId,
+    sellerName: l.sellerName,
+    itemId: l.itemId,
+    item: ITEM_CATALOG[l.itemId] || null,
+    quantity: l.quantity,
+    totalPrice: l.totalPrice,
+    unitPrice: Number((l.totalPrice / Math.max(1, l.quantity)).toFixed(2)),
+    isMine: l.sellerId === state.userId,
+    createdAt: l.createdAt,
+  };
+}
+
+function getInventoryPayload() {
+  const now = Date.now();
+  const cdActive = isBoostActive(state.cdBoostExpires, now);
+  const brushActive = isBoostActive(state.brush13Expires, now);
+  return {
+    balance: state.userCoins,
+    items: Object.entries(state.inventory)
+      .filter(([, qty]) => qty > 0)
+      .map(([itemId, quantity]) => ({
+        itemId,
+        quantity,
+        item: ITEM_CATALOG[itemId],
+      }))
+      .filter((e) => Boolean(e.item)),
+    activeBoosts: {
+      cdBoostActive: cdActive,
+      cdBoostExpires: cdActive ? state.cdBoostExpires : null,
+      brush13Active: brushActive,
+      brush13Expires: brushActive ? state.brush13Expires : null,
+    },
+    vip: {
+      tier: state.vipTier,
+      expiresAt: state.vipExpiresAt,
+      isPermanent: false,
+    },
+  };
+}
+
 function getEconomyPayload() {
   return {
     balance: state.userCoins,
@@ -198,7 +308,7 @@ const INDEX_HTML = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PixelStates — Canlı Güncelleme Önizlemesi</title>
+  <title>PixelStates — Canlı Test Modu</title>
   <link rel="stylesheet" href="/styles/default.css" />
   <style>
     * { box-sizing: border-box; }
@@ -207,39 +317,85 @@ const INDEX_HTML = `<!doctype html>
     .preview-toolbar {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      padding: 10px 14px; background: #0f172a; border-bottom: 1px solid #334155;
+      padding: 8px 14px; background: #0f172a; border-bottom: 1px solid #334155;
     }
-    .preview-brand { font-weight: 800; font-size: 14px; color: #f8fafc; letter-spacing: 0.02em; }
-    .preview-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preview-brand { font-weight: 800; font-size: 13.5px; color: #f8fafc; letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 8px; }
+    .preview-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .preview-tabs button {
       border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
-      border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+      border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .preview-tabs button.active { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
+    .preview-tabs button.active { background: #d97706; border-color: #f59e0b; color: #ffffff; }
+    .preview-tabs button.helper-btn { background: #172554; border-color: #3b82f6; color: #bfdbfe; }
+    .preview-tabs button.helper-btn:hover { background: #1d4ed8; color: #ffffff; }
     .preview-stage { flex: 1; padding: 16px; position: relative; }
-    .preview-canvas-stage {
+    .preview-content-stage {
+      padding: 0;
+      min-height: calc(100vh - 48px);
       background:
-        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 24px),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 24px),
+        radial-gradient(circle at 22% 38%, rgba(185, 28, 28, 0.72) 0%, rgba(127, 29, 29, 0.8) 32%, transparent 33%),
+        radial-gradient(circle at 78% 30%, rgba(29, 78, 216, 0.72) 0%, rgba(30, 58, 138, 0.78) 29%, transparent 30%),
+        radial-gradient(circle at 52% 68%, rgba(234, 179, 8, 0.32) 0%, rgba(20, 83, 45, 0.52) 26%, transparent 27%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 18px),
         #182234;
-      min-height: calc(100vh - 54px);
     }
-    .preview-hud-mock { position: relative; min-height: 52px; }
+    .preview-hud-mock { position: relative; }
     .preview-hud-mock #menubutton {
-      position: fixed; top: 68px; left: 16px; width: 36px; height: 36px;
+      position: fixed; top: 62px; left: 16px; width: 36px; height: 36px;
       display: flex; align-items: center; justify-content: center; font-size: 18px;
+      z-index: 20;
     }
-    .preview-hud-mock .currency-hud-anchor { top: 68px !important; }
+    .preview-hud-mock .currency-hud-anchor { top: 62px !important; z-index: 30; }
+    .preview-hud-mock .quickaccess-buttons { top: 112px !important; z-index: 20; }
+    .preview-hud-mock #brushbutton {
+      position: fixed; bottom: 18px; left: 16px; z-index: 20;
+    }
+    .preview-hud-mock .rare-drop-banner-wrap { top: 56px; }
+    .preview-test-status {
+      position: fixed; right: 16px; bottom: 16px; z-index: 25;
+      display: flex; flex-direction: column; gap: 6px;
+      max-width: min(340px, calc(100vw - 88px));
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+      font-size: 12px; color: #cbd5e1; line-height: 1.45;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .preview-test-status strong { color: #fbbf24; }
+    .preview-inv-window {
+      position: fixed;
+      top: 144px; left: 0; right: 0; margin: 0 auto;
+      width: min(760px, calc(100vw - 84px));
+      height: min(600px, calc(100vh - 164px));
+      z-index: 35;
+      display: flex; flex-direction: column;
+      background: #e5e7eb; color: #111827;
+      border: 1px solid #334155; border-radius: 12px;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.52);
+      overflow: hidden;
+    }
+    .preview-inv-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: #1e293b; color: #f8fafc;
+      font-weight: 700; font-size: 13.5px;
+    }
+    .preview-inv-close {
+      background: transparent; border: none; color: #cbd5e1;
+      font-size: 16px; cursor: pointer; padding: 2px 6px; border-radius: 6px;
+    }
+    .preview-inv-close:hover { background: rgba(239, 68, 68, 0.25); color: #ffffff; }
+    .preview-inv-body {
+      flex: 1 1 auto; overflow-y: auto; background: #f8fafc;
+    }
     @media (max-width: 604px) {
-      .preview-hud-mock #menubutton { top: 108px; left: 16px; }
-      .preview-hud-mock .currency-hud-anchor { top: 108px !important; }
-      .preview-hud-mock .currency-popover { top: 152px !important; }
-    }
-    .preview-hint {
-      max-width: 440px; margin: 110px auto 0; padding: 14px 16px; border-radius: 10px;
-      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
-      font-size: 13px; line-height: 1.5; color: #cbd5e1; text-align: center;
+      .preview-hud-mock #menubutton { top: 96px; left: 10px; }
+      .preview-hud-mock .currency-hud-anchor { top: 96px !important; }
+      .preview-hud-mock .quickaccess-buttons { top: 146px !important; left: 10px !important; }
+      .preview-hud-mock .rare-drop-banner-wrap { top: 92px; }
+      .preview-inv-window {
+        top: 102px; width: calc(100vw - 16px); height: calc(100vh - 118px);
+      }
+      .preview-test-status { display: none; }
     }
     .preview-window-card {
       max-width: 780px; margin: 0 auto; background: #e8edf3; color: #1f2937;
@@ -318,7 +474,7 @@ const INDEX_HTML = `<!doctype html>
 
 const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url, `http://localhost:${PORT}`);
-  const { pathname } = urlObj;
+  const { pathname, searchParams } = urlObj;
 
   if (pathname === '/' || pathname === '/index.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -340,7 +496,16 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Mock Economy & Profile APIs matching production routes
+  // Test-mode helper: add gold
+  if (pathname === '/api/preview/add-coins' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const amount = Math.max(1, Math.min(10000, Math.floor(Number(body.amount) || 500)));
+    state.userCoins = Number((state.userCoins + amount).toFixed(2));
+    sendJson(res, 200, { ok: true, balance: state.userCoins });
+    return;
+  }
+
+  // Economy APIs
   if (pathname === '/api/factions/economy/me') {
     sendJson(res, 200, getEconomyPayload());
     return;
@@ -376,6 +541,244 @@ const server = http.createServer(async (req, res) => {
       vipExpiresAt: state.vipExpiresAt,
       economy: getEconomyPayload(),
     });
+    return;
+  }
+
+  // Inventory, Chests, Boosters & Marketplace APIs (using real shared domain logic)
+  if (pathname === '/api/factions/inventory/me') {
+    sendJson(res, 200, getInventoryPayload());
+    return;
+  }
+
+  if (pathname === '/api/factions/shop/buy-item' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const item = ITEM_CATALOG[String(body.itemId || '')];
+    const quantity = Math.floor(Number(body.quantity ?? 1));
+    if (!item || !item.purchasableInShop || !Number.isFinite(item.shopPrice)) {
+      sendJson(res, 400, { error: 'Bu eşya mağazada satılmıyor.' });
+      return;
+    }
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
+      sendJson(res, 400, { error: 'Geçersiz adet.' });
+      return;
+    }
+    const cost = item.shopPrice * quantity;
+    if (state.userCoins < cost) {
+      sendJson(res, 400, { error: 'Yetersiz bakiye.' });
+      return;
+    }
+    state.userCoins = Number((state.userCoins - cost).toFixed(2));
+    state.inventory[item.id] = (state.inventory[item.id] || 0) + quantity;
+    sendJson(res, 200, {
+      ok: true,
+      itemId: item.id,
+      quantity,
+      ownedQuantity: state.inventory[item.id],
+      balance: state.userCoins,
+    });
+    return;
+  }
+
+  if (pathname === '/api/factions/inventory/open-chest' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const chest = CHEST_DEFINITIONS[String(body.chestId || '')];
+    if (!chest) {
+      sendJson(res, 400, { error: 'Geçersiz sandık.' });
+      return;
+    }
+    if ((state.inventory[chest.id] || 0) < 1) {
+      sendJson(res, 400, { error: 'Envanterinde bu sandıktan kalmadı.' });
+      return;
+    }
+    state.inventory[chest.id] -= 1;
+    const rollBps = crypto.randomInt(0, 10000);
+    const drop = rollChestDrop(chest, rollBps);
+
+    if (drop.rewardType === 'coins' && drop.coins > 0) {
+      state.userCoins = Number((state.userCoins + drop.coins).toFixed(2));
+    } else if (drop.rewardType === 'item' && drop.itemId && drop.quantity > 0) {
+      state.inventory[drop.itemId] = (state.inventory[drop.itemId] || 0) + drop.quantity;
+    }
+
+    let rareAnnouncement = null;
+    if (isRareProfitableDrop(chest, drop)) {
+      rareAnnouncement = {
+        id: state.nextAnnouncementId++,
+        playerName: state.userName,
+        chestId: chest.id,
+        chestName: chest.name,
+        chestNameTr: chest.nameTr,
+        itemName: drop.label,
+        itemNameTr: drop.labelTr,
+        chance: drop.chance,
+        announcedAt: Date.now(),
+      };
+      state.rareAnnouncements.push(rareAnnouncement);
+      if (state.rareAnnouncements.length > 25) state.rareAnnouncements.shift();
+    }
+
+    sendJson(res, 200, {
+      ok: true,
+      chestId: chest.id,
+      drop,
+      balance: state.userCoins,
+      remainingChests: state.inventory[chest.id] || 0,
+      rareAnnouncement,
+    });
+    return;
+  }
+
+  if (pathname === '/api/factions/inventory/use-item' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const item = ITEM_CATALOG[String(body.itemId || '')];
+    if (!item || !item.usable) {
+      sendJson(res, 400, { error: 'Bu eşya kullanılamaz.' });
+      return;
+    }
+    if ((state.inventory[item.id] || 0) < 1) {
+      sendJson(res, 400, { error: 'Envanterinde bu eşyadan yok.' });
+      return;
+    }
+    const now = Date.now();
+    if (item.id === 'boost_cd_10_1h') {
+      const check = evaluateCdBoostActivation({
+        currentExpiresAt: state.cdBoostExpires,
+        nowMs: now,
+      });
+      if (!check.ok) {
+        sendJson(res, 400, { error: 'Zaten aktif bir %10 CD düşürücün bulunuyor.' });
+        return;
+      }
+      state.inventory[item.id] -= 1;
+      state.cdBoostExpires = check.newExpiresAt.toISOString();
+      sendJson(res, 200, { ok: true, cdBoostExpires: state.cdBoostExpires });
+      return;
+    }
+    if (item.id === 'boost_brush_13_1h') {
+      const check = evaluateBrush13Activation({
+        currentExpiresAt: state.brush13Expires,
+        nowMs: now,
+      });
+      state.inventory[item.id] -= 1;
+      state.brush13Expires = check.newExpiresAt.toISOString();
+      sendJson(res, 200, { ok: true, brush13Expires: state.brush13Expires });
+      return;
+    }
+    if (item.vipShopId) {
+      const vipRes = evaluateVipShopPurchase({
+        itemId: item.vipShopId,
+        userBalance: 999999,
+        currentVipTier: state.vipTier,
+        currentVipExpires: state.vipExpiresAt,
+        nowMs: now,
+      });
+      if (!vipRes.ok) {
+        sendJson(res, 400, { error: vipRes.error });
+        return;
+      }
+      state.inventory[item.id] -= 1;
+      state.vipTier = vipRes.newVipTier;
+      state.vipExpiresAt = vipRes.newExpiresAt.toISOString();
+      sendJson(res, 200, { ok: true, vipTier: state.vipTier, vipExpiresAt: state.vipExpiresAt });
+      return;
+    }
+    sendJson(res, 400, { error: 'Desteklenmeyen eşya.' });
+    return;
+  }
+
+  if (pathname === '/api/factions/marketplace/listings') {
+    const filterItemId = searchParams.get('itemId') || '';
+    const sort = searchParams.get('sort') || 'newest';
+    let marketRows = state.listings.filter((l) => l.sellerId !== state.userId);
+    if (filterItemId && ITEM_CATALOG[filterItemId]) {
+      marketRows = marketRows.filter((l) => l.itemId === filterItemId);
+    }
+    const formatted = marketRows.map(formatListing);
+    if (sort === 'price_asc') formatted.sort((a, b) => a.totalPrice - b.totalPrice);
+    else if (sort === 'price_desc') formatted.sort((a, b) => b.totalPrice - a.totalPrice);
+    else if (sort === 'unit_asc') formatted.sort((a, b) => a.unitPrice - b.unitPrice);
+    else formatted.sort((a, b) => b.id - a.id);
+
+    const myListings = state.listings
+      .filter((l) => l.sellerId === state.userId)
+      .sort((a, b) => b.id - a.id)
+      .map(formatListing);
+
+    sendJson(res, 200, { listings: formatted, myListings });
+    return;
+  }
+
+  if (pathname === '/api/factions/marketplace/list' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const itemId = String(body.itemId || '');
+    const quantity = Math.floor(Number(body.quantity || 0));
+    const totalPrice = Math.floor(Number(body.totalPrice || 0));
+    const check = validateMarketplaceListing({
+      itemId,
+      quantity,
+      totalPrice,
+      ownedQuantity: state.inventory[itemId] || 0,
+    });
+    if (!check.ok) {
+      sendJson(res, 400, { error: check.error });
+      return;
+    }
+    state.inventory[itemId] -= quantity;
+    const created = {
+      id: state.nextListingId++,
+      sellerId: state.userId,
+      sellerName: state.userName,
+      itemId,
+      quantity,
+      totalPrice,
+      createdAt: new Date().toISOString(),
+    };
+    state.listings.unshift(created);
+    sendJson(res, 200, { ok: true, listing: formatListing(created) });
+    return;
+  }
+
+  if (pathname === '/api/factions/marketplace/buy' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const listingId = Number(body.listingId);
+    const idx = state.listings.findIndex((l) => l.id === listingId);
+    const listing = idx >= 0 ? state.listings[idx] : null;
+    const check = validateMarketplacePurchase({
+      listing: listing ? { ...listing, status: 'active' } : null,
+      buyerId: state.userId,
+      buyerBalance: state.userCoins,
+    });
+    if (!check.ok) {
+      sendJson(res, 400, { error: check.error });
+      return;
+    }
+    state.userCoins = Number((state.userCoins - listing.totalPrice).toFixed(2));
+    state.inventory[listing.itemId] = (state.inventory[listing.itemId] || 0) + listing.quantity;
+    state.listings.splice(idx, 1);
+    sendJson(res, 200, { ok: true, balance: state.userCoins });
+    return;
+  }
+
+  if (pathname === '/api/factions/marketplace/cancel' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    const listingId = Number(body.listingId);
+    const idx = state.listings.findIndex((l) => l.id === listingId && l.sellerId === state.userId);
+    if (idx < 0) {
+      sendJson(res, 404, { error: 'İlan bulunamadı.' });
+      return;
+    }
+    const [removed] = state.listings.splice(idx, 1);
+    state.inventory[removed.itemId] = (state.inventory[removed.itemId] || 0) + removed.quantity;
+    sendJson(res, 200, { ok: true });
+    return;
+  }
+
+  if (pathname === '/api/factions/announcements/rare-drops') {
+    const sinceId = Number(searchParams.get('sinceId') || 0);
+    const list = sinceId > 0
+      ? state.rareAnnouncements.filter((a) => a.id > sinceId)
+      : state.rareAnnouncements.slice(-1);
+    sendJson(res, 200, { announcements: list });
     return;
   }
 
@@ -428,11 +831,15 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/me') {
+    const now = Date.now();
     sendJson(res, 200, {
-      id: 101,
-      name: 'MustafaTR',
+      id: state.userId,
+      name: state.userName,
       coinBalance: state.userCoins,
       vipTier: state.vipTier,
+      vipExpires: state.vipExpiresAt,
+      cdBoostExpires: isBoostActive(state.cdBoostExpires, now) ? state.cdBoostExpires : null,
+      brush13Expires: isBoostActive(state.brush13Expires, now) ? state.brush13Expires : null,
     });
     return;
   }

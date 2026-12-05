@@ -1,6 +1,28 @@
 /******/ (function() { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
+/***/ "./src/icons/FaHandshake.svg":
+/*!***********************************!*\
+  !*** ./src/icons/FaHandshake.svg ***!
+  \***********************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgFaHandshake = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 640 512"
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fill: "currentColor",
+  d: "m323.4 85.2-96.8 78.4c-16.1 13-19.2 36.4-7 53.1 12.9 17.8 38 21.3 55.3 7.8l99.3-77.2c7-5.4 17-4.2 22.5 2.8s4.2 17-2.8 22.5L373 188.8l139 128V128h-.7l-3.9-2.5L434.8 79c-15.3-9.8-33.2-15-51.4-15-21.8 0-43 7.5-60 21.2m22.8 124.4-51.7 40.2c-31.5 24.6-77.2 18.2-100.8-14.2-22.2-30.5-16.6-73.1 12.7-96.8l83.2-67.3c-11.6-4.9-24.1-7.4-36.8-7.4C234 64 215.7 69.6 200 80l-72 48v224h28.2l91.4 83.4c19.6 17.9 49.9 16.5 67.8-3.1 5.5-6.1 9.2-13.2 11.1-20.6l17 15.6c19.5 17.9 49.9 16.6 67.8-2.9 4.5-4.9 7.8-10.6 9.9-16.5 19.4 13 45.8 10.3 62.1-7.5 17.9-19.5 16.6-49.9-2.9-67.8zM16 128c-8.8 0-16 7.2-16 16v208c0 17.7 14.3 32 32 32h32c17.7 0 32-14.3 32-32V128zm32 192a16 16 0 1 1 0 32 16 16 0 1 1 0-32m496-192v224c0 17.7 14.3 32 32 32h32c17.7 0 32-14.3 32-32V144c0-8.8-7.2-16-16-16zm32 208a16 16 0 1 1 32 0 16 16 0 1 1-32 0"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgFaHandshake);
+
+/***/ }),
+
 /***/ "./src/icons/FaLink.svg":
 /*!******************************!*\
   !*** ./src/icons/FaLink.svg ***!
@@ -20,6 +42,50 @@ const SvgFaLink = props => /*#__PURE__*/React.createElement("svg", _extends({
   d: "M419.5 96c-16.6 0-32.7 4.5-46.8 12.7-15.8-16-34.2-29.4-54.5-39.5 28.2-24 64.1-37.2 101.3-37.2C505.9 32 576 102 576 188.5c0 41.5-16.5 81.3-45.8 110.6l-71.1 71.1C429.8 399.5 390 416 348.5 416 262.1 416 192 346 192 259.5c0-1.5 0-3 .1-4.5.5-17.7 15.2-31.6 32.9-31.1s31.6 15.2 31.1 32.9v2.6c0 51.1 41.4 92.5 92.5 92.5 24.5 0 48-9.7 65.4-27.1l71.1-71.1c17.3-17.3 27.1-40.9 27.1-65.4 0-51.1-41.4-92.5-92.5-92.5zm-144.3 77.3c-1.9-.8-3.8-1.9-5.5-3.1-12.6-6.5-27-10.2-42.1-10.2-24.5 0-48 9.7-65.4 27.1l-71.1 71.1C73.8 275.5 64 299.1 64 323.6c0 51.1 41.4 92.5 92.5 92.5 16.5 0 32.6-4.4 46.7-12.6 15.8 16 34.2 29.4 54.6 39.5-28.2 23.9-64 37.2-101.3 37.2C70.1 480.2 0 410.2 0 323.7c0-41.5 16.5-81.3 45.8-110.6l71.1-71.1c29.3-29.3 69.1-45.8 110.6-45.8 86.6 0 156.5 70.6 156.5 156.9v3.9c-.4 17.7-15.1 31.6-32.8 31.2s-31.6-15.1-31.2-32.8v-2.3c0-33.7-18-63.3-44.8-79.6z"
 })));
 /* harmony default export */ __webpack_exports__["default"] = (SvgFaLink);
+
+/***/ }),
+
+/***/ "./src/icons/FaPaintRoller.svg":
+/*!*************************************!*\
+  !*** ./src/icons/FaPaintRoller.svg ***!
+  \*************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgFaPaintRoller = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 512 512"
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fill: "currentColor",
+  d: "M0 64C0 28.7 28.7 0 64 0h288c35.3 0 64 28.7 64 64h16c44.2 0 80 35.8 80 80v96c0 44.2-35.8 80-80 80H272c-8.8 0-16 7.2-16 16v18.7c18.6 6.6 32 24.4 32 45.3v96c0 26.5-21.5 48-48 48h-32c-26.5 0-48-21.5-48-48v-96c0-20.9 13.4-38.7 32-45.3V336c0-44.2 35.8-80 80-80h160c8.8 0 16-7.2 16-16v-96c0-8.8-7.2-16-16-16h-16c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64z"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgFaPaintRoller);
+
+/***/ }),
+
+/***/ "./src/icons/FaShieldAlt.svg":
+/*!***********************************!*\
+  !*** ./src/icons/FaShieldAlt.svg ***!
+  \***********************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgFaShieldAlt = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  viewBox: "0 0 512 512"
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fill: "currentColor",
+  d: "M256 0c4.6 0 9.2 1 13.4 2.9l188.4 79.9c22 9.3 38.4 31 38.3 57.2-.5 99.2-41.3 280.7-213.6 363.2-16.7 8-36.1 8-52.8 0C57.3 420.7 16.6 239.2 16.1 140c-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.9 1 251.4 0 256 0m0 66.8v378.1c138-66.8 175.1-214.8 176-303.4L256 66.9z"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgFaShieldAlt);
 
 /***/ }),
 
@@ -54,6 +120,54 @@ const SvgIoIosRefresh = props => /*#__PURE__*/React.createElement("svg", _extend
   d: "m256 58 80 80-80 80"
 })));
 /* harmony default export */ __webpack_exports__["default"] = (SvgIoIosRefresh);
+
+/***/ }),
+
+/***/ "./src/icons/MdPerson.svg":
+/*!********************************!*\
+  !*** ./src/icons/MdPerson.svg ***!
+  \********************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path, _path2;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgMdPerson = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  width: 24,
+  height: 24
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fill: "none",
+  d: "M0 0h24v24H0z"
+})), _path2 || (_path2 = /*#__PURE__*/React.createElement("path", {
+  d: "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4m0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgMdPerson);
+
+/***/ }),
+
+/***/ "./src/icons/icons-flame.svg":
+/*!***********************************!*\
+  !*** ./src/icons/icons-flame.svg ***!
+  \***********************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _desc, _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgIconsFlame = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  width: 16,
+  height: 16,
+  className: "icons-flame_svg__bi icons-flame_svg__bi-fire"
+}, props), _desc || (_desc = /*#__PURE__*/React.createElement("desc", null, "Fire Streamline Icon: https://streamlinehq.com")), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  d: "M8 16c3.314 0 6-2 6-5.5 0-1.5-.5-4-2.5-6 .25 1.5-1.25 2-1.25 2C11 4 9 .5 6 0c.357 2 .5 4-2 6-1.25 1-2 2.729-2 4.5C2 14 4.686 16 8 16m0-1c-1.657 0-3-1-3-2.75 0-.75.25-2 1.25-3C6.125 10 7 10.5 7 10.5c-.375-1.25.5-3.25 2-3.5-.179 1-.25 2 1 3 .625.5 1 1.364 1 2.25C11 14 9.657 15 8 15"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgIconsFlame);
 
 /***/ }),
 
@@ -209,9 +323,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/actions/thunks.js */ "./src/store/actions/thunks.js");
 /* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
 /* harmony import */ var _utils_economyRules_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/economyRules.js */ "./src/utils/economyRules.js");
-/* harmony import */ var _utils_hudVisibility_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/hudVisibility.js */ "./src/utils/hudVisibility.js");
-/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./hooks/link.js */ "./src/components/hooks/link.js");
-/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/* harmony import */ var _utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/inventoryAndChests.js */ "./src/utils/inventoryAndChests.js");
+/* harmony import */ var _utils_hudVisibility_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../utils/hudVisibility.js */ "./src/utils/hudVisibility.js");
+/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./hooks/link.js */ "./src/components/hooks/link.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
 /*
  * In-Game Currency HUD button & popover menu positioned immediately to the right
  * of #menubutton. Displays player coin balance, daily earnings, Personal VIP Shop
@@ -220,6 +335,7 @@ __webpack_require__.r(__webpack_exports__);
  * non-withdrawable donations, and leader daily seizure controls.
  */
 /* eslint-disable max-len */
+
 
 
 
@@ -264,7 +380,7 @@ function formatRemainingMinutes(expiresAt) {
 }
 const CurrencyMenu = () => {
   const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
-  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_6__["default"])();
+  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_7__["default"])();
   const [isLoggedIn, windows, alertOpen] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(state => [Boolean(state.user?.name), state.windows?.windows || [], Boolean(state.alert?.open)], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.shallowEqual);
   const [open, setOpen] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
   const [activeTab, setActiveTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('wallet');
@@ -277,6 +393,8 @@ const CurrencyMenu = () => {
   const [donateAmount, setDonateAmount] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('10');
   const [busy, setBusy] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
   const [buyingItemId, setBuyingItemId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [shopSection, setShopSection] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('chests');
+  const [expandedChestId, setExpandedChestId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
   const [notice, setNotice] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
   const [error, setError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
   const containerRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)(null);
@@ -330,7 +448,7 @@ const CurrencyMenu = () => {
     const {
       hasNewWindow,
       nextIds
-    } = (0,_utils_hudVisibility_js__WEBPACK_IMPORTED_MODULE_5__.hasNewlyOpenedWindow)(seenWindowIdsRef.current, windows);
+    } = (0,_utils_hudVisibility_js__WEBPACK_IMPORTED_MODULE_6__.hasNewlyOpenedWindow)(seenWindowIdsRef.current, windows);
     seenWindowIdsRef.current = nextIds;
     if (open && (hasNewWindow || alertOpen)) {
       setOpen(false);
@@ -449,15 +567,40 @@ const CurrencyMenu = () => {
       setBuyingItemId('');
     }
   };
+  const handleBuyToInventory = async (itemId, displayName) => {
+    setBusy(true);
+    setBuyingItemId(`inv:${itemId}`);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetchEconomyJson('/api/factions/shop/buy-item', {
+        method: 'POST',
+        body: JSON.stringify({
+          itemId,
+          quantity: 1
+        })
+      });
+      const owned = Number(res.ownedQuantity || 1);
+      setNotice(`${displayName} Envanterine eklendi (x${owned}).`);
+      await loadEconomy();
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+      window.dispatchEvent(new CustomEvent('inventoryupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+      setBuyingItemId('');
+    }
+  };
   const formattedBalance = balance.toLocaleString();
   const formattedDaily = dailyEarned.toLocaleString();
   const activeVipLabel = getTierLabel(vip.tier);
-  const activeVipRemaining = vip.isPermanent ? "Permanent" : formatRemainingMinutes(vip.expiresAt);
+  const activeVipRemaining = vip.isPermanent ? "Kal\u0131c\u0131" : formatRemainingMinutes(vip.expiresAt);
   const wealthRows = wealthCategory === 'unions' ? leaderboard?.unions || [] : wealthCategory === 'players' ? leaderboard?.players || [] : leaderboard?.factions || [];
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
     ref: containerRef,
     className: `currency-hud-anchor${open ? ' open' : ''}`,
-    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("button", {
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("button", {
       type: "button",
       id: "currencybutton",
       className: `actionbuttons currency-hud-btn${open ? ' pressed' : ''}`,
@@ -474,18 +617,18 @@ const CurrencyMenu = () => {
           }
         }
       },
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("svg", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("svg", {
         className: "currency-coin-icon",
         viewBox: "0 0 24 24",
         "aria-hidden": "true",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("circle", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("circle", {
           cx: "12",
           cy: "12",
           r: "9.5",
           fill: "#f59e0b",
           stroke: "#fde68a",
           strokeWidth: "1.5"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("circle", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("circle", {
           cx: "12",
           cy: "12",
           r: "6.5",
@@ -493,42 +636,42 @@ const CurrencyMenu = () => {
           stroke: "#fef3c7",
           strokeWidth: "1",
           strokeOpacity: "0.65"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("path", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("path", {
           d: "M12 7v10M9.8 9.5c0-1 1-1.6 2.2-1.6s2.2.6 2.2 1.5c0 1.2-1.1 1.5-2.2 1.8-1.2.3-2.2.7-2.2 1.8 0 1 1 1.7 2.2 1.7s2.2-.7 2.2-1.7",
           fill: "none",
           stroke: "#fffbeb",
           strokeWidth: "1.6",
           strokeLinecap: "round"
         })]
-      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
         className: "currency-hud-amount",
         children: formattedBalance
       })]
-    }), open && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+    }), open && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
       className: "currency-popover",
       role: "dialog",
       "aria-label": "Currency & Treasuries",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
         className: "currency-popover-header",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("h4", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h4", {
             children: "C\xFCzdan ve Ekonomi"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("small", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("small", {
             children: ["Yerle\u015Ftirilen her 1.000 piksel i\xE7in 1 oyun paras\u0131 kazan\u0131l\u0131r", ' · ', pixelProgress.toLocaleString(), "/", pixelsPerCoin.toLocaleString(), " px"]
           })]
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
           type: "button",
           className: "currency-close-btn",
           "aria-label": "Kapat",
           onClick: () => setOpen(false),
           children: "\xD7"
         })]
-      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
         className: "currency-tab-stack",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
           className: "currency-tab-bar",
           role: "tablist",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
             type: "button",
             role: "tab",
             "aria-selected": activeTab === 'wallet',
@@ -539,7 +682,7 @@ const CurrencyMenu = () => {
               setNotice('');
             },
             children: "C\xFCzdan"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
             type: "button",
             role: "tab",
             "aria-selected": activeTab === 'shop',
@@ -549,12 +692,12 @@ const CurrencyMenu = () => {
               setError('');
               setNotice('');
             },
-            children: "VIP Ma\u011Fazas\u0131"
+            children: "Ma\u011Faza"
           })]
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
           className: "currency-wealth-tab-row",
           role: "tablist",
-          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
             type: "button",
             role: "tab",
             "aria-selected": activeTab === 'wealth',
@@ -568,46 +711,46 @@ const CurrencyMenu = () => {
             children: "Servet S\u0131ralamas\u0131"
           })
         })]
-      }), activeTab !== 'wealth' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+      }), activeTab !== 'wealth' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
         className: "currency-stats-row",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
           className: "currency-stat-box",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
             children: "Bakiyeniz"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("strong", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("strong", {
             children: formattedBalance
           })]
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
           className: "currency-stat-box",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
             children: "Bug\xFCn Kazan\u0131lan"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("strong", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("strong", {
             children: ["+", formattedDaily]
           })]
         })]
-      }), activeTab === 'wealth' ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+      }), activeTab === 'wealth' ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
         className: "currency-wealth-panel",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
           className: "currency-wealth-controls",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
             className: "currency-wealth-subtabs",
             role: "tablist",
             "aria-label": "Servet S\u0131ralamas\u0131",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
               type: "button",
               role: "tab",
               "aria-selected": wealthCategory === 'factions',
               className: `currency-wealth-subtab${wealthCategory === 'factions' ? ' active' : ''}`,
               onClick: () => setWealthCategory('factions'),
               children: "\xD6rg\xFCtler"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
               type: "button",
               role: "tab",
               "aria-selected": wealthCategory === 'unions',
               className: `currency-wealth-subtab${wealthCategory === 'unions' ? ' active' : ''}`,
               onClick: () => setWealthCategory('unions'),
               children: "Unionlar"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
               type: "button",
               role: "tab",
               "aria-selected": wealthCategory === 'players',
@@ -615,7 +758,7 @@ const CurrencyMenu = () => {
               onClick: () => setWealthCategory('players'),
               children: "Oyuncular"
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
             type: "button",
             className: "currency-wealth-refresh",
             disabled: leaderboardLoading,
@@ -624,29 +767,29 @@ const CurrencyMenu = () => {
             },
             children: leaderboardLoading ? '...' : "Yenile"
           })]
-        }), leaderboardError && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("p", {
+        }), leaderboardError && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
           className: "currency-feedback error",
           role: "alert",
           children: leaderboardError
-        }), leaderboardLoading && !leaderboard ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("p", {
+        }), leaderboardLoading && !leaderboard ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
           className: "currency-wealth-empty",
           children: "Y\xFCkleniyor..."
-        }) : wealthRows.length === 0 ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("p", {
+        }) : wealthRows.length === 0 ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
           className: "currency-wealth-empty",
           children: "Hen\xFCz kay\u0131t yok."
-        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("ol", {
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("ol", {
           className: "currency-wealth-list",
           children: wealthRows.map((entry, idx) => {
             const rank = idx + 1;
             const rankClass = rank <= 3 ? ` rank-${rank}` : '';
             const entryAmount = Number(entry.balance || 0).toLocaleString();
             if (wealthCategory === 'factions') {
-              return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("li", {
+              return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("li", {
                 className: "currency-wealth-row",
-                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
                   className: `currency-wealth-rank${rankClass}`,
                   children: ["#", rank]
-                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("button", {
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("button", {
                   type: "button",
                   className: "currency-wealth-name-btn",
                   onClick: () => {
@@ -658,46 +801,46 @@ const CurrencyMenu = () => {
                       }
                     });
                   },
-                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
                     className: "currency-wealth-primary",
                     children: ["[", entry.tag, "] ", entry.name]
-                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("small", {
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("small", {
                     className: "currency-wealth-meta",
                     children: [entry.memberCount, " ", "\xFCye", " \xB7 ", "Vergi Oran\u0131", ": ", entry.taxRate, "%"]
                   })]
-                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
                   className: "currency-wealth-amount",
                   children: entryAmount
                 })]
               }, `f-${entry.id}`);
             }
             if (wealthCategory === 'unions') {
-              return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("li", {
+              return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("li", {
                 className: "currency-wealth-row",
-                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
                   className: `currency-wealth-rank${rankClass}`,
                   children: ["#", rank]
-                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
                   className: "currency-wealth-name-static",
-                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
                     className: "currency-wealth-primary",
                     children: [entry.tag ? `[${entry.tag}] ` : '', entry.name]
-                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("small", {
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("small", {
                     className: "currency-wealth-meta",
                     children: [entry.memberCount, " ", "klan"]
                   })]
-                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
                   className: "currency-wealth-amount",
                   children: entryAmount
                 })]
               }, `u-${entry.id}`);
             }
-            return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("li", {
+            return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("li", {
               className: "currency-wealth-row",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
                 className: `currency-wealth-rank${rankClass}`,
                 children: ["#", rank]
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
                 type: "button",
                 className: "currency-wealth-name-btn",
                 onClick: () => {
@@ -709,104 +852,222 @@ const CurrencyMenu = () => {
                     }
                   });
                 },
-                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
                   className: "currency-wealth-primary",
                   children: [entry.factionTag ? `[${entry.factionTag}] ` : '', entry.name]
                 })
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
                 className: "currency-wealth-amount",
                 children: entryAmount
               })]
             }, `p-${entry.id}`);
           })
         })]
-      }) : activeTab === 'shop' ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+      }) : activeTab === 'shop' ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
         className: "currency-vip-shop",
-        children: [vip.tier > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
-          className: "currency-vip-active-banner",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
-            children: ["Aktif VIP", ":"]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("strong", {
-            children: [activeVipLabel, activeVipRemaining ? ` · ${activeVipRemaining}` : '']
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          className: "currency-shop-subtabs",
+          role: "tablist",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+            type: "button",
+            role: "tab",
+            "aria-selected": shopSection === 'chests',
+            className: `currency-wealth-subtab${shopSection === 'chests' ? ' active' : ''}`,
+            onClick: () => {
+              setShopSection('chests');
+              setError('');
+              setNotice('');
+            },
+            children: "Hazine Sand\u0131klar\u0131"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+            type: "button",
+            role: "tab",
+            "aria-selected": shopSection === 'vip',
+            className: `currency-wealth-subtab${shopSection === 'vip' ? ' active' : ''}`,
+            onClick: () => {
+              setShopSection('vip');
+              setError('');
+              setNotice('');
+            },
+            children: "VIP Paketleri"
           })]
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("small", {
-          className: "currency-vip-shop-note",
-          children: "Ki\u015Fisel oyun paran\u0131zla an\u0131nda 1 saatlik VIP ge\xE7i\u015Fleri sat\u0131n al\u0131n. Discord do\u011Frulamas\u0131 gerekmez."
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("div", {
-          className: "currency-vip-list",
-          children: shopItems.map(item => {
-            const isBlockedHigher = vip.tier > item.tier;
-            const isBlockedPerm = vip.isPermanent && vip.tier >= item.tier;
-            const isSameTimed = !vip.isPermanent && vip.tier === item.tier;
-            const canAfford = balance >= item.cost;
-            const disabled = busy || !canAfford || isBlockedHigher || isBlockedPerm;
-            const tierClass = item.tier >= 3 ? 'emperor' : item.tier === 2 ? 'king' : 'prince';
-            const itemMins = item.durationMinutes;
-            const itemCost = item.cost;
-            const durationLabel = itemMins === 60 ? "1 saat" : `${itemMins} ${"min"}`;
-            let btnLabel = `Satın Al (${itemCost})`;
-            if (buyingItemId === item.id) {
-              btnLabel = "Sat\u0131n al\u0131n\u0131yor...";
-            } else if (isBlockedPerm) {
-              btnLabel = "Mevcut";
-            } else if (isBlockedHigher) {
-              btnLabel = "\xDCst Seviye Aktif";
-            } else if (isSameTimed) {
-              btnLabel = itemMins === 60 ? `+1 sa Uzat (${itemCost})` : `+${itemMins} dk Uzat (${itemCost})`;
-            }
-            return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
-              className: `currency-vip-card tier-${tierClass}`,
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
-                className: "currency-vip-info",
-                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
-                  className: "currency-vip-title-row",
-                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("strong", {
-                    className: `currency-vip-name tier-${tierClass}`,
-                    children: item.name
-                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("span", {
-                    className: "currency-vip-duration",
-                    children: durationLabel
+        }), shopSection === 'chests' ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          className: "currency-chest-shop",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+            className: "currency-chest-head-note",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("small", {
+              className: "currency-vip-shop-note",
+              children: "Sat\u0131n al\u0131nan sand\u0131klar Envanterinde birikir; istedi\u011Fin zaman a\xE7abilir veya Pazarda satabilirsin."
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+              type: "button",
+              className: "currency-open-inv-link",
+              onClick: () => {
+                setOpen(false);
+                link('INVENTORY_MARKET', {
+                  target: 'parent',
+                  reuse: true
+                });
+              },
+              children: "Envanteri A\xE7"
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+            className: "currency-chest-list",
+            children: _utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_5__.CHEST_LIST.map(chest => {
+              const isTr = (window.ssv?.lang || document.documentElement?.lang || '').toLowerCase().startsWith('tr') || "Ma\u011Faza" === 'Mağaza';
+              const chestName = isTr ? chest.nameTr : chest.name;
+              const chestDesc = isTr ? chest.descriptionTr : chest.description;
+              const canAfford = balance >= chest.price;
+              const isExpanded = expandedChestId === chest.id;
+              const isBuying = buyingItemId === `inv:${chest.id}`;
+              const chestCost = chest.price;
+              return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                className: `currency-chest-card rarity-${chest.rarity}`,
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                  className: "currency-chest-top",
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                    className: "currency-chest-info",
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                      className: "currency-vip-title-row",
+                      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("strong", {
+                        className: "currency-chest-name",
+                        children: chestName
+                      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
+                        className: "currency-chest-price",
+                        children: [chestCost, " ", "para"]
+                      })]
+                    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("small", {
+                      className: "currency-vip-meta",
+                      children: chestDesc
+                    })]
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                    className: "currency-chest-btns",
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+                      type: "button",
+                      className: `currency-vip-buy-btn rarity-${chest.rarity}`,
+                      disabled: busy || !canAfford,
+                      onClick: () => handleBuyToInventory(chest.id, chestName),
+                      children: isBuying ? "Sat\u0131n al\u0131n\u0131yor..." : `Satın Al (${chestCost})`
+                    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+                      type: "button",
+                      className: "currency-odds-toggle",
+                      onClick: () => setExpandedChestId(isExpanded ? '' : chest.id),
+                      children: isExpanded ? "Oranlar\u0131 Gizle" : "Oranlar"
+                    })]
                   })]
-                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("small", {
-                  className: "currency-vip-meta",
-                  children: "Discord do\u011Frulamas\u0131 gerektirmez"
+                }), isExpanded && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("ul", {
+                  className: "currency-chest-odds",
+                  children: chest.drops.map(drop => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("li", {
+                    className: drop.isProfit ? 'drop-profit' : drop.isLoss ? 'drop-loss' : 'drop-even',
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+                      children: isTr ? drop.labelTr : drop.label
+                    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("strong", {
+                      children: ["%", (0,_utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_5__.formatChancePercent)(drop.chance)]
+                    })]
+                  }, drop.id))
                 })]
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
-                type: "button",
-                className: `currency-vip-buy-btn tier-${tierClass}`,
-                disabled: disabled,
-                onClick: () => handleBuyVip(item),
-                children: btnLabel
-              })]
-            }, item.id);
-          })
+              }, chest.id);
+            })
+          })]
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
+          children: [vip.tier > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+            className: "currency-vip-active-banner",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
+              children: ["Aktif VIP", ":"]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("strong", {
+              children: [activeVipLabel, activeVipRemaining ? ` · ${activeVipRemaining}` : '']
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("small", {
+            className: "currency-vip-shop-note",
+            children: "1 saatlik VIP paketlerini an\u0131nda etkinle\u015Ftir veya daha sonra kullanmak ya da satmak i\xE7in Envanterine al."
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+            className: "currency-vip-list",
+            children: shopItems.map(item => {
+              const isBlockedHigher = vip.tier > item.tier;
+              const isBlockedPerm = vip.isPermanent && vip.tier >= item.tier;
+              const isSameTimed = !vip.isPermanent && vip.tier === item.tier;
+              const canAfford = balance >= item.cost;
+              const disabled = busy || !canAfford || isBlockedHigher || isBlockedPerm;
+              const tierClass = item.tier >= 3 ? 'emperor' : item.tier === 2 ? 'king' : 'prince';
+              const itemMins = item.durationMinutes;
+              const itemCost = item.cost;
+              const durationLabel = itemMins === 60 ? "1 saat" : `${itemMins} ${"min"}`;
+              const invCatalogItem = (0,_utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_5__.getItemByVipShopId)(item.id);
+              const isTr = (window.ssv?.lang || document.documentElement?.lang || '').toLowerCase().startsWith('tr') || "Ma\u011Faza" === 'Mağaza';
+              const invName = invCatalogItem ? isTr ? invCatalogItem.nameTr : invCatalogItem.name : item.name;
+              let btnLabel = `Kullan (${itemCost})`;
+              if (buyingItemId === item.id) {
+                btnLabel = "Sat\u0131n al\u0131n\u0131yor...";
+              } else if (isBlockedPerm) {
+                btnLabel = "Mevcut";
+              } else if (isBlockedHigher) {
+                btnLabel = "\xDCst Seviye Aktif";
+              } else if (isSameTimed) {
+                btnLabel = itemMins === 60 ? `+1 sa Uzat (${itemCost})` : `+${itemMins} dk Uzat (${itemCost})`;
+              }
+              return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                className: `currency-vip-card tier-${tierClass}`,
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                  className: "currency-vip-info",
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                    className: "currency-vip-title-row",
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("strong", {
+                      className: `currency-vip-name tier-${tierClass}`,
+                      children: item.name
+                    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+                      className: "currency-vip-duration",
+                      children: durationLabel
+                    })]
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("small", {
+                    className: "currency-vip-meta",
+                    children: "Discord do\u011Frulamas\u0131 gerektirmez"
+                  })]
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                  className: "currency-vip-actions",
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+                    type: "button",
+                    className: `currency-vip-buy-btn tier-${tierClass}`,
+                    disabled: disabled,
+                    onClick: () => handleBuyVip(item),
+                    children: btnLabel
+                  }), invCatalogItem && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+                    type: "button",
+                    className: "currency-vip-store-btn",
+                    disabled: busy || !canAfford,
+                    title: "Envantere Al",
+                    onClick: () => handleBuyToInventory(invCatalogItem.id, invName),
+                    children: buyingItemId === `inv:${invCatalogItem.id}` ? '...' : "+ Envanter"
+                  })]
+                })]
+              }, item.id);
+            })
+          })]
         })]
-      }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.Fragment, {
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+      }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
           className: "currency-costs-strip",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
             children: ["\xD6rg\xFCt", ": 50"]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
             children: ["Union", ": 30"]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
             children: ["War", ": 90"]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
             children: ["Union War", ": 180"]
           })]
-        }), faction && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+        }), faction && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
           className: "currency-entity-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
             className: "currency-entity-head",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("strong", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("strong", {
               children: ["[", faction.tag, "] ", faction.name]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
               className: "currency-entity-balance",
               children: [Number(faction.balance || 0).toLocaleString(), " ", "para"]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("small", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("small", {
             className: "currency-entity-meta",
             children: ["Vergi Oran\u0131", ": ", faction.taxRate, "%", faction.myTaxExempt ? ` · ${"Tax Exempt"}` : '']
-          }), faction.isLeader && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+          }), faction.isLeader && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
             type: "button",
             className: "currency-seize-btn",
             disabled: busy || !faction.canSeizeToday,
@@ -814,20 +1075,20 @@ const CurrencyMenu = () => {
             onClick: () => handleSeize('faction'),
             children: faction.canSeizeToday ? `${"G\xFCnl\xFCk %1'e El Koy"} (+${Number(faction.seizeAmount || 0).toLocaleString()})` : faction.seizeReason || "Daily 1% unavailable"
           })]
-        }), union && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+        }), union && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
           className: "currency-entity-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
             className: "currency-entity-head",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("strong", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("strong", {
               children: ["Union", ": ", union.name]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("span", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("span", {
               className: "currency-entity-balance",
               children: [Number(union.balance || 0).toLocaleString(), " ", "para"]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("small", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("small", {
             className: "currency-entity-meta",
             children: ["Today's 1% Member Dues", ": ", Number(union.dailyDuesToday || 0).toLocaleString()]
-          }), union.isUnionLeader && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+          }), union.isUnionLeader && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
             type: "button",
             className: "currency-seize-btn",
             disabled: busy || !union.canSeizeToday,
@@ -835,44 +1096,44 @@ const CurrencyMenu = () => {
             onClick: () => handleSeize('union'),
             children: union.canSeizeToday ? `${"Bug\xFCn\xFCn Gelirine El Koy"} (+${Number(union.seizeAmount || 0).toLocaleString()})` : union.seizeReason || "No seizable daily dues"
           })]
-        }), (faction || union) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("form", {
+        }), (faction || union) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("form", {
           className: "currency-donate-form",
           onSubmit: handleDonate,
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
             className: "currency-donate-row",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("select", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("select", {
               "aria-label": "Donate recipient",
               value: donateTarget,
               onChange: e => setDonateTarget(e.currentTarget.value),
-              children: [faction && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("option", {
+              children: [faction && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("option", {
                 value: "faction",
                 children: ["\xD6rg\xFCt", ": [", faction.tag, "]"]
-              }), union && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsxs)("option", {
+              }), union && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("option", {
                 value: "union",
                 children: ["Union", ": ", union.name]
               })]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("input", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("input", {
               type: "number",
               min: "1",
               max: Math.max(1, balance),
               value: donateAmount,
               "aria-label": "Donation amount",
               onInput: e => setDonateAmount(e.currentTarget.value)
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("button", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
               type: "submit",
               disabled: busy || balance < 1,
               children: "Donate"
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("small", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("small", {
             className: "currency-donate-note",
             children: "\xD6rg\xFCtlere veya Unionlara yap\u0131lan ba\u011F\u0131\u015Flar geri \xE7ekilemez."
           })]
         })]
-      }), notice && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("p", {
+      }), notice && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
         className: "currency-feedback success",
         role: "status",
         children: notice
-      }), error && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_7__.jsx)("p", {
+      }), error && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
         className: "currency-feedback error",
         role: "alert",
         children: error
@@ -1540,6 +1801,312 @@ function PixelRankProgress({
   });
 }
 /* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(PixelRankProgress));
+
+/***/ }),
+
+/***/ "./src/components/RareDropBanner.jsx":
+/*!*******************************************!*\
+  !*** ./src/components/RareDropBanner.jsx ***!
+  \*******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/inventoryAndChests.js */ "./src/utils/inventoryAndChests.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Global Rare Chest Drop Announcement Banner.
+ * Styled after a wide translucent dark-amber HUD bar with glowing orange-gold
+ * rim and repeating Turkic ornamental scroll friezes along the top and bottom.
+ */
+/* eslint-disable max-len */
+
+
+
+
+
+
+const DISPLAY_DURATION_MS = 6000;
+const EXIT_ANIMATION_MS = 1000;
+function detectTurkishLocale() {
+  const htmlLang = typeof document !== 'undefined' ? document.documentElement?.lang || '' : '';
+  const navLang = typeof navigator !== 'undefined' ? navigator.language || '' : '';
+  const ssvLang = typeof window !== 'undefined' ? window.ssv?.lang || '' : '';
+  const lang = (ssvLang || htmlLang || navLang || '').toLowerCase();
+  if (lang.startsWith('tr')) return true;
+  // Also check if ttag translated a known word into Turkish
+  return  true || 0;
+}
+function playRareDropChime(audioVolume, alertVolume, muted) {
+  if (muted) return;
+  const vol = Math.max(0, Math.min(1, audioVolume / 100 * (alertVolume / 100))) * 0.22;
+  if (vol <= 0) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const notes = [587.33, 880.0, 1174.66]; // D5 -> A5 -> D6 regal brass/chime triad
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.085);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.085);
+      gain.gain.exponentialRampToValueAtTime(vol, now + idx * 0.085 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.085 + 0.42);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.085);
+      osc.stop(now + idx * 0.085 + 0.45);
+    });
+    window.setTimeout(() => {
+      ctx.close().catch(() => {});
+    }, 900);
+  } catch {
+    // Ignore Web Audio autoplay restrictions
+  }
+}
+
+/**
+ * Repeating ornamental scroll frieze SVG inspired by traditional Turkic
+ * symmetrical ram's-horn (qoshqar müyiz) volutes and tulip finials.
+ */
+const OrnamentalFrieze = ({
+  position
+}) => {
+  const patternId = `rare-drop-frieze-${position}`;
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("svg", {
+    className: `rare-drop-frieze rare-drop-frieze-${position}`,
+    width: "100%",
+    height: "16",
+    preserveAspectRatio: "none",
+    "aria-hidden": "true",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("defs", {
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("pattern", {
+        id: patternId,
+        width: "64",
+        height: "16",
+        patternUnits: "userSpaceOnUse",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("rect", {
+          x: "0",
+          y: "13.2",
+          width: "64",
+          height: "2.4",
+          fill: "#d97706",
+          opacity: "0.92"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("rect", {
+          x: "0",
+          y: "12.2",
+          width: "64",
+          height: "1",
+          fill: "#fde68a",
+          opacity: "0.7"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("path", {
+          d: "M32 1.2 C33.5 4.2 35.5 6.4 33.8 10.6 C35.8 8.2 38.4 6.6 40.6 7.4 C38.6 9.6 36.2 11.4 33.4 13.2 L30.6 13.2 C27.8 11.4 25.4 9.6 23.4 7.4 C25.6 6.6 28.2 8.2 30.2 10.6 C28.5 6.4 30.5 4.2 32 1.2 Z",
+          fill: "#fbbf24",
+          stroke: "#7c2d12",
+          strokeWidth: "0.6"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("path", {
+          d: "M27.5 13.2 C22.5 13.2 21.8 7.8 16.4 7.6 C12.4 7.4 10.8 10.4 13.2 11.4 C15.2 12.2 16.4 10.2 14.8 9.2 C16.6 8.2 19.6 9.8 18.8 12.2 C16.4 13.6 10.2 13.4 7.4 10.4 C5.4 8.2 6.8 4.4 11.4 4.2 C15.8 4.0 19.2 6.8 23.6 5.2 C21.2 3.2 16.2 1.6 11.0 2.0 C5.0 2.4 2.0 6.8 4.2 11.2 C5.4 13.2 7.8 13.6 10.0 13.2 Z",
+          fill: "#f59e0b",
+          stroke: "#7c2d12",
+          strokeWidth: "0.55"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("path", {
+          d: "M36.5 13.2 C41.5 13.2 42.2 7.8 47.6 7.6 C51.6 7.4 53.2 10.4 50.8 11.4 C48.8 12.2 47.6 10.2 49.2 9.2 C47.4 8.2 44.4 9.8 45.2 12.2 C47.6 13.6 53.8 13.4 56.6 10.4 C58.6 8.2 57.2 4.4 52.6 4.2 C48.2 4.0 44.8 6.8 40.4 5.2 C42.8 3.2 47.8 1.6 53.0 2.0 C59.0 2.4 62.0 6.8 59.8 11.2 C58.6 13.2 56.2 13.6 54.0 13.2 Z",
+          fill: "#f59e0b",
+          stroke: "#7c2d12",
+          strokeWidth: "0.55"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("path", {
+          d: "M0 3.2 C1.8 5.8 2.4 9.4 0.8 13.2 L0 13.2 Z M64 3.2 C62.2 5.8 61.6 9.4 63.2 13.2 L64 13.2 Z",
+          fill: "#fbbf24"
+        })]
+      })
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("rect", {
+      width: "100%",
+      height: "16",
+      fill: `url(#${patternId})`
+    })]
+  });
+};
+const RareDropBanner = () => {
+  const [queue, setQueue] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)([]);
+  const [closing, setClosing] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const seenIdsRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(new Set());
+  const initializedPollRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(false);
+  const [mute, audioVolume, alertVolume] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => [Boolean(state?.gui?.mute), state?.gui?.audioVolume ?? 100, state?.gui?.alertVolume ?? 100], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.shallowEqual);
+  const activeDrop = queue[0] || null;
+  const enqueueDrop = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useCallback)(detail => {
+    if (!detail || !detail.playerName || !detail.chestId) return;
+    const id = String(detail.id || `${detail.playerName}-${detail.chestId}-${detail.announcedAt || Date.now()}`);
+    if (seenIdsRef.current.has(id)) return;
+    seenIdsRef.current.add(id);
+    if (seenIdsRef.current.size > 200) {
+      const oldest = seenIdsRef.current.values().next().value;
+      seenIdsRef.current.delete(oldest);
+    }
+    setQueue(prev => {
+      if (prev.some(item => item.id === id)) return prev;
+      return [...prev, {
+        ...detail,
+        id
+      }];
+    });
+  }, []);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const onRareDrop = event => {
+      enqueueDrop(event?.detail);
+    };
+    window.addEventListener('raredropannounced', onRareDrop);
+    return () => {
+      window.removeEventListener('raredropannounced', onRareDrop);
+    };
+  }, [enqueueDrop]);
+
+  // Lightweight polling fallback alongside instant WebSocket broadcast
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    let active = true;
+    const pollRareDrops = async () => {
+      if (!active || document.hidden) return;
+      try {
+        const res = await fetch('/api/factions/announcements/rare-drops', {
+          credentials: 'same-origin'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const drops = Array.isArray(data?.drops) ? data.drops : [];
+        if (!initializedPollRef.current) {
+          drops.forEach(d => {
+            if (d?.id) seenIdsRef.current.add(String(d.id));
+          });
+          initializedPollRef.current = true;
+          return;
+        }
+        drops.slice().reverse().forEach(d => enqueueDrop(d));
+      } catch {
+        // Ignore transient poll errors
+      }
+    };
+    pollRareDrops();
+    const timer = window.setInterval(pollRareDrops, 8000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [enqueueDrop]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    if (!activeDrop) return undefined;
+    setClosing(false);
+    playRareDropChime(audioVolume, alertVolume, mute);
+    const hideTimer = window.setTimeout(() => {
+      setClosing(true);
+    }, DISPLAY_DURATION_MS - EXIT_ANIMATION_MS);
+    const removeTimer = window.setTimeout(() => {
+      setClosing(false);
+      setQueue(prev => prev.slice(1));
+    }, DISPLAY_DURATION_MS);
+    return () => {
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(removeTimer);
+    };
+  }, [activeDrop?.id, audioVolume, alertVolume, mute]);
+  if (!activeDrop) return null;
+  const isTr = detectTurkishLocale();
+  const chestName = isTr ? activeDrop.chestNameTr || activeDrop.chestName : activeDrop.chestName || activeDrop.chestNameTr;
+  const itemName = isTr ? activeDrop.itemNameTr || activeDrop.itemName : activeDrop.itemName || activeDrop.itemNameTr;
+  const chanceStr = (0,_utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_3__.formatChancePercent)(activeDrop.chance);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
+    className: `rare-drop-banner-wrap${closing ? ' closing' : ''}`,
+    role: "status",
+    "aria-live": "polite",
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
+      className: "rare-drop-banner-shell",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(OrnamentalFrieze, {
+        position: "top"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
+        className: "rare-drop-banner-bar",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
+          className: "rare-drop-banner-content",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+            className: "rare-drop-emblem",
+            "aria-hidden": "true",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("svg", {
+              viewBox: "0 0 24 24",
+              width: "22",
+              height: "22",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("path", {
+                d: "M3 9.5L12 4l9 5.5v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9.5z",
+                fill: "#b45309",
+                stroke: "#fde68a",
+                strokeWidth: "1.5"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("path", {
+                d: "M3 11.5h18",
+                stroke: "#fde68a",
+                strokeWidth: "1.5"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("rect", {
+                x: "10",
+                y: "9.5",
+                width: "4",
+                height: "4.5",
+                rx: "0.8",
+                fill: "#fef3c7",
+                stroke: "#92400e",
+                strokeWidth: "1"
+              })]
+            })
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
+            className: "rare-drop-message",
+            children: isTr ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.Fragment, {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("strong", {
+                className: "rare-drop-player",
+                children: activeDrop.playerName
+              }), ', ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("span", {
+                className: "rare-drop-chest",
+                children: [chestName, "'dan"]
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("span", {
+                className: "rare-drop-chance",
+                children: ["%", chanceStr]
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+                children: "ihtimalle"
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("strong", {
+                className: "rare-drop-item",
+                children: itemName
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+                children: "kazand\u0131!"
+              })]
+            }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.Fragment, {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("strong", {
+                className: "rare-drop-player",
+                children: activeDrop.playerName
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+                children: "won"
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("strong", {
+                className: "rare-drop-item",
+                children: itemName
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+                children: "from"
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+                className: "rare-drop-chest",
+                children: chestName
+              }), ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("span", {
+                className: "rare-drop-chance",
+                children: ["(", chanceStr, "%)"]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+                children: "!"
+              })]
+            })
+          })]
+        })
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(OrnamentalFrieze, {
+        position: "bottom"
+      })]
+    })
+  }, activeDrop.id);
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(RareDropBanner));
 
 /***/ }),
 
@@ -2292,6 +2859,169 @@ const VipBanner = ({
   });
 };
 /* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(VipBanner));
+
+/***/ }),
+
+/***/ "./src/components/buttons/BrushButton.jsx":
+/*!************************************************!*\
+  !*** ./src/components/buttons/BrushButton.jsx ***!
+  \************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../utils/inventoryAndChests.js */ "./src/utils/inventoryAndChests.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+
+const BrushButton = () => {
+  const [brushSize, rendererType, vipTier, brush13Expires] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(state => [state.canvas.brushSize, state.canvas.rendererType, state.user.vipTier, state.user.brush13Expires], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.shallowEqual);
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  if (rendererType !== _core_constants_js__WEBPACK_IMPORTED_MODULE_3__.CANVAS_TYPES.TWOD) {
+    return null;
+  }
+  const hasBrush13Boost = (0,_utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__.isBoostActive)(brush13Expires);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+    id: "brushbutton",
+    className: `actionbuttons${brushSize === 13 ? ' brush-boost-active' : ''}`,
+    type: "button",
+    onClick: () => dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_2__.cycleBrushSize)(vipTier, hasBrush13Boost)),
+    title: `Brush size: ${brushSize}x${brushSize}. Click to change`,
+    "aria-label": `Brush size: ${brushSize}x${brushSize}. Click to change`,
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("span", {
+      className: "brushbutton-icon",
+      children: [brushSize, "x", brushSize]
+    })
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(BrushButton));
+
+/***/ }),
+
+/***/ "./src/components/buttons/QuickAccessButtons.jsx":
+/*!*******************************************************!*\
+  !*** ./src/components/buttons/QuickAccessButtons.jsx ***!
+  \*******************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _icons_MdPerson_svg__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../icons/MdPerson.svg */ "./src/icons/MdPerson.svg");
+/* harmony import */ var _icons_icons_flame_svg__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../icons/icons-flame.svg */ "./src/icons/icons-flame.svg");
+/* harmony import */ var _icons_FaHandshake_svg__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../icons/FaHandshake.svg */ "./src/icons/FaHandshake.svg");
+/* harmony import */ var _icons_FaPaintRoller_svg__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../icons/FaPaintRoller.svg */ "./src/icons/FaPaintRoller.svg");
+/* harmony import */ var _icons_FaShieldAlt_svg__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../icons/FaShieldAlt.svg */ "./src/icons/FaShieldAlt.svg");
+/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../hooks/link.js */ "./src/components/hooks/link.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+
+
+
+
+const QuickAccessButtons = () => {
+  const [isLoggedIn, templatesAvailable] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(state => [Boolean(state.user.name), state.templates.available], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.shallowEqual);
+  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_7__["default"])();
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+    className: "quickaccess-buttons",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+      type: "button",
+      id: "quickuserarea",
+      className: "actionbuttons quickaccess-button",
+      title: isLoggedIn ? "Kullan\u0131c\u0131 Alan\u0131" : "Log in",
+      "aria-label": isLoggedIn ? "Kullan\u0131c\u0131 Alan\u0131" : "Log in",
+      onClick: () => link('USERAREA', {
+        target: 'parent',
+        reuse: true
+      }),
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_icons_MdPerson_svg__WEBPACK_IMPORTED_MODULE_2__["default"], {})
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+      type: "button",
+      id: "quickfactions",
+      className: "actionbuttons quickaccess-button",
+      title: "\xD6rg\xFCtler",
+      "aria-label": "\xD6rg\xFCtler",
+      onClick: () => link('MYFACTIONS', {
+        target: 'parent',
+        reuse: true,
+        args: {
+          page: 'list'
+        }
+      }),
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_icons_FaShieldAlt_svg__WEBPACK_IMPORTED_MODULE_6__["default"], {})
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+      type: "button",
+      id: "quickdiplomacy",
+      className: "actionbuttons quickaccess-button",
+      title: "Diplomacy",
+      "aria-label": "Diplomacy",
+      onClick: () => link('DIPLOMACY', {
+        target: 'parent',
+        reuse: true,
+        args: {
+          page: 'news'
+        }
+      }),
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_icons_FaHandshake_svg__WEBPACK_IMPORTED_MODULE_4__["default"], {})
+    }), templatesAvailable && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+      type: "button",
+      id: "quicktemplates",
+      className: "actionbuttons quickaccess-button",
+      title: "\u015Eablonlar",
+      "aria-label": "\u015Eablonlar",
+      onClick: () => link('TEMPLATES', {
+        target: 'parent',
+        reuse: true
+      }),
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_icons_FaPaintRoller_svg__WEBPACK_IMPORTED_MODULE_5__["default"], {})
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+      type: "button",
+      id: "quickinventorymarket",
+      className: "actionbuttons quickaccess-button",
+      title: "Envanter ve Pazar",
+      "aria-label": "Envanter ve Pazar",
+      onClick: () => link('INVENTORY_MARKET', {
+        target: 'parent',
+        reuse: true
+      }),
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("svg", {
+        viewBox: "0 0 24 24",
+        width: "1em",
+        height: "1em",
+        fill: "currentColor",
+        "aria-hidden": "true",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("path", {
+          d: "M9 4a3 3 0 0 1 6 0h2.5A2.5 2.5 0 0 1 20 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-12A2.5 2.5 0 0 1 6.5 4H9zm2 0h2a1 1 0 0 0-2 0zM6.5 6a.5.5 0 0 0-.5.5V10h12V6.5a.5.5 0 0 0-.5-.5h-11zM18 12H6v6.5a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5V12zm-7.5 1.5h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1 0-1.5z"
+        })
+      })
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+      type: "button",
+      id: "quickfire",
+      className: "actionbuttons quickaccess-button",
+      title: "Fire",
+      "aria-label": "Fire",
+      onClick: () => link('FIRE', {
+        target: 'parent',
+        reuse: true
+      }),
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_icons_icons_flame_svg__WEBPACK_IMPORTED_MODULE_3__["default"], {})
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(QuickAccessButtons));
 
 /***/ }),
 
@@ -5016,6 +5746,817 @@ const FactionSystemTab = ({
   });
 };
 /* harmony default export */ __webpack_exports__["default"] = (FactionSystemTab);
+
+/***/ }),
+
+/***/ "./src/components/windows/InventoryMarket.jsx":
+/*!****************************************************!*\
+  !*** ./src/components/windows/InventoryMarket.jsx ***!
+  \****************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../store/actions/thunks.js */ "./src/store/actions/thunks.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../utils/inventoryAndChests.js */ "./src/utils/inventoryAndChests.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Unified Player Inventory & Marketplace Window.
+ * Accessible from a single left-side quickaccess button.
+ * - Inventory tab: stack chests, VIP passes, and timed boosters; open chests
+ *   with live reward reveal; activate VIP passes & boosters; list items for gold.
+ * - Marketplace tab: browse/filter/sort active player listings, buy items for gold,
+ *   and manage/cancel your own active listings.
+ */
+/* eslint-disable max-len */
+
+
+
+
+
+
+
+async function fetchInvJson(url, options = {}) {
+  const res = await fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_3__.api)`${url}`, {
+    credentials: 'include',
+    headers: options.body ? {
+      'Content-Type': 'application/json'
+    } : undefined,
+    ...options
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || "\u0130\u015Flem ba\u015Far\u0131s\u0131z oldu.");
+  }
+  return data;
+}
+function isTurkishUi() {
+  const ssvLang = typeof window !== 'undefined' ? window.ssv?.lang || '' : '';
+  const htmlLang = typeof document !== 'undefined' ? document.documentElement?.lang || '' : '';
+  if ((ssvLang || htmlLang).toLowerCase().startsWith('tr')) return true;
+  return  true || 0;
+}
+function getItemDisplayName(item, tr) {
+  if (!item) return '';
+  return tr ? item.nameTr || item.name : item.name;
+}
+function getItemDisplayDesc(item, tr) {
+  if (!item) return '';
+  return tr ? item.descriptionTr || item.description : item.description;
+}
+function formatRemaining(expiresAt) {
+  if (!expiresAt) return '';
+  const diffMs = new Date(expiresAt).getTime() - Date.now();
+  if (!Number.isFinite(diffMs) || diffMs <= 0) return '';
+  const mins = Math.max(1, Math.ceil(diffMs / 60_000));
+  if (mins >= 60) {
+    const hrs = Math.floor(mins / 60);
+    const rem = mins % 60;
+    return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
+  }
+  return `${mins}m`;
+}
+const ItemGlyph = ({
+  itemId
+}) => {
+  if (itemId === 'chest_broken') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("svg", {
+      viewBox: "0 0 28 28",
+      className: "inv-item-svg",
+      "aria-hidden": "true",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("rect", {
+        x: "4",
+        y: "8",
+        width: "20",
+        height: "14",
+        rx: "2.5",
+        fill: "#785233",
+        stroke: "#d6b48a",
+        strokeWidth: "1.5"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("path", {
+        d: "M4 13.5h20M11 8l2 5.5-1.5 8.5",
+        stroke: "#452712",
+        strokeWidth: "1.5",
+        fill: "none"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("rect", {
+        x: "12",
+        y: "11.5",
+        width: "4",
+        height: "4",
+        rx: "0.8",
+        fill: "#cbd5e1",
+        stroke: "#475569",
+        strokeWidth: "1"
+      })]
+    });
+  }
+  if (itemId === 'chest_old_bundle') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("svg", {
+      viewBox: "0 0 28 28",
+      className: "inv-item-svg",
+      "aria-hidden": "true",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("rect", {
+        x: "3.5",
+        y: "8",
+        width: "21",
+        height: "14.5",
+        rx: "3",
+        fill: "#92400e",
+        stroke: "#fbbf24",
+        strokeWidth: "1.6"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("path", {
+        d: "M3.5 13.5h21M9 8v14.5M19 8v14.5",
+        stroke: "#f59e0b",
+        strokeWidth: "1.3",
+        opacity: "0.85"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("rect", {
+        x: "11.5",
+        y: "11.5",
+        width: "5",
+        height: "4.5",
+        rx: "1",
+        fill: "#fde68a",
+        stroke: "#78350f",
+        strokeWidth: "1"
+      })]
+    });
+  }
+  if (itemId === 'chest_treasure') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("svg", {
+      viewBox: "0 0 28 28",
+      className: "inv-item-svg",
+      "aria-hidden": "true",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("path", {
+        d: "M4 11l2-5h16l2 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V11z",
+        fill: "#b45309",
+        stroke: "#fde047",
+        strokeWidth: "1.7"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("path", {
+        d: "M4 13h20",
+        stroke: "#fef08a",
+        strokeWidth: "1.7"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("polygon", {
+        points: "14,7.2 15.3,10 18.2,10.3 16,12.2 16.7,15 14,13.5 11.3,15 12,12.2 9.8,10.3 12.7,10",
+        fill: "#fef08a"
+      })]
+    });
+  }
+  if (itemId === 'boost_cd_10_1h') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("svg", {
+      viewBox: "0 0 28 28",
+      className: "inv-item-svg",
+      "aria-hidden": "true",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("circle", {
+        cx: "14",
+        cy: "14",
+        r: "10.5",
+        fill: "#0f766e",
+        stroke: "#5eead4",
+        strokeWidth: "1.6"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("path", {
+        d: "M15.5 6.5L9.5 15h4.5l-1.5 6.5L19 13h-4.5l1-6.5z",
+        fill: "#ccfbf1"
+      })]
+    });
+  }
+  if (itemId === 'boost_brush_13_1h') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("svg", {
+      viewBox: "0 0 28 28",
+      className: "inv-item-svg",
+      "aria-hidden": "true",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("rect", {
+        x: "4",
+        y: "4",
+        width: "20",
+        height: "20",
+        rx: "3",
+        fill: "#4338ca",
+        stroke: "#a5b4fc",
+        strokeWidth: "1.6"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("path", {
+        d: "M9 4v20M14 4v20M19 4v20M4 9h20M4 14h20M4 19h20",
+        stroke: "#e0e7ff",
+        strokeWidth: "1",
+        opacity: "0.7"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("rect", {
+        x: "10.5",
+        y: "10.5",
+        width: "7",
+        height: "7",
+        rx: "1",
+        fill: "#facc15"
+      })]
+    });
+  }
+  // VIP passes
+  const fill = itemId === 'vip_emperor_1h' ? '#b45309' : itemId === 'vip_king_1h' ? '#7c3aed' : '#0369a1';
+  const stroke = itemId === 'vip_emperor_1h' ? '#fde047' : itemId === 'vip_king_1h' ? '#ddd6fe' : '#bae6fd';
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("svg", {
+    viewBox: "0 0 28 28",
+    className: "inv-item-svg",
+    "aria-hidden": "true",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("path", {
+      d: "M4 20l2-11 4.8 4.2L14 7l3.2 6.2L22 9l2 11H4z",
+      fill: fill,
+      stroke: stroke,
+      strokeWidth: "1.6",
+      strokeLinejoin: "round"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("rect", {
+      x: "5",
+      y: "20",
+      width: "18",
+      height: "3",
+      rx: "1",
+      fill: stroke
+    })]
+  });
+};
+const InventoryMarket = () => {
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  const [isLoggedIn, userId] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(state => [Boolean(state.user?.name), Number(state.user?.id || 0)], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.shallowEqual);
+  const [activeTab, setActiveTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('inventory');
+  const [loading, setLoading] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [busyKey, setBusyKey] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [notice, setNotice] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [error, setError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+
+  // Inventory state
+  const [balance, setBalance] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
+  const [inventoryItems, setInventoryItems] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [activeBoosts, setActiveBoosts] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)({
+    cdBoostActive: false,
+    cdBoostExpires: null,
+    brush13Active: false,
+    brush13Expires: null
+  });
+  const [vip, setVip] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)({
+    tier: 0,
+    expiresAt: null,
+    isPermanent: false
+  });
+  const [lastReveal, setLastReveal] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+
+  // Inline sell form state
+  const [sellItemId, setSellItemId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [sellQty, setSellQty] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('1');
+  const [sellPrice, setSellPrice] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+
+  // Marketplace state
+  const [listings, setListings] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [myListings, setMyListings] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [marketFilterItem, setMarketFilterItem] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [marketSort, setMarketSort] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('newest');
+  const tr = isTurkishUi();
+  const loadInventory = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!isLoggedIn) return;
+    setLoading(true);
+    try {
+      const data = await fetchInvJson('/api/factions/inventory/me');
+      setBalance(Number(data.balance || 0));
+      setInventoryItems(Array.isArray(data.items) ? data.items : []);
+      setActiveBoosts(data.activeBoosts || {
+        cdBoostActive: false,
+        cdBoostExpires: null,
+        brush13Active: false,
+        brush13Expires: null
+      });
+      setVip(data.vip || {
+        tier: 0,
+        expiresAt: null,
+        isPermanent: false
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [isLoggedIn]);
+  const loadMarketplace = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!isLoggedIn) return;
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (marketFilterItem) params.set('itemId', marketFilterItem);
+      if (marketSort) params.set('sort', marketSort);
+      const data = await fetchInvJson(`/api/factions/marketplace/listings?${params.toString()}`);
+      setListings(Array.isArray(data.listings) ? data.listings : []);
+      setMyListings(Array.isArray(data.myListings) ? data.myListings : []);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [isLoggedIn, marketFilterItem, marketSort]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!isLoggedIn) return undefined;
+    void loadInventory();
+    const onRefresh = () => {
+      void loadInventory();
+      if (activeTab === 'market') {
+        void loadMarketplace();
+      }
+    };
+    window.addEventListener('economyupdate', onRefresh);
+    window.addEventListener('inventoryupdate', onRefresh);
+    return () => {
+      window.removeEventListener('economyupdate', onRefresh);
+      window.removeEventListener('inventoryupdate', onRefresh);
+    };
+  }, [isLoggedIn, loadInventory, loadMarketplace, activeTab]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (isLoggedIn && activeTab === 'market') {
+      void loadMarketplace();
+    }
+  }, [isLoggedIn, activeTab, loadMarketplace]);
+  const cdBoostActive = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => (0,_utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__.isBoostActive)(activeBoosts?.cdBoostExpires), [activeBoosts?.cdBoostExpires]);
+  const brush13Active = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => (0,_utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__.isBoostActive)(activeBoosts?.brush13Expires), [activeBoosts?.brush13Expires]);
+  const handleOpenChest = async chestId => {
+    setBusyKey(`open:${chestId}`);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetchInvJson('/api/factions/inventory/open-chest', {
+        method: 'POST',
+        body: JSON.stringify({
+          chestId
+        })
+      });
+      setLastReveal({
+        chestId,
+        chest: _utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__.CHEST_DEFINITIONS[chestId],
+        drop: res.drop,
+        remainingChests: res.remainingChests,
+        rareAnnouncement: res.rareAnnouncement
+      });
+      if (res.rareAnnouncement) {
+        window.dispatchEvent(new CustomEvent('raredropannounced', {
+          detail: res.rareAnnouncement
+        }));
+      }
+      await loadInventory();
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyKey('');
+    }
+  };
+  const handleUseItem = async entry => {
+    setBusyKey(`use:${entry.itemId}`);
+    setError('');
+    setNotice('');
+    try {
+      await fetchInvJson('/api/factions/inventory/use-item', {
+        method: 'POST',
+        body: JSON.stringify({
+          itemId: entry.itemId
+        })
+      });
+      const label = getItemDisplayName(entry.item, tr);
+      setNotice(`${label} etkinleştirildi!`);
+      await loadInventory();
+      dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_2__.fetchMe)());
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyKey('');
+    }
+  };
+  const handleCreateListing = async (evt, entry) => {
+    evt.preventDefault();
+    const qty = Math.floor(Number(sellQty) || 0);
+    const price = Math.floor(Number(sellPrice) || 0);
+    if (qty < 1 || qty > entry.quantity) {
+      setError("Ge\xE7erli bir adet girin.");
+      return;
+    }
+    if (price < 1) {
+      setError("Ge\xE7erli bir alt\u0131n fiyat\u0131 girin.");
+      return;
+    }
+    setBusyKey(`sell:${entry.itemId}`);
+    setError('');
+    setNotice('');
+    try {
+      await fetchInvJson('/api/factions/marketplace/list', {
+        method: 'POST',
+        body: JSON.stringify({
+          itemId: entry.itemId,
+          quantity: qty,
+          totalPrice: price
+        })
+      });
+      const label = getItemDisplayName(entry.item, tr);
+      setNotice(`${qty}x ${label}, ${price} altın karşılığında Pazarda listelendi.`);
+      setSellItemId('');
+      setSellQty('1');
+      setSellPrice('');
+      await Promise.all([loadInventory(), loadMarketplace()]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyKey('');
+    }
+  };
+  const handleBuyListing = async listing => {
+    setBusyKey(`buy:${listing.id}`);
+    setError('');
+    setNotice('');
+    try {
+      await fetchInvJson('/api/factions/marketplace/buy', {
+        method: 'POST',
+        body: JSON.stringify({
+          listingId: listing.id
+        })
+      });
+      const label = getItemDisplayName(listing.item, tr);
+      const purchasedQty = listing.quantity;
+      setNotice(`${purchasedQty}x ${label} satın alındı! Eşya Envanterine eklendi.`);
+      await Promise.all([loadInventory(), loadMarketplace()]);
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyKey('');
+    }
+  };
+  const handleCancelListing = async listing => {
+    setBusyKey(`cancel:${listing.id}`);
+    setError('');
+    setNotice('');
+    try {
+      await fetchInvJson('/api/factions/marketplace/cancel', {
+        method: 'POST',
+        body: JSON.stringify({
+          listingId: listing.id
+        })
+      });
+      setNotice("\u0130lan iptal edildi ve e\u015Fyalar Envanterine iade edildi.");
+      await Promise.all([loadInventory(), loadMarketplace()]);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyKey('');
+    }
+  };
+  if (!isLoggedIn) {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+      className: "inv-market-window",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "inv-empty-state",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("h3", {
+          children: "Envanter ve Pazar"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+          children: "Envanterine ve Oyuncu Pazar\u0131na eri\u015Fmek i\xE7in l\xFCtfen giri\u015F yap."
+        })]
+      })
+    });
+  }
+  const vipLabel = vip.tier >= 3 ? 'EmperorVIP' : vip.tier === 2 ? 'KingVIP' : vip.tier === 1 ? 'PrinceVIP' : '';
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    className: "inv-market-window",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "inv-market-header",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "inv-market-tabs",
+        role: "tablist",
+        "aria-label": "Envanter ve Pazar",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("button", {
+          type: "button",
+          role: "tab",
+          "aria-selected": activeTab === 'inventory',
+          className: `inv-tab-btn${activeTab === 'inventory' ? ' active' : ''}`,
+          onClick: () => {
+            setActiveTab('inventory');
+            setError('');
+            setNotice('');
+            void loadInventory();
+          },
+          children: ["Envanter", inventoryItems.length > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+            className: "inv-tab-count",
+            children: inventoryItems.reduce((sum, it) => sum + it.quantity, 0)
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          role: "tab",
+          "aria-selected": activeTab === 'market',
+          className: `inv-tab-btn${activeTab === 'market' ? ' active' : ''}`,
+          onClick: () => {
+            setActiveTab('market');
+            setError('');
+            setNotice('');
+            void loadMarketplace();
+          },
+          children: "Pazar"
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "inv-market-wallet",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          className: "inv-wallet-label",
+          children: "Bakiye"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+          className: "inv-wallet-coins",
+          children: balance.toLocaleString()
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "inv-refresh-btn",
+          disabled: loading,
+          onClick: () => {
+            void loadInventory();
+            if (activeTab === 'market') void loadMarketplace();
+          },
+          children: loading ? '...' : "Yenile"
+        })]
+      })]
+    }), (vip.tier > 0 || cdBoostActive || brush13Active) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "inv-active-boosts-bar",
+      children: [vip.tier > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "inv-active-boost-chip tier-vip",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          children: vipLabel
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+          children: vip.isPermanent ? "Kal\u0131c\u0131" : formatRemaining(vip.expiresAt)
+        })]
+      }), cdBoostActive && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "inv-active-boost-chip tier-cd",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          children: "-%10 Son CD"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+          children: formatRemaining(activeBoosts.cdBoostExpires)
+        })]
+      }), brush13Active && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "inv-active-boost-chip tier-brush",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          children: "13x13 Kalem"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+          children: formatRemaining(activeBoosts.brush13Expires)
+        })]
+      })]
+    }), notice && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+      className: "inv-feedback success",
+      role: "status",
+      children: notice
+    }), error && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+      className: "inv-feedback error",
+      role: "alert",
+      children: error
+    }), activeTab === 'inventory' ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "inv-panel",
+      children: [lastReveal && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: `inv-chest-reveal${lastReveal.drop.isProfit ? ' profit' : ''}${lastReveal.drop.rewardType === 'nothing' ? ' empty' : ''}`,
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+          className: "inv-reveal-body",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("small", {
+            className: "inv-reveal-chest-name",
+            children: [tr ? lastReveal.chest?.nameTr : lastReveal.chest?.name, ' · ', "%", (0,_utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__.formatChancePercent)(lastReveal.drop.chance)]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+            className: "inv-reveal-reward",
+            children: lastReveal.drop.rewardType === 'nothing' ? "Sand\u0131k bo\u015F \xE7\u0131kt\u0131 \u2014 bir dahaki sefere bol \u015Fans!" : tr ? lastReveal.drop.labelTr : lastReveal.drop.label
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+          className: "inv-reveal-actions",
+          children: [lastReveal.remainingChests > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+            type: "button",
+            className: "inv-btn-primary",
+            disabled: Boolean(busyKey),
+            onClick: () => handleOpenChest(lastReveal.chestId),
+            children: (() => {
+              const remainingChests = lastReveal.remainingChests;
+              return busyKey === `open:${lastReveal.chestId}` ? "A\xE7\u0131l\u0131yor..." : `Bir Tane Daha Aç (${remainingChests})`;
+            })()
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+            type: "button",
+            className: "inv-btn-ghost",
+            onClick: () => setLastReveal(null),
+            children: "Kapat"
+          })]
+        })]
+      }), inventoryItems.length === 0 ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "inv-empty-state",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("h4", {
+          children: "Envanterin \u015Fu an bo\u015F"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+          children: "Ma\u011Fazadan hazine sand\u0131\u011F\u0131 veya VIP paketi sat\u0131n alabilir, ya da Pazardan di\u011Fer oyuncular\u0131n e\u015Fyalar\u0131n\u0131 alabilirsin."
+        })]
+      }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+        className: "inv-grid",
+        children: inventoryItems.map(entry => {
+          const {
+            item,
+            itemId,
+            quantity
+          } = entry;
+          const isChest = item.category === _utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__.ITEM_CATEGORIES.CHEST;
+          const isCdBlocked = itemId === 'boost_cd_10_1h' && cdBoostActive;
+          const isSelling = sellItemId === itemId;
+          const displayName = getItemDisplayName(item, tr);
+          const displayDesc = getItemDisplayDesc(item, tr);
+          return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+            className: `inv-card rarity-${item.rarity || 'common'}`,
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+              className: "inv-card-top",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+                className: "inv-card-icon",
+                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(ItemGlyph, {
+                  itemId: itemId
+                })
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+                className: "inv-card-meta",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+                  className: "inv-card-title-row",
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+                    children: displayName
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("span", {
+                    className: "inv-card-qty",
+                    children: ["\xD7", quantity]
+                  })]
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("small", {
+                  children: displayDesc
+                })]
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+              className: "inv-card-actions",
+              children: [isChest ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+                type: "button",
+                className: "inv-btn-primary",
+                disabled: Boolean(busyKey),
+                onClick: () => handleOpenChest(itemId),
+                children: busyKey === `open:${itemId}` ? "A\xE7\u0131l\u0131yor..." : "A\xE7"
+              }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+                type: "button",
+                className: "inv-btn-primary",
+                disabled: Boolean(busyKey) || isCdBlocked,
+                title: isCdBlocked ? "Zaten aktif bir %10 CD d\xFC\u015F\xFCr\xFCc\xFCn bulunuyor." : undefined,
+                onClick: () => handleUseItem(entry),
+                children: busyKey === `use:${itemId}` ? "Kullan\u0131l\u0131yor..." : isCdBlocked ? "Zaten Aktif" : "Kullan"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+                type: "button",
+                className: "inv-btn-secondary",
+                disabled: Boolean(busyKey),
+                onClick: () => {
+                  if (isSelling) {
+                    setSellItemId('');
+                  } else {
+                    setSellItemId(itemId);
+                    setSellQty('1');
+                    setSellPrice(String(item.referenceValue || 50));
+                  }
+                },
+                children: isSelling ? "Geri D\xF6n" : "Pazarda Sat"
+              })]
+            }), isSelling && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("form", {
+              className: "inv-sell-form",
+              onSubmit: evt => handleCreateListing(evt, entry),
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("label", {
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+                  children: "Adet"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("input", {
+                  type: "number",
+                  min: "1",
+                  max: quantity,
+                  value: sellQty,
+                  onInput: e => setSellQty(e.currentTarget.value)
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("label", {
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+                  children: "Toplam Alt\u0131n"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("input", {
+                  type: "number",
+                  min: "1",
+                  max: "10000000",
+                  value: sellPrice,
+                  onInput: e => setSellPrice(e.currentTarget.value)
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+                type: "submit",
+                className: "inv-btn-confirm",
+                disabled: Boolean(busyKey),
+                children: busyKey === `sell:${itemId}` ? '...' : "Listele"
+              })]
+            })]
+          }, itemId);
+        })
+      })]
+    }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "market-panel",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "market-controls",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("select", {
+          "aria-label": "E\u015Fyaya g\xF6re filtrele",
+          value: marketFilterItem,
+          onChange: e => setMarketFilterItem(e.currentTarget.value),
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("option", {
+            value: "",
+            children: "T\xFCm E\u015Fyalar"
+          }), _utils_inventoryAndChests_js__WEBPACK_IMPORTED_MODULE_4__.ITEM_LIST.map(it => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("option", {
+            value: it.id,
+            children: getItemDisplayName(it, tr)
+          }, it.id))]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("select", {
+          "aria-label": "\u0130lanlar\u0131 s\u0131rala",
+          value: marketSort,
+          onChange: e => setMarketSort(e.currentTarget.value),
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("option", {
+            value: "newest",
+            children: "En Yeni"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("option", {
+            value: "price_asc",
+            children: "En D\xFC\u015F\xFCk Fiyat"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("option", {
+            value: "price_desc",
+            children: "En Y\xFCksek Fiyat"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("option", {
+            value: "unit_asc",
+            children: "En \u0130yi Birim Fiyat"
+          })]
+        })]
+      }), myListings.length > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "market-section",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("h4", {
+          children: ["Aktif \u0130lanlar\u0131m", " (", myListings.length, ")"]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+          className: "market-list",
+          children: myListings.map(listing => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+            className: "market-row mine",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+              className: "market-row-item",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(ItemGlyph, {
+                itemId: listing.itemId
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("strong", {
+                  children: [getItemDisplayName(listing.item, tr), " \xD7", listing.quantity]
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("small", {
+                  children: [listing.totalPrice.toLocaleString(), " ", "para"]
+                })]
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+              type: "button",
+              className: "inv-btn-danger",
+              disabled: Boolean(busyKey),
+              onClick: () => handleCancelListing(listing),
+              children: busyKey === `cancel:${listing.id}` ? '...' : "Geri D\xF6n"
+            })]
+          }, `mine-${listing.id}`))
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+        className: "market-section",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("h4", {
+          children: "Aktif \u0130lanlar"
+        }), listings.length === 0 ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+          className: "inv-empty-state",
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+            children: "\u015Eu anda aktif ilan yok. \u0130lk ilan\u0131 olu\u015Fturmak i\xE7in Envanter sekmesinden e\u015Fya satabilirsin."
+          })
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+          className: "market-list",
+          children: listings.map(listing => {
+            const isMine = listing.isMine || listing.sellerId === userId;
+            const canAfford = balance >= listing.totalPrice;
+            const unitPrice = listing.quantity > 1 ? Math.round(listing.totalPrice / listing.quantity * 10) / 10 : null;
+            return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+              className: `market-row rarity-${listing.item?.rarity || 'common'}`,
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+                className: "market-row-item",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(ItemGlyph, {
+                  itemId: listing.itemId
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("strong", {
+                    children: [getItemDisplayName(listing.item, tr), " \xD7", listing.quantity]
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("small", {
+                    children: ["Sat\u0131c\u0131", ": ", listing.sellerName, unitPrice !== null ? ` · ${unitPrice.toLocaleString()}/${"adet"}` : '']
+                  })]
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+                className: "market-row-buy",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("strong", {
+                  className: "market-price",
+                  children: listing.totalPrice.toLocaleString()
+                }), isMine ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+                  type: "button",
+                  className: "inv-btn-danger",
+                  disabled: Boolean(busyKey),
+                  onClick: () => handleCancelListing(listing),
+                  children: busyKey === `cancel:${listing.id}` ? '...' : "Geri D\xF6n"
+                }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+                  type: "button",
+                  className: "inv-btn-primary",
+                  disabled: Boolean(busyKey) || !canAfford,
+                  onClick: () => handleBuyListing(listing),
+                  children: busyKey === `buy:${listing.id}` ? "Sat\u0131n al\u0131n\u0131yor..." : "Sat\u0131n Al"
+                })]
+              })]
+            }, listing.id);
+          })
+        })]
+      })]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (InventoryMarket);
 
 /***/ }),
 
@@ -7747,10 +9288,31 @@ const DEFAULT_KEY_BINDINGS = {
   copyCoordinates: 'KeyR',
   overlay: 'KeyT',
   easterEgg: 'KeyL',
-  pencilMode: 'KeyB'
+  pencilMode: 'KeyB',
+  zoomOut: 'KeyQ',
+  zoomIn: 'KeyE'
 };
 const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 const pressedMovementKeys = new Set();
+const pressedZoomKeys = new Map();
+function getMergedKeyBindings(store) {
+  return {
+    ...DEFAULT_KEY_BINDINGS,
+    ...store.getState().gui.keyBindings
+  };
+}
+function matchesKeyBinding(event, keyBindings, binding) {
+  const letterCode = /^[a-z]$/i.test(event.key) ? `Key${event.key.toUpperCase()}` : null;
+  return event.code === keyBindings[binding] || letterCode === keyBindings[binding];
+}
+function syncZoomMove(store) {
+  let zoomDir = 0;
+  for (const dir of pressedZoomKeys.values()) {
+    zoomDir += dir;
+  }
+  const clamped = zoomDir > 0 ? 1 : zoomDir < 0 ? -1 : 0;
+  store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.setMoveW)(clamped));
+}
 function updateCameraMovement(store, event, pressed) {
   const {
     code
@@ -7774,6 +9336,11 @@ function isEditableTarget(target) {
 }
 function createKeyUpHandler(store) {
   return event => {
+    if (pressedZoomKeys.has(event.code)) {
+      pressedZoomKeys.delete(event.code);
+      syncZoomMove(store);
+      return;
+    }
     if (updateCameraMovement(store, event, false)) {
       return;
     }
@@ -7793,6 +9360,7 @@ function createKeyUpHandler(store) {
 function createKeyDownHandler(store) {
   window.addEventListener('blur', () => {
     pressedMovementKeys.clear();
+    pressedZoomKeys.clear();
     store.dispatch({
       type: 's/CANCEL_MOVE'
     });
@@ -7848,20 +9416,32 @@ function createKeyDownHandler(store) {
     if (event.repeat) {
       return;
     }
+    const keyBindings = getMergedKeyBindings(store);
+    const matchesBinding = binding => matchesKeyBinding(event, keyBindings, binding);
+    if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (matchesBinding('zoomOut')) {
+        event.preventDefault();
+        store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.zoomStep)(-1));
+        pressedZoomKeys.set(event.code, -1);
+        syncZoomMove(store);
+        return;
+      }
+      if (matchesBinding('zoomIn')) {
+        event.preventDefault();
+        store.dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_1__.zoomStep)(1));
+        pressedZoomKeys.set(event.code, 1);
+        syncZoomMove(store);
+        return;
+      }
+    }
     if (movementKeys.has(event.code) && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
       updateCameraMovement(store, event, true);
       return;
     }
-    let {
+    const {
       key
     } = event;
-    const keyBindings = {
-      ...DEFAULT_KEY_BINDINGS,
-      ...store.getState().gui.keyBindings
-    };
-    const letterCode = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : null;
-    const matchesBinding = binding => event.code === keyBindings[binding] || letterCode === keyBindings[binding];
     const num = Number(key);
     if (!Number.isNaN(num) && num > 0 && !Object.values(keyBindings).includes(event.code)) {
       // switch to canvas on num keys
@@ -8205,7 +9785,7 @@ const POPUP_ARGS = {
 /*
  * windows that can be opened as popups
  */
-const AVAILABLE_POPUPS = ['HELP', 'SETTINGS', 'USERAREA', 'CHAT', 'CANVAS_SELECTION', 'ARCHIVE', 'PLAYER', 'BADGE_DISPLAY', 'STATISTICS', 'MODTOOLS', 'MYFACTIONS', 'DIPLOMACY', 'FACTION', 'USER', 'SEARCH', 'CONVERTER', 'I', 'MODLOG', 'FIRE'];
+const AVAILABLE_POPUPS = ['HELP', 'SETTINGS', 'USERAREA', 'CHAT', 'CANVAS_SELECTION', 'ARCHIVE', 'PLAYER', 'BADGE_DISPLAY', 'STATISTICS', 'MODTOOLS', 'MYFACTIONS', 'DIPLOMACY', 'FACTION', 'USER', 'SEARCH', 'CONVERTER', 'I', 'MODLOG', 'INVENTORY_MARKET', 'FIRE'];
 
 /*
  * popups that need websocket
@@ -8558,7 +10138,7 @@ function getOffsetOfPixel(canvasSize, x, y, z = null) {
   return offset;
 }
 function getBrushPixels(canvasSize, x, y, size) {
-  const allowedSizes = [1, 3, 5, 7, 9, 10];
+  const allowedSizes = [1, 3, 5, 7, 9, 10, 13];
   if (!allowedSizes.includes(size)) {
     throw new Error(`Invalid brush size: ${size}`);
   }
@@ -9279,6 +10859,110 @@ async function base64ToBuffer(base64) {
 function constructMediaUrl(shortId, extension, filename) {
   const name = filename.substring(0, filename.lastIndexOf('.'));
   return `/m/${shortId}/${name}.${extension}`;
+}
+
+/***/ }),
+
+/***/ "./src/core/vip.js":
+/*!*************************!*\
+  !*** ./src/core/vip.js ***!
+  \*************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   VIP_TIER: function() { return /* binding */ VIP_TIER; },
+/* harmony export */   getVipBrushSizes: function() { return /* binding */ getVipBrushSizes; },
+/* harmony export */   getVipCooldownMultiplier: function() { return /* binding */ getVipCooldownMultiplier; },
+/* harmony export */   getVipStackCapacity: function() { return /* binding */ getVipStackCapacity; },
+/* harmony export */   getVipTierName: function() { return /* binding */ getVipTierName; },
+/* harmony export */   isPremiumTier: function() { return /* binding */ isPremiumTier; },
+/* harmony export */   isVipBrushSizeAllowed: function() { return /* binding */ isVipBrushSizeAllowed; },
+/* harmony export */   parseVipDuration: function() { return /* binding */ parseVipDuration; }
+/* harmony export */ });
+const VIP_TIER = {
+  NONE: 0,
+  PRINCE: 1,
+  VIP: 1,
+  KING: 2,
+  PREMIUM: 2,
+  EMPEROR: 3
+};
+function getVipStackCapacity(vipTier, vipEnabled = true) {
+  if (!vipEnabled || vipTier < VIP_TIER.PRINCE) {
+    return null;
+  }
+  if (vipTier >= VIP_TIER.EMPEROR) return 20 * 60 * 1000;
+  if (vipTier >= VIP_TIER.KING) return 14 * 60 * 1000;
+  return 10 * 60 * 1000;
+}
+function getVipCooldownMultiplier(vipTier, vipEnabled = true, vipCooldownMultiplier = 0.5, vipPlusCooldownMultiplier = 0.45, vipPlusPlusCooldownMultiplier = 0.4, voidActive = true, vipCooldownMultiplierNoVoid = 0.95, vipPlusCooldownMultiplierNoVoid = 0.85, vipPlusPlusCooldownMultiplierNoVoid = 0.8) {
+  if (!vipEnabled || vipTier < VIP_TIER.VIP) {
+    return 1;
+  }
+  if (vipTier >= VIP_TIER.EMPEROR) {
+    return voidActive ? vipPlusPlusCooldownMultiplier : vipPlusPlusCooldownMultiplierNoVoid;
+  }
+  if (vipTier >= VIP_TIER.KING) {
+    return voidActive ? vipPlusCooldownMultiplier : vipPlusCooldownMultiplierNoVoid;
+  }
+  return voidActive ? vipCooldownMultiplier : vipCooldownMultiplierNoVoid;
+}
+function isPremiumTier(vipTier) {
+  return vipTier >= VIP_TIER.KING;
+}
+function isVipBrushSizeAllowed(size, vipTier, vipEnabled = true, hasBrush13Boost = false) {
+  if (size === 13) {
+    return Boolean(hasBrush13Boost);
+  }
+  if (![1, 3, 5, 7, 9, 10].includes(size)) {
+    return false;
+  }
+  if (size <= 5) {
+    return true;
+  }
+  if (!vipEnabled) {
+    return false;
+  }
+  if (size <= 7) {
+    return vipTier >= VIP_TIER.KING;
+  }
+  return vipTier >= VIP_TIER.EMPEROR;
+}
+function getVipBrushSizes(vipTier, hasBrush13Boost = false) {
+  const sizes = [1, 3, 5, 7, 9, 10].filter(size => isVipBrushSizeAllowed(size, vipTier));
+  if (hasBrush13Boost) {
+    sizes.push(13);
+  }
+  return sizes;
+}
+function getVipTierName(vipTier) {
+  if (vipTier >= VIP_TIER.EMPEROR) return 'Emperor';
+  if (vipTier >= VIP_TIER.KING) return 'King';
+  if (vipTier >= VIP_TIER.PRINCE) return 'Prince';
+  return '';
+}
+function parseVipDuration(duration) {
+  if (typeof duration !== 'string') {
+    return undefined;
+  }
+  const value = duration.trim().toLowerCase();
+  if (value === 'permanent' || value === 'perm') {
+    return null;
+  }
+  const match = /^([1-9]\d{0,4})([dhm])$/.exec(value);
+  if (!match) {
+    return undefined;
+  }
+  const amount = Number(match[1]);
+  const unitMs = {
+    d: 86400000,
+    h: 3600000,
+    m: 60000
+  }[match[2]];
+  const durationMs = amount * unitMs;
+  return durationMs <= 3650 * 86400000 ? durationMs : undefined;
 }
 
 /***/ }),
@@ -10312,7 +11996,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   unsetHover: function() { return /* binding */ unsetHover; },
 /* harmony export */   updateView: function() { return /* binding */ updateView; },
 /* harmony export */   urlChange: function() { return /* binding */ urlChange; },
-/* harmony export */   windowResize: function() { return /* binding */ windowResize; }
+/* harmony export */   windowResize: function() { return /* binding */ windowResize; },
+/* harmony export */   zoomStep: function() { return /* binding */ zoomStep; }
 /* harmony export */ });
 function pAlert(title, message, alertType, btn = "Tamam") {
   return {
@@ -10538,10 +12223,11 @@ function selectPencilMode(value) {
     value
   };
 }
-function cycleBrushSize(vipTier = 0) {
+function cycleBrushSize(vipTier = 0, hasBrush13Boost = false) {
   return {
     type: 's/CYCLE_BRUSH_SIZE',
-    vipTier
+    vipTier,
+    hasBrush13Boost: Boolean(hasBrush13Boost)
   };
 }
 function selectHoverColor() {
@@ -10612,6 +12298,12 @@ function setScale(scale, zoompoint) {
     type: 'SET_SCALE',
     scale,
     zoompoint
+  };
+}
+function zoomStep(direction) {
+  return {
+    type: 'ZOOM_STEP',
+    direction
   };
 }
 function setMoveU(value) {
@@ -13919,6 +15611,792 @@ function computeMusicDockLeft({
 
 /***/ }),
 
+/***/ "./src/utils/inventoryAndChests.js":
+/*!*****************************************!*\
+  !*** ./src/utils/inventoryAndChests.js ***!
+  \*****************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   BOOST_DURATION_MS: function() { return /* binding */ BOOST_DURATION_MS; },
+/* harmony export */   CD_BOOST_MULTIPLIER: function() { return /* binding */ CD_BOOST_MULTIPLIER; },
+/* harmony export */   CHEST_DEFINITIONS: function() { return /* binding */ CHEST_DEFINITIONS; },
+/* harmony export */   CHEST_LIST: function() { return /* binding */ CHEST_LIST; },
+/* harmony export */   ITEM_CATALOG: function() { return /* binding */ ITEM_CATALOG; },
+/* harmony export */   ITEM_CATEGORIES: function() { return /* binding */ ITEM_CATEGORIES; },
+/* harmony export */   ITEM_LIST: function() { return /* binding */ ITEM_LIST; },
+/* harmony export */   MARKETPLACE_MAX_ACTIVE_PER_USER: function() { return /* binding */ MARKETPLACE_MAX_ACTIVE_PER_USER; },
+/* harmony export */   MARKETPLACE_MAX_PRICE: function() { return /* binding */ MARKETPLACE_MAX_PRICE; },
+/* harmony export */   MARKETPLACE_MAX_QUANTITY: function() { return /* binding */ MARKETPLACE_MAX_QUANTITY; },
+/* harmony export */   MARKETPLACE_MIN_PRICE: function() { return /* binding */ MARKETPLACE_MIN_PRICE; },
+/* harmony export */   RARE_DROP_PREFIX: function() { return /* binding */ RARE_DROP_PREFIX; },
+/* harmony export */   applyCdBoostToCooldown: function() { return /* binding */ applyCdBoostToCooldown; },
+/* harmony export */   decodeRareDropEvent: function() { return /* binding */ decodeRareDropEvent; },
+/* harmony export */   encodeRareDropEvent: function() { return /* binding */ encodeRareDropEvent; },
+/* harmony export */   evaluateBrush13Activation: function() { return /* binding */ evaluateBrush13Activation; },
+/* harmony export */   evaluateCdBoostActivation: function() { return /* binding */ evaluateCdBoostActivation; },
+/* harmony export */   formatChancePercent: function() { return /* binding */ formatChancePercent; },
+/* harmony export */   formatRareDropHeadline: function() { return /* binding */ formatRareDropHeadline; },
+/* harmony export */   getCatalogItem: function() { return /* binding */ getCatalogItem; },
+/* harmony export */   getChestDefinition: function() { return /* binding */ getChestDefinition; },
+/* harmony export */   getItemByVipShopId: function() { return /* binding */ getItemByVipShopId; },
+/* harmony export */   isBoostActive: function() { return /* binding */ isBoostActive; },
+/* harmony export */   isRareProfitableDrop: function() { return /* binding */ isRareProfitableDrop; },
+/* harmony export */   normalizeChestLootTable: function() { return /* binding */ normalizeChestLootTable; },
+/* harmony export */   rollChestDrop: function() { return /* binding */ rollChestDrop; },
+/* harmony export */   validateMarketplaceListing: function() { return /* binding */ validateMarketplaceListing; },
+/* harmony export */   validateMarketplacePurchase: function() { return /* binding */ validateMarketplacePurchase; }
+/* harmony export */ });
+/*
+ * Pure domain rules for Player Inventory, Treasure Chests, Stackable VIP Passes,
+ * Boosters (1h 10% CD Reducer & 1h 13x13 Brush), Player Marketplace, and
+ * Global Rare Drop Announcements.
+ */
+
+const RARE_DROP_PREFIX = '__RARE_DROP__:';
+const BOOST_DURATION_MS = 60 * 60 * 1000; // 1 hour
+const CD_BOOST_MULTIPLIER = 0.9; // -10% applied on top of final cooldown
+
+const MARKETPLACE_MIN_PRICE = 1;
+const MARKETPLACE_MAX_PRICE = 10_000_000;
+const MARKETPLACE_MAX_QUANTITY = 1000;
+const MARKETPLACE_MAX_ACTIVE_PER_USER = 20;
+const ITEM_CATEGORIES = {
+  CHEST: 'chest',
+  VIP: 'vip',
+  BOOST: 'boost'
+};
+
+/**
+ * Canonical catalog of stackable inventory items.
+ * `referenceValue` is used to determine whether a chest drop is loss-making
+ * (`value < chestPrice`) or profitable (`value > chestPrice`).
+ */
+const ITEM_CATALOG = {
+  'chest_broken': {
+    id: 'chest_broken',
+    category: ITEM_CATEGORIES.CHEST,
+    name: 'Broken Chest',
+    nameTr: 'Kırık Sandık',
+    description: 'A weathered crate with modest coins and a slim shot at rare passes.',
+    descriptionTr: 'İçinden altın ve düşük ihtimalle nadir VIP veya güçlendirici çıkan eski bir sandık.',
+    shopPrice: 30,
+    referenceValue: 30,
+    rarity: 'common',
+    purchasableInShop: true,
+    tradeable: true,
+    usable: true
+  },
+  'chest_old_bundle': {
+    id: 'chest_old_bundle',
+    category: ITEM_CATEGORIES.CHEST,
+    name: 'Old Bundle Chest',
+    nameTr: 'Eski Bohça Sandığı',
+    description: 'A sturdy merchant chest with guaranteed loot and stronger VIP odds.',
+    descriptionTr: 'Boş çıkmayan, güçlü VIP ve altın ödülleri barındıran tüccar sandığı.',
+    shopPrice: 70,
+    referenceValue: 70,
+    rarity: 'rare',
+    purchasableInShop: true,
+    tradeable: true,
+    usable: true
+  },
+  'chest_treasure': {
+    id: 'chest_treasure',
+    category: ITEM_CATEGORIES.CHEST,
+    name: 'Treasure Chest',
+    nameTr: 'Define Sandığı',
+    description: 'High-stakes royal coffer containing boosters, chest bundles, and huge coin jackpots.',
+    descriptionTr: 'İçinde 13x13 Kalem, %10 CD Düşürücü, sandık paketleri ve büyük altın ödülleri bulunan kraliyet sandığı.',
+    shopPrice: 230,
+    referenceValue: 230,
+    rarity: 'legendary',
+    purchasableInShop: true,
+    tradeable: true,
+    usable: true
+  },
+  'vip_prince_1h': {
+    id: 'vip_prince_1h',
+    category: ITEM_CATEGORIES.VIP,
+    name: '1h PrinceVIP',
+    nameTr: '1 Saatlik PrinceVIP',
+    description: 'Activates or extends PrinceVIP for 1 hour.',
+    descriptionTr: '1 saatlik PrinceVIP kazandırır veya mevcut süreyi uzatır.',
+    vipShopId: 'prince_60m',
+    vipTier: 1,
+    durationMinutes: 60,
+    shopPrice: 40,
+    referenceValue: 40,
+    rarity: 'uncommon',
+    purchasableInShop: true,
+    tradeable: true,
+    usable: true
+  },
+  'vip_king_1h': {
+    id: 'vip_king_1h',
+    category: ITEM_CATEGORIES.VIP,
+    name: '1h KingVIP',
+    nameTr: '1 Saatlik KingVIP',
+    description: 'Activates or extends KingVIP for 1 hour.',
+    descriptionTr: '1 saatlik KingVIP kazandırır veya mevcut süreyi uzatır.',
+    vipShopId: 'king_60m',
+    vipTier: 2,
+    durationMinutes: 60,
+    shopPrice: 80,
+    referenceValue: 80,
+    rarity: 'rare',
+    purchasableInShop: true,
+    tradeable: true,
+    usable: true
+  },
+  'vip_emperor_1h': {
+    id: 'vip_emperor_1h',
+    category: ITEM_CATEGORIES.VIP,
+    name: '1h EmperorVIP',
+    nameTr: '1 Saatlik EmperorVIP',
+    description: 'Activates or extends EmperorVIP for 1 hour.',
+    descriptionTr: '1 saatlik EmperorVIP kazandırır veya mevcut süreyi uzatır.',
+    vipShopId: 'emperor_60m',
+    vipTier: 3,
+    durationMinutes: 60,
+    shopPrice: 140,
+    referenceValue: 140,
+    rarity: 'epic',
+    purchasableInShop: true,
+    tradeable: true,
+    usable: true
+  },
+  'boost_cd_10_1h': {
+    id: 'boost_cd_10_1h',
+    category: ITEM_CATEGORIES.BOOST,
+    name: '1h 10% CD Reducer',
+    nameTr: '1 Saatlik %10 CD Düşürücü',
+    description: 'Reduces final pixel cooldown by an extra 10% for 1 hour. Cannot stack while active.',
+    descriptionTr: 'Son bekleme süresini 1 saat boyunca ekstra %10 düşürür. Aktifken ikincisi kullanılamaz.',
+    durationMinutes: 60,
+    shopPrice: null,
+    referenceValue: 300,
+    rarity: 'legendary',
+    purchasableInShop: false,
+    tradeable: true,
+    usable: true
+  },
+  'boost_brush_13_1h': {
+    id: 'boost_brush_13_1h',
+    category: ITEM_CATEGORIES.BOOST,
+    name: '1h 13x13 Brush',
+    nameTr: '1 Saatlik 13x13 Kalem',
+    description: 'Unlocks the massive 13x13 brush size for 1 hour.',
+    descriptionTr: '1 saat boyunca devasa 13x13 kalem boyutunu açar.',
+    durationMinutes: 60,
+    shopPrice: null,
+    referenceValue: 300,
+    rarity: 'legendary',
+    purchasableInShop: false,
+    tradeable: true,
+    usable: true
+  }
+};
+const ITEM_LIST = Object.values(ITEM_CATALOG);
+function getCatalogItem(itemId) {
+  if (typeof itemId !== 'string') return null;
+  return Object.prototype.hasOwnProperty.call(ITEM_CATALOG, itemId) ? ITEM_CATALOG[itemId] : null;
+}
+function getItemByVipShopId(vipShopId) {
+  return ITEM_LIST.find(it => it.vipShopId === vipShopId) || null;
+}
+function getDropValue(entry) {
+  if (entry.rewardType === 'nothing') return 0;
+  if (entry.rewardType === 'coins') return Math.max(0, Number(entry.coins) || 0);
+  if (entry.rewardType === 'item') {
+    const item = getCatalogItem(entry.itemId);
+    const qty = Math.max(1, Number(entry.quantity) || 1);
+    return (item?.referenceValue || 0) * qty;
+  }
+  return 0;
+}
+
+/**
+ * Normalizes a chest's raw loot table so total probability equals EXACTLY
+ * 100.00% (10,000 basis points = 0.01% resolution).
+ *
+ * Any missing percentage below 100% is distributed proportionally across
+ * loss-making drops (`value < chestPrice`) using their base weights and
+ * largest-remainder basis-point rounding.
+ */
+function normalizeChestLootTable(chestPrice, rawDrops) {
+  const TOTAL_BPS = 10000;
+  const entries = rawDrops.map((raw, idx) => {
+    const value = getDropValue(raw);
+    const baseBps = Math.round(Number(raw.baseChance) * 100);
+    return {
+      ...raw,
+      index: idx,
+      value,
+      isLoss: value < chestPrice,
+      isProfit: value > chestPrice,
+      baseBps,
+      finalBps: baseBps
+    };
+  });
+  const baseSumBps = entries.reduce((sum, e) => sum + e.baseBps, 0);
+  const missingBps = TOTAL_BPS - baseSumBps;
+  if (missingBps > 0) {
+    const lossEntries = entries.filter(e => e.isLoss && e.baseBps > 0);
+    const totalLossBaseBps = lossEntries.reduce((sum, e) => sum + e.baseBps, 0);
+    if (totalLossBaseBps > 0) {
+      let distributed = 0;
+      const remainders = lossEntries.map(entry => {
+        const exactShare = missingBps * entry.baseBps / totalLossBaseBps;
+        const whole = Math.floor(exactShare);
+        distributed += whole;
+        entry.finalBps += whole;
+        return {
+          entry,
+          frac: exactShare - whole
+        };
+      });
+      remainders.sort((a, b) => b.frac - a.frac || b.entry.baseBps - a.entry.baseBps);
+      const leftover = missingBps - distributed;
+      for (let i = 0; i < leftover; i += 1) {
+        remainders[i % remainders.length].entry.finalBps += 1;
+      }
+    }
+  }
+  return entries.map(e => ({
+    id: e.id,
+    rewardType: e.rewardType,
+    itemId: e.itemId || null,
+    quantity: e.rewardType === 'item' ? Math.max(1, Number(e.quantity) || 1) : 0,
+    coins: e.rewardType === 'coins' ? Math.max(0, Number(e.coins) || 0) : 0,
+    label: e.label,
+    labelTr: e.labelTr,
+    value: e.value,
+    isLoss: e.isLoss,
+    isProfit: e.isProfit,
+    baseChance: e.baseBps / 100,
+    chance: e.finalBps / 100,
+    weightBps: e.finalBps
+  }));
+}
+const RAW_CHEST_SPECS = [{
+  id: 'chest_broken',
+  price: 30,
+  rareAnnounceMaxChance: 3,
+  drops: [{
+    id: 'cd_10',
+    rewardType: 'item',
+    itemId: 'boost_cd_10_1h',
+    quantity: 1,
+    baseChance: 0.1,
+    label: '1h 10% CD Reducer',
+    labelTr: '1 Saatlik %10 CD Düşürücü'
+  }, {
+    id: 'vip_emperor',
+    rewardType: 'item',
+    itemId: 'vip_emperor_1h',
+    quantity: 1,
+    baseChance: 1,
+    label: '1h EmperorVIP',
+    labelTr: '1 Saatlik EmperorVIP'
+  }, {
+    id: 'vip_king',
+    rewardType: 'item',
+    itemId: 'vip_king_1h',
+    quantity: 1,
+    baseChance: 5,
+    label: '1h KingVIP',
+    labelTr: '1 Saatlik KingVIP'
+  }, {
+    id: 'vip_prince',
+    rewardType: 'item',
+    itemId: 'vip_prince_1h',
+    quantity: 1,
+    baseChance: 5,
+    label: '1h PrinceVIP',
+    labelTr: '1 Saatlik PrinceVIP'
+  }, {
+    id: 'coins_300',
+    rewardType: 'coins',
+    coins: 300,
+    baseChance: 1,
+    label: '300 Gold',
+    labelTr: '300 Altın'
+  }, {
+    id: 'coins_150',
+    rewardType: 'coins',
+    coins: 150,
+    baseChance: 2,
+    label: '150 Gold',
+    labelTr: '150 Altın'
+  }, {
+    id: 'coins_90',
+    rewardType: 'coins',
+    coins: 90,
+    baseChance: 3,
+    label: '90 Gold',
+    labelTr: '90 Altın'
+  }, {
+    id: 'coins_60',
+    rewardType: 'coins',
+    coins: 60,
+    baseChance: 5,
+    label: '60 Gold',
+    labelTr: '60 Altın'
+  }, {
+    id: 'coins_50',
+    rewardType: 'coins',
+    coins: 50,
+    baseChance: 5,
+    label: '50 Gold',
+    labelTr: '50 Altın'
+  }, {
+    id: 'coins_30',
+    rewardType: 'coins',
+    coins: 30,
+    baseChance: 10,
+    label: '30 Gold',
+    labelTr: '30 Altın'
+  }, {
+    id: 'nothing',
+    rewardType: 'nothing',
+    baseChance: 57.9,
+    label: 'Nothing',
+    labelTr: 'Hiçbir Şey'
+  }]
+}, {
+  id: 'chest_old_bundle',
+  price: 70,
+  rareAnnounceMaxChance: 3,
+  drops: [{
+    id: 'cd_10',
+    rewardType: 'item',
+    itemId: 'boost_cd_10_1h',
+    quantity: 1,
+    baseChance: 0.2,
+    label: '1h 10% CD Reducer',
+    labelTr: '1 Saatlik %10 CD Düşürücü'
+  }, {
+    id: 'vip_emperor',
+    rewardType: 'item',
+    itemId: 'vip_emperor_1h',
+    quantity: 1,
+    baseChance: 2.2,
+    label: '1h EmperorVIP',
+    labelTr: '1 Saatlik EmperorVIP'
+  }, {
+    id: 'vip_king',
+    rewardType: 'item',
+    itemId: 'vip_king_1h',
+    quantity: 1,
+    baseChance: 15,
+    label: '1h KingVIP',
+    labelTr: '1 Saatlik KingVIP'
+  }, {
+    id: 'vip_prince',
+    rewardType: 'item',
+    itemId: 'vip_prince_1h',
+    quantity: 1,
+    baseChance: 10,
+    label: '1h PrinceVIP',
+    labelTr: '1 Saatlik PrinceVIP'
+  }, {
+    id: 'coins_300',
+    rewardType: 'coins',
+    coins: 300,
+    baseChance: 2,
+    label: '300 Gold',
+    labelTr: '300 Altın'
+  }, {
+    id: 'coins_150',
+    rewardType: 'coins',
+    coins: 150,
+    baseChance: 3,
+    label: '150 Gold',
+    labelTr: '150 Altın'
+  }, {
+    id: 'coins_90',
+    rewardType: 'coins',
+    coins: 90,
+    baseChance: 5,
+    label: '90 Gold',
+    labelTr: '90 Altın'
+  }, {
+    id: 'coins_60',
+    rewardType: 'coins',
+    coins: 60,
+    baseChance: 20,
+    label: '60 Gold',
+    labelTr: '60 Altın'
+  }, {
+    id: 'coins_50',
+    rewardType: 'coins',
+    coins: 50,
+    baseChance: 15,
+    label: '50 Gold',
+    labelTr: '50 Altın'
+  }, {
+    id: 'coins_30',
+    rewardType: 'coins',
+    coins: 30,
+    baseChance: 10,
+    label: '30 Gold',
+    labelTr: '30 Altın'
+  }]
+}, {
+  id: 'chest_treasure',
+  price: 230,
+  rareAnnounceMaxChance: 5,
+  drops: [{
+    id: 'vip_emperor',
+    rewardType: 'item',
+    itemId: 'vip_emperor_1h',
+    quantity: 1,
+    baseChance: 20,
+    label: '1h EmperorVIP',
+    labelTr: '1 Saatlik EmperorVIP'
+  }, {
+    id: 'vip_king',
+    rewardType: 'item',
+    itemId: 'vip_king_1h',
+    quantity: 1,
+    baseChance: 15,
+    label: '1h KingVIP',
+    labelTr: '1 Saatlik KingVIP'
+  }, {
+    id: 'vip_prince',
+    rewardType: 'item',
+    itemId: 'vip_prince_1h',
+    quantity: 1,
+    baseChance: 10,
+    label: '1h PrinceVIP',
+    labelTr: '1 Saatlik PrinceVIP'
+  }, {
+    id: 'chest_treasure_1',
+    rewardType: 'item',
+    itemId: 'chest_treasure',
+    quantity: 1,
+    baseChance: 5,
+    label: '1x Treasure Chest',
+    labelTr: '1x Define Sandığı'
+  }, {
+    id: 'cd_10',
+    rewardType: 'item',
+    itemId: 'boost_cd_10_1h',
+    quantity: 1,
+    baseChance: 5,
+    label: '1h 10% CD Reducer',
+    labelTr: '1 Saatlik %10 CD Düşürücü'
+  }, {
+    id: 'brush_13',
+    rewardType: 'item',
+    itemId: 'boost_brush_13_1h',
+    quantity: 1,
+    baseChance: 5,
+    label: '1h 13x13 Brush',
+    labelTr: '1 Saatlik 13x13 Kalem'
+  }, {
+    id: 'chest_broken_10',
+    rewardType: 'item',
+    itemId: 'chest_broken',
+    quantity: 10,
+    baseChance: 5,
+    label: '10x Broken Chest',
+    labelTr: '10x Kırık Sandık'
+  }, {
+    id: 'chest_old_bundle_5',
+    rewardType: 'item',
+    itemId: 'chest_old_bundle',
+    quantity: 5,
+    baseChance: 5,
+    label: '5x Old Bundle Chest',
+    labelTr: '5x Eski Bohça Sandığı'
+  }, {
+    id: 'chest_treasure_2',
+    rewardType: 'item',
+    itemId: 'chest_treasure',
+    quantity: 2,
+    baseChance: 1,
+    label: '2x Treasure Chest',
+    labelTr: '2x Define Sandığı'
+  }, {
+    id: 'coins_300',
+    rewardType: 'coins',
+    coins: 300,
+    baseChance: 9,
+    label: '300 Gold',
+    labelTr: '300 Altın'
+  }, {
+    id: 'coins_400',
+    rewardType: 'coins',
+    coins: 400,
+    baseChance: 4,
+    label: '400 Gold',
+    labelTr: '400 Altın'
+  }, {
+    id: 'coins_800',
+    rewardType: 'coins',
+    coins: 800,
+    baseChance: 1.5,
+    label: '800 Gold',
+    labelTr: '800 Altın'
+  }]
+}];
+const CHEST_DEFINITIONS = RAW_CHEST_SPECS.reduce((acc, spec) => {
+  const catalogItem = ITEM_CATALOG[spec.id];
+  const drops = normalizeChestLootTable(spec.price, spec.drops);
+  acc[spec.id] = {
+    id: spec.id,
+    name: catalogItem.name,
+    nameTr: catalogItem.nameTr,
+    description: catalogItem.description,
+    descriptionTr: catalogItem.descriptionTr,
+    price: spec.price,
+    rarity: catalogItem.rarity,
+    rareAnnounceMaxChance: spec.rareAnnounceMaxChance,
+    drops
+  };
+  return acc;
+}, {});
+const CHEST_LIST = Object.values(CHEST_DEFINITIONS);
+function getChestDefinition(chestId) {
+  if (typeof chestId !== 'string') return null;
+  return Object.prototype.hasOwnProperty.call(CHEST_DEFINITIONS, chestId) ? CHEST_DEFINITIONS[chestId] : null;
+}
+
+/**
+ * Returns true if the drop is profitable (`value > chest.price`) AND low
+ * probability, qualifying for a server-wide ornamental announcement banner.
+ */
+function isRareProfitableDrop(chestId, drop) {
+  const chest = getChestDefinition(chestId);
+  if (!chest || !drop || drop.rewardType === 'nothing') return false;
+  if (drop.value <= chest.price) return false;
+  return drop.chance <= chest.rareAnnounceMaxChance;
+}
+
+/**
+ * Rolls one drop from a chest using an integer basis-point draw in [0, 9999].
+ * Callers on the server should pass `(max) => crypto.randomInt(0, max)`.
+ */
+function rollChestDrop(chestId, randomIntFn = max => Math.floor(Math.random() * max)) {
+  const chest = getChestDefinition(chestId);
+  if (!chest) {
+    throw new Error(`Unknown chest: ${chestId}`);
+  }
+  const totalWeight = chest.drops.reduce((sum, d) => sum + d.weightBps, 0);
+  const rawRoll = Number(randomIntFn(totalWeight));
+  const roll = Math.max(0, Math.min(totalWeight - 1, Math.floor(Number.isFinite(rawRoll) ? rawRoll : 0)));
+  let cursor = 0;
+  for (let i = 0; i < chest.drops.length; i += 1) {
+    cursor += chest.drops[i].weightBps;
+    if (roll < cursor) {
+      return chest.drops[i];
+    }
+  }
+  return chest.drops[chest.drops.length - 1];
+}
+function formatChancePercent(chance) {
+  const num = Number(chance);
+  if (!Number.isFinite(num)) return '0';
+  return Number(num.toFixed(2)).toString();
+}
+function encodeRareDropEvent(payload) {
+  return `${RARE_DROP_PREFIX}${JSON.stringify(payload)}`;
+}
+function decodeRareDropEvent(rawMessage) {
+  if (typeof rawMessage !== 'string' || !rawMessage.startsWith(RARE_DROP_PREFIX)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(rawMessage.slice(RARE_DROP_PREFIX.length));
+    if (!parsed || typeof parsed !== 'object' || !parsed.playerName || !parsed.chestId) {
+      return null;
+    }
+    return {
+      id: String(parsed.id || `${parsed.playerName}-${parsed.chestId}-${parsed.announcedAt || Date.now()}`),
+      playerName: String(parsed.playerName).slice(0, 64),
+      chestId: String(parsed.chestId),
+      chestName: String(parsed.chestName || ''),
+      chestNameTr: String(parsed.chestNameTr || parsed.chestName || ''),
+      itemName: String(parsed.itemName || ''),
+      itemNameTr: String(parsed.itemNameTr || parsed.itemName || ''),
+      chance: Number(parsed.chance) || 0,
+      announcedAt: Number(parsed.announcedAt) || Date.now()
+    };
+  } catch {
+    return null;
+  }
+}
+function formatRareDropHeadline(payload, lang = 'tr') {
+  const player = String(payload?.playerName || 'Player').trim();
+  const isTr = String(lang || '').toLowerCase().startsWith('tr');
+  const chestName = isTr ? String(payload?.chestNameTr || payload?.chestName || 'Sandık') : String(payload?.chestName || payload?.chestNameTr || 'Chest');
+  const itemName = isTr ? String(payload?.itemNameTr || payload?.itemName || 'Nadir Eşya') : String(payload?.itemName || payload?.itemNameTr || 'Rare Item');
+  const chanceStr = formatChancePercent(payload?.chance);
+  if (isTr) {
+    return `${player}, ${chestName}'dan %${chanceStr} ihtimalle ${itemName} kazandı!`;
+  }
+  return `${player} won ${itemName} from ${chestName} (${chanceStr}% chance)!`;
+}
+
+/**
+ * Checks whether a timed boost (`cdBoostExpires` or `brush13Expires`) is active.
+ */
+function isBoostActive(expiresAt, nowMs = Date.now()) {
+  if (!expiresAt) return false;
+  const expMs = expiresAt instanceof Date ? expiresAt.getTime() : new Date(expiresAt).getTime();
+  return Number.isFinite(expMs) && expMs > nowMs;
+}
+
+/**
+ * Validates activating a 1-hour 10% Cooldown Reducer.
+ * Strictly prohibits activating a second CD reducer while one is already active.
+ */
+function evaluateCdBoostActivation({
+  currentExpiresAt = null,
+  nowMs = Date.now()
+} = {}) {
+  if (isBoostActive(currentExpiresAt, nowMs)) {
+    return {
+      ok: false,
+      error: 'A 10% cooldown reducer is already active. You cannot use another until it expires.',
+      newExpiresAt: null
+    };
+  }
+  return {
+    ok: true,
+    error: null,
+    newExpiresAt: new Date(nowMs + BOOST_DURATION_MS)
+  };
+}
+
+/**
+ * Computes new expiry for activating a 1-hour 13x13 Brush (extends if already active).
+ */
+function evaluateBrush13Activation({
+  currentExpiresAt = null,
+  nowMs = Date.now()
+} = {}) {
+  const baseMs = isBoostActive(currentExpiresAt, nowMs) ? new Date(currentExpiresAt).getTime() : nowMs;
+  return {
+    ok: true,
+    extended: baseMs > nowMs,
+    newExpiresAt: new Date(baseMs + BOOST_DURATION_MS)
+  };
+}
+
+/**
+ * Applies the 10% Cooldown Reducer multiplicatively ON TOP of the final
+ * cooldown (after VIP / Void / Chaos / Country reductions).
+ */
+function applyCdBoostToCooldown(finalCooldownMs, cdBoostActive = false) {
+  const base = Math.max(0, Math.floor(Number(finalCooldownMs) || 0));
+  if (!cdBoostActive || base <= 0) {
+    return base;
+  }
+  return Math.max(0, Math.round(base * CD_BOOST_MULTIPLIER));
+}
+
+/**
+ * Pure validation for creating a player marketplace listing.
+ */
+function validateMarketplaceListing({
+  itemId,
+  quantity,
+  totalPrice,
+  ownedQuantity = 0,
+  activeUserListingCount = 0
+} = {}) {
+  const item = getCatalogItem(itemId);
+  if (!item || !item.tradeable) {
+    return {
+      ok: false,
+      error: 'This item cannot be listed on the marketplace.'
+    };
+  }
+  const qty = Number(quantity);
+  if (!Number.isSafeInteger(qty) || qty < 1 || qty > MARKETPLACE_MAX_QUANTITY) {
+    return {
+      ok: false,
+      error: `Quantity must be between 1 and ${MARKETPLACE_MAX_QUANTITY}.`
+    };
+  }
+  const price = Number(totalPrice);
+  if (!Number.isSafeInteger(price) || price < MARKETPLACE_MIN_PRICE || price > MARKETPLACE_MAX_PRICE) {
+    return {
+      ok: false,
+      error: `Price must be between ${MARKETPLACE_MIN_PRICE} and ${MARKETPLACE_MAX_PRICE.toLocaleString()} coins.`
+    };
+  }
+  const owned = Math.max(0, Math.floor(Number(ownedQuantity) || 0));
+  if (owned < qty) {
+    return {
+      ok: false,
+      error: 'You do not own enough of this item in your inventory.'
+    };
+  }
+  if (Number(activeUserListingCount) >= MARKETPLACE_MAX_ACTIVE_PER_USER) {
+    return {
+      ok: false,
+      error: `You can have at most ${MARKETPLACE_MAX_ACTIVE_PER_USER} active marketplace listings at once.`
+    };
+  }
+  return {
+    ok: true,
+    item,
+    quantity: qty,
+    totalPrice: price
+  };
+}
+
+/**
+ * Pure validation for purchasing an active marketplace listing.
+ */
+function validateMarketplacePurchase({
+  listing,
+  buyerId,
+  buyerBalance
+} = {}) {
+  if (!listing || listing.status !== 'active') {
+    return {
+      ok: false,
+      error: 'This listing is no longer available.'
+    };
+  }
+  if (Number(listing.sellerId) === Number(buyerId)) {
+    return {
+      ok: false,
+      error: 'You cannot buy your own listing.'
+    };
+  }
+  const price = Math.max(0, Math.floor(Number(listing.totalPrice) || 0));
+  const balance = Math.max(0, Math.floor(Number(buyerBalance) || 0));
+  if (price <= 0) {
+    return {
+      ok: false,
+      error: 'Invalid listing price.'
+    };
+  }
+  if (balance < price) {
+    return {
+      ok: false,
+      error: `Insufficient coins. You need ${price.toLocaleString()} coins.`
+    };
+  }
+  return {
+    ok: true,
+    price,
+    itemId: listing.itemId,
+    quantity: Math.max(1, Math.floor(Number(listing.quantity) || 1)),
+    sellerId: Number(listing.sellerId)
+  };
+}
+
+/***/ }),
+
 /***/ "./src/utils/media/utils.js":
 /*!**********************************!*\
   !*** ./src/utils/media/utils.js ***!
@@ -15033,22 +17511,34 @@ var __webpack_exports__ = {};
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
-/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
+/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
 /* harmony import */ var _src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../src/store/react-redux/index.js */ "./src/store/react-redux/index.js");
 /* harmony import */ var _src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../src/components/context/window.js */ "./src/components/context/window.js");
 /* harmony import */ var _src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../src/components/CurrencyMenu.jsx */ "./src/components/CurrencyMenu.jsx");
-/* harmony import */ var _src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../src/components/windows/FactionProfileView.jsx */ "./src/components/windows/FactionProfileView.jsx");
-/* harmony import */ var _src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../src/components/windows/FactionSystemTab.jsx */ "./src/components/windows/FactionSystemTab.jsx");
-/* harmony import */ var _src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../src/components/windows/User.jsx */ "./src/components/windows/User.jsx");
-/* harmony import */ var _src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../src/components/windows/Templates.jsx */ "./src/components/windows/Templates.jsx");
-/* harmony import */ var _src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../src/components/TemplatePlacementBar.jsx */ "./src/components/TemplatePlacementBar.jsx");
-/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
-/* harmony import */ var _src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../src/ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
-/* harmony import */ var _src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../src/utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
-/* harmony import */ var _src_core_utils_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../src/core/utils.js */ "./src/core/utils.js");
-/* harmony import */ var _src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../src/controls/keypress.js */ "./src/controls/keypress.js");
-/* harmony import */ var _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./mock-templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
-/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/* harmony import */ var _src_components_buttons_QuickAccessButtons_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../src/components/buttons/QuickAccessButtons.jsx */ "./src/components/buttons/QuickAccessButtons.jsx");
+/* harmony import */ var _src_components_buttons_BrushButton_jsx__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../src/components/buttons/BrushButton.jsx */ "./src/components/buttons/BrushButton.jsx");
+/* harmony import */ var _src_components_RareDropBanner_jsx__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../src/components/RareDropBanner.jsx */ "./src/components/RareDropBanner.jsx");
+/* harmony import */ var _src_components_windows_InventoryMarket_jsx__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../src/components/windows/InventoryMarket.jsx */ "./src/components/windows/InventoryMarket.jsx");
+/* harmony import */ var _src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../src/components/windows/FactionProfileView.jsx */ "./src/components/windows/FactionProfileView.jsx");
+/* harmony import */ var _src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../src/components/windows/FactionSystemTab.jsx */ "./src/components/windows/FactionSystemTab.jsx");
+/* harmony import */ var _src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../src/components/windows/User.jsx */ "./src/components/windows/User.jsx");
+/* harmony import */ var _src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../src/components/windows/Templates.jsx */ "./src/components/windows/Templates.jsx");
+/* harmony import */ var _src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../src/components/TemplatePlacementBar.jsx */ "./src/components/TemplatePlacementBar.jsx");
+/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
+/* harmony import */ var _src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../src/ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/* harmony import */ var _src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../src/utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
+/* harmony import */ var _src_core_utils_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ../src/core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _src_core_vip_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ../src/core/vip.js */ "./src/core/vip.js");
+/* harmony import */ var _src_core_constants_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ../src/core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ../src/controls/keypress.js */ "./src/controls/keypress.js");
+/* harmony import */ var _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./mock-templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+
 
 
 
@@ -15071,12 +17561,15 @@ const initialState = {
   user: {
     id: 101,
     name: 'MustafaTR',
-    coinBalance: 1450,
+    coinBalance: 2450,
     totalPixels: 184200,
     dailyTotalPixels: 3420,
     ranking: 4,
     dailyRanking: 2,
     vipTier: 1,
+    vipExpires: null,
+    cdBoostExpires: null,
+    brush13Expires: null,
     userlvl: 0,
     flag: 'tr'
   },
@@ -15086,6 +17579,11 @@ const initialState = {
   },
   alert: {
     open: false
+  },
+  audio: {
+    mute: false,
+    audioVolume: 0.7,
+    alertVolume: 0.7
   },
   chat: {
     blocked: []
@@ -15098,6 +17596,8 @@ const initialState = {
     canvasId: '0',
     canvasIdent: 'd',
     canvasSize: 65536,
+    rendererType: _src_core_constants_js__WEBPACK_IMPORTED_MODULE_19__.CANVAS_TYPES.TWOD,
+    brushSize: 1,
     view: [110, -40],
     hover: [110, -40],
     canvases: {
@@ -15114,6 +17614,7 @@ const initialState = {
     }
   },
   templates: {
+    available: true,
     ovEnabled: true,
     ovOpacity: 75,
     smallPxls: false,
@@ -15122,6 +17623,33 @@ const initialState = {
 };
 function reducer(state = initialState, action) {
   switch (action.type) {
+    case 'RECEIVE_ME':
+      return {
+        ...state,
+        user: {
+          ...state.user,
+          coinBalance: action.coinBalance ?? state.user.coinBalance,
+          vipTier: action.vipTier ?? state.user.vipTier,
+          vipExpires: action.vipExpires ?? state.user.vipExpires,
+          cdBoostExpires: action.cdBoostExpires !== undefined ? action.cdBoostExpires : state.user.cdBoostExpires,
+          brush13Expires: action.brush13Expires !== undefined ? action.brush13Expires : state.user.brush13Expires
+        }
+      };
+    case 's/CYCLE_BRUSH_SIZE':
+      {
+        const allowed = (0,_src_core_vip_js__WEBPACK_IMPORTED_MODULE_18__.getVipBrushSizes)(action.vipTier, {
+          hasBrush13Boost: action.hasBrush13Boost
+        });
+        const idx = allowed.indexOf(state.canvas.brushSize);
+        const next = allowed[(idx + 1) % allowed.length] || 1;
+        return {
+          ...state,
+          canvas: {
+            ...state.canvas,
+            brushSize: next
+          }
+        };
+      }
     case 'PREVIEW_OPEN_WINDOW':
       return {
         ...state,
@@ -15242,10 +17770,10 @@ function reducer(state = initialState, action) {
       return state;
   }
 }
-const store = (0,redux__WEBPACK_IMPORTED_MODULE_17__.createStore)(reducer);
-(0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__.bindPreviewTemplateStore)(store);
+const store = (0,redux__WEBPACK_IMPORTED_MODULE_23__.createStore)(reducer);
+(0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__.bindPreviewTemplateStore)(store);
 
-// Minimal thunk support so CurrencyMenu's dispatch(fetchMe()) works cleanly
+// Minimal thunk support so CurrencyMenu & InventoryMarket dispatch(fetchMe()) works cleanly
 const origDispatch = store.dispatch;
 store.dispatch = action => {
   if (typeof action === 'function') {
@@ -15258,7 +17786,7 @@ store.dispatch = action => {
   }
   return origDispatch(action);
 };
-window.addEventListener('keydown', (0,_src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_14__.createKeyDownHandler)(store));
+window.addEventListener('keydown', (0,_src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_20__.createKeyDownHandler)(store));
 const SAMPLE_FACTION_PROFILES = {
   10: {
     id: 10,
@@ -15367,7 +17895,7 @@ function TemplatePlacementPlayground() {
   });
   const winBodyRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
-    _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__["default"].seedDefaults().then(() => {
+    _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__["default"].seedDefaults().then(() => {
       window.setTimeout(() => {
         if (winBodyRef.current) {
           winBodyRef.current.scrollTop = winBodyRef.current.scrollHeight;
@@ -15375,7 +17903,7 @@ function TemplatePlacementPlayground() {
       }, 80);
     });
   }, []);
-  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.subscribeTemplatePlacement)(snap => {
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.subscribeTemplatePlacement)(snap => {
     setPlacementActive(Boolean(snap.active));
   }), []);
   const setView = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useCallback)(nextView => {
@@ -15388,10 +17916,8 @@ function TemplatePlacementPlayground() {
     const canvas = canvasRef.current;
     if (!canvas) return [0, 0];
     const rect = canvas.getBoundingClientRect();
-    return (0,_src_core_utils_js__WEBPACK_IMPORTED_MODULE_13__.screenToWorld)(viewRef.current, scaleRef.current, canvas, [clientX - rect.left, clientY - rect.top]);
+    return (0,_src_core_utils_js__WEBPACK_IMPORTED_MODULE_17__.screenToWorld)(viewRef.current, scaleRef.current, canvas, [clientX - rect.left, clientY - rect.top]);
   }, []);
-
-  // Main 2D Canvas render loop (world grid + landmarks + saved templates + placement ghost)
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
@@ -15407,14 +17933,10 @@ function TemplatePlacementPlayground() {
       const ctx = canvas.getContext('2d');
       const curView = viewRef.current;
       const curScale = scaleRef.current;
-
-      // Ocean background
       ctx.fillStyle = '#182436';
       ctx.fillRect(0, 0, w, h);
       const toScreenX = wx => (wx - curView[0]) * curScale + w / 2;
       const toScreenY = wy => (wy - curView[1]) * curScale + h / 2;
-
-      // Stylized pixel-map landmasses for realistic visual anchoring
       const lands = [{
         x: 20,
         y: -90,
@@ -15444,8 +17966,6 @@ function TemplatePlacementPlayground() {
         ctx.fillStyle = l.color;
         ctx.fillRect(Math.floor(toScreenX(l.x)), Math.floor(toScreenY(l.y)), Math.ceil(l.w * curScale), Math.ceil(l.h * curScale));
       });
-
-      // Subtle coordinate grid (16px blocks; 1px pixel grid when zoomed in >= 6x)
       const majorStep = 16 * curScale;
       if (majorStep >= 10) {
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.13)';
@@ -15465,48 +17985,24 @@ function TemplatePlacementPlayground() {
           ctx.stroke();
         }
       }
-      if (curScale >= 6) {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-        ctx.lineWidth = 1;
-        const offX = ((w / 2 - curView[0] * curScale) % curScale + curScale) % curScale;
-        const offY = ((h / 2 - curView[1] * curScale) % curScale + curScale) % curScale;
-        for (let sx = offX; sx < w; sx += curScale) {
-          ctx.beginPath();
-          ctx.moveTo(sx, 0);
-          ctx.lineTo(sx, h);
-          ctx.stroke();
-        }
-        for (let sy = offY; sy < h; sy += curScale) {
-          ctx.beginPath();
-          ctx.moveTo(0, sy);
-          ctx.lineTo(w, sy);
-          ctx.stroke();
-        }
-      }
-
-      // User-painted test pixels (to verify placement mode never paints accidentally)
       paintedPixels.forEach(px => {
         ctx.fillStyle = px.color;
         ctx.fillRect(Math.floor(toScreenX(px.x)), Math.floor(toScreenY(px.y)), Math.max(1, Math.ceil(curScale)), Math.max(1, Math.ceil(curScale)));
       });
-
-      // Render enabled saved templates on the map
       if (ovEnabled) {
         ctx.save();
         ctx.imageSmoothingEnabled = false;
         ctx.globalAlpha = Math.max(0.15, Math.min(1, (ovOpacity || 75) / 100));
         templates.forEach(tpl => {
           if (!tpl.enabled || String(tpl.canvasId) !== String(canvasId)) return;
-          const img = (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__.getLoadedTemplateImage)(tpl.imageId);
+          const img = (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__.getLoadedTemplateImage)(tpl.imageId);
           if (!img) return;
           ctx.drawImage(img, toScreenX(tpl.x), toScreenY(tpl.y), tpl.width * curScale, tpl.height * curScale);
         });
         ctx.restore();
       }
-
-      // Render live interactive placement overlay when active
-      if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
-        (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.renderTemplatePlacementOverlay)(ctx, canvasId, canvas, curView, curScale);
+      if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
+        (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.renderTemplatePlacementOverlay)(ctx, canvasId, canvas, curView, curScale);
       }
       raf = window.requestAnimationFrame(draw);
     };
@@ -15514,9 +18010,8 @@ function TemplatePlacementPlayground() {
     return () => window.cancelAnimationFrame(raf);
   }, [canvasId, templates, ovEnabled, ovOpacity, paintedPixels]);
   const handleQuickSample = async kind => {
-    const sampleFile = await (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__.makeSampleTemplateFile)(kind);
+    const sampleFile = await (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__.makeSampleTemplateFile)(kind);
     const title = kind === 'castle' ? 'Kale Şablonu' : 'Anadolu Bayrağı';
-    // Try opening TemplateItemEdit if possible, or inject sample directly into file input if open
     const fileInput = document.querySelector('#wm input[type="file"]');
     if (fileInput) {
       const dt = new DataTransfer();
@@ -15529,29 +18024,28 @@ function TemplatePlacementPlayground() {
       setTimeout(() => setStatusNote(null), 4000);
       return;
     }
-    // Otherwise add it as a ready template on the map
     const uniqueTitle = templates.some(t => t.title === title) ? `${title} ${templates.length + 1}` : title;
-    await _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_15__["default"].addFile(sampleFile, uniqueTitle, canvasId, Math.round(viewRef.current[0] - 20), Math.round(viewRef.current[1] - 16));
+    await _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__["default"].addFile(sampleFile, uniqueTitle, canvasId, Math.round(viewRef.current[0] - 20), Math.round(viewRef.current[1] - 16));
     setStatusNote(`"${uniqueTitle}" eklendi — yanındaki "Taşı" butonuyla imleçle taşıyabilirsin!`);
     setTimeout(() => setStatusNote(null), 4000);
   };
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
     className: "tpl-preview-viewport",
-    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("canvas", {
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("canvas", {
       ref: canvasRef,
       className: "tpl-preview-canvas",
       style: {
         cursor: placementActive ? 'crosshair' : 'grab'
       },
       onContextMenu: e => {
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) e.preventDefault();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) e.preventDefault();
       },
       onMouseDown: e => {
         const [wx, wy] = toWorld(e.clientX, e.clientY);
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
-          const p = (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.getTemplatePlacementState)();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
+          const p = (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.getTemplatePlacementState)();
           const isLeft = e.button === 0;
-          const inside = isLeft && p.pinned && (0,_src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_12__.hitTestPlacementBox)({
+          const inside = isLeft && p.pinned && (0,_src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_16__.hitTestPlacementBox)({
             worldX: wx,
             worldY: wy,
             x: p.x,
@@ -15581,9 +18075,9 @@ function TemplatePlacementPlayground() {
         const [wx, wy] = toWorld(e.clientX, e.clientY);
         setHoverWorld([Math.floor(wx), Math.floor(wy)]);
         const d = dragRef.current;
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
           if (d.mode === 'drag-tpl') {
-            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.setPlacementOrigin)(Math.round(wx - d.grabOffset[0]), Math.round(wy - d.grabOffset[1]), canvasSize);
+            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.setPlacementOrigin)(Math.round(wx - d.grabOffset[0]), Math.round(wy - d.grabOffset[1]), canvasSize);
             return;
           }
           if (d.mode === 'pan') {
@@ -15594,7 +18088,7 @@ function TemplatePlacementPlayground() {
             }
             return;
           }
-          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.updatePlacementFromCursor)(wx, wy, canvasSize);
+          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.updatePlacementFromCursor)(wx, wy, canvasSize);
           return;
         }
         if (d.mode === 'pan') {
@@ -15608,15 +18102,14 @@ function TemplatePlacementPlayground() {
       onMouseUp: e => {
         const d = dragRef.current;
         const moved = Math.abs(e.clientX - d.startPt[0]) >= 6 || Math.abs(e.clientY - d.startPt[1]) >= 6;
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
           if (d.mode === 'pan' && d.button === 0 && !moved) {
             const [wx, wy] = toWorld(e.clientX, e.clientY);
-            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.placeAtWorldPoint)(wx, wy, canvasSize, true);
+            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.placeAtWorldPoint)(wx, wy, canvasSize, true);
           }
           dragRef.current.mode = null;
           return;
         }
-        // Normal mode click places a test pixel (to prove placement mode protects canvas!)
         if (d.mode === 'pan' && d.button === 0 && !moved) {
           const [wx, wy] = toWorld(e.clientX, e.clientY);
           setPaintedPixels(prev => [...prev.slice(-150), {
@@ -15628,8 +18121,8 @@ function TemplatePlacementPlayground() {
         dragRef.current.mode = null;
       },
       onDoubleClick: () => {
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.isTemplatePlacementActive)()) {
-          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_11__.confirmTemplatePlacement)();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
+          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.confirmTemplatePlacement)();
         }
       },
       onWheel: e => {
@@ -15637,48 +18130,47 @@ function TemplatePlacementPlayground() {
         const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
         setScale(s => Math.max(1, Math.min(24, Number((s * factor).toFixed(2)))));
       }
-    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_13__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
       className: "tpl-preview-hud-bottom",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
         className: "tpl-coord-pill",
         children: ["(", hoverWorld[0], ", ", hoverWorld[1], ") \xB7 ", scale.toFixed(1), "x"]
-      }), !placementActive && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+      }), !placementActive && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
         type: "button",
         className: "tpl-open-win-btn",
         onClick: () => setWindowOpen(o => !o),
         children: windowOpen ? 'Şablon Penceresini Gizle' : 'Şablonlar Penceresini Aç'
       })]
-    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
       id: "wm",
       className: "tpl-preview-wm",
       style: {
         display: placementActive || !windowOpen ? 'none' : 'flex'
       },
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
         className: "tpl-preview-win-header",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
           children: "\u015Eablonlar (Canl\u0131 Test)"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
           className: "tpl-preview-quick-btns",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
             type: "button",
             onClick: () => handleQuickSample('castle'),
-            title: "H\u0131zl\u0131 test i\xE7in \xF6rnek piksel-art g\xF6rseli y\xFCkle",
             children: "+ \xD6rnek Kale Ekle"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
             type: "button",
             onClick: () => setWindowOpen(false),
             "aria-label": "Kapat",
             children: "\u2715"
           })]
         })]
-      }), statusNote && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+      }), statusNote && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
         className: "tpl-preview-note",
         children: statusNote
-      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
         className: "tpl-preview-win-body",
         ref: winBodyRef,
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_8__["default"], {})
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {})
       })]
     })]
   });
@@ -15688,7 +18180,7 @@ function WarHaloDemoCanvas() {
     const canvas = document.getElementById('war-halo-demo-canvas');
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_10__.setWarTerritoryState)(0, {
+    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_14__.setWarTerritoryState)(0, {
       isAtWar: true,
       ownTemplates: [],
       enemyTemplates: [],
@@ -15721,7 +18213,7 @@ function WarHaloDemoCanvas() {
       ctx.fillRect(180, 120, 140, 160);
       ctx.fillStyle = '#991b1b';
       ctx.fillRect(320, 120, 140, 160);
-      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_10__.renderWarTerritoryOverlay)(ctx, 0, {
+      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_14__.renderWarTerritoryOverlay)(ctx, 0, {
         width: canvas.width,
         height: canvas.height
       }, [0, 0], 1);
@@ -15730,7 +18222,7 @@ function WarHaloDemoCanvas() {
     rafId = window.requestAnimationFrame(draw);
     return () => window.cancelAnimationFrame(rafId);
   }, []);
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("canvas", {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("canvas", {
     id: "war-halo-demo-canvas",
     width: "640",
     height: "400",
@@ -15745,16 +18237,42 @@ function WarHaloDemoCanvas() {
   });
 }
 function PreviewApp() {
-  const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('templates');
+  const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('content');
+  const [invWindowOpen, setInvWindowOpen] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(true);
   const [selectedFactionId, setSelectedFactionId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(10);
   const [selectedUser, setSelectedUser] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('MustafaTR');
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const syncMe = async () => {
+      try {
+        const res = await fetch('/api/me');
+        if (res.ok) {
+          const data = await res.json();
+          store.dispatch({
+            type: 'RECEIVE_ME',
+            ...data
+          });
+        }
+      } catch {
+        // Ignore transient preview errors
+      }
+    };
+    syncMe();
+    const onEcon = () => {
+      void syncMe();
+    };
+    window.addEventListener('economyupdate', onEcon);
+    return () => window.removeEventListener('economyupdate', onEcon);
+  }, []);
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const onNav = event => {
       const {
         windowType,
         args
       } = event.detail || {};
-      if (windowType === 'FACTION' && args?.factionId) {
+      if (windowType === 'INVENTORY_MARKET') {
+        setActiveView('content');
+        setInvWindowOpen(true);
+      } else if (windowType === 'FACTION' && args?.factionId) {
         setSelectedFactionId(Number(args.factionId) in SAMPLE_FACTION_PROFILES ? Number(args.factionId) : 10);
         setActiveView('faction');
       } else if (windowType === 'USER' && args?.username) {
@@ -15765,100 +18283,170 @@ function PreviewApp() {
     window.addEventListener('preview:navigate', onNav);
     return () => window.removeEventListener('preview:navigate', onNav);
   }, []);
+  const handleAddGold = async () => {
+    await fetch('/api/preview/add-coins', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        amount: 1000
+      })
+    });
+    window.dispatchEvent(new CustomEvent('economyupdate'));
+  };
+  const handleDemoRareBanner = () => {
+    window.dispatchEvent(new CustomEvent('raredropannounced', {
+      detail: {
+        id: Date.now(),
+        playerName: 'MustafaTR',
+        chestId: 'chest_broken',
+        chestName: 'Broken Chest',
+        chestNameTr: 'Kırık Sandık',
+        itemName: '1h 10% CD Reducer',
+        itemNameTr: '1 Saatlik %10 CD Düşürücü',
+        chance: 0.1,
+        announcedAt: Date.now()
+      }
+    }));
+  };
   const currentFactionProfile = SAMPLE_FACTION_PROFILES[selectedFactionId] || SAMPLE_FACTION_PROFILES[10];
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
     store: store,
-    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
       className: "preview-shell",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("header", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("header", {
         className: "preview-toolbar",
         role: "navigation",
         "aria-label": "\xD6nizleme G\xF6r\xFCn\xFCmleri",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
           className: "preview-brand",
-          children: "PixelStates Canl\u0131 \xD6nizleme"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+          children: "PixelStates Canl\u0131 Test Modu"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
           className: "preview-tabs",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+            type: "button",
+            className: activeView === 'content' ? 'active' : '',
+            onClick: () => setActiveView('content'),
+            children: "Ma\u011Faza, Envanter & Pazar"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
             type: "button",
             className: activeView === 'templates' ? 'active' : '',
             onClick: () => setActiveView('templates'),
             children: "\u015Eablon Yerle\u015Ftirme"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
-            type: "button",
-            className: activeView === 'economy' ? 'active' : '',
-            onClick: () => setActiveView('economy'),
-            children: "C\xFCzdan & Ekonomi"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
             type: "button",
             className: activeView === 'faction' ? 'active' : '',
             onClick: () => setActiveView('faction'),
             children: "Klan Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
             type: "button",
             className: activeView === 'user' ? 'active' : '',
             onClick: () => setActiveView('user'),
             children: "Oyuncu Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
             type: "button",
             className: activeView === 'union' ? 'active' : '',
             onClick: () => setActiveView('union'),
             children: "Union Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
             type: "button",
             className: activeView === 'halo' ? 'active' : '',
             onClick: () => setActiveView('halo'),
             children: "\xC7at\u0131\u015Fma Halosu"
+          }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.Fragment, {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+              type: "button",
+              className: "helper-btn",
+              onClick: handleAddGold,
+              children: "+1.000 Alt\u0131n"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+              type: "button",
+              className: "helper-btn",
+              onClick: handleDemoRareBanner,
+              children: "Nadir Duyuru \xD6nizle"
+            })]
           })]
         })]
-      }), activeView === 'templates' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
-        className: "preview-stage preview-templates-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(TemplatePlacementPlayground, {})
-      }), activeView === 'economy' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("main", {
-        className: "preview-stage preview-canvas-stage",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+      }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
+        className: "preview-stage preview-content-stage",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
           className: "preview-hud-mock",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_RareDropBanner_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
             id: "menubutton",
             className: "actionbuttons",
             title: "Men\xFC",
             children: "\u2630"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {})]
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
-          className: "preview-hint",
-          children: ["Sol \xFCstteki coin butonuna t\u0131klayarak ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("strong", {
-            children: "C\xFCzdan"
-          }), ", ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("strong", {
-            children: "VIP Ma\u011Fazas\u0131 (1 saat)"
-          }), " ve ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("strong", {
-            children: "Servet S\u0131ralamas\u0131"
-          }), " men\xFClerini test edebilirsin."]
-        })]
-      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_buttons_QuickAccessButtons_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_buttons_BrushButton_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {}), invWindowOpen && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+            className: "preview-inv-window",
+            role: "dialog",
+            "aria-label": "Envanter ve Pazar",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+              className: "preview-inv-topbar",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
+                children: "Envanter ve Pazar"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+                type: "button",
+                className: "preview-inv-close",
+                "aria-label": "Kapat",
+                onClick: () => setInvWindowOpen(false),
+                children: "\u2715"
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+              className: "preview-inv-body",
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_InventoryMarket_jsx__WEBPACK_IMPORTED_MODULE_8__["default"], {})
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+            className: "preview-test-status",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+                children: "Test \u0130pu\xE7lar\u0131:"
+              })
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+              children: ["\u2022 Sol \xFCstteki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+                children: "alt\u0131n butonundan \u2192 Ma\u011Faza"
+              }), " ile sand\u0131k ve VIP alabilir, oranlar\u0131 inceleyebilirsin."]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+              children: ["\u2022 Soldaki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+                children: "\xE7anta butonundan"
+              }), " Envanter ve Pazar penceresini a\xE7\u0131p kapatabilirsin."]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+              children: ["\u2022 ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+                children: "13x13 Kalem"
+              }), " kullan\u0131nca sol alttaki kalem butonundan ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+                children: "13x13"
+              }), " boyutunu test edebilirsin."]
+            })]
+          })]
+        })
+      }), activeView === 'templates' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
+        className: "preview-stage preview-templates-stage",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(TemplatePlacementPlayground, {})
+      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
               children: "Klan Profili (Faction List)"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 10 ? 'active' : '',
                 onClick: () => setSelectedFactionId(10),
                 children: "[AND] %3 Varsay\u0131lan"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 11 ? 'active' : '',
                 onClick: () => setSelectedFactionId(11),
                 children: "[AKD] %5 Vergi"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {
               profile: currentFactionProfile,
               userId: 101,
               myFaction: {
@@ -15868,31 +18456,31 @@ function PreviewApp() {
             })
           })]
         })
-      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
+      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
               children: "Oyuncu Profili"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'MustafaTR' ? 'active' : '',
                 onClick: () => setSelectedUser('MustafaTR'),
                 children: "MustafaTR"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'KaanPasha' ? 'active' : '',
                 onClick: () => setSelectedUser('KaanPasha'),
                 children: "KaanPasha"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
               value: {
                 args: {
                   username: selectedUser
@@ -15901,46 +18489,47 @@ function PreviewApp() {
                 setTitle: () => {},
                 close: () => {}
               },
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {})
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_11__["default"], {})
             }, selectedUser)
           })]
         })
-      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
+      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
               children: "Unionlar & Union Profili"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_10__["default"], {
               tab: "alliances",
               profile: true
             })
           })]
         })
-      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("main", {
+      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
               children: "Aktif \xC7at\u0131\u015Fma B\xF6lgesi Halosu (Sar\u0131 \xB7 %45 G\xF6r\xFCn\xFCrl\xFCk)"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(WarHaloDemoCanvas, {})
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(WarHaloDemoCanvas, {})
           })]
         })
       })]
     })
   });
 }
-(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_16__.jsx)(PreviewApp, {}), document.getElementById('app'));
+document.documentElement.lang = 'tr';
+(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(PreviewApp, {}), document.getElementById('app'));
 }();
 /******/ })()
 ;

@@ -2887,3 +2887,174 @@ msgstr "İmleçle yerleştirme 2D tuvallerde kullanılabilir"
 msgid "Click \"Place on Canvas\" while adding a template, or \"Move\" on any saved template, to drag and align it directly on the map with your cursor."
 msgstr "Şablon eklerken \"Haritada Yerleştir\" butonuna veya kayıtlı bir şablonda \"Taşı\" butonuna tıklayarak şablonu doğrudan haritada fare imlecinizle konumlandırabilirsiniz."
 
+msgid "Zoom Out"
+msgstr "Haritayı Uzaklaştır"
+
+msgid "Zoom In"
+msgstr "Haritayı Yakınlaştır"
+
+msgid "Press ${ bindE } to zoom in and ${ bindQ } to zoom out"
+msgstr "Yakınlaştırmak için ${ bindE }, uzaklaştırmak için ${ bindQ } tuşuna basın"
+
+msgid "Shop"
+msgstr "Mağaza"
+
+msgid "Treasure Chests"
+msgstr "Hazine Sandıkları"
+
+msgid "VIP Passes"
+msgstr "VIP Paketleri"
+
+msgid "Open Inventory"
+msgstr "Envanteri Aç"
+
+msgid "Purchased chests stack in your Inventory so you can open or trade them anytime."
+msgstr "Satın alınan sandıklar Envanterinde birikir; istediğin zaman açabilir veya Pazarda satabilirsin."
+
+msgid "Activate instantly or store 1-hour VIP passes in your Inventory for later use or trading."
+msgstr "1 saatlik VIP paketlerini anında etkinleştir veya daha sonra kullanmak ya da satmak için Envanterine al."
+
+msgid "Buy (${ chestCost })"
+msgstr "Satın Al (${ chestCost })"
+
+msgid "Use (${ itemCost })"
+msgstr "Kullan (${ itemCost })"
+
+msgid "+ Inventory"
+msgstr "+ Envanter"
+
+msgid "Store in Inventory"
+msgstr "Envantere Al"
+
+msgid "Odds"
+msgstr "Oranlar"
+
+msgid "Hide Odds"
+msgstr "Oranları Gizle"
+
+msgid "${ displayName } added to Inventory (x${ owned })."
+msgstr "${ displayName } Envanterine eklendi (x${ owned })."
+
+msgid "Inventory & Market"
+msgstr "Envanter ve Pazar"
+
+msgid "Inventory"
+msgstr "Envanter"
+
+msgid "Marketplace"
+msgstr "Pazar"
+
+msgid "Balance"
+msgstr "Bakiye"
+
+msgid "-10% Final CD"
+msgstr "-%10 Son CD"
+
+msgid "13x13 Brush"
+msgstr "13x13 Kalem"
+
+msgid "Permanent"
+msgstr "Kalıcı"
+
+msgid "Please log in to access your Inventory and the Player Marketplace."
+msgstr "Envanterine ve Oyuncu Pazarına erişmek için lütfen giriş yap."
+
+msgid "Your inventory is empty"
+msgstr "Envanterin şu an boş"
+
+msgid "Buy treasure chests or stackable VIP passes from the Shop, or purchase items from other players in the Marketplace."
+msgstr "Mağazadan hazine sandığı veya VIP paketi satın alabilir, ya da Pazardan diğer oyuncuların eşyalarını alabilirsin."
+
+msgid "Opening..."
+msgstr "Açılıyor..."
+
+msgid "Open Another (${ remainingChests })"
+msgstr "Bir Tane Daha Aç (${ remainingChests })"
+
+msgid "Empty chest — better luck next time!"
+msgstr "Sandık boş çıktı — bir dahaki sefere bol şans!"
+
+msgid "Use"
+msgstr "Kullan"
+
+msgid "Using..."
+msgstr "Kullanılıyor..."
+
+msgid "Already Active"
+msgstr "Zaten Aktif"
+
+msgid "A 10% cooldown reducer is already active."
+msgstr "Zaten aktif bir %10 CD düşürücün bulunuyor."
+
+msgid "${ label } activated!"
+msgstr "${ label } etkinleştirildi!"
+
+msgid "Sell on Market"
+msgstr "Pazarda Sat"
+
+msgid "Qty"
+msgstr "Adet"
+
+msgid "Total Gold"
+msgstr "Toplam Altın"
+
+msgid "List"
+msgstr "Listele"
+
+msgid "Enter a valid quantity."
+msgstr "Geçerli bir adet girin."
+
+msgid "Enter a valid gold price."
+msgstr "Geçerli bir altın fiyatı girin."
+
+msgid "Listed ${ qty }x ${ label } on the Marketplace for ${ price } coins."
+msgstr "${ qty }x ${ label }, ${ price } altın karşılığında Pazarda listelendi."
+
+msgid "My Active Listings"
+msgstr "Aktif İlanlarım"
+
+msgid "Active Listings"
+msgstr "Aktif İlanlar"
+
+msgid "All Items"
+msgstr "Tüm Eşyalar"
+
+msgid "Filter by item"
+msgstr "Eşyaya göre filtrele"
+
+msgid "Sort listings"
+msgstr "İlanları sırala"
+
+msgid "Newest"
+msgstr "En Yeni"
+
+msgid "Lowest Price"
+msgstr "En Düşük Fiyat"
+
+msgid "Highest Price"
+msgstr "En Yüksek Fiyat"
+
+msgid "Best Unit Price"
+msgstr "En İyi Birim Fiyat"
+
+msgid "Seller"
+msgstr "Satıcı"
+
+msgid "ea"
+msgstr "adet"
+
+msgid "Buy"
+msgstr "Satın Al"
+
+msgid "Purchased ${ purchasedQty }x ${ label }! Item added to your Inventory."
+msgstr "${ purchasedQty }x ${ label } satın alındı! Eşya Envanterine eklendi."
+
+msgid "Listing cancelled and items returned to your Inventory."
+msgstr "İlan iptal edildi ve eşyalar Envanterine iade edildi."
+
+msgid "No active listings right now. Sell items from your Inventory tab to create the first offer."
+msgstr "Şu anda aktif ilan yok. İlk ilanı oluşturmak için Envanter sekmesinden eşya satabilirsin."
+
+msgid "Request failed."
+msgstr "İşlem başarısız oldu."
+

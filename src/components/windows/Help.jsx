@@ -39,6 +39,8 @@ const Help = () => {
   const bindX = <kbd>{formatBinding('pixelNotify', 'KeyX')}</kbd>;
   const bindH = <kbd>{formatBinding('historicalView', 'KeyH')}</kbd>;
   const bindR = <kbd>{formatBinding('copyCoordinates', 'KeyR')}</kbd>;
+  const bindQ = <kbd>{formatBinding('zoomOut', 'KeyQ')}</kbd>;
+  const bindE = <kbd>{formatBinding('zoomIn', 'KeyE')}</kbd>;
   const mouseSymbol = <kbd><GiMouse /></kbd>;
   const touchSymbol = <kbd><MdTouchApp /></kbd>;
   const bindShift = <kbd>⇧ {c('keybinds').t`Shift`}</kbd>;
@@ -124,6 +126,7 @@ const Help = () => {
         {jt`Press ${bindX} to toggle showing of pixel activity`}<br />
         {jt`Press ${bindH} to toggle historical view`}<br />
         {jt`Press ${bindR} to copy coordinates`}<br />
+        {jt`Press ${bindE} to zoom in and ${bindQ} to zoom out`}<br />
         {jt`Drag ${mouseSymbol} mouse or ${touchSymbol} pan to move`}<br />
         {jt`Scroll ${mouseSymbol} mouse wheel or ${touchSymbol} pinch to zoom`}<br />
         {jt`Hold left ${bindShift} for pencil (to place while moving mouse)`}<br />

@@ -183,6 +183,12 @@ export default (store) => (next) => (action) => {
       break;
     }
 
+    case 'ZOOM_STEP': {
+      const renderer = getRenderer();
+      renderer.controls?.zoom?.(action.direction);
+      break;
+    }
+
     case 's/SELECT_PENCIL_MODE':
     case 's/TGL_CURSOR': {
       const renderer = getRenderer();

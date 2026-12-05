@@ -103,6 +103,98 @@ export function buildFilteredColorBrushStamp({
 }
 
 /**
+ * Splits a 13x13 brush stroke centered at `(centerX, centerY)` into up to 4
+ * non-overlapping masked 7x7 stamps (49 + 42 + 42 + 36 = 169 pixels total).
+ * Each quadrant stays well under the 100-pixel Lua/packet cap and uses the
+ * exact existing 13-byte mask / 100-byte color format.
+ */
+export function buildTiled13x13BrushStamps({
+  canvasSize,
+  centerX,
+  centerY,
+  getChunkOfPixel,
+  getOffsetOfPixel,
+  getTargetAndExistingColor,
+  clrIgnore = 0,
+  palette = null,
+}) {
+  const minCoord = -canvasSize / 2;
+  const maxCoord = canvasSize / 2;
+  const subSize = 7;
+  const subRadius = 3;
+
+  // Four disjoint quadrants covering dx in [-6, 6] and dy in [-6, 6]:
+  // Q1: dx [-6..0], dy [-6..0] centered at (cx-3, cy-3) -> 7x7 = 49px
+  // Q2: dx [1..6],  dy [-6..0] centered at (cx+3, cy-3) -> 6x7 = 42px
+  // Q3: dx [-6..0], dy [1..6]  centered at (cx-3, cy+3) -> 7x6 = 42px
+  // Q4: dx [1..6],  dy [1..6]  centered at (cx+3, cy+3) -> 6x6 = 36px
+  const quadrants = [
+    { qx: centerX - 3, qy: centerY - 3, minDx: -6, maxDx: 0, minDy: -6, maxDy: 0 },
+    { qx: centerX + 3, qy: centerY - 3, minDx: 1, maxDx: 6, minDy: -6, maxDy: 0 },
+    { qx: centerX - 3, qy: centerY + 3, minDx: -6, maxDx: 0, minDy: 1, maxDy: 6 },
+    { qx: centerX + 3, qy: centerY + 3, minDx: 1, maxDx: 6, minDy: 1, maxDy: 6 },
+  ];
+
+  const stamps = [];
+  for (let q = 0; q < quadrants.length; q += 1) {
+    const quad = quadrants[q];
+    const clampedQx = Math.max(minCoord, Math.min(maxCoord - 1, quad.qx));
+    const clampedQy = Math.max(minCoord, Math.min(maxCoord - 1, quad.qy));
+    const templateColors = new Uint8Array(100);
+    const templateMask = new Uint8Array(13);
+    const brushPixels = [];
+
+    for (let dy = quad.minDy; dy <= quad.maxDy; dy += 1) {
+      const py = centerY + dy;
+      if (py < minCoord || py >= maxCoord) continue;
+      for (let dx = quad.minDx; dx <= quad.maxDx; dx += 1) {
+        const px = centerX + dx;
+        if (px < minCoord || px >= maxCoord) continue;
+        const localX = px - clampedQx + subRadius;
+        const localY = py - clampedQy + subRadius;
+        if (localX < 0 || localX >= subSize || localY < 0 || localY >= subSize) {
+          continue;
+        }
+        const resolved = getTargetAndExistingColor(px, py);
+        if (!resolved || resolved.targetColor === null || resolved.targetColor === undefined) {
+          continue;
+        }
+        const { targetColor, existingColor } = resolved;
+        if (
+          existingColor !== null
+          && existingColor !== undefined
+          && isSameBrushPixelColor(existingColor, targetColor, clrIgnore, palette)
+        ) {
+          continue;
+        }
+        const slot = localY * subSize + localX;
+        templateColors[slot] = targetColor;
+        templateMask[slot >> 3] |= 1 << (slot & 7);
+        const [pixelI, pixelJ] = getChunkOfPixel(canvasSize, px, py);
+        const pixelOffset = getOffsetOfPixel(canvasSize, px, py);
+        brushPixels.push([pixelI, pixelJ, pixelOffset, existingColor, targetColor]);
+      }
+    }
+
+    if (brushPixels.length > 0) {
+      const [ci, cj] = getChunkOfPixel(canvasSize, clampedQx, clampedQy);
+      const centerOffset = getOffsetOfPixel(canvasSize, clampedQx, clampedQy);
+      stamps.push({
+        i: ci,
+        j: cj,
+        offset: centerOffset,
+        size: subSize,
+        brushPixels,
+        templateColors,
+        templateMask,
+      });
+    }
+  }
+
+  return stamps;
+}
+
+/**
  * Computes the rollback plan when a pixel or brush request is rejected or
  * partially accepted (`pxlCnt < pixelLocations.length`).
  *

@@ -60,6 +60,8 @@ const defaultKeyBindings = {
   overlay: 'KeyT',
   easterEgg: 'KeyL',
   pencilMode: 'KeyB',
+  zoomOut: 'KeyQ',
+  zoomIn: 'KeyE',
 };
 
 const bindings = [
@@ -71,6 +73,8 @@ const bindings = [
   ['overlay', t`Toggle Template Overlay`],
   ['easterEgg', t`Toggle Easter Egg`],
   ['pencilMode', t`Toggle Pencil Mode`],
+  ['zoomOut', t`Zoom Out`],
+  ['zoomIn', t`Zoom In`],
 ];
 
 function formatKey(code) {

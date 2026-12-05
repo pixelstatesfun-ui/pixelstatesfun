@@ -18,6 +18,7 @@ import User from './User.jsx';
 import Search from './Search.jsx';
 import PixelRanks from './PixelRanks.jsx';
 import Fire from './Fire.jsx';
+import InventoryMarket from './InventoryMarket.jsx';
 
 const reloadOnCatch = () => Promise.resolve({ default: RefreshPrompt });
 
@@ -45,6 +46,7 @@ export default {
   PLAYER: [Player, c('media-player').t`Player`, false],
   BADGE_DISPLAY: [BadgeDisplay, t`Badge Display`, true],
   TEMPLATES: [Templates, t`Templates`, false],
+  INVENTORY_MARKET: [InventoryMarket, t`Inventory & Market`, false],
   FIRE: [Fire, 'Fire', false],
   /* t: This if for moderation tools, it's not important to translate this */
   MODTOOLS: [Modtools, t`ModTools`, false],

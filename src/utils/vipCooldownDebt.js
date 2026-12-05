@@ -11,7 +11,7 @@
  * back-to-back VIP stack-reset exploits while keeping gameplay smooth.
  */
 
-const VALID_BRUSH_SIZES = [1, 3, 5, 7, 9, 10];
+const VALID_BRUSH_SIZES = [1, 3, 5, 7, 9, 10, 13];
 const NON_VIP_MAX_BRUSH = 5;
 const KING_VIP_TIER = 2;
 const KING_MAX_BRUSH = 7;
@@ -27,12 +27,24 @@ function toNonNegativeMs(value) {
 
 /**
  * Clamp a requested brush size to the largest valid brush size permitted
- * for the given VIP tier. Returns 1 for invalid/unrecognized sizes.
+ * for the given VIP tier (and optional 1h 13x13 brush boost).
+ * Returns 1 for invalid/unrecognized sizes.
  */
-export function clampBrushSizeForVip(brushSize, vipTier = 0, vipEnabled = true) {
+export function clampBrushSizeForVip(
+  brushSize,
+  vipTier = 0,
+  vipEnabled = true,
+  hasBrush13Boost = false,
+) {
   const numericSize = Number(brushSize);
   if (!Number.isInteger(numericSize) || !VALID_BRUSH_SIZES.includes(numericSize)) {
     return 1;
+  }
+
+  if (hasBrush13Boost) {
+    if (numericSize === 13 || numericSize <= KING_MAX_BRUSH) {
+      return numericSize;
+    }
   }
 
   let maxAllowed = NON_VIP_MAX_BRUSH;

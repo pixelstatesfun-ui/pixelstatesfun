@@ -15,6 +15,11 @@ import { useDispatch, useSelector, shallowEqual } from '../store/react-redux/ind
 import { fetchMe } from '../store/actions/thunks.js';
 import { api } from '../utils/utag.js';
 import { PIXELS_PER_COIN, VIP_SHOP_ITEMS } from '../utils/economyRules.js';
+import {
+  CHEST_LIST,
+  formatChancePercent,
+  getItemByVipShopId,
+} from '../utils/inventoryAndChests.js';
 import { hasNewlyOpenedWindow } from '../utils/hudVisibility.js';
 import useLink from './hooks/link.js';
 
@@ -72,6 +77,8 @@ const CurrencyMenu = () => {
   const [donateAmount, setDonateAmount] = useState('10');
   const [busy, setBusy] = useState(false);
   const [buyingItemId, setBuyingItemId] = useState('');
+  const [shopSection, setShopSection] = useState('chests');
+  const [expandedChestId, setExpandedChestId] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const containerRef = useRef(null);
@@ -252,6 +259,29 @@ const CurrencyMenu = () => {
     }
   };
 
+  const handleBuyToInventory = async (itemId, displayName) => {
+    setBusy(true);
+    setBuyingItemId(`inv:${itemId}`);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetchEconomyJson('/api/factions/shop/buy-item', {
+        method: 'POST',
+        body: JSON.stringify({ itemId, quantity: 1 }),
+      });
+      const owned = Number(res.ownedQuantity || 1);
+      setNotice(t`${displayName} added to Inventory (x${owned}).`);
+      await loadEconomy();
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+      window.dispatchEvent(new CustomEvent('inventoryupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+      setBuyingItemId('');
+    }
+  };
+
   const formattedBalance = balance.toLocaleString();
   const formattedDaily = dailyEarned.toLocaleString();
   const activeVipLabel = getTierLabel(vip.tier);
@@ -337,7 +367,7 @@ const CurrencyMenu = () => {
                   setNotice('');
                 }}
               >
-                {t`VIP Shop`}
+                {t`Shop`}
               </button>
             </div>
             <div className="currency-wealth-tab-row" role="tablist">
@@ -496,66 +526,194 @@ const CurrencyMenu = () => {
             </div>
           ) : activeTab === 'shop' ? (
             <div className="currency-vip-shop">
-              {vip.tier > 0 && (
-                <div className="currency-vip-active-banner">
-                  <span>{t`Active VIP`}:</span>
-                  <strong>
-                    {activeVipLabel}
-                    {activeVipRemaining ? ` · ${activeVipRemaining}` : ''}
-                  </strong>
-                </div>
-              )}
-              <small className="currency-vip-shop-note">
-                {t`Spend personal coins for instant 1-hour VIP passes. No Discord verification required.`}
-              </small>
-              <div className="currency-vip-list">
-                {shopItems.map((item) => {
-                  const isBlockedHigher = vip.tier > item.tier;
-                  const isBlockedPerm = vip.isPermanent && vip.tier >= item.tier;
-                  const isSameTimed = !vip.isPermanent && vip.tier === item.tier;
-                  const canAfford = balance >= item.cost;
-                  const disabled = busy || !canAfford || isBlockedHigher || isBlockedPerm;
-                  const tierClass = item.tier >= 3 ? 'emperor' : (item.tier === 2 ? 'king' : 'prince');
-                  const itemMins = item.durationMinutes;
-                  const itemCost = item.cost;
-                  const durationLabel = itemMins === 60 ? t`1 hour` : `${itemMins} ${t`min`}`;
-
-                  let btnLabel = t`Buy (${itemCost})`;
-                  if (buyingItemId === item.id) {
-                    btnLabel = t`Buying...`;
-                  } else if (isBlockedPerm) {
-                    btnLabel = t`Owned`;
-                  } else if (isBlockedHigher) {
-                    btnLabel = t`Higher Active`;
-                  } else if (isSameTimed) {
-                    btnLabel = itemMins === 60
-                      ? t`Extend +1h (${itemCost})`
-                      : t`Extend +${itemMins}m (${itemCost})`;
-                  }
-
-                  return (
-                    <div key={item.id} className={`currency-vip-card tier-${tierClass}`}>
-                      <div className="currency-vip-info">
-                        <div className="currency-vip-title-row">
-                          <strong className={`currency-vip-name tier-${tierClass}`}>{item.name}</strong>
-                          <span className="currency-vip-duration">{durationLabel}</span>
-                        </div>
-                        <small className="currency-vip-meta">
-                          {t`No Discord verification required`}
-                        </small>
-                      </div>
-                      <button
-                        type="button"
-                        className={`currency-vip-buy-btn tier-${tierClass}`}
-                        disabled={disabled}
-                        onClick={() => handleBuyVip(item)}
-                      >
-                        {btnLabel}
-                      </button>
-                    </div>
-                  );
-                })}
+              <div className="currency-shop-subtabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={shopSection === 'chests'}
+                  className={`currency-wealth-subtab${shopSection === 'chests' ? ' active' : ''}`}
+                  onClick={() => {
+                    setShopSection('chests');
+                    setError('');
+                    setNotice('');
+                  }}
+                >
+                  {t`Treasure Chests`}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={shopSection === 'vip'}
+                  className={`currency-wealth-subtab${shopSection === 'vip' ? ' active' : ''}`}
+                  onClick={() => {
+                    setShopSection('vip');
+                    setError('');
+                    setNotice('');
+                  }}
+                >
+                  {t`VIP Passes`}
+                </button>
               </div>
+
+              {shopSection === 'chests' ? (
+                <div className="currency-chest-shop">
+                  <div className="currency-chest-head-note">
+                    <small className="currency-vip-shop-note">
+                      {t`Purchased chests stack in your Inventory so you can open or trade them anytime.`}
+                    </small>
+                    <button
+                      type="button"
+                      className="currency-open-inv-link"
+                      onClick={() => {
+                        setOpen(false);
+                        link('INVENTORY_MARKET', { target: 'parent', reuse: true });
+                      }}
+                    >
+                      {t`Open Inventory`}
+                    </button>
+                  </div>
+                  <div className="currency-chest-list">
+                    {CHEST_LIST.map((chest) => {
+                      const isTr = (window.ssv?.lang || document.documentElement?.lang || '').toLowerCase().startsWith('tr')
+                        || t`Shop` === 'Mağaza';
+                      const chestName = isTr ? chest.nameTr : chest.name;
+                      const chestDesc = isTr ? chest.descriptionTr : chest.description;
+                      const canAfford = balance >= chest.price;
+                      const isExpanded = expandedChestId === chest.id;
+                      const isBuying = buyingItemId === `inv:${chest.id}`;
+                      const chestCost = chest.price;
+
+                      return (
+                        <div key={chest.id} className={`currency-chest-card rarity-${chest.rarity}`}>
+                          <div className="currency-chest-top">
+                            <div className="currency-chest-info">
+                              <div className="currency-vip-title-row">
+                                <strong className="currency-chest-name">{chestName}</strong>
+                                <span className="currency-chest-price">{chestCost} {t`coins`}</span>
+                              </div>
+                              <small className="currency-vip-meta">{chestDesc}</small>
+                            </div>
+                            <div className="currency-chest-btns">
+                              <button
+                                type="button"
+                                className={`currency-vip-buy-btn rarity-${chest.rarity}`}
+                                disabled={busy || !canAfford}
+                                onClick={() => handleBuyToInventory(chest.id, chestName)}
+                              >
+                                {isBuying ? t`Buying...` : t`Buy (${chestCost})`}
+                              </button>
+                              <button
+                                type="button"
+                                className="currency-odds-toggle"
+                                onClick={() => setExpandedChestId(isExpanded ? '' : chest.id)}
+                              >
+                                {isExpanded ? t`Hide Odds` : t`Odds`}
+                              </button>
+                            </div>
+                          </div>
+                          {isExpanded && (
+                            <ul className="currency-chest-odds">
+                              {chest.drops.map((drop) => (
+                                <li
+                                  key={drop.id}
+                                  className={drop.isProfit ? 'drop-profit' : (drop.isLoss ? 'drop-loss' : 'drop-even')}
+                                >
+                                  <span>{isTr ? drop.labelTr : drop.label}</span>
+                                  <strong>%{formatChancePercent(drop.chance)}</strong>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {vip.tier > 0 && (
+                    <div className="currency-vip-active-banner">
+                      <span>{t`Active VIP`}:</span>
+                      <strong>
+                        {activeVipLabel}
+                        {activeVipRemaining ? ` · ${activeVipRemaining}` : ''}
+                      </strong>
+                    </div>
+                  )}
+                  <small className="currency-vip-shop-note">
+                    {t`Activate instantly or store 1-hour VIP passes in your Inventory for later use or trading.`}
+                  </small>
+                  <div className="currency-vip-list">
+                    {shopItems.map((item) => {
+                      const isBlockedHigher = vip.tier > item.tier;
+                      const isBlockedPerm = vip.isPermanent && vip.tier >= item.tier;
+                      const isSameTimed = !vip.isPermanent && vip.tier === item.tier;
+                      const canAfford = balance >= item.cost;
+                      const disabled = busy || !canAfford || isBlockedHigher || isBlockedPerm;
+                      const tierClass = item.tier >= 3 ? 'emperor' : (item.tier === 2 ? 'king' : 'prince');
+                      const itemMins = item.durationMinutes;
+                      const itemCost = item.cost;
+                      const durationLabel = itemMins === 60 ? t`1 hour` : `${itemMins} ${t`min`}`;
+                      const invCatalogItem = getItemByVipShopId(item.id);
+                      const isTr = (window.ssv?.lang || document.documentElement?.lang || '').toLowerCase().startsWith('tr')
+                        || t`Shop` === 'Mağaza';
+                      const invName = invCatalogItem
+                        ? (isTr ? invCatalogItem.nameTr : invCatalogItem.name)
+                        : item.name;
+
+                      let btnLabel = t`Use (${itemCost})`;
+                      if (buyingItemId === item.id) {
+                        btnLabel = t`Buying...`;
+                      } else if (isBlockedPerm) {
+                        btnLabel = t`Owned`;
+                      } else if (isBlockedHigher) {
+                        btnLabel = t`Higher Active`;
+                      } else if (isSameTimed) {
+                        btnLabel = itemMins === 60
+                          ? t`Extend +1h (${itemCost})`
+                          : t`Extend +${itemMins}m (${itemCost})`;
+                      }
+
+                      return (
+                        <div key={item.id} className={`currency-vip-card tier-${tierClass}`}>
+                          <div className="currency-vip-info">
+                            <div className="currency-vip-title-row">
+                              <strong className={`currency-vip-name tier-${tierClass}`}>{item.name}</strong>
+                              <span className="currency-vip-duration">{durationLabel}</span>
+                            </div>
+                            <small className="currency-vip-meta">
+                              {t`No Discord verification required`}
+                            </small>
+                          </div>
+                          <div className="currency-vip-actions">
+                            <button
+                              type="button"
+                              className={`currency-vip-buy-btn tier-${tierClass}`}
+                              disabled={disabled}
+                              onClick={() => handleBuyVip(item)}
+                            >
+                              {btnLabel}
+                            </button>
+                            {invCatalogItem && (
+                              <button
+                                type="button"
+                                className="currency-vip-store-btn"
+                                disabled={busy || !canAfford}
+                                title={t`Store in Inventory`}
+                                onClick={() => handleBuyToInventory(invCatalogItem.id, invName)}
+                              >
+                                {buyingItemId === `inv:${invCatalogItem.id}`
+                                  ? '...'
+                                  : t`+ Inventory`}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
           ) : (
             <>

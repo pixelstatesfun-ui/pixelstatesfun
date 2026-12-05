@@ -239,6 +239,7 @@ export const AVAILABLE_POPUPS = [
   'CONVERTER',
   'I',
   'MODLOG',
+  'INVENTORY_MARKET',
   'FIRE',
 ];
 

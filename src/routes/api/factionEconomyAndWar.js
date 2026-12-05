@@ -48,8 +48,10 @@ import {
 import { parseMusicUrl } from '../../utils/musicRules.js';
 import { classifyWarSideFactions } from '../../utils/warTerritoryMask.js';
 import { computeControlledTerritoryMask } from '../../core/warTerritoryMaskServer.js';
+import inventoryAndMarketRouter from './inventoryAndMarket.js';
 
 const router = express.Router();
+router.use('/', inventoryAndMarketRouter);
 
 function httpError(status, message) {
   const err = new Error(message);

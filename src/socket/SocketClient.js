@@ -43,6 +43,7 @@ import {
 import { fetchMe, notify } from '../store/actions/thunks.js';
 import detectMalware from '../core/malwareDetection.js';
 import { decodeWarDeclarationEvent } from '../utils/warDeclaration.js';
+import { decodeRareDropEvent } from '../utils/inventoryAndChests.js';
 
 class SocketClient {
   store = null;
@@ -385,9 +386,16 @@ class SocketClient {
           window.dispatchEvent(new CustomEvent('factionwardeclared', {
             detail: warDeclaration,
           }));
-        } else {
-          this.store.dispatch(pAlert('Announcement', val, 'info'));
+          break;
         }
+        const rareDrop = decodeRareDropEvent(val);
+        if (rareDrop) {
+          window.dispatchEvent(new CustomEvent('raredropannounced', {
+            detail: rareDrop,
+          }));
+          break;
+        }
+        this.store.dispatch(pAlert('Announcement', val, 'info'));
         break;
       }
       case 'cd':

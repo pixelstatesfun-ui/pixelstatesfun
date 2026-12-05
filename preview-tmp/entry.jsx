@@ -4,6 +4,10 @@ import { createStore } from 'redux';
 import { Provider, useSelector } from '../src/store/react-redux/index.js';
 import WindowContext from '../src/components/context/window.js';
 import CurrencyMenu from '../src/components/CurrencyMenu.jsx';
+import QuickAccessButtons from '../src/components/buttons/QuickAccessButtons.jsx';
+import BrushButton from '../src/components/buttons/BrushButton.jsx';
+import RareDropBanner from '../src/components/RareDropBanner.jsx';
+import InventoryMarket from '../src/components/windows/InventoryMarket.jsx';
 import FactionProfileView from '../src/components/windows/FactionProfileView.jsx';
 import FactionSystemTab from '../src/components/windows/FactionSystemTab.jsx';
 import User from '../src/components/windows/User.jsx';
@@ -22,6 +26,8 @@ import {
 } from '../src/ui/TemplatePlacementOverlay.js';
 import { hitTestPlacementBox } from '../src/utils/templatePlacement.js';
 import { screenToWorld } from '../src/core/utils.js';
+import { getVipBrushSizes } from '../src/core/vip.js';
+import { CANVAS_TYPES } from '../src/core/constants.js';
 import { createKeyDownHandler } from '../src/controls/keypress.js';
 import templateLoader, {
   bindPreviewTemplateStore,
@@ -33,12 +39,15 @@ const initialState = {
   user: {
     id: 101,
     name: 'MustafaTR',
-    coinBalance: 1450,
+    coinBalance: 2450,
     totalPixels: 184200,
     dailyTotalPixels: 3420,
     ranking: 4,
     dailyRanking: 2,
     vipTier: 1,
+    vipExpires: null,
+    cdBoostExpires: null,
+    brush13Expires: null,
     userlvl: 0,
     flag: 'tr',
   },
@@ -48,6 +57,11 @@ const initialState = {
   },
   alert: {
     open: false,
+  },
+  audio: {
+    mute: false,
+    audioVolume: 0.7,
+    alertVolume: 0.7,
   },
   chat: {
     blocked: [],
@@ -60,6 +74,8 @@ const initialState = {
     canvasId: '0',
     canvasIdent: 'd',
     canvasSize: 65536,
+    rendererType: CANVAS_TYPES.TWOD,
+    brushSize: 1,
     view: [110, -40],
     hover: [110, -40],
     canvases: {
@@ -68,6 +84,7 @@ const initialState = {
     },
   },
   templates: {
+    available: true,
     ovEnabled: true,
     ovOpacity: 75,
     smallPxls: false,
@@ -77,6 +94,34 @@ const initialState = {
 
 function reducer(state = initialState, action) {
   switch (action.type) {
+    case 'RECEIVE_ME':
+      return {
+        ...state,
+        user: {
+          ...state.user,
+          coinBalance: action.coinBalance ?? state.user.coinBalance,
+          vipTier: action.vipTier ?? state.user.vipTier,
+          vipExpires: action.vipExpires ?? state.user.vipExpires,
+          cdBoostExpires: action.cdBoostExpires !== undefined
+            ? action.cdBoostExpires
+            : state.user.cdBoostExpires,
+          brush13Expires: action.brush13Expires !== undefined
+            ? action.brush13Expires
+            : state.user.brush13Expires,
+        },
+      };
+    case 's/CYCLE_BRUSH_SIZE': {
+      const allowed = getVipBrushSizes(action.vipTier, { hasBrush13Boost: action.hasBrush13Boost });
+      const idx = allowed.indexOf(state.canvas.brushSize);
+      const next = allowed[(idx + 1) % allowed.length] || 1;
+      return {
+        ...state,
+        canvas: {
+          ...state.canvas,
+          brushSize: next,
+        },
+      };
+    }
     case 'PREVIEW_OPEN_WINDOW':
       return {
         ...state,
@@ -200,7 +245,7 @@ function reducer(state = initialState, action) {
 const store = createStore(reducer);
 bindPreviewTemplateStore(store);
 
-// Minimal thunk support so CurrencyMenu's dispatch(fetchMe()) works cleanly
+// Minimal thunk support so CurrencyMenu & InventoryMarket dispatch(fetchMe()) works cleanly
 const origDispatch = store.dispatch;
 store.dispatch = (action) => {
   if (typeof action === 'function') {
@@ -315,7 +360,6 @@ function TemplatePlacementPlayground() {
     );
   }, []);
 
-  // Main 2D Canvas render loop (world grid + landmarks + saved templates + placement ghost)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
@@ -333,14 +377,12 @@ function TemplatePlacementPlayground() {
       const curView = viewRef.current;
       const curScale = scaleRef.current;
 
-      // Ocean background
       ctx.fillStyle = '#182436';
       ctx.fillRect(0, 0, w, h);
 
       const toScreenX = (wx) => (wx - curView[0]) * curScale + w / 2;
       const toScreenY = (wy) => (wy - curView[1]) * curScale + h / 2;
 
-      // Stylized pixel-map landmasses for realistic visual anchoring
       const lands = [
         { x: 20, y: -90, w: 190, h: 95, color: '#27384d' },
         { x: 50, y: -105, w: 110, h: 20, color: '#27384d' },
@@ -357,7 +399,6 @@ function TemplatePlacementPlayground() {
         );
       });
 
-      // Subtle coordinate grid (16px blocks; 1px pixel grid when zoomed in >= 6x)
       const majorStep = 16 * curScale;
       if (majorStep >= 10) {
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.13)';
@@ -371,20 +412,7 @@ function TemplatePlacementPlayground() {
           ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
         }
       }
-      if (curScale >= 6) {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-        ctx.lineWidth = 1;
-        const offX = ((w / 2 - curView[0] * curScale) % curScale + curScale) % curScale;
-        const offY = ((h / 2 - curView[1] * curScale) % curScale + curScale) % curScale;
-        for (let sx = offX; sx < w; sx += curScale) {
-          ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
-        }
-        for (let sy = offY; sy < h; sy += curScale) {
-          ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
-        }
-      }
 
-      // User-painted test pixels (to verify placement mode never paints accidentally)
       paintedPixels.forEach((px) => {
         ctx.fillStyle = px.color;
         ctx.fillRect(
@@ -395,7 +423,6 @@ function TemplatePlacementPlayground() {
         );
       });
 
-      // Render enabled saved templates on the map
       if (ovEnabled) {
         ctx.save();
         ctx.imageSmoothingEnabled = false;
@@ -415,7 +442,6 @@ function TemplatePlacementPlayground() {
         ctx.restore();
       }
 
-      // Render live interactive placement overlay when active
       if (isTemplatePlacementActive()) {
         renderTemplatePlacementOverlay(ctx, canvasId, canvas, curView, curScale);
       }
@@ -430,7 +456,6 @@ function TemplatePlacementPlayground() {
   const handleQuickSample = async (kind) => {
     const sampleFile = await makeSampleTemplateFile(kind);
     const title = kind === 'castle' ? 'Kale Şablonu' : 'Anadolu Bayrağı';
-    // Try opening TemplateItemEdit if possible, or inject sample directly into file input if open
     const fileInput = document.querySelector('#wm input[type="file"]');
     if (fileInput) {
       const dt = new DataTransfer();
@@ -441,7 +466,6 @@ function TemplatePlacementPlayground() {
       setTimeout(() => setStatusNote(null), 4000);
       return;
     }
-    // Otherwise add it as a ready template on the map
     const uniqueTitle = templates.some((t) => t.title === title)
       ? `${title} ${templates.length + 1}`
       : title;
@@ -546,7 +570,6 @@ function TemplatePlacementPlayground() {
             dragRef.current.mode = null;
             return;
           }
-          // Normal mode click places a test pixel (to prove placement mode protects canvas!)
           if (d.mode === 'pan' && d.button === 0 && !moved) {
             const [wx, wy] = toWorld(e.clientX, e.clientY);
             setPaintedPixels((prev) => [
@@ -567,11 +590,7 @@ function TemplatePlacementPlayground() {
           setScale((s) => Math.max(1, Math.min(24, Number((s * factor).toFixed(2)))));
         }}
       />
-
-      {/* Production TemplatePlacementBar */}
       <TemplatePlacementBar />
-
-      {/* Bottom-left coordinate HUD & window reopen toggle */}
       <div className="tpl-preview-hud-bottom">
         <div className="tpl-coord-pill">
           ({hoverWorld[0]}, {hoverWorld[1]}) · {scale.toFixed(1)}x
@@ -586,30 +605,18 @@ function TemplatePlacementPlayground() {
           </button>
         )}
       </div>
-
-      {/* Floating Templates Window (#wm automatically hides during placement mode!) */}
       <div
         id="wm"
         className="tpl-preview-wm"
-        style={{
-          display: placementActive || !windowOpen ? 'none' : 'flex',
-        }}
+        style={{ display: placementActive || !windowOpen ? 'none' : 'flex' }}
       >
         <div className="tpl-preview-win-header">
           <span>Şablonlar (Canlı Test)</span>
           <div className="tpl-preview-quick-btns">
-            <button
-              type="button"
-              onClick={() => handleQuickSample('castle')}
-              title="Hızlı test için örnek piksel-art görseli yükle"
-            >
+            <button type="button" onClick={() => handleQuickSample('castle')}>
               + Örnek Kale Ekle
             </button>
-            <button
-              type="button"
-              onClick={() => setWindowOpen(false)}
-              aria-label="Kapat"
-            >
+            <button type="button" onClick={() => setWindowOpen(false)} aria-label="Kapat">
               ✕
             </button>
           </div>
@@ -632,9 +639,7 @@ function WarHaloDemoCanvas() {
       isAtWar: true,
       ownTemplates: [],
       enemyTemplates: [],
-      combatZones: [
-        { minX: -140, minY: -80, maxX: 140, maxY: 80 },
-      ],
+      combatZones: [{ minX: -140, minY: -80, maxX: 140, maxY: 80 }],
     });
     let rafId = 0;
     const draw = () => {
@@ -670,14 +675,36 @@ function WarHaloDemoCanvas() {
 }
 
 function PreviewApp() {
-  const [activeView, setActiveView] = useState('templates');
+  const [activeView, setActiveView] = useState('content');
+  const [invWindowOpen, setInvWindowOpen] = useState(true);
   const [selectedFactionId, setSelectedFactionId] = useState(10);
   const [selectedUser, setSelectedUser] = useState('MustafaTR');
 
   useEffect(() => {
+    const syncMe = async () => {
+      try {
+        const res = await fetch('/api/me');
+        if (res.ok) {
+          const data = await res.json();
+          store.dispatch({ type: 'RECEIVE_ME', ...data });
+        }
+      } catch {
+        // Ignore transient preview errors
+      }
+    };
+    syncMe();
+    const onEcon = () => { void syncMe(); };
+    window.addEventListener('economyupdate', onEcon);
+    return () => window.removeEventListener('economyupdate', onEcon);
+  }, []);
+
+  useEffect(() => {
     const onNav = (event) => {
       const { windowType, args } = event.detail || {};
-      if (windowType === 'FACTION' && args?.factionId) {
+      if (windowType === 'INVENTORY_MARKET') {
+        setActiveView('content');
+        setInvWindowOpen(true);
+      } else if (windowType === 'FACTION' && args?.factionId) {
         setSelectedFactionId(Number(args.factionId) in SAMPLE_FACTION_PROFILES ? Number(args.factionId) : 10);
         setActiveView('faction');
       } else if (windowType === 'USER' && args?.username) {
@@ -689,27 +716,52 @@ function PreviewApp() {
     return () => window.removeEventListener('preview:navigate', onNav);
   }, []);
 
+  const handleAddGold = async () => {
+    await fetch('/api/preview/add-coins', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 1000 }),
+    });
+    window.dispatchEvent(new CustomEvent('economyupdate'));
+  };
+
+  const handleDemoRareBanner = () => {
+    window.dispatchEvent(new CustomEvent('raredropannounced', {
+      detail: {
+        id: Date.now(),
+        playerName: 'MustafaTR',
+        chestId: 'chest_broken',
+        chestName: 'Broken Chest',
+        chestNameTr: 'Kırık Sandık',
+        itemName: '1h 10% CD Reducer',
+        itemNameTr: '1 Saatlik %10 CD Düşürücü',
+        chance: 0.1,
+        announcedAt: Date.now(),
+      },
+    }));
+  };
+
   const currentFactionProfile = SAMPLE_FACTION_PROFILES[selectedFactionId] || SAMPLE_FACTION_PROFILES[10];
 
   return (
     <Provider store={store}>
       <div className="preview-shell">
         <header className="preview-toolbar" role="navigation" aria-label="Önizleme Görünümleri">
-          <div className="preview-brand">PixelStates Canlı Önizleme</div>
+          <div className="preview-brand">PixelStates Canlı Test Modu</div>
           <div className="preview-tabs">
+            <button
+              type="button"
+              className={activeView === 'content' ? 'active' : ''}
+              onClick={() => setActiveView('content')}
+            >
+              Mağaza, Envanter &amp; Pazar
+            </button>
             <button
               type="button"
               className={activeView === 'templates' ? 'active' : ''}
               onClick={() => setActiveView('templates')}
             >
               Şablon Yerleştirme
-            </button>
-            <button
-              type="button"
-              className={activeView === 'economy' ? 'active' : ''}
-              onClick={() => setActiveView('economy')}
-            >
-              Cüzdan & Ekonomi
             </button>
             <button
               type="button"
@@ -739,26 +791,64 @@ function PreviewApp() {
             >
               Çatışma Halosu
             </button>
+            {activeView === 'content' && (
+              <>
+                <button type="button" className="helper-btn" onClick={handleAddGold}>
+                  +1.000 Altın
+                </button>
+                <button type="button" className="helper-btn" onClick={handleDemoRareBanner}>
+                  Nadir Duyuru Önizle
+                </button>
+              </>
+            )}
           </div>
         </header>
 
-        {activeView === 'templates' && (
-          <main className="preview-stage preview-templates-stage">
-            <TemplatePlacementPlayground />
-          </main>
-        )}
-
-        {activeView === 'economy' && (
-          <main className="preview-stage preview-canvas-stage">
+        {activeView === 'content' && (
+          <main className="preview-stage preview-content-stage">
             <div className="preview-hud-mock">
+              <RareDropBanner />
               <div id="menubutton" className="actionbuttons" title="Menü">
                 ☰
               </div>
               <CurrencyMenu />
+              <QuickAccessButtons />
+              <BrushButton />
+
+              {invWindowOpen && (
+                <div className="preview-inv-window" role="dialog" aria-label="Envanter ve Pazar">
+                  <div className="preview-inv-topbar">
+                    <span>Envanter ve Pazar</span>
+                    <button
+                      type="button"
+                      className="preview-inv-close"
+                      aria-label="Kapat"
+                      onClick={() => setInvWindowOpen(false)}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="preview-inv-body">
+                    <InventoryMarket />
+                  </div>
+                </div>
+              )}
+
+              <div className="preview-test-status">
+                <div>
+                  <strong>Test İpuçları:</strong>
+                </div>
+                <div>• Sol üstteki <strong>altın butonundan → Mağaza</strong> ile sandık ve VIP alabilir, oranları inceleyebilirsin.</div>
+                <div>• Soldaki <strong>çanta butonundan</strong> Envanter ve Pazar penceresini açıp kapatabilirsin.</div>
+                <div>• <strong>13x13 Kalem</strong> kullanınca sol alttaki kalem butonundan <strong>13x13</strong> boyutunu test edebilirsin.</div>
+              </div>
             </div>
-            <div className="preview-hint">
-              Sol üstteki coin butonuna tıklayarak <strong>Cüzdan</strong>, <strong>VIP Mağazası (1 saat)</strong> ve <strong>Servet Sıralaması</strong> menülerini test edebilirsin.
-            </div>
+          </main>
+        )}
+
+        {activeView === 'templates' && (
+          <main className="preview-stage preview-templates-stage">
+            <TemplatePlacementPlayground />
           </main>
         )}
 
@@ -838,7 +928,7 @@ function PreviewApp() {
           <main className="preview-stage">
             <div className="preview-window-card">
               <div className="preview-window-header">
-                <span>Unionlar & Union Profili</span>
+                <span>Unionlar &amp; Union Profili</span>
               </div>
               <div className="preview-window-body">
                 <FactionSystemTab tab="alliances" profile />
@@ -864,4 +954,5 @@ function PreviewApp() {
   );
 }
 
+document.documentElement.lang = 'tr';
 render(<PreviewApp />, document.getElementById('app'));

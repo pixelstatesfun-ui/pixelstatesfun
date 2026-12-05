@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { getBrushPixels } from '../core/utils.js';
+import {
+  getBrushPixels,
+  getChunkOfPixel,
+  getOffsetOfPixel,
+} from '../core/utils.js';
 import {
   buildFilteredColorBrushStamp,
+  buildTiled13x13BrushStamps,
   evaluateBrushCooldownBatch,
   isSameBrushPixelColor,
   resolveBrushRevertPlan,
@@ -228,3 +233,32 @@ test('resolveBrushRevertPlan falls back to later rejected pixel if first rejecte
   assert.equal(plan.spliceIndex, 0);
   assert.equal(plan.restoredPixels.length, 2);
 });
+
+test('buildTiled13x13BrushStamps splits a 13x13 stroke into 4 disjoint valid 7x7 server stamps covering all 169 unique pixels', () => {
+  const canvasSize = 65536;
+  const centerX = 250;
+  const centerY = -120;
+  const stamps = buildTiled13x13BrushStamps({
+    canvasSize,
+    centerX,
+    centerY,
+    getChunkOfPixel,
+    getOffsetOfPixel,
+    getTargetAndExistingColor: () => ({ targetColor: 12, existingColor: 1 }),
+  });
+
+  assert.equal(stamps.length, 4);
+  const seen = new Set();
+  for (const stamp of stamps) {
+    assert.equal(stamp.size, 7);
+    validateServerTemplateMask(7, stamp.templateMask, stamp.templateColors);
+    assert.ok(stamp.brushPixels.length <= 49);
+    for (const [pi, pj, off] of stamp.brushPixels) {
+      const key = `${pi}:${pj}:${off}`;
+      assert.equal(seen.has(key), false, `duplicate pixel ${key}`);
+      seen.add(key);
+    }
+  }
+  assert.equal(seen.size, 169);
+});
+

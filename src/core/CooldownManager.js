@@ -23,6 +23,10 @@ import { getEventActive } from '../data/redis/Event.js';
 import {
   reconcileUserVipCooldownForCanvases,
 } from '../data/redis/cooldown.js';
+import {
+  applyCdBoostToCooldown,
+  isBoostActive,
+} from '../utils/inventoryAndChests.js';
 
 let cachedChaosEvent = null;
 let cachedPermanentCooldown = null;
@@ -498,9 +502,13 @@ export function getCooldownForUser(canvas, user, ip, canvasId, voidActive) {
   targetBcd = Math.floor(targetBcd * cooldownEventFactor);
   targetPcd = Math.floor(targetPcd * cooldownEventFactor);
 
-  const finalBcd = Math.floor(targetBcd * countryFactor);
-  const finalPcd = Math.floor(targetPcd * countryFactor);
-  return { bcd: Math.max(0, finalBcd), pcd: Math.max(0, finalPcd) };
+  const finalBcd = Math.max(0, Math.floor(targetBcd * countryFactor));
+  const finalPcd = Math.max(0, Math.floor(targetPcd * countryFactor));
+  const cdBoostActive = isBoostActive(user?.cdBoostExpires);
+  return {
+    bcd: applyCdBoostToCooldown(finalBcd, cdBoostActive),
+    pcd: applyCdBoostToCooldown(finalPcd, cdBoostActive),
+  };
 }
 
 export async function startChaos({

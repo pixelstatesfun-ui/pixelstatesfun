@@ -15,6 +15,7 @@ import {
 } from '../../core/constants.js';
 import { getVipBrushSizes } from '../../core/vip.js';
 import { clampBrushSizeForVip } from '../../utils/vipCooldownDebt.js';
+import { isBoostActive } from '../../utils/inventoryAndChests.js';
 
 /**
  * checks if toggling historical view is neccessary
@@ -355,7 +356,10 @@ export default function canvasReducer(
     }
 
     case 's/CYCLE_BRUSH_SIZE': {
-      const brushSizes = getVipBrushSizes(action.vipTier);
+      const brushSizes = getVipBrushSizes(
+        action.vipTier,
+        Boolean(action.hasBrush13Boost),
+      );
       const brushIndex = brushSizes.indexOf(state.brushSize);
       const nextBrushSize = brushSizes[brushIndex >= 0
         ? (brushIndex + 1) % brushSizes.length
@@ -404,11 +408,13 @@ export default function canvasReducer(
       const stateWithCooldowns = action.canvasCooldowns
         ? applyCanvasCooldownMap(state, action.canvasCooldowns)
         : state;
+      const hasBrush13Boost = isBoostActive(action.brush13Expires);
       const clampedBrushSize = typeof action.vipTier === 'number'
         ? clampBrushSizeForVip(
             stateWithCooldowns.brushSize,
             action.vipTier,
             action.vipEnabled ?? true,
+            hasBrush13Boost,
           )
         : stateWithCooldowns.brushSize;
       return setRendererTypeIfNeccessary({

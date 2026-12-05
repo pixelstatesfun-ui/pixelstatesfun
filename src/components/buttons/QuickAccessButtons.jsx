@@ -74,6 +74,22 @@ const QuickAccessButtons = () => {
 
       <button
         type="button"
+        id="quickinventorymarket"
+        className="actionbuttons quickaccess-button"
+        title={t`Inventory & Market`}
+        aria-label={t`Inventory & Market`}
+        onClick={() => link('INVENTORY_MARKET', {
+          target: 'parent',
+          reuse: true,
+        })}
+      >
+        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+          <path d="M9 4a3 3 0 0 1 6 0h2.5A2.5 2.5 0 0 1 20 6.5v12a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-12A2.5 2.5 0 0 1 6.5 4H9zm2 0h2a1 1 0 0 0-2 0zM6.5 6a.5.5 0 0 0-.5.5V10h12V6.5a.5.5 0 0 0-.5-.5h-11zM18 12H6v6.5a.5.5 0 0 0 .5.5h11a.5.5 0 0 0 .5-.5V12zm-7.5 1.5h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1 0-1.5z" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
         id="quickfire"
         className="actionbuttons quickaccess-button"
         title="Fire"

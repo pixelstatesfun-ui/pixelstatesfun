@@ -17,7 +17,10 @@ import {
   getCooldownPayload, reconcileUserVipCooldownAllCanvases,
 } from './CooldownManager.js';
 import { getPixelRank } from './pixelRanks.js';
-import { ensureEconomyAndWarSchema } from './economy.js';
+import {
+  ensureEconomyAndWarSchema,
+  getUserActiveBoosts,
+} from './economy.js';
 
 export default async function getMe(user, ip, lang) {
   let id;
@@ -58,7 +61,7 @@ export default async function getMe(user, ip, lang) {
    * make sure ip.getAllowance() if fetched here to make a user.touch() possible
    * later
    */
-  const [ranks, chatData,, discordTpid, coinBalance] = await Promise.all([
+  const [ranks, chatData,, discordTpid, coinBalance, activeBoosts] = await Promise.all([
     (user) ? getUserRanks(id) : null,
     (user) ? getUserChatData(id) : null,
     user && ip.getAllowance(),
@@ -69,6 +72,7 @@ export default async function getMe(user, ip, lang) {
           .then((rows) => Number(rows[0]?.balance || 0))
           .catch(() => 0)
       : 0,
+    (user) ? getUserActiveBoosts(id) : null,
   ]);
 
   user?.touch(ip.ipString);
@@ -90,11 +94,22 @@ export default async function getMe(user, ip, lang) {
     );
   }
 
-  const cooldownPayload = await getCooldownPayload(user, ip);
+  const userForCooldown = (user && activeBoosts)
+    ? {
+        ...user,
+        cdBoostExpires: activeBoosts.cdBoostExpires,
+        brush13Expires: activeBoosts.brush13Expires,
+      }
+    : user;
+  const cooldownPayload = await getCooldownPayload(userForCooldown, ip);
   const me = {
     id, name, username, userlvl, vipTier: VIP_ENABLED ? vipTier : 0,
     vipEnabled: VIP_ENABLED,
     coinBalance: Number(coinBalance || 0),
+    cdBoostExpires: activeBoosts?.cdBoostExpires
+      ? activeBoosts.cdBoostExpires.toISOString() : null,
+    brush13Expires: activeBoosts?.brush13Expires
+      ? activeBoosts.brush13Expires.toISOString() : null,
     ...cooldownPayload,
     havePassword, blockDm, priv,
     channels, blocked,
