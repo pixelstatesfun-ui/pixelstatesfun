@@ -16,7 +16,7 @@
   },
   "main": "dist/server.js",
   "scripts": {
-    "dev": "node preview-tmp/server.mjs",
+    "dev": "node dist/server.js",
     "start": "node dist/server.js",
     "start:local": "node scripts/start-local.js",
     "build": "node scripts/build.js --server --client --langs en",
