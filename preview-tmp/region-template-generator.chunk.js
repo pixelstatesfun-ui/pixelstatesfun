@@ -41,6 +41,54 @@ const QUICK_SEARCH_ITEMS = [{
   label: 'Azerbaycan'
 }];
 const landmaskTileCache = new Map();
+const geoBoundariesSubRegionCache = new Map();
+const overpassSubRegionCache = new Map();
+async function fetchGeoBoundariesDataset(iso3, admLevel) {
+  const safeIso3 = String(iso3 || '').trim().toUpperCase();
+  const safeAdm = String(admLevel || '').trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(safeIso3) || !/^ADM[1-3]$/.test(safeAdm)) {
+    return null;
+  }
+  const cacheKey = `${safeIso3}:${safeAdm}`;
+  if (geoBoundariesSubRegionCache.has(cacheKey)) {
+    return geoBoundariesSubRegionCache.get(cacheKey);
+  }
+  const metaCtrl = new AbortController();
+  const metaTimer = setTimeout(() => metaCtrl.abort(), 12000);
+  try {
+    const metaResp = await fetch(`${_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.GEOBOUNDARIES_API_BASE}/${safeIso3}/${safeAdm}/`, {
+      signal: metaCtrl.signal
+    });
+    clearTimeout(metaTimer);
+    if (!metaResp.ok) return null;
+    const meta = await metaResp.json();
+    const gjUrl = meta && (meta.simplifiedGeometryGeoJSON || meta.gjDownloadURL);
+    if (typeof gjUrl !== 'string' || !gjUrl.startsWith('https://')) {
+      return null;
+    }
+    const gjCtrl = new AbortController();
+    const gjTimer = setTimeout(() => gjCtrl.abort(), 22000);
+    try {
+      const gjResp = await fetch(gjUrl, {
+        signal: gjCtrl.signal
+      });
+      clearTimeout(gjTimer);
+      if (!gjResp.ok) return null;
+      const geojson = await gjResp.json();
+      const parsed = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.extractGeoJsonSubRegions)(geojson);
+      if (parsed.length > 0) {
+        geoBoundariesSubRegionCache.set(cacheKey, parsed);
+      }
+      return parsed;
+    } catch {
+      clearTimeout(gjTimer);
+      return null;
+    }
+  } catch {
+    clearTimeout(metaTimer);
+    return null;
+  }
+}
 function loadCorsTileImage(url) {
   if (landmaskTileCache.has(url)) {
     return landmaskTileCache.get(url);
@@ -316,7 +364,10 @@ function RegionTemplateGenerator() {
   // Main country & active boundary state
   const [selectedOsm, setSelectedOsm] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)({
     type: null,
-    id: null
+    id: null,
+    countryIso3: null,
+    isCountry: false,
+    adminLevel: null
   });
   const [mainBoundary, setMainBoundary] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)({
     name: '',
@@ -1056,6 +1107,7 @@ function RegionTemplateGenerator() {
   const featureToCombinedEntry = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)((feature, fallbackName = 'region') => {
     const polygons = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.extractPolygonsFromGeometry)(feature.geometry);
     const props = feature.properties || {};
+    const osmMeta = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.extractOsmMetadataFromFeature)(feature);
     const name = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.getFeatureDisplayName)(feature, fallbackName);
     const bounds = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.computePolygonBounds)(polygons);
     const rings = polygons.map(p => p.outer).filter(r => r.length >= 3);
@@ -1068,8 +1120,11 @@ function RegionTemplateGenerator() {
       rings,
       bounds,
       center: [Math.round((bounds.minX + bounds.maxX) / 2), Math.round((bounds.minY + bounds.maxY) / 2)],
-      osmType: props.osm_type || null,
-      osmId: props.osm_id ? Number(props.osm_id) : null
+      osmType: osmMeta.type,
+      osmId: osmMeta.id,
+      countryIso3: osmMeta.countryIso3,
+      isCountry: osmMeta.isCountry,
+      adminLevel: osmMeta.adminLevel
     };
   }, []);
   const loadFeatureAsMain = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)((feature, fallbackName = 'region') => {
@@ -1087,8 +1142,14 @@ function RegionTemplateGenerator() {
     setCombinedMainRegions([entry]);
     setSelectedOsm({
       type: entry.osmType,
-      id: entry.osmId
+      id: entry.osmId,
+      countryIso3: entry.countryIso3,
+      isCountry: entry.isCountry,
+      adminLevel: entry.adminLevel
     });
+    if (entry.adminLevel !== null && entry.adminLevel >= 4) {
+      setAdminLevel(prev => Number(prev) <= entry.adminLevel ? '6' : prev);
+    }
     setSubRegions([]);
     setSelectedSubRegionIds([]);
     setHighlightedSubRegionId(null);
@@ -1110,10 +1171,16 @@ function RegionTemplateGenerator() {
     const first = nextList[0];
     setSelectedOsm(nextList.length === 1 && first ? {
       type: first.osmType,
-      id: first.osmId
+      id: first.osmId,
+      countryIso3: first.countryIso3 || null,
+      isCountry: Boolean(first.isCountry),
+      adminLevel: first.adminLevel ?? null
     } : {
       type: null,
-      id: null
+      id: null,
+      countryIso3: null,
+      isCountry: false,
+      adminLevel: null
     });
     const nextSubs = nextList.length > 1 ? nextList : [];
     setSubRegions(nextSubs);
@@ -1222,7 +1289,7 @@ function RegionTemplateGenerator() {
     setIsSearching(true);
     setStatusText(`OpenStreetMap üzerinde "${clean}" aranıyor...`);
     try {
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(clean)}&polygon_geojson=1&format=geojson&limit=5`;
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(clean)}&polygon_geojson=1&format=geojson&addressdetails=1&extratags=1&limit=5`;
       const resp = await fetch(url, {
         headers: {
           Accept: 'application/json'
@@ -1255,51 +1322,14 @@ function RegionTemplateGenerator() {
     }
   }, [selectSearchResult, showNotice]);
   const fetchInternalSubRegions = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
-    if (selectedOsm.type !== 'relation' || !Number.isFinite(selectedOsm.id)) {
+    const hasOsmRelation = selectedOsm.type === 'relation' && Number.isFinite(selectedOsm.id);
+    const hasCountryIso = Boolean(selectedOsm.countryIso3);
+    if (!hasOsmRelation && !hasCountryIso) {
       showNotice("\u0130\xE7 s\u0131n\u0131rlar\u0131 \xE7ekmek i\xE7in \xF6nce OpenStreetMap aramas\u0131ndan bir \xFClke/b\xF6lge se\xE7in.", 'warn');
       return;
     }
-    const query = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.buildOverpassSubRegionQuery)(selectedOsm.id, adminLevel);
     setIsFetchingSubRegions(true);
-    const tryMirror = idx => {
-      const endpoint = _utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.OVERPASS_ENDPOINTS[idx];
-      const host = getEndpointHost(endpoint);
-      if (mountedRef.current) {
-        setStatusText(`Overpass sunucusu (${host}) sorgulanıyor (Seviye ${adminLevel})...`);
-      }
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 22000);
-      return fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-          Accept: 'application/json'
-        },
-        body: `data=${encodeURIComponent(query)}`,
-        signal: controller.signal
-      }).then(resp => {
-        if (!resp.ok) {
-          const err = new Error(`HTTP ${resp.status}`);
-          err.isRetryable = resp.status >= 429 || resp.status === 408;
-          throw err;
-        }
-        return resp.text();
-      }).then(text => {
-        clearTimeout(timeoutId);
-        return (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.parseOverpassResponseText)(text);
-      }).catch(err => {
-        clearTimeout(timeoutId);
-        const isTimeout = err && err.name === 'AbortError';
-        const canRetry = err && err.isRetryable || isTimeout || err instanceof TypeError;
-        if (canRetry && idx + 1 < _utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.OVERPASS_ENDPOINTS.length && mountedRef.current) {
-          return tryMirror(idx + 1);
-        }
-        throw err;
-      });
-    };
-    try {
-      const data = await tryMirror(0);
-      const parsedRegions = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.parseOverpassSubRegions)(data.elements || []);
+    const applyLoadedSubRegions = async parsedRegions => {
       if (!mountedRef.current) return;
       if (!parsedRegions.length) {
         showNotice(`Seviye ${adminLevel} için alt bölge bulunamadı. Farklı bir yönetim seviyesi (4, 5 veya 6) deneyin.`, 'warn');
@@ -1315,6 +1345,85 @@ function RegionTemplateGenerator() {
         subRegions: parsedRegions,
         highlightedSubRegionId: null
       });
+    };
+    try {
+      // 1. Primary fast path: geoBoundaries open CDN (CORS-enabled, ~0.6s, exact ADM1/ADM2)
+      const admLevel = hasCountryIso ? (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.resolveGeoBoundariesAdmLevel)(adminLevel, selectedOsm) : null;
+      if (admLevel) {
+        const countryIso3 = selectedOsm.countryIso3;
+        if (mountedRef.current) {
+          setStatusText(`İç bölge sınırları yükleniyor (${countryIso3} ${admLevel})...`);
+        }
+        const gbRegions = await fetchGeoBoundariesDataset(countryIso3, admLevel);
+        if (!mountedRef.current) return;
+        if (gbRegions && gbRegions.length > 0) {
+          const filtered = selectedOsm.isCountry ? gbRegions : (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.filterSubRegionsInsideBoundary)(gbRegions, mainBoundary.polygons, mainBoundary.bounds);
+          if (filtered.length > 0) {
+            await applyLoadedSubRegions(filtered);
+            return;
+          }
+        }
+      }
+      if (!hasOsmRelation) {
+        await applyLoadedSubRegions([]);
+        return;
+      }
+
+      // 2. Fallback / Level-5 path: Overpass mirrors with full status retry & fast-error retry
+      const overpassCacheKey = `${selectedOsm.id}:${adminLevel}`;
+      if (overpassSubRegionCache.has(overpassCacheKey)) {
+        await applyLoadedSubRegions(overpassSubRegionCache.get(overpassCacheKey));
+        return;
+      }
+      const query = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.buildOverpassSubRegionQuery)(selectedOsm.id, adminLevel);
+      const tryMirror = (idx, mirrorRetry = 0) => {
+        const endpoint = _utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.OVERPASS_ENDPOINTS[idx];
+        const host = getEndpointHost(endpoint);
+        if (mountedRef.current) {
+          setStatusText(`Overpass sunucusu (${host}) sorgulanıyor (Seviye ${adminLevel})...`);
+        }
+        const startedAt = Date.now();
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 28000);
+        return fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+          },
+          body: `data=${encodeURIComponent(query)}`,
+          signal: controller.signal
+        }).then(resp => {
+          if (!resp.ok) {
+            const err = new Error(`HTTP ${resp.status}`);
+            err.isRetryable = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.isRetryableOverpassStatus)(resp.status);
+            throw err;
+          }
+          return resp.text();
+        }).then(text => {
+          clearTimeout(timeoutId);
+          return (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.parseOverpassResponseText)(text);
+        }).catch(err => {
+          clearTimeout(timeoutId);
+          const elapsed = Date.now() - startedAt;
+          const isTimeout = err && err.name === 'AbortError';
+          const canRetry = err && err.isRetryable || isTimeout || err instanceof TypeError;
+
+          // Load-balanced Overpass mirrors occasionally hit a transient bad backend node (< 3s)
+          if (canRetry && !isTimeout && mirrorRetry < 1 && elapsed < 3000 && mountedRef.current) {
+            return tryMirror(idx, mirrorRetry + 1);
+          }
+          if (canRetry && idx + 1 < _utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.OVERPASS_ENDPOINTS.length && mountedRef.current) {
+            return tryMirror(idx + 1, 0);
+          }
+          throw err;
+        });
+      };
+      const data = await tryMirror(0, 0);
+      const parsedRegions = (0,_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_2__.parseOverpassSubRegions)(data.elements || []);
+      if (parsedRegions.length > 0) {
+        overpassSubRegionCache.set(overpassCacheKey, parsedRegions);
+      }
+      await applyLoadedSubRegions(parsedRegions);
     } catch {
       if (mountedRef.current) {
         showNotice("T\xFCm Overpass sunucular\u0131 \u015Fu an yo\u011Fun veya zaman a\u015F\u0131m\u0131na u\u011Frad\u0131. Biraz bekleyip tekrar deneyin ya da yerel Alt B\xF6lge GeoJSON y\xFCkleyin.", 'error');
@@ -1325,7 +1434,7 @@ function RegionTemplateGenerator() {
         setIsFetchingSubRegions(false);
       }
     }
-  }, [selectedOsm, adminLevel, showNotice, generateTemplate]);
+  }, [selectedOsm, adminLevel, mainBoundary, showNotice, generateTemplate]);
   const handleSubRegionsGeoJSONFile = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(file => {
     if (!file) return;
     const reader = new FileReader();
@@ -1722,7 +1831,7 @@ function RegionTemplateGenerator() {
       window.removeEventListener('mouseup', onMouseUp);
     };
   }, [handleUpdateArtLayer, generateTemplate]);
-  const canFetchSubRegions = selectedOsm.type === 'relation' && Number.isFinite(selectedOsm.id) && !isFetchingSubRegions;
+  const canFetchSubRegions = (selectedOsm.type === 'relation' && Number.isFinite(selectedOsm.id) || Boolean(selectedOsm.countryIso3)) && !isFetchingSubRegions;
   const bounds = exportBounds || activeBoundary.bounds;
   const cropOffsetX = bounds && activeBoundary.bounds ? bounds.minX - activeBoundary.bounds.minX : 0;
   const cropOffsetY = bounds && activeBoundary.bounds ? bounds.minY - activeBoundary.bounds.minY : 0;

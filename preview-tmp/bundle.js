@@ -26266,6 +26266,8 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   FONT_PRESETS: function() { return /* binding */ FONT_PRESETS; },
 /* harmony export */   GAME_SEA_COLOR_HEX: function() { return /* binding */ GAME_SEA_COLOR_HEX; },
 /* harmony export */   GAME_SEA_COLOR_RGB: function() { return /* binding */ GAME_SEA_COLOR_RGB; },
+/* harmony export */   GEOBOUNDARIES_API_BASE: function() { return /* binding */ GEOBOUNDARIES_API_BASE; },
+/* harmony export */   ISO2_TO_ISO3: function() { return /* binding */ ISO2_TO_ISO3; },
 /* harmony export */   MARITIME_MODES: function() { return /* binding */ MARITIME_MODES; },
 /* harmony export */   MAX_BORDER_BANDS: function() { return /* binding */ MAX_BORDER_BANDS; },
 /* harmony export */   MAX_FLAG_STRIPES: function() { return /* binding */ MAX_FLAG_STRIPES; },
@@ -26286,19 +26288,26 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   computeFlagImageDrawRect: function() { return /* binding */ computeFlagImageDrawRect; },
 /* harmony export */   computeLandmaskTilePlan: function() { return /* binding */ computeLandmaskTilePlan; },
 /* harmony export */   computePolygonBounds: function() { return /* binding */ computePolygonBounds; },
+/* harmony export */   computeRingCentroid: function() { return /* binding */ computeRingCentroid; },
 /* harmony export */   computeTightMaskCrop: function() { return /* binding */ computeTightMaskCrop; },
 /* harmony export */   expandBorderBandsToDepthMap: function() { return /* binding */ expandBorderBandsToDepthMap; },
 /* harmony export */   extractGeoJsonFeature: function() { return /* binding */ extractGeoJsonFeature; },
 /* harmony export */   extractGeoJsonSubRegions: function() { return /* binding */ extractGeoJsonSubRegions; },
+/* harmony export */   extractOsmMetadataFromFeature: function() { return /* binding */ extractOsmMetadataFromFeature; },
 /* harmony export */   extractPolygonsFromGeometry: function() { return /* binding */ extractPolygonsFromGeometry; },
 /* harmony export */   fillStripedFlagBuffer: function() { return /* binding */ fillStripedFlagBuffer; },
 /* harmony export */   filterSubRegionsByQuery: function() { return /* binding */ filterSubRegionsByQuery; },
+/* harmony export */   filterSubRegionsInsideBoundary: function() { return /* binding */ filterSubRegionsInsideBoundary; },
 /* harmony export */   findNearestPaletteColor: function() { return /* binding */ findNearestPaletteColor; },
 /* harmony export */   getFeatureDisplayName: function() { return /* binding */ getFeatureDisplayName; },
 /* harmony export */   getFlagStripeIndexAtCoord: function() { return /* binding */ getFlagStripeIndexAtCoord; },
 /* harmony export */   getVisibleSubRegionsForBoundary: function() { return /* binding */ getVisibleSubRegionsForBoundary; },
 /* harmony export */   hexToRgb: function() { return /* binding */ hexToRgb; },
 /* harmony export */   isEsriLightGrayWaterPixel: function() { return /* binding */ isEsriLightGrayWaterPixel; },
+/* harmony export */   isPointInPolygons: function() { return /* binding */ isPointInPolygons; },
+/* harmony export */   isPointInRing: function() { return /* binding */ isPointInRing; },
+/* harmony export */   isRetryableOverpassStatus: function() { return /* binding */ isRetryableOverpassStatus; },
+/* harmony export */   iso2ToIso3: function() { return /* binding */ iso2ToIso3; },
 /* harmony export */   latLonToXY: function() { return /* binding */ latLonToXY; },
 /* harmony export */   normalizeFlagStripes: function() { return /* binding */ normalizeFlagStripes; },
 /* harmony export */   normalizePixelText: function() { return /* binding */ normalizePixelText; },
@@ -26308,6 +26317,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   quantizeAndDitherBuffer: function() { return /* binding */ quantizeAndDitherBuffer; },
 /* harmony export */   quantizeAndDitherRow: function() { return /* binding */ quantizeAndDitherRow; },
 /* harmony export */   resolveFontCssFamily: function() { return /* binding */ resolveFontCssFamily; },
+/* harmony export */   resolveGeoBoundariesAdmLevel: function() { return /* binding */ resolveGeoBoundariesAdmLevel; },
 /* harmony export */   sanitizeFontFamilyName: function() { return /* binding */ sanitizeFontFamilyName; }
 /* harmony export */ });
 /*
@@ -26374,7 +26384,210 @@ const FONT_PRESETS = [{
   label: 'Trebuchet / Dar',
   cssFamily: '"Trebuchet MS", Verdana, sans-serif'
 }];
-const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const OVERPASS_ENDPOINTS = ['https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+const GEOBOUNDARIES_API_BASE = 'https://www.geoboundaries.org/api/current/gbOpen';
+const ISO2_TO_ISO3 = {
+  af: 'AFG',
+  al: 'ALB',
+  dz: 'DZA',
+  ad: 'AND',
+  ao: 'AGO',
+  ag: 'ATG',
+  ar: 'ARG',
+  am: 'ARM',
+  au: 'AUS',
+  at: 'AUT',
+  az: 'AZE',
+  bs: 'BHS',
+  bh: 'BHR',
+  bd: 'BGD',
+  bb: 'BRB',
+  by: 'BLR',
+  be: 'BEL',
+  bz: 'BLZ',
+  bj: 'BEN',
+  bt: 'BTN',
+  bo: 'BOL',
+  ba: 'BIH',
+  bw: 'BWA',
+  br: 'BRA',
+  bn: 'BRN',
+  bg: 'BGR',
+  bf: 'BFA',
+  bi: 'BDI',
+  cv: 'CPV',
+  kh: 'KHM',
+  cm: 'CMR',
+  ca: 'CAN',
+  cf: 'CAF',
+  td: 'TCD',
+  cl: 'CHL',
+  cn: 'CHN',
+  co: 'COL',
+  km: 'COM',
+  cg: 'COG',
+  cd: 'COD',
+  cr: 'CRI',
+  ci: 'CIV',
+  hr: 'HRV',
+  cu: 'CUB',
+  cy: 'CYP',
+  cz: 'CZE',
+  dk: 'DNK',
+  dj: 'DJI',
+  dm: 'DMA',
+  do: 'DOM',
+  ec: 'ECU',
+  eg: 'EGY',
+  sv: 'SLV',
+  gq: 'GNQ',
+  er: 'ERI',
+  ee: 'EST',
+  sz: 'SWZ',
+  et: 'ETH',
+  fj: 'FJI',
+  fi: 'FIN',
+  fr: 'FRA',
+  ga: 'GAB',
+  gm: 'GMB',
+  ge: 'GEO',
+  de: 'DEU',
+  gh: 'GHA',
+  gr: 'GRC',
+  gd: 'GRD',
+  gt: 'GTM',
+  gn: 'GIN',
+  gw: 'GNB',
+  gy: 'GUY',
+  ht: 'HTI',
+  hn: 'HND',
+  hu: 'HUN',
+  is: 'ISL',
+  in: 'IND',
+  id: 'IDN',
+  ir: 'IRN',
+  iq: 'IRQ',
+  ie: 'IRL',
+  il: 'ISR',
+  it: 'ITA',
+  jm: 'JAM',
+  jp: 'JPN',
+  jo: 'JOR',
+  kz: 'KAZ',
+  ke: 'KEN',
+  ki: 'KIR',
+  kp: 'PRK',
+  kr: 'KOR',
+  kw: 'KWT',
+  kg: 'KGZ',
+  la: 'LAO',
+  lv: 'LVA',
+  lb: 'LBN',
+  ls: 'LSO',
+  lr: 'LBR',
+  ly: 'LBY',
+  li: 'LIE',
+  lt: 'LTU',
+  lu: 'LUX',
+  mg: 'MDG',
+  mw: 'MWI',
+  my: 'MYS',
+  mv: 'MDV',
+  ml: 'MLI',
+  mt: 'MLT',
+  mh: 'MHL',
+  mr: 'MRT',
+  mu: 'MUS',
+  mx: 'MEX',
+  fm: 'FSM',
+  md: 'MDA',
+  mc: 'MCO',
+  mn: 'MNG',
+  me: 'MNE',
+  ma: 'MAR',
+  mz: 'MOZ',
+  mm: 'MMR',
+  na: 'NAM',
+  nr: 'NRU',
+  np: 'NPL',
+  nl: 'NLD',
+  nz: 'NZL',
+  ni: 'NIC',
+  ne: 'NER',
+  ng: 'NGA',
+  mk: 'MKD',
+  no: 'NOR',
+  om: 'OMN',
+  pk: 'PAK',
+  pw: 'PLW',
+  ps: 'PSE',
+  pa: 'PAN',
+  pg: 'PNG',
+  py: 'PRY',
+  pe: 'PER',
+  ph: 'PHL',
+  pl: 'POL',
+  pt: 'PRT',
+  qa: 'QAT',
+  ro: 'ROU',
+  ru: 'RUS',
+  rw: 'RWA',
+  kn: 'KNA',
+  lc: 'LCA',
+  vc: 'VCT',
+  ws: 'WSM',
+  sm: 'SMR',
+  st: 'STP',
+  sa: 'SAU',
+  sn: 'SEN',
+  rs: 'SRB',
+  sc: 'SYC',
+  sl: 'SLE',
+  sg: 'SGP',
+  sk: 'SVK',
+  si: 'SVN',
+  sb: 'SLB',
+  so: 'SOM',
+  za: 'ZAF',
+  ss: 'SSD',
+  es: 'ESP',
+  lk: 'LKA',
+  sd: 'SDN',
+  sr: 'SUR',
+  se: 'SWE',
+  ch: 'CHE',
+  sy: 'SYR',
+  tw: 'TWN',
+  tj: 'TJK',
+  tz: 'TZA',
+  th: 'THA',
+  tl: 'TLS',
+  tg: 'TGO',
+  to: 'TON',
+  tt: 'TTO',
+  tn: 'TUN',
+  tr: 'TUR',
+  tm: 'TKM',
+  tv: 'TUV',
+  ug: 'UGA',
+  ua: 'UKR',
+  ae: 'ARE',
+  gb: 'GBR',
+  us: 'USA',
+  uy: 'URY',
+  uz: 'UZB',
+  vu: 'VUT',
+  va: 'VAT',
+  ve: 'VEN',
+  vn: 'VNM',
+  ye: 'YEM',
+  zm: 'ZMB',
+  zw: 'ZWE',
+  xk: 'XKX',
+  gl: 'GRL',
+  pr: 'PRI',
+  hk: 'HKG'
+};
 const ESRI_LIGHT_GRAY_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/' + 'Canvas/World_Light_Gray_Base/MapServer/tile';
 const REGION_GAME_PALETTE_HEX = ['#cae3ff', '#ffffff', '#e4e4e4', '#c4c4c4', '#888888', '#4e4e4e', '#000000', '#f4b3ae', '#ffa7d1', '#ff54b2', '#ff6565', '#e50000', '#9a0000', '#fea460', '#e59500', '#a06a42', '#604028', '#f5dfb0', '#fff889', '#e5d900', '#94e044', '#02be01', '#688338', '#006513', '#00d3dd', '#0083c7', '#0000ea', '#191973', '#cf6ee4', '#820080'];
 function hexToRgb(hex) {
@@ -26510,7 +26723,140 @@ function extractGeoJsonFeature(data) {
 function getFeatureDisplayName(feature, fallbackName = 'region') {
   const props = feature && feature.properties || {};
   const fromDisplay = typeof props.display_name === 'string' ? props.display_name.split(',')[0].trim() : '';
-  return fromDisplay || props.name || props.ADMIN || props.NAME || fallbackName;
+  return fromDisplay || props['name:tr'] || props.shapeName || props.name || props.NAME_3 || props.NAME_2 || props.NAME_1 || props.ADMIN || props.NAME || fallbackName;
+}
+function iso2ToIso3(code) {
+  const clean = String(code || '').trim().toLowerCase();
+  if (!clean) return null;
+  if (clean.length === 3 && /^[a-z]{3}$/.test(clean)) {
+    return clean.toUpperCase();
+  }
+  return ISO2_TO_ISO3[clean] || null;
+}
+function extractOsmMetadataFromFeature(feature) {
+  const props = feature && feature.properties || {};
+  const extratags = props.extratags && typeof props.extratags === 'object' ? props.extratags : {};
+  const address = props.address && typeof props.address === 'object' ? props.address : {};
+  const rawIso3 = extratags['ISO3166-1:alpha3'] || props.shapeGroup || null;
+  const countryIso3 = (rawIso3 && /^[A-Za-z]{3}$/.test(String(rawIso3).trim()) ? String(rawIso3).trim().toUpperCase() : null) || iso2ToIso3(address.country_code || props.country_code);
+  const parsedAdminLevel = extratags.admin_level ? Number(String(extratags.admin_level).replace(/[^0-9]/g, '')) : null;
+  const placeRank = Number.isFinite(Number(props.place_rank)) ? Number(props.place_rank) : null;
+  const isCountry = props.addresstype === 'country' || parsedAdminLevel === 2 || placeRank !== null && placeRank <= 4;
+  return {
+    type: props.osm_type || null,
+    id: props.osm_id ? Number(props.osm_id) : null,
+    countryIso3,
+    isCountry,
+    adminLevel: Number.isFinite(parsedAdminLevel) ? parsedAdminLevel : null
+  };
+}
+function resolveGeoBoundariesAdmLevel(requestedAdminLevel, parentMeta = {}) {
+  const req = Number(String(requestedAdminLevel || '').replace(/[^0-9]/g, ''));
+  const parentLevel = Number.isFinite(Number(parentMeta.adminLevel)) ? Number(parentMeta.adminLevel) : parentMeta.isCountry ? 2 : null;
+  if (parentLevel !== null && req <= parentLevel) {
+    return null;
+  }
+  if (req === 4) {
+    return parentMeta.isCountry || parentLevel === null || parentLevel < 4 ? 'ADM1' : null;
+  }
+  if (req === 6) {
+    return 'ADM2';
+  }
+  if (req === 8) {
+    return 'ADM3';
+  }
+  return null;
+}
+function isRetryableOverpassStatus(status) {
+  const code = Number(status);
+  if (!Number.isFinite(code)) return true;
+  return code < 200 || code >= 300;
+}
+function computeRingCentroid(ring) {
+  if (!Array.isArray(ring) || ring.length === 0) {
+    return null;
+  }
+  let doubleArea = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const x0 = ring[j][0];
+    const y0 = ring[j][1];
+    const x1 = ring[i][0];
+    const y1 = ring[i][1];
+    const cross = x0 * y1 - x1 * y0;
+    doubleArea += cross;
+    cx += (x0 + x1) * cross;
+    cy += (y0 + y1) * cross;
+  }
+  if (Math.abs(doubleArea) > 1e-6) {
+    return [cx / (3 * doubleArea), cy / (3 * doubleArea)];
+  }
+  let sx = 0;
+  let sy = 0;
+  for (let i = 0; i < ring.length; i += 1) {
+    sx += ring[i][0];
+    sy += ring[i][1];
+  }
+  return [sx / ring.length, sy / ring.length];
+}
+function isPointInRing(point, ring) {
+  if (!point || !Array.isArray(ring) || ring.length < 3) return false;
+  const px = point[0];
+  const py = point[1];
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const xi = ring[i][0];
+    const yi = ring[i][1];
+    const xj = ring[j][0];
+    const yj = ring[j][1];
+    const intersects = yi > py !== yj > py && px < (xj - xi) * (py - yi) / (yj - yi || 1e-12) + xi;
+    if (intersects) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+function isPointInPolygons(point, polygons) {
+  if (!point || !Array.isArray(polygons) || polygons.length === 0) return false;
+  for (const poly of polygons) {
+    if (poly && Array.isArray(poly.outer) && isPointInRing(point, poly.outer)) {
+      let inHole = false;
+      for (const hole of poly.holes || []) {
+        if (isPointInRing(point, hole)) {
+          inHole = true;
+          break;
+        }
+      }
+      if (!inHole) return true;
+    }
+  }
+  return false;
+}
+function filterSubRegionsInsideBoundary(subRegions, parentPolygons, parentBounds = null) {
+  if (!Array.isArray(subRegions) || !subRegions.length) return [];
+  if (!Array.isArray(parentPolygons) || !parentPolygons.length) return subRegions;
+  const bounds = parentBounds || computePolygonBounds(parentPolygons);
+  const pad = 4;
+  const matched = [];
+  for (const region of subRegions) {
+    const rings = region.rings || region.ways || [];
+    let largestRing = null;
+    for (const r of rings) {
+      if (!largestRing || r.length > largestRing.length) {
+        largestRing = r;
+      }
+    }
+    const probe = computeRingCentroid(largestRing) || region.center;
+    if (!probe) continue;
+    if (probe[0] < bounds.minX - pad || probe[0] > bounds.maxX + pad || probe[1] < bounds.minY - pad || probe[1] > bounds.maxY + pad) {
+      continue;
+    }
+    if (isPointInPolygons(probe, parentPolygons) || region.center && isPointInPolygons(region.center, parentPolygons)) {
+      matched.push(region);
+    }
+  }
+  return matched;
 }
 function assembleOuterRings(ways, eps = 2) {
   const remaining = (ways || []).map(w => w.slice());

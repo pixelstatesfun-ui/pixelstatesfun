@@ -3244,6 +3244,9 @@ msgstr "Overpass Bekleniyor..."
 msgid "Fetch Borders (Overpass)"
 msgstr "İç Sınırları Getir (Overpass)"
 
+msgid "Querying geoBoundaries (${ countryIso3 } ${ admLevel })..."
+msgstr "İç bölge sınırları yükleniyor (${ countryIso3 } ${ admLevel })..."
+
 msgid "Show Internal Borders"
 msgstr "İç Sınırları Göster"
 

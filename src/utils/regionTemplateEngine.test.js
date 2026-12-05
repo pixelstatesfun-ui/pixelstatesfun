@@ -18,6 +18,13 @@ import {
   extractGeoJsonFeature,
   extractGeoJsonSubRegions,
   getFeatureDisplayName,
+  iso2ToIso3,
+  extractOsmMetadataFromFeature,
+  resolveGeoBoundariesAdmLevel,
+  isRetryableOverpassStatus,
+  computeRingCentroid,
+  isPointInPolygons,
+  filterSubRegionsInsideBoundary,
   assembleOuterRings,
   buildOverpassSubRegionQuery,
   parseOverpassResponseText,
@@ -782,5 +789,106 @@ test('quantizeAndDitherRow preserves flag pixels outside boundary when preserveO
   assert.deepEqual(Array.from(unclippedData.slice(0, 4)), [229, 0, 0, 255]);
   assert.deepEqual(Array.from(unclippedData.slice(4, 8)), [229, 0, 0, 255]);
 });
+
+test('iso2ToIso3, extractOsmMetadataFromFeature, and resolveGeoBoundariesAdmLevel map country and province metadata', () => {
+  assert.equal(iso2ToIso3('tr'), 'TUR');
+  assert.equal(iso2ToIso3('UZ'), 'UZB');
+  assert.equal(iso2ToIso3('deu'), 'DEU');
+  assert.equal(iso2ToIso3('xx'), null);
+
+  const turkeyMeta = extractOsmMetadataFromFeature({
+    properties: {
+      osm_type: 'relation',
+      osm_id: 174737,
+      addresstype: 'country',
+      place_rank: 4,
+      address: { country_code: 'tr' },
+      extratags: { 'ISO3166-1:alpha3': 'TUR', admin_level: '2' },
+    },
+  });
+  assert.deepEqual(turkeyMeta, {
+    type: 'relation',
+    id: 174737,
+    countryIso3: 'TUR',
+    isCountry: true,
+    adminLevel: 2,
+  });
+  assert.equal(resolveGeoBoundariesAdmLevel('4', turkeyMeta), 'ADM1');
+  assert.equal(resolveGeoBoundariesAdmLevel('6', turkeyMeta), 'ADM2');
+  assert.equal(resolveGeoBoundariesAdmLevel('5', turkeyMeta), null);
+
+  const sakaryaMeta = extractOsmMetadataFromFeature({
+    properties: {
+      osm_type: 'relation',
+      osm_id: 223462,
+      addresstype: 'province',
+      place_rank: 8,
+      address: { country_code: 'tr' },
+      extratags: { admin_level: '4' },
+    },
+  });
+  assert.equal(sakaryaMeta.countryIso3, 'TUR');
+  assert.equal(sakaryaMeta.isCountry, false);
+  assert.equal(sakaryaMeta.adminLevel, 4);
+  assert.equal(resolveGeoBoundariesAdmLevel('4', sakaryaMeta), null);
+  assert.equal(resolveGeoBoundariesAdmLevel('6', sakaryaMeta), 'ADM2');
+});
+
+test('getFeatureDisplayName supports geoBoundaries shapeName and GADM NAME_1/NAME_2 fields', () => {
+  assert.equal(getFeatureDisplayName({ properties: { shapeName: 'Diyarbakır' } }), 'Diyarbakır');
+  assert.equal(getFeatureDisplayName({ properties: { NAME_2: 'Serdivan' } }), 'Serdivan');
+  assert.equal(getFeatureDisplayName({ properties: { 'name:tr': 'Şanlıurfa', name: 'Sanliurfa' } }), 'Şanlıurfa');
+});
+
+test('isRetryableOverpassStatus retries 406, 429, 502, and 504 while accepting 200', () => {
+  assert.equal(isRetryableOverpassStatus(200), false);
+  assert.equal(isRetryableOverpassStatus(406), true);
+  assert.equal(isRetryableOverpassStatus(429), true);
+  assert.equal(isRetryableOverpassStatus(502), true);
+  assert.equal(isRetryableOverpassStatus(504), true);
+  assert.equal(isRetryableOverpassStatus(408), true);
+});
+
+test('isPointInPolygons and filterSubRegionsInsideBoundary isolate districts strictly inside a province polygon', () => {
+  const parentPolygons = [
+    {
+      outer: [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]],
+      holes: [[[40, 40], [60, 40], [60, 60], [40, 60], [40, 40]]],
+    },
+  ];
+
+  assert.equal(isPointInPolygons([20, 20], parentPolygons), true);
+  assert.equal(isPointInPolygons([50, 50], parentPolygons), false); // inside hole
+  assert.equal(isPointInPolygons([150, 50], parentPolygons), false);
+
+  const insideDistrict = {
+    id: 'd1',
+    name: 'Adapazarı',
+    rings: [[[10, 10], [30, 10], [30, 30], [10, 30], [10, 10]]],
+    center: [20, 20],
+  };
+  const holeDistrict = {
+    id: 'd2',
+    name: 'Enclave',
+    rings: [[[45, 45], [55, 45], [55, 55], [45, 55], [45, 45]]],
+    center: [50, 50],
+  };
+  const outsideDistrict = {
+    id: 'd3',
+    name: 'Kocaeli',
+    rings: [[[120, 10], [150, 10], [150, 40], [120, 40], [120, 10]]],
+    center: [135, 25],
+  };
+
+  const centroid = computeRingCentroid(insideDistrict.rings[0]);
+  assert.deepEqual(centroid.map((n) => Math.round(n)), [20, 20]);
+
+  const filtered = filterSubRegionsInsideBoundary(
+    [insideDistrict, holeDistrict, outsideDistrict],
+    parentPolygons,
+  );
+  assert.deepEqual(filtered.map((r) => r.name), ['Adapazarı']);
+});
+
 
 
