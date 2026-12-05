@@ -17,12 +17,14 @@ const MODE_CONFIGS = {
   },
   [MENU_MODES.DIPLOMACY]: {
     mode: MENU_MODES.DIPLOMACY,
-    defaultPage: 'news',
-    tabs: ['news', 'diplomacy', 'list'],
-    allowedPages: ['news', 'diplomacy', 'list', 'create'],
-    postDisbandPage: 'news',
+    defaultPage: 'diplomacy',
+    tabs: ['diplomacy', 'news', 'list'],
+    allowedPages: ['diplomacy', 'news', 'list', 'create'],
+    postDisbandPage: 'diplomacy',
   },
 };
+
+export const DIPLOMACY_SUBTABS = ['naps', 'wars', 'alliances'];
 
 export function getMenuConfig(mode) {
   return MODE_CONFIGS[mode] || MODE_CONFIGS[MENU_MODES.FACTIONS];
@@ -41,6 +43,17 @@ export function getEffectiveDiplomacyTab(isDedicatedDiplomacyPage, diplomacyTab)
     return 'naps';
   }
   return diplomacyTab || 'naps';
+}
+
+export function isDiplomacySubtabPublic(diplomacyTab) {
+  return diplomacyTab === 'alliances';
+}
+
+export function shouldRenderDiplomacyHub(isDedicatedDiplomacyPage, subTab, hasFaction) {
+  if (isDedicatedDiplomacyPage) {
+    return true;
+  }
+  return Boolean(hasFaction && subTab === 'diplomacy');
 }
 
 export function getMenuHeaderKey(mode, page) {

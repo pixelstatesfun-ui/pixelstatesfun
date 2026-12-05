@@ -13,18 +13,48 @@ import fileDownload from 'js-file-download';
 import { t } from 'ttag';
 
 import {
-  REGION_GAME_PALETTE_HEX,
+  GAME_SEA_COLOR_HEX,
+  MARITIME_MODES,
+  BORDER_STYLES,
+  FILL_MODES,
+  FLAG_FIT_MODES,
+  FLAG_ORIENTATIONS,
+  FONT_PRESETS,
+  OVERPASS_ENDPOINTS,
   PIXEL_FONT_5X7,
   normalizePixelText,
   computePolygonBounds,
   extractPolygonsFromGeometry,
   extractGeoJsonFeature,
+  extractGeoJsonSubRegions,
   getFeatureDisplayName,
   buildOverpassSubRegionQuery,
+  parseOverpassResponseText,
   parseOverpassSubRegions,
+  computeLandmaskTilePlan,
+  classifyMaritimeMask,
+  computeTightMaskCrop,
+  applyLayeredBorderOutline,
+  sanitizeFontFamilyName,
+  resolveFontCssFamily,
+  computeArtLayerDrawRect,
+  compositeArtOverlayOnBuffer,
   quantizeAndDitherRow,
+  buildCombinedRegionsBoundary,
+  getVisibleSubRegionsForBoundary,
+  computeFlagImageDrawRect,
+  fillStripedFlagBuffer,
   buildSafeTemplateFilename,
 } from '../../utils/regionTemplateEngine.js';
+import {
+  PaletteSwatches,
+  BorderStyleBox,
+  CityFontControls,
+  CustomArtManager,
+  SubRegionSelector,
+  FlagImageControls,
+  StripedFlagDesigner,
+} from './RegionTemplatePanels.jsx';
 
 const QUICK_SEARCH_ITEMS = [
   { query: 'Uzbekistan', label: 'Özbekistan' },
@@ -34,7 +64,109 @@ const QUICK_SEARCH_ITEMS = [
   { query: 'Azerbaijan', label: 'Azerbaycan' },
 ];
 
-function drawPixelTextOnCtx(ctx, text, centerX, centerY, scale, fgHex) {
+const landmaskTileCache = new Map();
+
+function loadCorsTileImage(url) {
+  if (landmaskTileCache.has(url)) {
+    return landmaskTileCache.get(url);
+  }
+  const promise = new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => {
+      landmaskTileCache.delete(url);
+      resolve(null);
+    }, 15000);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      landmaskTileCache.delete(url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+  landmaskTileCache.set(url, promise);
+  return promise;
+}
+
+async function fetchLandmaskImageData(bounds, onProgress, isCancelled) {
+  const plan = computeLandmaskTilePlan(bounds, 160);
+  const { tiles } = plan;
+  const total = tiles.length;
+  let completed = 0;
+  let loadedCount = 0;
+  let cursor = 0;
+
+  const waterCanvas = document.createElement('canvas');
+  waterCanvas.width = bounds.width;
+  waterCanvas.height = bounds.height;
+  const wCtx = waterCanvas.getContext('2d', { willReadFrequently: true });
+  wCtx.clearRect(0, 0, bounds.width, bounds.height);
+  wCtx.imageSmoothingEnabled = false;
+
+  const runWorker = () => {
+    if (isCancelled() || cursor >= total) {
+      return Promise.resolve();
+    }
+    const tile = tiles[cursor];
+    cursor += 1;
+
+    return loadCorsTileImage(tile.url).then((img) => {
+      if (isCancelled()) return null;
+      if (img) {
+        wCtx.drawImage(
+          img,
+          tile.destX,
+          tile.destY,
+          tile.destSize,
+          tile.destSize,
+        );
+        loadedCount += 1;
+      }
+      completed += 1;
+      if (onProgress) {
+        onProgress(completed, total);
+      }
+      return runWorker();
+    });
+  };
+
+  const workerCount = Math.min(8, total);
+  const workers = Array.from({ length: workerCount }, () => runWorker());
+  await Promise.all(workers);
+
+  if (isCancelled()) {
+    return null;
+  }
+
+  return {
+    data: wCtx.getImageData(0, 0, bounds.width, bounds.height).data,
+    loadedCount,
+    totalCount: total,
+    zoom: plan.zoom,
+  };
+}
+
+function getEndpointHost(url) {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url;
+  }
+}
+
+function drawPixelTextOnCtx(
+  ctx,
+  text,
+  centerX,
+  centerY,
+  scale,
+  fgHex,
+  outlineEnabled = true,
+) {
   const normalized = normalizePixelText(text);
   if (!normalized) return;
 
@@ -46,26 +178,28 @@ function drawPixelTextOnCtx(ctx, text, centerX, centerY, scale, fgHex) {
   const startY = Math.round(centerY - charH / 2);
   const outlinePx = Math.max(1, Math.round(scale * 0.5));
 
-  ctx.fillStyle = '#000000';
-  for (let dx = -outlinePx; dx <= outlinePx; dx += 1) {
-    for (let dy = -outlinePx; dy <= outlinePx; dy += 1) {
-      if (dx !== 0 || dy !== 0) {
-        let cx = startX + dx;
-        for (const ch of normalized) {
-          const glyph = PIXEL_FONT_5X7[ch] || PIXEL_FONT_5X7[' '];
-          for (let r = 0; r < 7; r += 1) {
-            for (let c = 0; c < 5; c += 1) {
-              if (glyph[r][c] === '1') {
-                ctx.fillRect(
-                  cx + c * scale,
-                  startY + dy + r * scale,
-                  scale,
-                  scale,
-                );
+  if (outlineEnabled) {
+    ctx.fillStyle = '#000000';
+    for (let dx = -outlinePx; dx <= outlinePx; dx += 1) {
+      for (let dy = -outlinePx; dy <= outlinePx; dy += 1) {
+        if (dx !== 0 || dy !== 0) {
+          let cx = startX + dx;
+          for (const ch of normalized) {
+            const glyph = PIXEL_FONT_5X7[ch] || PIXEL_FONT_5X7[' '];
+            for (let r = 0; r < 7; r += 1) {
+              for (let c = 0; c < 5; c += 1) {
+                if (glyph[r][c] === '1') {
+                  ctx.fillRect(
+                    cx + c * scale,
+                    startY + dy + r * scale,
+                    scale,
+                    scale,
+                  );
+                }
               }
             }
+            cx += charW + spacing;
           }
-          cx += charW + spacing;
         }
       }
     }
@@ -83,6 +217,110 @@ function drawPixelTextOnCtx(ctx, text, centerX, centerY, scale, fgHex) {
       }
     }
     cx += charW + spacing;
+  }
+}
+
+function drawStyledTextOnCtx(ctx, {
+  text,
+  centerX,
+  centerY,
+  fontId = 'pixel5x7',
+  customFonts = [],
+  fontSize = 14,
+  fgHex = '#ffffff',
+  outlineEnabled = true,
+}) {
+  const cleanText = String(text || '').trim();
+  if (!cleanText) return;
+
+  if (fontId === 'pixel5x7') {
+    const scale = Math.max(1, Math.round((Number(fontSize) || 14) / 7));
+    drawPixelTextOnCtx(
+      ctx,
+      cleanText,
+      centerX,
+      centerY,
+      scale,
+      fgHex,
+      outlineEnabled,
+    );
+    return;
+  }
+
+  const sizePx = Math.max(7, Math.min(120, Math.round(Number(fontSize) || 14)));
+  const cssFamily = resolveFontCssFamily(fontId, customFonts);
+  const fontSpec = `700 ${sizePx}px ${cssFamily}`;
+  const outlineWidth = outlineEnabled ? Math.max(2, Math.round(sizePx * 0.18)) : 0;
+
+  const measureCanvas = document.createElement('canvas');
+  const mCtx = measureCanvas.getContext('2d');
+  mCtx.font = fontSpec;
+  const metrics = mCtx.measureText(cleanText);
+  const pad = outlineWidth + 6;
+  const boxW = Math.max(4, Math.ceil(metrics.width) + pad * 2);
+  const boxH = Math.max(4, Math.ceil(sizePx * 1.45) + pad * 2);
+
+  measureCanvas.width = boxW;
+  measureCanvas.height = boxH;
+  const tCtx = measureCanvas.getContext('2d', { willReadFrequently: true });
+  tCtx.font = fontSpec;
+  tCtx.textAlign = 'center';
+  tCtx.textBaseline = 'middle';
+  tCtx.lineJoin = 'round';
+  tCtx.lineCap = 'round';
+
+  if (outlineEnabled && outlineWidth > 0) {
+    tCtx.strokeStyle = '#000000';
+    tCtx.lineWidth = outlineWidth * 2;
+    tCtx.strokeText(cleanText, boxW / 2, boxH / 2);
+  }
+  tCtx.fillStyle = fgHex;
+  tCtx.fillText(cleanText, boxW / 2, boxH / 2);
+
+  // Threshold alpha to keep crisp pixel-art edges without anti-alias halo
+  const imgData = tCtx.getImageData(0, 0, boxW, boxH);
+  const px = imgData.data;
+  for (let i = 0; i < px.length; i += 4) {
+    if (px[i + 3] < 110) {
+      px[i + 3] = 0;
+    } else {
+      px[i + 3] = 255;
+    }
+  }
+  tCtx.putImageData(imgData, 0, 0);
+
+  ctx.drawImage(
+    measureCanvas,
+    Math.round(centerX - boxW / 2),
+    Math.round(centerY - boxH / 2),
+  );
+}
+
+function traceSinglePolygonPath(ctx, poly, minX, minY) {
+  ctx.beginPath();
+  if (poly.outer.length >= 3) {
+    ctx.moveTo(poly.outer[0][0] - minX, poly.outer[0][1] - minY);
+    for (let i = 1; i < poly.outer.length; i += 1) {
+      ctx.lineTo(poly.outer[i][0] - minX, poly.outer[i][1] - minY);
+    }
+    ctx.closePath();
+  }
+  for (const hole of poly.holes || []) {
+    if (hole.length >= 3) {
+      ctx.moveTo(hole[0][0] - minX, hole[0][1] - minY);
+      for (let i = 1; i < hole.length; i += 1) {
+        ctx.lineTo(hole[i][0] - minX, hole[i][1] - minY);
+      }
+      ctx.closePath();
+    }
+  }
+}
+
+function fillPolygonsUnionMask(ctx, polygons, minX, minY) {
+  ctx.fillStyle = '#ffffff';
+  for (const poly of polygons || []) {
+    traceSinglePolygonPath(ctx, poly, minX, minY);
+    ctx.fill('evenodd');
   }
 }
 
@@ -143,39 +381,6 @@ function createPatternCanvas(img, scale, mirror) {
   return c;
 }
 
-function PaletteSwatches({ selectedHex, onSelect, readOnly = false }) {
-  return (
-    <div className="rtg-swatch-grid">
-      {REGION_GAME_PALETTE_HEX.map((hex) => {
-        const isSelected = !readOnly
-          && hex.toLowerCase() === String(selectedHex || '').toLowerCase();
-        if (readOnly) {
-          return (
-            <span
-              key={hex}
-              className="rtg-swatch rtg-swatch-readonly"
-              style={{ backgroundColor: hex }}
-              title={hex}
-            />
-          );
-        }
-        return (
-          <button
-            key={hex}
-            type="button"
-            className={`rtg-swatch${isSelected ? ' selected' : ''}`}
-            style={{ backgroundColor: hex }}
-            title={hex}
-            aria-label={hex}
-            aria-pressed={isSelected}
-            onClick={() => onSelect(hex)}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
 function RegionTemplateGenerator() {
   // Search & GeoJSON state
   const [searchQuery, setSearchQuery] = useState('Uzbekistan');
@@ -196,32 +401,71 @@ function RegionTemplateGenerator() {
     polygons: [],
     bounds: null,
     isIsolated: false,
+    isolatedRegionIds: null,
   });
+  const [combinedMainRegions, setCombinedMainRegions] = useState([]);
 
-  // Overpass internal sub-regions
+  // Overpass internal sub-regions & city label typography
   const [adminLevel, setAdminLevel] = useState('4');
   const [isFetchingSubRegions, setIsFetchingSubRegions] = useState(false);
   const [subRegions, setSubRegions] = useState([]);
+  const [selectedSubRegionIds, setSelectedSubRegionIds] = useState([]);
   const [highlightedSubRegionId, setHighlightedSubRegionId] = useState(null);
   const [showInternalBorders, setShowInternalBorders] = useState(true);
   const [showInternalNames, setShowInternalNames] = useState(false);
   const [internalBorderWidth, setInternalBorderWidth] = useState(2);
   const [internalBorderColor, setInternalBorderColor] = useState('#ffffff');
+  const [cityFontId, setCityFontId] = useState('pixel5x7');
+  const [cityFontSize, setCityFontSize] = useState(14);
+  const [cityTextColor, setCityTextColor] = useState('#ffffff');
+  const [cityTextOutline, setCityTextOutline] = useState(true);
+  const [customFonts, setCustomFonts] = useState([]);
 
-  // Pattern & fill
+  // Fill mode, flag cover/designer, pattern & multi-band outer border builder
+  const [fillMode, setFillMode] = useState(FILL_MODES.SOLID);
   const [patternImage, setPatternImage] = useState(null);
   const [patternDragActive, setPatternDragActive] = useState(false);
   const [patternScale, setPatternScale] = useState(1.0);
   const [mirrorTile, setMirrorTile] = useState(false);
   const [solidColor, setSolidColor] = useState('#0083c7');
-  const [outerBorderWidth, setOuterBorderWidth] = useState(3);
-  const [outerBorderColor, setOuterBorderColor] = useState('#000000');
+
+  // Full-country flag upload & striped flag designer
+  const [flagImage, setFlagImage] = useState(null);
+  const [flagImageName, setFlagImageName] = useState('');
+  const [flagImagePreviewUrl, setFlagImagePreviewUrl] = useState('');
+  const [flagFitMode, setFlagFitMode] = useState(FLAG_FIT_MODES.COVER);
+  const [flagZoom, setFlagZoom] = useState(1.0);
+  const [flagOffsetX, setFlagOffsetX] = useState(0);
+  const [flagOffsetY, setFlagOffsetY] = useState(0);
+  const [flagClipToBoundary, setFlagClipToBoundary] = useState(true);
+  const [flagOrientation, setFlagOrientation] = useState(FLAG_ORIENTATIONS.HORIZONTAL);
+  const [flagStripes, setFlagStripes] = useState([
+    { id: 'stripe-1', color: '#0083c7', ratio: 33 },
+    { id: 'stripe-2', color: '#e50000', ratio: 34 },
+    { id: 'stripe-3', color: '#02be01', ratio: 33 },
+  ]);
+
+  const [outerBorderBands, setOuterBorderBands] = useState([
+    { id: 'band-1', color: '#000000', thickness: 3 },
+  ]);
+  const [outerBorderStyle, setOuterBorderStyle] = useState(BORDER_STYLES.SOLID);
+
+  // Custom art layers & interactive manual placement
+  const [artLayers, setArtLayers] = useState([]);
+  const [selectedArtId, setSelectedArtId] = useState(null);
+  const [showArtFrames, setShowArtFrames] = useState(true);
+  const [draggingArtId, setDraggingArtId] = useState(null);
+
+  // Maritime / coastline settings
+  const [maritimeMode, setMaritimeMode] = useState(MARITIME_MODES.SEA_COLOR);
+  const [includeInlandLakes, setIncludeInlandLakes] = useState(false);
 
   // Quantization & dithering
   const [useDither, setUseDither] = useState(true);
 
-  // 5x7 Pixel text overlay
+  // Custom text overlay
   const [customText, setCustomText] = useState('discord.gg/pixelstates');
+  const [customTextFontId, setCustomTextFontId] = useState('pixel5x7');
   const [textScale, setTextScale] = useState(5);
   const [textX, setTextX] = useState(50);
   const [textY, setTextY] = useState(50);
@@ -231,6 +475,7 @@ function RegionTemplateGenerator() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState({ visible: false, percent: 0, label: '' });
   const [hasRendered, setHasRendered] = useState(false);
+  const [exportBounds, setExportBounds] = useState(null);
   const [opaqueCount, setOpaqueCount] = useState(null);
   const [statusText, setStatusText] = useState(
     () => t`Search for a country or region to get started.`,
@@ -255,24 +500,55 @@ function RegionTemplateGenerator() {
     startX: 0,
     startY: 0,
   });
+  const artDragRef = useRef({
+    mode: null, // 'move' | 'resize'
+    layerId: null,
+    startClientX: 0,
+    startClientY: 0,
+    origX: 0,
+    origY: 0,
+    origScale: 1,
+    natWidth: 1,
+    moved: false,
+  });
 
   // Keep latest config accessible for async triggers without stale closures
   const latestRef = useRef({
     activeBoundary,
+    exportBounds,
+    viewTransform,
     subRegions,
     highlightedSubRegionId,
     showInternalBorders,
     showInternalNames,
     internalBorderWidth,
     internalBorderColor,
+    cityFontId,
+    cityFontSize,
+    cityTextColor,
+    cityTextOutline,
+    customFonts,
+    fillMode,
     patternImage,
     patternScale,
     mirrorTile,
     solidColor,
-    outerBorderWidth,
-    outerBorderColor,
+    flagImage,
+    flagFitMode,
+    flagZoom,
+    flagOffsetX,
+    flagOffsetY,
+    flagClipToBoundary,
+    flagOrientation,
+    flagStripes,
+    outerBorderBands,
+    outerBorderStyle,
+    artLayers,
+    maritimeMode,
+    includeInlandLakes,
     useDither,
     customText,
+    customTextFontId,
     textScale,
     textX,
     textY,
@@ -282,20 +558,40 @@ function RegionTemplateGenerator() {
   useEffect(() => {
     latestRef.current = {
       activeBoundary,
+      exportBounds,
+      viewTransform,
       subRegions,
       highlightedSubRegionId,
       showInternalBorders,
       showInternalNames,
       internalBorderWidth,
       internalBorderColor,
+      cityFontId,
+      cityFontSize,
+      cityTextColor,
+      cityTextOutline,
+      customFonts,
+      fillMode,
       patternImage,
       patternScale,
       mirrorTile,
       solidColor,
-      outerBorderWidth,
-      outerBorderColor,
+      flagImage,
+      flagFitMode,
+      flagZoom,
+      flagOffsetX,
+      flagOffsetY,
+      flagClipToBoundary,
+      flagOrientation,
+      flagStripes,
+      outerBorderBands,
+      outerBorderStyle,
+      artLayers,
+      maritimeMode,
+      includeInlandLakes,
       useDither,
       customText,
+      customTextFontId,
       textScale,
       textX,
       textY,
@@ -324,7 +620,9 @@ function RegionTemplateGenerator() {
   }, []);
 
   const fitCanvasToViewport = useCallback((boundsOverride = null) => {
-    const bounds = boundsOverride || latestRef.current.activeBoundary.bounds;
+    const bounds = boundsOverride
+      || latestRef.current.exportBounds
+      || latestRef.current.activeBoundary.bounds;
     const vp = viewportRef.current;
     if (!bounds || !vp) return;
     const vw = Math.max(120, vp.clientWidth - 40);
@@ -347,18 +645,37 @@ function RegionTemplateGenerator() {
       showInternalNames: drawIntNames,
       internalBorderWidth: intWidth,
       internalBorderColor: intColor,
+      cityFontId: cFontId,
+      cityFontSize: cFontSize,
+      cityTextColor: cTextColor,
+      cityTextOutline: cTextOutline,
+      customFonts: cFonts,
+      fillMode: activeFillMode,
       patternImage: patImg,
       patternScale: patScale,
       mirrorTile: patMirror,
       solidColor: fillCol,
-      outerBorderWidth: outerW,
-      outerBorderColor: outerCol,
+      flagImage: flgImg,
+      flagFitMode: flgFit,
+      flagZoom: flgZoom,
+      flagOffsetX: flgOffX,
+      flagOffsetY: flgOffY,
+      flagClipToBoundary: flgClip,
+      flagOrientation: flgOrient,
+      flagStripes: flgStripes,
+      outerBorderBands: borderBands,
+      outerBorderStyle: bStyle,
+      artLayers: layers,
+      maritimeMode: mMode,
+      includeInlandLakes: inclLakes,
       useDither: ditherEnabled,
       customText: textVal,
+      customTextFontId: tFontId,
       textScale: tScale,
       textX: tX,
       textY: tY,
       textColor: tCol,
+      skipFit = false,
     } = cfg;
 
     if (!active || !active.bounds) return;
@@ -374,6 +691,8 @@ function RegionTemplateGenerator() {
       label: t`Preparing mask and pattern...`,
     });
 
+    const isCancelled = () => !mountedRef.current || token !== renderTokenRef.current;
+
     try {
       const {
         minX,
@@ -385,18 +704,63 @@ function RegionTemplateGenerator() {
       await new Promise((resolve) => {
         setTimeout(resolve, 10);
       });
-      if (!mountedRef.current || token !== renderTokenRef.current) return;
+      if (isCancelled()) return;
 
-      // 1. Polygon mask canvas
+      // 1. Polygon mask canvas (per-polygon evenodd union avoids XOR seams between adjacent regions)
       const maskCanvas = document.createElement('canvas');
       maskCanvas.width = width;
       maskCanvas.height = height;
       const mCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
       mCtx.clearRect(0, 0, width, height);
-      tracePolygonsPath(mCtx, active.polygons, minX, minY);
-      mCtx.fillStyle = '#ffffff';
-      mCtx.fill('evenodd');
+      fillPolygonsUnionMask(mCtx, active.polygons, minX, minY);
       const maskData = mCtx.getImageData(0, 0, width, height).data;
+
+      // 1b. Optional 1:1 Web Mercator coastline/sea classification
+      let pixelClasses = null;
+      let seaCount = 0;
+
+      if (mMode !== MARITIME_MODES.RAW) {
+        setProgress({
+          visible: true,
+          percent: 8,
+          label: t`Loading coastline landmask tiles...`,
+        });
+
+        const tileRes = await fetchLandmaskImageData(
+          active.bounds,
+          (doneCount, totalCount) => {
+            if (!isCancelled()) {
+              setProgress({
+                visible: true,
+                percent: 8 + (doneCount / Math.max(1, totalCount)) * 12,
+                label: t`Loading coastline landmask tiles...`,
+              });
+            }
+          },
+          isCancelled,
+        );
+
+        if (isCancelled()) return;
+
+        if (tileRes && tileRes.loadedCount > 0) {
+          const classified = classifyMaritimeMask({
+            maskData,
+            waterData: tileRes.data,
+            width,
+            height,
+            includeInlandLakes: Boolean(inclLakes),
+          });
+          if (classified.landCount > 0) {
+            pixelClasses = classified.classes;
+            seaCount = classified.seaCount;
+          }
+        } else {
+          showNotice(
+            t`Coastline tiles could not be loaded; rendered raw OSM boundary instead.`,
+            'warn',
+          );
+        }
+      }
 
       // 2. Main render canvas
       const canvas = previewCanvasRef.current;
@@ -408,11 +772,42 @@ function RegionTemplateGenerator() {
       ctx.imageSmoothingEnabled = false;
 
       ctx.save();
-      tracePolygonsPath(ctx, active.polygons, minX, minY);
-      ctx.clip('evenodd');
 
-      // Pattern or solid fill
-      if (patImg) {
+      // Base fill: Solid, Tiled Pattern, Full-Country Flag Image, or Striped Flag Designer
+      const isFlagMode = activeFillMode === FILL_MODES.FLAG_IMAGE
+        || activeFillMode === FILL_MODES.FLAG_STRIPES;
+      const preserveOutsideFlag = isFlagMode && !flgClip;
+
+      if (activeFillMode === FILL_MODES.FLAG_STRIPES) {
+        const stripeImgData = ctx.createImageData(width, height);
+        fillStripedFlagBuffer({
+          data: stripeImgData.data,
+          width,
+          height,
+          stripes: flgStripes,
+          orientation: flgOrient,
+        });
+        ctx.putImageData(stripeImgData, 0, 0);
+      } else if (activeFillMode === FILL_MODES.FLAG_IMAGE && flgImg) {
+        if (flgClip) {
+          ctx.fillStyle = fillCol;
+          ctx.fillRect(0, 0, width, height);
+        }
+        const rect = computeFlagImageDrawRect({
+          imgWidth: flgImg.width,
+          imgHeight: flgImg.height,
+          targetWidth: width,
+          targetHeight: height,
+          fitMode: flgFit,
+          offsetXPercent: flgOffX,
+          offsetYPercent: flgOffY,
+          zoom: flgZoom,
+        });
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(flgImg, rect.x, rect.y, rect.drawW, rect.drawH);
+        ctx.restore();
+      } else if (activeFillMode === FILL_MODES.PATTERN && patImg) {
         const tileCanvas = createPatternCanvas(
           patImg,
           Number(patScale) || 1.0,
@@ -425,9 +820,24 @@ function RegionTemplateGenerator() {
         ctx.fillRect(0, 0, width, height);
       }
 
+      // Clipped custom art layers (drawn inside boundary, before borders & labels)
+      for (const layer of layers || []) {
+        if (layer.visible && layer.clipToBoundary && layer.image) {
+          const rect = computeArtLayerDrawRect(layer);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, Number(layer.opacity) || 1));
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(layer.image, rect.x, rect.y, rect.drawW, rect.drawH);
+          ctx.restore();
+        }
+      }
+
+      const visibleSubInfo = getVisibleSubRegionsForBoundary(subs, active);
+      const visibleSubs = visibleSubInfo.regions;
+
       // Highlighted sub-region fill overlay
-      if (!active.isIsolated && hlId !== null) {
-        const hlReg = subs.find((r) => r.id === hlId);
+      if (visibleSubs.length > 0 && hlId !== null) {
+        const hlReg = visibleSubs.find((r) => r.id === hlId);
         if (hlReg && hlReg.rings.length > 0) {
           ctx.save();
           const hlPolys = hlReg.rings.map((r) => ({ outer: r, holes: [] }));
@@ -438,8 +848,8 @@ function RegionTemplateGenerator() {
         }
       }
 
-      // Internal administrative borders
-      if (!active.isIsolated && subs.length > 0 && drawIntBorders) {
+      // Internal administrative borders (supports full country AND 2+ isolated regions)
+      if (visibleSubInfo.drawBorders && drawIntBorders) {
         const parsedIntWidth = parseInt(intWidth, 10) || 2;
         ctx.strokeStyle = intColor;
         ctx.lineWidth = parsedIntWidth;
@@ -447,7 +857,7 @@ function RegionTemplateGenerator() {
         ctx.lineCap = 'round';
 
         ctx.beginPath();
-        for (const reg of subs) {
+        for (const reg of visibleSubs) {
           for (const way of reg.ways) {
             if (way.length >= 2) {
               ctx.moveTo(way[0][0] - minX, way[0][1] - minY);
@@ -460,7 +870,7 @@ function RegionTemplateGenerator() {
         ctx.stroke();
 
         if (hlId !== null) {
-          const hlReg = subs.find((r) => r.id === hlId);
+          const hlReg = visibleSubs.find((r) => r.id === hlId);
           if (hlReg) {
             ctx.strokeStyle = '#fff889';
             ctx.lineWidth = parsedIntWidth + 2;
@@ -478,39 +888,47 @@ function RegionTemplateGenerator() {
         }
       }
 
-      // Internal sub-region names (5x7 pixel font)
-      if (!active.isIsolated && subs.length > 0 && drawIntNames) {
-        const labelScale = Math.max(1, Math.min(3, Math.round(width / 1200)));
-        for (const reg of subs) {
+      // Internal sub-region / city names (works on full country AND isolated single/multi regions)
+      if (visibleSubInfo.drawNames && drawIntNames) {
+        for (const reg of visibleSubs) {
           const cx = reg.center[0] - minX;
           const cy = reg.center[1] - minY;
-          drawPixelTextOnCtx(ctx, reg.name, cx, cy, labelScale, '#ffffff');
+          drawStyledTextOnCtx(ctx, {
+            text: reg.name,
+            centerX: cx,
+            centerY: cy,
+            fontId: cFontId,
+            customFonts: cFonts,
+            fontSize: cFontSize,
+            fgHex: cTextColor,
+            outlineEnabled: cTextOutline,
+          });
         }
       }
 
-      // Custom 5x7 pixel text overlay
+      // Custom text overlay
       if (String(textVal || '').trim()) {
         const parsedScale = parseInt(tScale, 10) || 5;
         const tx = Math.round(((parseInt(tX, 10) || 0) / 100) * width);
         const ty = Math.round(((parseInt(tY, 10) || 0) / 100) * height);
-        drawPixelTextOnCtx(ctx, textVal, tx, ty, parsedScale, tCol);
+        drawStyledTextOnCtx(ctx, {
+          text: textVal,
+          centerX: tx,
+          centerY: ty,
+          fontId: tFontId,
+          customFonts: cFonts,
+          fontSize: parsedScale * 7,
+          fgHex: tCol,
+          outlineEnabled: true,
+        });
       }
 
-      // Outer border stroke
-      const parsedOuterW = parseInt(outerW, 10) || 0;
-      if (parsedOuterW > 0) {
-        tracePolygonsPath(ctx, active.polygons, minX, minY);
-        ctx.strokeStyle = outerCol;
-        ctx.lineWidth = parsedOuterW * 2;
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-      }
       ctx.restore();
 
       // 3. 30-color game palette quantization + Floyd-Steinberg dithering
       setProgress({
         visible: true,
-        percent: 20,
+        percent: 22,
         label: t`Locking to 30-color game palette...`,
       });
 
@@ -539,7 +957,7 @@ function RegionTemplateGenerator() {
         let currentY = 0;
 
         const step = () => {
-          if (!mountedRef.current || token !== renderTokenRef.current) {
+          if (isCancelled()) {
             resolve(false);
             return;
           }
@@ -549,6 +967,9 @@ function RegionTemplateGenerator() {
             totalOpaque += quantizeAndDitherRow({
               data,
               maskData,
+              pixelClasses,
+              maritimeMode: mMode,
+              preserveOutsideFlag,
               width,
               y,
               useDither: ditherEnabled,
@@ -578,7 +999,7 @@ function RegionTemplateGenerator() {
 
           setProgress({
             visible: true,
-            percent: 20 + (currentY / height) * 78,
+            percent: 22 + (currentY / height) * 74,
             label: t`Locking to 30-color game palette...`,
           });
           setTimeout(step, 0);
@@ -588,18 +1009,117 @@ function RegionTemplateGenerator() {
       });
 
       const completed = await runChunks();
-      if (!completed || !mountedRef.current || token !== renderTokenRef.current) {
+      if (!completed || isCancelled()) {
         return;
       }
 
-      ctx.putImageData(imgData, 0, 0);
+      // 4. Multi-band layered outer border (works in maritime & raw modes)
+      if (Array.isArray(borderBands) && borderBands.length > 0) {
+        applyLayeredBorderOutline({
+          data,
+          classes: pixelClasses,
+          maskData,
+          width,
+          height,
+          bands: borderBands,
+          borderStyle: bStyle,
+        });
+      }
+
+      // 4b. Unclipped custom art overlays (quantized to 30-color palette on top)
+      for (const layer of layers || []) {
+        if (layer.visible && !layer.clipToBoundary && layer.image) {
+          const rect = computeArtLayerDrawRect(layer);
+          const artCanvas = document.createElement('canvas');
+          artCanvas.width = rect.drawW;
+          artCanvas.height = rect.drawH;
+          const aCtx = artCanvas.getContext('2d', { willReadFrequently: true });
+          aCtx.imageSmoothingEnabled = false;
+          aCtx.clearRect(0, 0, rect.drawW, rect.drawH);
+          aCtx.drawImage(layer.image, 0, 0, rect.drawW, rect.drawH);
+          const artImgData = aCtx.getImageData(0, 0, rect.drawW, rect.drawH).data;
+          const comp = compositeArtOverlayOnBuffer({
+            targetData: data,
+            targetWidth: width,
+            targetHeight: height,
+            artData: artImgData,
+            artWidth: rect.drawW,
+            artHeight: rect.drawH,
+            offsetX: rect.x,
+            offsetY: rect.y,
+            opacity: layer.opacity,
+            useDither: ditherEnabled,
+          });
+          totalOpaque += comp.addedOpaque;
+        }
+      }
+
+      // 5. Commit pixels & tight-crop empty sea margins in CLIP mode (unless keeping full unclipped flag)
+      let finalBounds = active.bounds;
+      if (pixelClasses && mMode === MARITIME_MODES.CLIP && !preserveOutsideFlag) {
+        const crop = computeTightMaskCrop(pixelClasses, width, height, 1);
+        if (
+          !crop.isEmpty
+          && (
+            crop.x > 0
+            || crop.y > 0
+            || crop.width < width
+            || crop.height < height
+          )
+        ) {
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = width;
+          tempCanvas.height = height;
+          tempCanvas.getContext('2d').putImageData(imgData, 0, 0);
+
+          canvas.width = crop.width;
+          canvas.height = crop.height;
+          const croppedCtx = canvas.getContext('2d');
+          croppedCtx.imageSmoothingEnabled = false;
+          croppedCtx.clearRect(0, 0, crop.width, crop.height);
+          croppedCtx.drawImage(
+            tempCanvas,
+            crop.x,
+            crop.y,
+            crop.width,
+            crop.height,
+            0,
+            0,
+            crop.width,
+            crop.height,
+          );
+
+          finalBounds = {
+            ...active.bounds,
+            minX: minX + crop.x,
+            minY: minY + crop.y,
+            maxX: minX + crop.x + crop.width - 1,
+            maxY: minY + crop.y + crop.height - 1,
+            width: crop.width,
+            height: crop.height,
+          };
+        } else {
+          ctx.putImageData(imgData, 0, 0);
+        }
+      } else {
+        ctx.putImageData(imgData, 0, 0);
+      }
+
       setProgress({ visible: true, percent: 100, label: t`Done!` });
+      setExportBounds(finalBounds);
       setOpaqueCount(totalOpaque);
       setHasRendered(true);
+
+      const seaSuffix = seaCount > 0 && mMode === MARITIME_MODES.SEA_COLOR
+        ? ` • ${t`Sea`}: ${seaCount.toLocaleString()} px`
+        : '';
       setStatusText(
-        `${active.name} • ${width}×${height} px • Anchor: X=${minX}, Y=${minY}`,
+        `${active.name} • ${finalBounds.width}×${finalBounds.height} px`
+        + ` • Anchor: X=${finalBounds.minX}, Y=${finalBounds.minY}${seaSuffix}`,
       );
-      fitCanvasToViewport(active.bounds);
+      if (!skipFit) {
+        fitCanvasToViewport(finalBounds);
+      }
 
       progressHideTimerRef.current = setTimeout(() => {
         if (mountedRef.current && token === renderTokenRef.current) {
@@ -621,7 +1141,12 @@ function RegionTemplateGenerator() {
     }
   }, [fitCanvasToViewport, showNotice]);
 
-  const applyActiveBoundary = useCallback((name, polygons, isIsolated = false) => {
+  const applyActiveBoundary = useCallback((
+    name,
+    polygons,
+    isIsolated = false,
+    isolatedRegionIds = null,
+  ) => {
     const bounds = computePolygonBounds(polygons);
     if (bounds.width <= 0 || bounds.height <= 0 || !Number.isFinite(bounds.width)) {
       throw new Error(t`Could not compute boundary coordinates.`);
@@ -631,8 +1156,10 @@ function RegionTemplateGenerator() {
       polygons,
       bounds,
       isIsolated,
+      isolatedRegionIds,
     };
     setActiveBoundary(nextActive);
+    setExportBounds(bounds);
 
     if (bounds.width * bounds.height > 45_000_000) {
       const areaW = bounds.width;
@@ -645,26 +1172,88 @@ function RegionTemplateGenerator() {
     return nextActive;
   }, [showNotice]);
 
-  const loadFeatureAsMain = useCallback((feature, fallbackName = 'region') => {
+  const featureToCombinedEntry = useCallback((feature, fallbackName = 'region') => {
     const polygons = extractPolygonsFromGeometry(feature.geometry);
     const props = feature.properties || {};
     const name = getFeatureDisplayName(feature, fallbackName);
     const bounds = computePolygonBounds(polygons);
+    const rings = polygons.map((p) => p.outer).filter((r) => r.length >= 3);
+    const osmKey = props.osm_type && props.osm_id
+      ? `${props.osm_type}-${props.osm_id}`
+      : `feat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    return {
+      id: osmKey,
+      name,
+      polygons,
+      ways: rings,
+      rings,
+      bounds,
+      center: [
+        Math.round((bounds.minX + bounds.maxX) / 2),
+        Math.round((bounds.minY + bounds.maxY) / 2),
+      ],
+      osmType: props.osm_type || null,
+      osmId: props.osm_id ? Number(props.osm_id) : null,
+    };
+  }, []);
+
+  const loadFeatureAsMain = useCallback((feature, fallbackName = 'region') => {
+    const entry = featureToCombinedEntry(feature, fallbackName);
+    const { name, polygons, bounds } = entry;
 
     setMainBoundary({ name, polygons, bounds });
+    setCombinedMainRegions([entry]);
     setSelectedOsm({
-      type: props.osm_type || null,
-      id: props.osm_id ? Number(props.osm_id) : null,
+      type: entry.osmType,
+      id: entry.osmId,
     });
     setSubRegions([]);
+    setSelectedSubRegionIds([]);
     setHighlightedSubRegionId(null);
 
-    const nextActive = applyActiveBoundary(name, polygons, false);
+    const nextActive = applyActiveBoundary(name, polygons, false, null);
     return {
       name,
       nextActive,
     };
-  }, [applyActiveBoundary]);
+  }, [featureToCombinedEntry, applyActiveBoundary]);
+
+  const applyCombinedMainList = useCallback(async (nextList, noticeMsg = null) => {
+    const combined = buildCombinedRegionsBoundary(nextList);
+    if (!combined) return;
+    setCombinedMainRegions(nextList);
+    setMainBoundary({
+      name: combined.name,
+      polygons: combined.polygons,
+      bounds: combined.bounds,
+    });
+    const first = nextList[0];
+    setSelectedOsm(
+      nextList.length === 1 && first
+        ? { type: first.osmType, id: first.osmId }
+        : { type: null, id: null },
+    );
+
+    const nextSubs = nextList.length > 1 ? nextList : [];
+    setSubRegions(nextSubs);
+    setSelectedSubRegionIds([]);
+    setHighlightedSubRegionId(null);
+
+    const nextActive = applyActiveBoundary(
+      combined.name,
+      combined.polygons,
+      false,
+      null,
+    );
+    if (noticeMsg) {
+      showNotice(noticeMsg, 'success');
+    }
+    await generateTemplate({
+      activeBoundary: nextActive,
+      subRegions: nextSubs,
+      highlightedSubRegionId: null,
+    });
+  }, [applyActiveBoundary, showNotice, generateTemplate]);
 
   const selectSearchResult = useCallback(async (idx, resultsList = null) => {
     const list = resultsList || searchResults;
@@ -684,6 +1273,111 @@ function RegionTemplateGenerator() {
       showNotice(err.message || t`Failed to load boundary.`, 'error');
     }
   }, [searchResults, loadFeatureAsMain, showNotice, generateTemplate]);
+
+  const addSearchResultToSelection = useCallback(async (idx) => {
+    const feat = searchResults[idx];
+    if (!feat) return;
+    try {
+      const entry = featureToCombinedEntry(feat);
+      const exists = combinedMainRegions.some(
+        (r) => r.id === entry.id || r.name === entry.name,
+      );
+      if (exists) {
+        const dupName = entry.name;
+        showNotice(t`"${dupName}" is already added.`, 'info');
+        return;
+      }
+      const nextList = [...combinedMainRegions, entry];
+      const addedName = entry.name;
+      const totalCount = nextList.length;
+      await applyCombinedMainList(
+        nextList,
+        t`Added "${addedName}" (${totalCount} regions combined).`,
+      );
+    } catch (err) {
+      showNotice(err.message || t`Failed to load boundary.`, 'error');
+    }
+  }, [
+    searchResults,
+    featureToCombinedEntry,
+    combinedMainRegions,
+    applyCombinedMainList,
+    showNotice,
+  ]);
+
+  const removeCombinedMainRegion = useCallback(async (regionId) => {
+    const nextList = combinedMainRegions.filter((r) => r.id !== regionId);
+    if (!nextList.length) return;
+    const removed = combinedMainRegions.find((r) => r.id === regionId);
+    const removedName = removed ? removed.name : '';
+    await applyCombinedMainList(
+      nextList,
+      t`Removed "${removedName}" from combined regions.`,
+    );
+  }, [combinedMainRegions, applyCombinedMainList]);
+
+  const isolateSubRegionsList = useCallback((regionsToIsolate) => {
+    const combined = buildCombinedRegionsBoundary(regionsToIsolate);
+    if (!combined) {
+      showNotice(
+        t`Could not assemble a closed polygon for the selected region(s).`,
+        'warn',
+      );
+      return;
+    }
+
+    setHighlightedSubRegionId(null);
+    setSelectedSubRegionIds(combined.regionIds);
+    const nextActive = applyActiveBoundary(
+      combined.name,
+      combined.polygons,
+      true,
+      combined.regionIds,
+    );
+    const isolatedName = combined.name;
+    const isolatedCount = combined.regionCount;
+    showNotice(
+      isolatedCount === 1
+        ? t`Isolated "${isolatedName}" as a standalone template.`
+        : t`Isolated ${isolatedCount} regions (${isolatedName}) as a combined template.`,
+      'success',
+    );
+    generateTemplate({
+      activeBoundary: nextActive,
+      highlightedSubRegionId: null,
+    });
+  }, [applyActiveBoundary, showNotice, generateTemplate]);
+
+  const handleBackToMainCountry = useCallback(() => {
+    if (!mainBoundary.polygons.length) return;
+    const nextActive = applyActiveBoundary(
+      mainBoundary.name,
+      mainBoundary.polygons,
+      false,
+      null,
+    );
+    const mainName = mainBoundary.name;
+    showNotice(t`Returned to main boundary: ${mainName}`, 'info');
+    generateTemplate({ activeBoundary: nextActive });
+  }, [mainBoundary, applyActiveBoundary, showNotice, generateTemplate]);
+
+  const handleToggleSubRegionSelect = useCallback((regionId) => {
+    setSelectedSubRegionIds((prev) => (
+      prev.includes(regionId)
+        ? prev.filter((id) => id !== regionId)
+        : [...prev, regionId]
+    ));
+  }, []);
+
+  const handleSelectManySubRegions = useCallback((ids) => {
+    setSelectedSubRegionIds((prev) => {
+      const next = new Set(prev);
+      for (const id of ids || []) {
+        next.add(id);
+      }
+      return Array.from(next);
+    });
+  }, []);
 
   const searchNominatim = useCallback(async (queryInput) => {
     const clean = String(queryInput || '').trim();
@@ -749,35 +1443,53 @@ function RegionTemplateGenerator() {
 
     const query = buildOverpassSubRegionQuery(selectedOsm.id, adminLevel);
     setIsFetchingSubRegions(true);
-    setStatusText(
-      t`Fetching admin level ${adminLevel} internal borders from Overpass API...`,
-    );
 
-    try {
-      const resp = await fetch('https://overpass-api.de/api/interpreter', {
+    const tryMirror = (idx) => {
+      const endpoint = OVERPASS_ENDPOINTS[idx];
+      const host = getEndpointHost(endpoint);
+      if (mountedRef.current) {
+        setStatusText(
+          t`Querying Overpass mirror (${host}) for level ${adminLevel}...`,
+        );
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 22000);
+
+      return fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          Accept: 'application/json',
         },
         body: `data=${encodeURIComponent(query)}`,
-      });
+        signal: controller.signal,
+      })
+        .then((resp) => {
+          if (!resp.ok) {
+            const err = new Error(`HTTP ${resp.status}`);
+            err.isRetryable = resp.status >= 429 || resp.status === 408;
+            throw err;
+          }
+          return resp.text();
+        })
+        .then((text) => {
+          clearTimeout(timeoutId);
+          return parseOverpassResponseText(text);
+        })
+        .catch((err) => {
+          clearTimeout(timeoutId);
+          const isTimeout = err && err.name === 'AbortError';
+          const canRetry = (err && err.isRetryable) || isTimeout || err instanceof TypeError;
+          if (canRetry && idx + 1 < OVERPASS_ENDPOINTS.length && mountedRef.current) {
+            return tryMirror(idx + 1);
+          }
+          throw err;
+        });
+    };
 
-      if (resp.status === 429) {
-        throw new Error(
-          t`Overpass API is busy (429). Wait 10–15 seconds and try again.`,
-        );
-      }
-      if (resp.status === 504) {
-        throw new Error(
-          t`Overpass API timed out (504). Try a different level or retry.`,
-        );
-      }
-      if (!resp.ok) {
-        const statusCode = resp.status;
-        throw new Error(t`Overpass API error (${statusCode}).`);
-      }
-
-      const data = await resp.json();
+    try {
+      const data = await tryMirror(0);
       const parsedRegions = parseOverpassSubRegions(data.elements || []);
       if (!mountedRef.current) return;
 
@@ -791,6 +1503,7 @@ function RegionTemplateGenerator() {
       }
 
       setSubRegions(parsedRegions);
+      setSelectedSubRegionIds([]);
       setHighlightedSubRegionId(null);
       const regionCount = parsedRegions.length;
       showNotice(
@@ -801,9 +1514,12 @@ function RegionTemplateGenerator() {
         subRegions: parsedRegions,
         highlightedSubRegionId: null,
       });
-    } catch (err) {
+    } catch {
       if (mountedRef.current) {
-        showNotice(err.message || t`Overpass request failed.`, 'error');
+        showNotice(
+          t`All Overpass mirrors are currently busy or timed out. Wait a moment and retry, or load a local sub-regions GeoJSON.`,
+          'error',
+        );
         setStatusText(t`Could not fetch internal borders.`);
       }
     } finally {
@@ -812,6 +1528,40 @@ function RegionTemplateGenerator() {
       }
     }
   }, [selectedOsm, adminLevel, showNotice, generateTemplate]);
+
+  const handleSubRegionsGeoJSONFile = useCallback((file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        const parsedRegions = extractGeoJsonSubRegions(data);
+        if (!parsedRegions.length) {
+          throw new Error(t`No polygon features found in file.`);
+        }
+        setSubRegions(parsedRegions);
+        setSelectedSubRegionIds([]);
+        setHighlightedSubRegionId(null);
+        const regionCount = parsedRegions.length;
+        showNotice(
+          t`Loaded ${regionCount} internal region borders!`,
+          'success',
+        );
+        if (latestRef.current.activeBoundary.bounds) {
+          await generateTemplate({
+            subRegions: parsedRegions,
+            highlightedSubRegionId: null,
+          });
+        }
+      } catch (err) {
+        showNotice(
+          `${t`Could not read GeoJSON:`} ${err.message || ''}`,
+          'error',
+        );
+      }
+    };
+    reader.readAsText(file);
+  }, [showNotice, generateTemplate]);
 
   const handleGeoJSONFile = useCallback((file) => {
     if (!file) return;
@@ -848,6 +1598,7 @@ function RegionTemplateGenerator() {
       img.onload = () => {
         if (!mountedRef.current) return;
         setPatternImage(img);
+        setFillMode(FILL_MODES.PATTERN);
         const imgW = img.width;
         const imgH = img.height;
         showNotice(
@@ -855,7 +1606,11 @@ function RegionTemplateGenerator() {
           'success',
         );
         if (latestRef.current.activeBoundary.bounds) {
-          generateTemplate({ patternImage: img });
+          generateTemplate({
+            fillMode: FILL_MODES.PATTERN,
+            patternImage: img,
+            skipFit: true,
+          });
         }
       };
       img.onerror = () => showNotice(t`Could not load image.`, 'error');
@@ -864,14 +1619,245 @@ function RegionTemplateGenerator() {
     reader.readAsDataURL(file);
   }, [showNotice, generateTemplate]);
 
+  const handleFlagFile = useCallback((file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        if (!mountedRef.current) return;
+        const dataUrl = ev.target.result;
+        setFlagImage(img);
+        setFlagImageName(file.name || t`Uploaded Flag`);
+        setFlagImagePreviewUrl(dataUrl);
+        setFillMode(FILL_MODES.FLAG_IMAGE);
+        const imgW = img.width;
+        const imgH = img.height;
+        showNotice(
+          t`Flag loaded (${imgW}×${imgH} px).`,
+          'success',
+        );
+        if (latestRef.current.activeBoundary.bounds) {
+          generateTemplate({
+            fillMode: FILL_MODES.FLAG_IMAGE,
+            flagImage: img,
+            skipFit: true,
+          });
+        }
+      };
+      img.onerror = () => showNotice(t`Could not load image.`, 'error');
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }, [showNotice, generateTemplate]);
+
+  const handleUploadCustomFont = useCallback(async (file) => {
+    if (!file) return;
+    try {
+      if (typeof FontFace === 'undefined' || !document.fonts) {
+        throw new Error(t`Your browser does not support custom font loading.`);
+      }
+      const buffer = await file.arrayBuffer();
+      const existing = latestRef.current.customFonts.map((f) => f.familyName);
+      const familyName = sanitizeFontFamilyName(file.name, existing);
+      const face = new FontFace(familyName, buffer);
+      await face.load();
+      document.fonts.add(face);
+      if (!mountedRef.current) return;
+
+      const fontId = `custom-font-${Date.now()}`;
+      const nextFonts = [
+        ...latestRef.current.customFonts,
+        {
+          id: fontId,
+          familyName,
+          fileName: file.name,
+          face,
+        },
+      ];
+      setCustomFonts(nextFonts);
+      setCityFontId(fontId);
+      showNotice(t`Custom font loaded: ${familyName}`, 'success');
+      if (
+        latestRef.current.activeBoundary.bounds
+        && latestRef.current.showInternalNames
+        && latestRef.current.subRegions.length > 0
+      ) {
+        generateTemplate({
+          customFonts: nextFonts,
+          cityFontId: fontId,
+          skipFit: true,
+        });
+      }
+    } catch (err) {
+      showNotice(
+        `${t`Could not load font:`} ${err.message || ''}`,
+        'error',
+      );
+    }
+  }, [showNotice, generateTemplate]);
+
+  const handleRemoveCustomFont = useCallback((fontId) => {
+    const target = latestRef.current.customFonts.find((f) => f.id === fontId);
+    if (target && target.face && document.fonts) {
+      try {
+        document.fonts.delete(target.face);
+      } catch {
+        // ignore removal error
+      }
+    }
+    const nextFonts = latestRef.current.customFonts.filter((f) => f.id !== fontId);
+    setCustomFonts(nextFonts);
+    const nextCityFont = latestRef.current.cityFontId === fontId
+      ? 'pixel5x7'
+      : latestRef.current.cityFontId;
+    const nextCustomTextFont = latestRef.current.customTextFontId === fontId
+      ? 'pixel5x7'
+      : latestRef.current.customTextFontId;
+    setCityFontId(nextCityFont);
+    setCustomTextFontId(nextCustomTextFont);
+    if (latestRef.current.activeBoundary.bounds) {
+      generateTemplate({
+        customFonts: nextFonts,
+        cityFontId: nextCityFont,
+        customTextFontId: nextCustomTextFont,
+        skipFit: true,
+      });
+    }
+  }, [generateTemplate]);
+
+  const handleUploadArtFiles = useCallback((fileList) => {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
+
+    const loadSingle = (file, idx) => new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const baseBounds = latestRef.current.activeBoundary.bounds;
+          const visibleBounds = latestRef.current.exportBounds || baseBounds;
+          const cropOffX = baseBounds && visibleBounds
+            ? visibleBounds.minX - baseBounds.minX
+            : 0;
+          const cropOffY = baseBounds && visibleBounds
+            ? visibleBounds.minY - baseBounds.minY
+            : 0;
+          const viewW = visibleBounds ? visibleBounds.width : 400;
+          const viewH = visibleBounds ? visibleBounds.height : 400;
+
+          let initScale = 1.0;
+          if (img.width > viewW * 0.6 || img.height > viewH * 0.6) {
+            const fitRatio = Math.min((viewW * 0.45) / img.width, (viewH * 0.45) / img.height);
+            initScale = Math.max(0.1, Math.round(fitRatio * 20) / 20);
+          }
+
+          const drawW = Math.max(1, Math.round(img.width * initScale));
+          const drawH = Math.max(1, Math.round(img.height * initScale));
+          resolve({
+            id: `art-${Date.now()}-${idx}`,
+            name: file.name || `art-${idx + 1}.png`,
+            image: img,
+            previewUrl: ev.target.result,
+            width: img.width,
+            height: img.height,
+            x: cropOffX + Math.round((viewW - drawW) / 2) + idx * 12,
+            y: cropOffY + Math.round((viewH - drawH) / 2) + idx * 12,
+            scale: initScale,
+            opacity: 1,
+            clipToBoundary: true,
+            visible: true,
+          });
+        };
+        img.onerror = () => resolve(null);
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+
+    Promise.all(files.map(loadSingle)).then((loaded) => {
+      const valid = loaded.filter(Boolean);
+      if (!mountedRef.current) return;
+      if (!valid.length) {
+        showNotice(t`Could not load image.`, 'error');
+        return;
+      }
+      const nextLayers = [...latestRef.current.artLayers, ...valid];
+      setArtLayers(nextLayers);
+      setSelectedArtId(valid[valid.length - 1].id);
+      setShowArtFrames(true);
+      const count = valid.length;
+      showNotice(t`Added ${count} art layer(s). Drag on the preview to position.`, 'success');
+      if (latestRef.current.activeBoundary.bounds) {
+        generateTemplate({ artLayers: nextLayers, skipFit: true });
+      }
+    });
+  }, [showNotice, generateTemplate]);
+
+  const handleUpdateArtLayer = useCallback((layerId, patch, rerender = false) => {
+    const nextLayers = latestRef.current.artLayers.map(
+      (l) => (l.id === layerId ? { ...l, ...patch } : l),
+    );
+    setArtLayers(nextLayers);
+    latestRef.current.artLayers = nextLayers;
+    if (rerender && latestRef.current.activeBoundary.bounds) {
+      generateTemplate({ artLayers: nextLayers, skipFit: true });
+    }
+  }, [generateTemplate]);
+
+  const handleRemoveArtLayer = useCallback((layerId) => {
+    const nextLayers = latestRef.current.artLayers.filter((l) => l.id !== layerId);
+    setArtLayers(nextLayers);
+    if (selectedArtId === layerId) {
+      setSelectedArtId(nextLayers.length ? nextLayers[nextLayers.length - 1].id : null);
+    }
+    if (latestRef.current.activeBoundary.bounds) {
+      generateTemplate({ artLayers: nextLayers, skipFit: true });
+    }
+  }, [selectedArtId, generateTemplate]);
+
+  const handleMoveArtLayer = useCallback((index, dir) => {
+    const list = latestRef.current.artLayers;
+    const target = index + dir;
+    if (target < 0 || target >= list.length) return;
+    const nextLayers = list.slice();
+    const tmp = nextLayers[index];
+    nextLayers[index] = nextLayers[target];
+    nextLayers[target] = tmp;
+    setArtLayers(nextLayers);
+    if (latestRef.current.activeBoundary.bounds) {
+      generateTemplate({ artLayers: nextLayers, skipFit: true });
+    }
+  }, [generateTemplate]);
+
+  const handleCenterArtLayer = useCallback((layerId) => {
+    const baseBounds = latestRef.current.activeBoundary.bounds;
+    const visibleBounds = latestRef.current.exportBounds || baseBounds;
+    if (!baseBounds || !visibleBounds) return;
+    const layer = latestRef.current.artLayers.find((l) => l.id === layerId);
+    if (!layer) return;
+    const rect = computeArtLayerDrawRect(layer);
+    const cropOffX = visibleBounds.minX - baseBounds.minX;
+    const cropOffY = visibleBounds.minY - baseBounds.minY;
+    handleUpdateArtLayer(
+      layerId,
+      {
+        x: cropOffX + Math.round((visibleBounds.width - rect.drawW) / 2),
+        y: cropOffY + Math.round((visibleBounds.height - rect.drawH) / 2),
+      },
+      true,
+    );
+  }, [handleUpdateArtLayer]);
+
   const handleCopyCoords = useCallback(() => {
-    const { bounds } = activeBoundary;
-    if (!bounds) return;
-    const text = `${bounds.minX}, ${bounds.minY}`;
+    const activeB = exportBounds || activeBoundary.bounds;
+    if (!activeB) return;
+    const text = `${activeB.minX}, ${activeB.minY}`;
 
     const onSuccess = () => {
-      const anchorX = bounds.minX;
-      const anchorY = bounds.minY;
+      const anchorX = activeB.minX;
+      const anchorY = activeB.minY;
       setCopiedCoords(true);
       showNotice(
         t`Copied coordinates: X=${anchorX}, Y=${anchorY}`,
@@ -905,15 +1891,16 @@ function RegionTemplateGenerator() {
     } else {
       fallbackCopy();
     }
-  }, [activeBoundary, showNotice]);
+  }, [exportBounds, activeBoundary, showNotice]);
 
   const handleDownloadPng = useCallback(() => {
     const canvas = previewCanvasRef.current;
-    if (!hasRendered || !activeBoundary.bounds || !canvas) return;
+    const activeB = exportBounds || activeBoundary.bounds;
+    if (!hasRendered || !activeB || !canvas) return;
     const filename = buildSafeTemplateFilename(
       activeBoundary.name,
-      activeBoundary.bounds.minX,
-      activeBoundary.bounds.minY,
+      activeB.minX,
+      activeB.minY,
     );
     canvas.toBlob((blob) => {
       if (!blob) {
@@ -923,11 +1910,34 @@ function RegionTemplateGenerator() {
       fileDownload(blob, filename);
       showNotice(t`Downloaded: ${filename}`, 'success');
     }, 'image/png');
-  }, [hasRendered, activeBoundary, showNotice]);
+  }, [hasRendered, exportBounds, activeBoundary, showNotice]);
 
-  // Global mousemove / mouseup listeners for smooth panning
+  // Global mousemove / mouseup listeners for viewport panning & interactive art dragging/resizing
   useEffect(() => {
     const onMouseMove = (e) => {
+      if (artDragRef.current.mode) {
+        const drag = artDragRef.current;
+        const zoom = Math.max(0.05, latestRef.current.viewTransform.zoom || 1);
+        const dx = (e.clientX - drag.startClientX) / zoom;
+        const dy = (e.clientY - drag.startClientY) / zoom;
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          drag.moved = true;
+        }
+        if (drag.mode === 'move') {
+          const nextX = Math.round(drag.origX + dx);
+          const nextY = Math.round(drag.origY + dy);
+          handleUpdateArtLayer(drag.layerId, { x: nextX, y: nextY }, false);
+        } else if (drag.mode === 'resize') {
+          const origW = Math.max(1, drag.natWidth * drag.origScale);
+          const nextScale = Math.max(
+            0.1,
+            Math.min(6.0, Math.round(((origW + dx) / Math.max(1, drag.natWidth)) * 20) / 20),
+          );
+          handleUpdateArtLayer(drag.layerId, { scale: nextScale }, false);
+        }
+        return;
+      }
+
       if (!panStateRef.current.dragging) return;
       const nextPanX = e.clientX - panStateRef.current.startX;
       const nextPanY = e.clientY - panStateRef.current.startY;
@@ -937,25 +1947,46 @@ function RegionTemplateGenerator() {
         panY: nextPanY,
       }));
     };
+
     const onMouseUp = () => {
+      if (artDragRef.current.mode) {
+        const didMove = artDragRef.current.moved;
+        artDragRef.current.mode = null;
+        artDragRef.current.layerId = null;
+        setDraggingArtId(null);
+        if (didMove && latestRef.current.activeBoundary.bounds) {
+          generateTemplate({
+            artLayers: latestRef.current.artLayers,
+            skipFit: true,
+          });
+        }
+      }
+
       if (panStateRef.current.dragging) {
         panStateRef.current.dragging = false;
         setIsPanning(false);
       }
     };
+
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
     };
-  }, []);
+  }, [handleUpdateArtLayer, generateTemplate]);
 
   const canFetchSubRegions = selectedOsm.type === 'relation'
     && Number.isFinite(selectedOsm.id)
     && !isFetchingSubRegions;
 
-  const { bounds } = activeBoundary;
+  const bounds = exportBounds || activeBoundary.bounds;
+  const cropOffsetX = bounds && activeBoundary.bounds
+    ? bounds.minX - activeBoundary.bounds.minX
+    : 0;
+  const cropOffsetY = bounds && activeBoundary.bounds
+    ? bounds.minY - activeBoundary.bounds.minY
+    : 0;
 
   return (
     <div className="rtg-root">
@@ -964,7 +1995,7 @@ function RegionTemplateGenerator() {
         <div className="rtg-title-group">
           <h3 className="rtg-title">{t`Country & Region Template Generator`}</h3>
           <p className="rtg-subtitle">
-            {t`65536×65536 Web Mercator • 1:1 Pixel • Overpass Borders • 30-Color Palette`}
+            {t`65536×65536 Web Mercator • 1:1 Pixel • Coastline Mask • Overpass Borders`}
           </p>
         </div>
 
@@ -1068,7 +2099,7 @@ function RegionTemplateGenerator() {
             {searchResults.length > 0 && (
               <div className="rtg-results-wrap">
                 <div className="rtg-field-hint">
-                  {t`Matching Boundaries (click to select):`}
+                  {t`Matching Boundaries (click to select, or + Add to combine):`}
                 </div>
                 <div className="rtg-results-list">
                   {searchResults.map((feat, idx) => {
@@ -1079,15 +2110,53 @@ function RegionTemplateGenerator() {
                       : 'geojson';
                     const isSelected = idx === selectedResultIdx;
                     return (
-                      <button
-                        key={`${osmBadge}-${idx}`}
-                        type="button"
-                        className={`rtg-result-item${isSelected ? ' active' : ''}`}
-                        onClick={() => selectSearchResult(idx)}
-                      >
-                        <span className="rtg-result-name">{displayName}</span>
-                        <span className="rtg-result-badge">{osmBadge}</span>
-                      </button>
+                      <div key={`${osmBadge}-${idx}`} className="rtg-result-row">
+                        <button
+                          type="button"
+                          className={`rtg-result-item${isSelected ? ' active' : ''}`}
+                          onClick={() => selectSearchResult(idx)}
+                        >
+                          <span className="rtg-result-name">{displayName}</span>
+                          <span className="rtg-result-badge">{osmBadge}</span>
+                        </button>
+                        {combinedMainRegions.length > 0 && (
+                          <button
+                            type="button"
+                            className="rtg-btn rtg-btn-xs rtg-btn-secondary rtg-result-add-btn"
+                            title={t`Add this region to the current template`}
+                            onClick={() => addSearchResultToSelection(idx)}
+                          >
+                            {t`+ Add`}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {combinedMainRegions.length > 1 && (
+              <div className="rtg-selected-subregions-bar">
+                <div className="rtg-slider-head">
+                  <strong>
+                    {t`Combined Regions`} ({combinedMainRegions.length})
+                  </strong>
+                </div>
+                <div className="rtg-selected-chips">
+                  {combinedMainRegions.map((reg) => {
+                    const regName = reg.name;
+                    return (
+                      <span key={reg.id} className="rtg-font-chip rtg-region-chip">
+                        <span>{regName}</span>
+                        <button
+                          type="button"
+                          aria-label={t`Remove ${regName}`}
+                          onClick={() => removeCombinedMainRegion(reg.id)}
+                        >
+                          ×
+                        </button>
+                      </span>
                     );
                   })}
                 </div>
@@ -1119,6 +2188,69 @@ function RegionTemplateGenerator() {
                 onChange={(e) => handleGeoJSONFile(e.target.files?.[0])}
               />
             </div>
+
+            <div className="rtg-divider-block">
+              <div className="rtg-slider-head">
+                <span>{t`Sea / Maritime Borders (Territorial Waters)`}</span>
+                {maritimeMode === MARITIME_MODES.SEA_COLOR && (
+                  <span className="rtg-sea-badge">
+                    <span
+                      className="rtg-sea-dot"
+                      style={{ backgroundColor: GAME_SEA_COLOR_HEX }}
+                    />
+                    {GAME_SEA_COLOR_HEX}
+                  </span>
+                )}
+              </div>
+              <select
+                className="rtg-select"
+                value={maritimeMode}
+                onChange={(e) => {
+                  const nextMode = e.target.value;
+                  setMaritimeMode(nextMode);
+                  if (activeBoundary.bounds) {
+                    generateTemplate({ maritimeMode: nextMode });
+                  }
+                }}
+              >
+                <option value={MARITIME_MODES.SEA_COLOR}>
+                  {t`Paint Sea with Game Ocean Color (#cae3ff)`}
+                </option>
+                <option value={MARITIME_MODES.CLIP}>
+                  {t`Clip to Real Coastline (Transparent Sea)`}
+                </option>
+                <option value={MARITIME_MODES.RAW}>
+                  {t`Raw OSM Boundary (Include Sea Waters)`}
+                </option>
+              </select>
+              <div className="rtg-field-hint">
+                {maritimeMode === MARITIME_MODES.SEA_COLOR && (
+                  t`Preserves real coastlines by painting OSM territorial seas in PixelStates ocean blue (#cae3ff) and outlining only land.`
+                )}
+                {maritimeMode === MARITIME_MODES.CLIP && (
+                  t`Removes OSM territorial seas completely, outlines the real coastline, and auto-crops Anchor X, Y to land.`
+                )}
+                {maritimeMode === MARITIME_MODES.RAW && (
+                  t`Uses the unmodified OpenStreetMap polygon including maritime waters.`
+                )}
+              </div>
+              {maritimeMode !== MARITIME_MODES.RAW && (
+                <label className="rtg-check-label">
+                  <input
+                    type="checkbox"
+                    checked={includeInlandLakes}
+                    onChange={(e) => {
+                      const nextLakes = e.target.checked;
+                      setIncludeInlandLakes(nextLakes);
+                      if (activeBoundary.bounds) {
+                        generateTemplate({ includeInlandLakes: nextLakes });
+                      }
+                    }}
+                  />
+                  <span>{t`Also treat inland lakes as sea`}</span>
+                </label>
+              )}
+            </div>
           </section>
 
           {/* 2. Internal Region Borders (Overpass API) */}
@@ -1132,20 +2264,7 @@ function RegionTemplateGenerator() {
                 <button
                   type="button"
                   className="rtg-btn rtg-btn-warn rtg-btn-xs"
-                  onClick={() => {
-                    if (!mainBoundary.polygons.length) return;
-                    const nextActive = applyActiveBoundary(
-                      mainBoundary.name,
-                      mainBoundary.polygons,
-                      false,
-                    );
-                    const mainName = mainBoundary.name;
-                    showNotice(
-                      t`Returned to main boundary: ${mainName}`,
-                      'info',
-                    );
-                    generateTemplate({ activeBoundary: nextActive });
-                  }}
+                  onClick={handleBackToMainCountry}
                 >
                   {t`Back to Main Country`}
                 </button>
@@ -1180,6 +2299,18 @@ function RegionTemplateGenerator() {
               </button>
             </div>
 
+            <div className="rtg-dropzone">
+              <label className="rtg-field-label">
+                {t`Backup: Load Sub-regions GeoJSON (FeatureCollection)`}
+              </label>
+              <input
+                type="file"
+                className="rtg-file-input"
+                accept=".geojson,.json,application/geo+json,application/json"
+                onChange={(e) => handleSubRegionsGeoJSONFile(e.target.files?.[0])}
+              />
+            </div>
+
             <div className="rtg-divider-block">
               <div className="rtg-check-row">
                 <label className="rtg-check-label">
@@ -1196,9 +2327,23 @@ function RegionTemplateGenerator() {
                     checked={showInternalNames}
                     onChange={(e) => setShowInternalNames(e.target.checked)}
                   />
-                  <span>{t`Draw Region Names (5×7)`}</span>
+                  <span>{t`Draw City / Region Names`}</span>
                 </label>
               </div>
+
+              <CityFontControls
+                fontId={cityFontId}
+                onChangeFontId={setCityFontId}
+                fontSize={cityFontSize}
+                onChangeFontSize={setCityFontSize}
+                textColor={cityTextColor}
+                onChangeTextColor={setCityTextColor}
+                outlineEnabled={cityTextOutline}
+                onChangeOutlineEnabled={setCityTextOutline}
+                customFonts={customFonts}
+                onUploadFontFile={handleUploadCustomFont}
+                onRemoveCustomFont={handleRemoveCustomFont}
+              />
 
               <div className="rtg-slider-group">
                 <div className="rtg-slider-head">
@@ -1228,217 +2373,317 @@ function RegionTemplateGenerator() {
             </div>
 
             {subRegions.length > 0 && (
-              <div className="rtg-divider-block">
-                <div className="rtg-slider-head">
-                  <strong>
-                    {t`Sub-regions`} ({subRegions.length})
-                  </strong>
-                  {highlightedSubRegionId !== null && (
-                    <button
-                      type="button"
-                      className="rtg-link-btn"
-                      onClick={() => {
-                        setHighlightedSubRegionId(null);
-                        generateTemplate({ highlightedSubRegionId: null });
-                      }}
-                    >
-                      {t`Clear Highlight`}
-                    </button>
-                  )}
-                </div>
-
-                <div className="rtg-subregion-list">
-                  {subRegions.map((reg) => {
-                    const isHighlighted = highlightedSubRegionId === reg.id;
-                    return (
-                      <div
-                        key={reg.id}
-                        className={`rtg-subregion-row${isHighlighted ? ' highlighted' : ''}`}
-                      >
-                        <span className="rtg-subregion-name" title={reg.name}>
-                          {reg.name}
-                        </span>
-                        <div className="rtg-subregion-actions">
-                          <button
-                            type="button"
-                            className={`rtg-btn rtg-btn-xs${isHighlighted ? ' rtg-btn-primary' : ''}`}
-                            onClick={() => {
-                              const nextHl = isHighlighted ? null : reg.id;
-                              setHighlightedSubRegionId(nextHl);
-                              generateTemplate({ highlightedSubRegionId: nextHl });
-                            }}
-                          >
-                            {isHighlighted ? t`Highlighted` : t`Highlight`}
-                          </button>
-                          <button
-                            type="button"
-                            className="rtg-btn rtg-btn-xs rtg-btn-secondary"
-                            onClick={() => {
-                              const polys = reg.rings.map((r) => ({
-                                outer: r,
-                                holes: [],
-                              }));
-                              if (!polys.length) {
-                                showNotice(
-                                  t`Could not assemble a closed polygon for this region.`,
-                                  'warn',
-                                );
-                                return;
-                              }
-                              setHighlightedSubRegionId(null);
-                              const nextActive = applyActiveBoundary(
-                                reg.name,
-                                polys,
-                                true,
-                              );
-                              const regName = reg.name;
-                              showNotice(
-                                t`Isolated "${regName}" as a standalone template.`,
-                                'info',
-                              );
-                              generateTemplate({
-                                activeBoundary: nextActive,
-                                highlightedSubRegionId: null,
-                              });
-                            }}
-                          >
-                            {t`Isolate`}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <SubRegionSelector
+                subRegions={subRegions}
+                selectedIds={selectedSubRegionIds}
+                highlightedSubRegionId={highlightedSubRegionId}
+                isIsolated={activeBoundary.isIsolated}
+                isolatedRegionIds={activeBoundary.isolatedRegionIds}
+                onToggleSelect={handleToggleSubRegionSelect}
+                onSelectMany={handleSelectManySubRegions}
+                onClearSelection={() => setSelectedSubRegionIds([])}
+                onIsolateSelected={isolateSubRegionsList}
+                onIsolateSingle={(reg) => isolateSubRegionsList([reg])}
+                onToggleHighlight={(regId) => {
+                  const nextHl = highlightedSubRegionId === regId ? null : regId;
+                  setHighlightedSubRegionId(nextHl);
+                  generateTemplate({ highlightedSubRegionId: nextHl });
+                }}
+                onClearHighlight={() => {
+                  setHighlightedSubRegionId(null);
+                  generateTemplate({ highlightedSubRegionId: null });
+                }}
+                onBackToMain={handleBackToMainCountry}
+              />
             )}
           </section>
 
-          {/* 3. Pattern & Fill Settings */}
+          {/* 3. Fill, Flag Designer, Pattern & Border Settings */}
           <section className="rtg-card">
             <div className="rtg-card-head">
               <h4>
                 <span className="rtg-step-badge">3</span>
-                {t`Pattern & Fill Settings`}
+                {t`Flag, Pattern & Fill Settings`}
               </h4>
-              {patternImage && (
-                <button
-                  type="button"
-                  className="rtg-link-btn rtg-danger-link"
-                  onClick={() => {
-                    setPatternImage(null);
-                    if (patternInputRef.current) {
-                      patternInputRef.current.value = '';
-                    }
-                    showNotice(
-                      t`Pattern cleared; switched to solid fill color.`,
-                      'info',
-                    );
+            </div>
+
+            {/* 4-Mode Segmented Selector */}
+            <div className="rtg-fill-mode-tabs" role="tablist" aria-label={t`Fill Mode`}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={fillMode === FILL_MODES.SOLID}
+                className={`rtg-mode-tab${fillMode === FILL_MODES.SOLID ? ' active' : ''}`}
+                onClick={() => {
+                  setFillMode(FILL_MODES.SOLID);
+                  if (activeBoundary.bounds) {
+                    generateTemplate({ fillMode: FILL_MODES.SOLID, skipFit: true });
+                  }
+                }}
+              >
+                {t`Solid Color`}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={fillMode === FILL_MODES.FLAG_IMAGE}
+                className={`rtg-mode-tab${fillMode === FILL_MODES.FLAG_IMAGE ? ' active' : ''}`}
+                onClick={() => {
+                  setFillMode(FILL_MODES.FLAG_IMAGE);
+                  if (activeBoundary.bounds && flagImage) {
+                    generateTemplate({ fillMode: FILL_MODES.FLAG_IMAGE, skipFit: true });
+                  }
+                }}
+              >
+                {t`Upload Flag`}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={fillMode === FILL_MODES.FLAG_STRIPES}
+                className={`rtg-mode-tab${fillMode === FILL_MODES.FLAG_STRIPES ? ' active' : ''}`}
+                onClick={() => {
+                  setFillMode(FILL_MODES.FLAG_STRIPES);
+                  if (activeBoundary.bounds) {
+                    generateTemplate({ fillMode: FILL_MODES.FLAG_STRIPES, skipFit: true });
+                  }
+                }}
+              >
+                {t`Striped Flag`}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={fillMode === FILL_MODES.PATTERN}
+                className={`rtg-mode-tab${fillMode === FILL_MODES.PATTERN ? ' active' : ''}`}
+                onClick={() => {
+                  setFillMode(FILL_MODES.PATTERN);
+                  if (activeBoundary.bounds && patternImage) {
+                    generateTemplate({ fillMode: FILL_MODES.PATTERN, skipFit: true });
+                  }
+                }}
+              >
+                {t`Tiled Pattern`}
+              </button>
+            </div>
+
+            {fillMode === FILL_MODES.SOLID && (
+              <div className="rtg-palette-block">
+                <div className="rtg-slider-head">
+                  <span>{t`Solid Fill Color`}</span>
+                  <span className="rtg-mono">{solidColor}</span>
+                </div>
+                <PaletteSwatches
+                  selectedHex={solidColor}
+                  onSelect={(hex) => {
+                    setSolidColor(hex);
                     if (activeBoundary.bounds) {
-                      generateTemplate({ patternImage: null });
+                      generateTemplate({
+                        fillMode: FILL_MODES.SOLID,
+                        solidColor: hex,
+                        skipFit: true,
+                      });
+                    }
+                  }}
+                />
+              </div>
+            )}
+
+            {fillMode === FILL_MODES.FLAG_IMAGE && (
+              <FlagImageControls
+                flagImage={flagImage}
+                flagImageName={flagImageName}
+                flagImagePreviewUrl={flagImagePreviewUrl}
+                fitMode={flagFitMode}
+                onChangeFitMode={(nextFit) => {
+                  setFlagFitMode(nextFit);
+                  if (activeBoundary.bounds && flagImage) {
+                    generateTemplate({
+                      fillMode: FILL_MODES.FLAG_IMAGE,
+                      flagFitMode: nextFit,
+                      skipFit: true,
+                    });
+                  }
+                }}
+                zoom={flagZoom}
+                onChangeZoom={setFlagZoom}
+                offsetX={flagOffsetX}
+                onChangeOffsetX={setFlagOffsetX}
+                offsetY={flagOffsetY}
+                onChangeOffsetY={setFlagOffsetY}
+                clipToBoundary={flagClipToBoundary}
+                onChangeClipToBoundary={(nextClip) => {
+                  setFlagClipToBoundary(nextClip);
+                  if (activeBoundary.bounds && flagImage) {
+                    generateTemplate({
+                      fillMode: FILL_MODES.FLAG_IMAGE,
+                      flagClipToBoundary: nextClip,
+                      skipFit: true,
+                    });
+                  }
+                }}
+                onUploadFlagFile={handleFlagFile}
+                onRemoveFlagImage={() => {
+                  setFlagImage(null);
+                  setFlagImageName('');
+                  setFlagImagePreviewUrl('');
+                  showNotice(t`Flag image cleared.`, 'info');
+                  if (activeBoundary.bounds) {
+                    generateTemplate({
+                      fillMode: FILL_MODES.SOLID,
+                      flagImage: null,
+                      skipFit: true,
+                    });
+                  }
+                }}
+                onApplyFlag={() => generateTemplate({
+                  fillMode: FILL_MODES.FLAG_IMAGE,
+                  skipFit: true,
+                })}
+                hasBounds={Boolean(bounds)}
+              />
+            )}
+
+            {fillMode === FILL_MODES.FLAG_STRIPES && (
+              <StripedFlagDesigner
+                stripes={flagStripes}
+                onChangeStripes={setFlagStripes}
+                orientation={flagOrientation}
+                onChangeOrientation={setFlagOrientation}
+                clipToBoundary={flagClipToBoundary}
+                onChangeClipToBoundary={(nextClip) => {
+                  setFlagClipToBoundary(nextClip);
+                  if (activeBoundary.bounds) {
+                    generateTemplate({
+                      fillMode: FILL_MODES.FLAG_STRIPES,
+                      flagClipToBoundary: nextClip,
+                      skipFit: true,
+                    });
+                  }
+                }}
+                onApplyFlag={() => generateTemplate({
+                  fillMode: FILL_MODES.FLAG_STRIPES,
+                  skipFit: true,
+                })}
+                hasBounds={Boolean(bounds)}
+              />
+            )}
+
+            {fillMode === FILL_MODES.PATTERN && (
+              <>
+                <div className="rtg-slider-head">
+                  <strong>{t`Tiled Pattern Image`}</strong>
+                  {patternImage && (
+                    <button
+                      type="button"
+                      className="rtg-link-btn rtg-danger-link"
+                      onClick={() => {
+                        setPatternImage(null);
+                        if (patternInputRef.current) {
+                          patternInputRef.current.value = '';
+                        }
+                        showNotice(
+                          t`Pattern cleared; switched to solid fill color.`,
+                          'info',
+                        );
+                        setFillMode(FILL_MODES.SOLID);
+                        if (activeBoundary.bounds) {
+                          generateTemplate({
+                            fillMode: FILL_MODES.SOLID,
+                            patternImage: null,
+                            skipFit: true,
+                          });
+                        }
+                      }}
+                    >
+                      {t`Remove Pattern`}
+                    </button>
+                  )}
+                </div>
+
+                <div
+                  className={`rtg-dropzone${patternDragActive ? ' drag-active' : ''}`}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setPatternDragActive(true);
+                  }}
+                  onDragLeave={() => setPatternDragActive(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setPatternDragActive(false);
+                    if (e.dataTransfer.files?.length) {
+                      handlePatternFile(e.dataTransfer.files[0]);
                     }
                   }}
                 >
-                  {t`Remove Pattern`}
-                </button>
-              )}
-            </div>
+                  <label className="rtg-field-label">
+                    {t`Upload or Drag Custom Pattern Image (PNG/JPG/WebP)`}
+                  </label>
+                  <input
+                    ref={patternInputRef}
+                    type="file"
+                    className="rtg-file-input"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => handlePatternFile(e.target.files?.[0])}
+                  />
+                </div>
 
-            <div
-              className={`rtg-dropzone${patternDragActive ? ' drag-active' : ''}`}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setPatternDragActive(true);
-              }}
-              onDragLeave={() => setPatternDragActive(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setPatternDragActive(false);
-                if (e.dataTransfer.files?.length) {
-                  handlePatternFile(e.dataTransfer.files[0]);
-                }
-              }}
-            >
-              <label className="rtg-field-label">
-                {t`Upload or Drag Custom Pattern Image (PNG/JPG/WebP)`}
-              </label>
-              <input
-                ref={patternInputRef}
-                type="file"
-                className="rtg-file-input"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => handlePatternFile(e.target.files?.[0])}
-              />
-            </div>
+                <div className="rtg-slider-group">
+                  <div className="rtg-slider-head">
+                    <span>{t`Pattern Scale (Nearest-Neighbor)`}</span>
+                    <span className="rtg-mono">{patternScale.toFixed(2)}x</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.25"
+                    max="4.0"
+                    step="0.25"
+                    value={patternScale}
+                    onInput={(e) => setPatternScale(parseFloat(e.target.value))}
+                  />
+                </div>
 
-            <div className="rtg-slider-group">
-              <div className="rtg-slider-head">
-                <span>{t`Pattern Scale (Nearest-Neighbor)`}</span>
-                <span className="rtg-mono">{patternScale.toFixed(2)}x</span>
-              </div>
-              <input
-                type="range"
-                min="0.25"
-                max="4.0"
-                step="0.25"
-                value={patternScale}
-                onInput={(e) => setPatternScale(parseFloat(e.target.value))}
-              />
-            </div>
-
-            <label className="rtg-check-label">
-              <input
-                type="checkbox"
-                checked={mirrorTile}
-                onChange={(e) => setMirrorTile(e.target.checked)}
-              />
-              <span>{t`Seamless 2×2 Mirror Tiling`}</span>
-            </label>
+                <label className="rtg-check-label">
+                  <input
+                    type="checkbox"
+                    checked={mirrorTile}
+                    onChange={(e) => setMirrorTile(e.target.checked)}
+                  />
+                  <span>{t`Seamless 2×2 Mirror Tiling`}</span>
+                </label>
+              </>
+            )}
 
             <div className="rtg-divider-block">
-              <div className="rtg-slider-head">
-                <span>{t`Solid Fill Color (if no pattern)`}</span>
-                <span className="rtg-mono">{solidColor}</span>
-              </div>
-              <PaletteSwatches
-                selectedHex={solidColor}
-                onSelect={setSolidColor}
+              <BorderStyleBox
+                bands={outerBorderBands}
+                onChangeBands={setOuterBorderBands}
+                borderStyle={outerBorderStyle}
+                onChangeBorderStyle={setOuterBorderStyle}
               />
-            </div>
-
-            <div className="rtg-divider-block">
-              <div className="rtg-slider-group">
-                <div className="rtg-slider-head">
-                  <span>{t`Outer Border Width`}</span>
-                  <span className="rtg-mono">{outerBorderWidth} px</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="8"
-                  step="1"
-                  value={outerBorderWidth}
-                  onInput={(e) => setOuterBorderWidth(Number(e.target.value))}
-                />
-              </div>
-
-              <div className="rtg-palette-block">
-                <div className="rtg-slider-head">
-                  <span>{t`Outer Border Color`}</span>
-                  <span className="rtg-mono">{outerBorderColor}</span>
-                </div>
-                <PaletteSwatches
-                  selectedHex={outerBorderColor}
-                  onSelect={setOuterBorderColor}
-                />
-              </div>
             </div>
           </section>
 
-          {/* 4. 30-Color Game Palette & Dithering */}
+          {/* 4. Custom Art Layers & Manual Placement */}
+          <CustomArtManager
+            artLayers={artLayers}
+            selectedArtId={selectedArtId}
+            onSelectArtId={setSelectedArtId}
+            onUploadArtFiles={handleUploadArtFiles}
+            onUpdateArtLayer={handleUpdateArtLayer}
+            onRemoveArtLayer={handleRemoveArtLayer}
+            onMoveArtLayer={handleMoveArtLayer}
+            onCenterArtLayer={handleCenterArtLayer}
+            showArtFrames={showArtFrames}
+            onToggleArtFrames={setShowArtFrames}
+            hasBounds={Boolean(bounds)}
+          />
+
+          {/* 5. 30-Color Game Palette & Dithering */}
           <section className="rtg-card">
             <div className="rtg-card-head">
               <h4>
-                <span className="rtg-step-badge">4</span>
+                <span className="rtg-step-badge">5</span>
                 {t`30-Color Game Palette`}
               </h4>
               <span className="rtg-locked-badge">{t`100% Locked`}</span>
@@ -1461,12 +2706,12 @@ function RegionTemplateGenerator() {
             </label>
           </section>
 
-          {/* 5. 5x7 Pixel Text Overlay */}
+          {/* 6. Custom Text Overlay */}
           <section className="rtg-card">
             <div className="rtg-card-head">
               <h4>
-                <span className="rtg-step-badge">5</span>
-                {t`5×7 Pixel Text Overlay`}
+                <span className="rtg-step-badge">6</span>
+                {t`Custom Text Overlay`}
               </h4>
             </div>
 
@@ -1477,6 +2722,30 @@ function RegionTemplateGenerator() {
               placeholder={t`Enter text (optional)`}
               onInput={(e) => setCustomText(e.target.value)}
             />
+
+            <select
+              className="rtg-select"
+              aria-label={t`Overlay Text Font`}
+              value={customTextFontId}
+              onChange={(e) => setCustomTextFontId(e.target.value)}
+            >
+              <optgroup label={t`Built-in Fonts`}>
+                {FONT_PRESETS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </optgroup>
+              {customFonts.length > 0 && (
+                <optgroup label={t`Uploaded Custom Fonts`}>
+                  {customFonts.map((cf) => (
+                    <option key={cf.id} value={cf.id}>
+                      {cf.familyName}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
 
             <div className="rtg-three-col">
               <div className="rtg-slider-group">
@@ -1650,10 +2919,114 @@ function RegionTemplateGenerator() {
             <div
               className={`rtg-canvas-wrapper${hasRendered ? '' : ' hidden'}`}
               style={{
+                '--rtg-zoom': viewTransform.zoom,
                 transform: `translate(${viewTransform.panX}px, ${viewTransform.panY}px) scale(${viewTransform.zoom})`,
               }}
             >
               <canvas ref={previewCanvasRef} className="rtg-preview-canvas" />
+
+              {hasRendered && showArtFrames && artLayers.length > 0 && (
+                <div className="rtg-art-overlay-layer">
+                  {artLayers.map((layer) => {
+                    if (!layer.visible) return null;
+                    const rect = computeArtLayerDrawRect(layer);
+                    const isSelected = layer.id === selectedArtId;
+                    const isBeingDragged = layer.id === draggingArtId;
+                    const layerName = layer.name;
+                    return (
+                      <div
+                        key={layer.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={t`Move art layer ${layerName}`}
+                        data-testid={`rtg-art-frame-${layer.id}`}
+                        className={
+                          `rtg-art-frame${isSelected ? ' selected' : ''}`
+                          + `${isBeingDragged ? ' dragging' : ''}`
+                        }
+                        style={{
+                          left: `${rect.x - cropOffsetX}px`,
+                          top: `${rect.y - cropOffsetY}px`,
+                          width: `${rect.drawW}px`,
+                          height: `${rect.drawH}px`,
+                        }}
+                        onKeyDown={(e) => {
+                          const step = e.shiftKey ? 10 : 1;
+                          if (e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            handleUpdateArtLayer(layer.id, { x: layer.x - step }, true);
+                          } else if (e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            handleUpdateArtLayer(layer.id, { x: layer.x + step }, true);
+                          } else if (e.key === 'ArrowUp') {
+                            e.preventDefault();
+                            handleUpdateArtLayer(layer.id, { y: layer.y - step }, true);
+                          } else if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            handleUpdateArtLayer(layer.id, { y: layer.y + step }, true);
+                          }
+                        }}
+                        onMouseDown={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          setSelectedArtId(layer.id);
+                          setDraggingArtId(layer.id);
+                          artDragRef.current = {
+                            mode: 'move',
+                            layerId: layer.id,
+                            startClientX: e.clientX,
+                            startClientY: e.clientY,
+                            origX: layer.x,
+                            origY: layer.y,
+                            origScale: layer.scale,
+                            natWidth: layer.width,
+                            moved: false,
+                          };
+                        }}
+                      >
+                        {isBeingDragged && (
+                          <img
+                            src={layer.previewUrl}
+                            alt=""
+                            className="rtg-art-ghost-img"
+                            style={{ opacity: layer.opacity }}
+                            draggable={false}
+                          />
+                        )}
+                        {isSelected && (
+                          <>
+                            <span className="rtg-art-tag">
+                              {layerName} ({rect.x}, {rect.y})
+                            </span>
+                            <button
+                              type="button"
+                              className="rtg-art-resize-handle"
+                              aria-label={t`Resize art layer ${layerName}`}
+                              title={t`Drag to resize`}
+                              onMouseDown={(e) => {
+                                e.stopPropagation();
+                                e.preventDefault();
+                                setDraggingArtId(layer.id);
+                                artDragRef.current = {
+                                  mode: 'resize',
+                                  layerId: layer.id,
+                                  startClientX: e.clientX,
+                                  startClientY: e.clientY,
+                                  origX: layer.x,
+                                  origY: layer.y,
+                                  origScale: layer.scale,
+                                  natWidth: layer.width,
+                                  moved: false,
+                                };
+                              }}
+                            />
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>

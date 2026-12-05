@@ -50,6 +50,8 @@ import {
   getMenuConfig,
   resolveMenuPage,
   getEffectiveDiplomacyTab,
+  isDiplomacySubtabPublic,
+  shouldRenderDiplomacyHub,
   getMenuHeaderKey,
 } from '../../utils/diplomacyMenu.js';
 import { evaluateFactionKick } from '../../utils/factionKickRules.js';
@@ -1523,13 +1525,6 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
     <nav className="faction-tabs" aria-label={t`Diplomacy sections`}>
       <button
         type="button"
-        className={page === 'news' ? 'active' : ''}
-        onClick={changePage('news')}
-      >
-        {t`Diplomatic News`}
-      </button>
-      <button
-        type="button"
         className={page === 'diplomacy' ? 'active' : ''}
         onClick={changePage('diplomacy')}
       >
@@ -1539,6 +1534,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
             {incomingNapCount}
           </span>
         )}
+      </button>
+      <button
+        type="button"
+        className={page === 'news' ? 'active' : ''}
+        onClick={changePage('news')}
+      >
+        {t`Diplomatic News`}
       </button>
       <button
         type="button"
@@ -1792,7 +1794,51 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
 
   const isDedicatedDiplomacyPage = isDiplomacyMode && page === 'diplomacy';
   const effectiveDiplomacyTab = getEffectiveDiplomacyTab(isDedicatedDiplomacyPage, diplomacyTab);
-  const showDiplomacyHub = isDedicatedDiplomacyPage || subTab === 'diplomacy';
+  const showDiplomacyHub = shouldRenderDiplomacyHub(
+    isDedicatedDiplomacyPage,
+    subTab,
+    Boolean(myFactionDetails),
+  );
+
+  const diplomacySubtabsNav = (
+    <nav className="faction-tabs diplomacy-subtabs" aria-label={t`Diplomacy sub-sections`}>
+      <button
+        type="button"
+        className={effectiveDiplomacyTab === 'naps' ? 'active' : ''}
+        onClick={() => setDiplomacyTab('naps')}
+      >
+        {t`NAPs`}
+        {myFactionDetails && incomingNapCount > 0 && (
+          <span className="faction-alliance-notification-count">
+            {incomingNapCount}
+          </span>
+        )}
+      </button>
+      <button
+        type="button"
+        className={effectiveDiplomacyTab === 'wars' ? 'active' : ''}
+        onClick={() => setDiplomacyTab('wars')}
+      >
+        {t`Wars & Treaties`}
+      </button>
+      <button
+        type="button"
+        className={effectiveDiplomacyTab === 'alliances' ? 'active' : ''}
+        onClick={() => setDiplomacyTab('alliances')}
+      >
+        {t`Alliances`}
+      </button>
+      {!isDedicatedDiplomacyPage && (
+        <button
+          type="button"
+          className={effectiveDiplomacyTab === 'news' ? 'active' : ''}
+          onClick={() => setDiplomacyTab('news')}
+        >
+          {t`Diplomatic News`}
+        </button>
+      )}
+    </nav>
+  );
 
   return (
     <div
@@ -1880,43 +1926,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
 
           {showDiplomacyHub && (
             <div className="faction-diplomacy-hub">
-              <nav className="diplomacy-subtabs" aria-label={t`Diplomacy sections`}>
-                <button
-                  type="button"
-                  className={effectiveDiplomacyTab === 'naps' ? 'active' : ''}
-                  onClick={() => setDiplomacyTab('naps')}
-                >
-                  {t`NAPs`}
-                  {incomingNapCount > 0 && (
-                    <span className="faction-alliance-notification-count">
-                      {incomingNapCount}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className={effectiveDiplomacyTab === 'wars' ? 'active' : ''}
-                  onClick={() => setDiplomacyTab('wars')}
-                >
-                  {t`Wars & Treaties`}
-                </button>
-                <button
-                  type="button"
-                  className={effectiveDiplomacyTab === 'alliances' ? 'active' : ''}
-                  onClick={() => setDiplomacyTab('alliances')}
-                >
-                  {t`Alliances`}
-                </button>
-                {!isDedicatedDiplomacyPage && (
-                  <button
-                    type="button"
-                    className={effectiveDiplomacyTab === 'news' ? 'active' : ''}
-                    onClick={() => setDiplomacyTab('news')}
-                  >
-                    {t`Diplomatic News`}
-                  </button>
-                )}
-              </nav>
+              {diplomacySubtabsNav}
 
               {effectiveDiplomacyTab === 'wars' && (
                 <FactionSystemTab
@@ -3560,13 +3570,45 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
             </div>
           )}
         </div>
+      ) : isDedicatedDiplomacyPage ? (
+        <div className="my-faction-container">
+          <div className="faction-diplomacy-hub">
+            {diplomacySubtabsNav}
+            {isDiplomacySubtabPublic(effectiveDiplomacyTab) ? (
+              <FactionSystemTab
+                tab="alliances"
+                profile
+              />
+            ) : (
+              <div className="faction-empty-state">
+                <p>
+                  {t`You need to be a member of a faction to manage NAPs, wars, and treaties.`}
+                </p>
+                <div className="faction-empty-actions">
+                  <button
+                    type="button"
+                    className="faction-leave-btn"
+                    onClick={changePage('directory')}
+                  >
+                    {t`Faction List`}
+                  </button>
+                  <button
+                    type="button"
+                    className="faction-leave-btn"
+                    disabled={!canCreateFaction}
+                    title={!canCreateFaction ? t`Need 50,000 pixels to create` : undefined}
+                    onClick={changePage('create')}
+                  >
+                    {t`Create Faction`}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       ) : (
         <div className="my-faction-container faction-empty-state">
-          <p>
-            {isDedicatedDiplomacyPage
-              ? t`You need to be a member of a faction to manage NAPs, wars, treaties, and alliances.`
-              : t`You are not a member of any faction yet.`}
-          </p>
+          <p>{t`You are not a member of any faction yet.`}</p>
           <div className="faction-empty-actions">
             <button
               type="button"

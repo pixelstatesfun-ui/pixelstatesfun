@@ -31,6 +31,7 @@ const state = {
   factionTreasury: 48250,
   factionTaxRate: DEFAULT_FACTION_TAX_PERCENT,
   unionTreasury: 92400,
+  hasFaction: true,
   inventory: {
     chest_broken: 4,
     chest_old_bundle: 3,
@@ -146,17 +147,58 @@ const USERS = {
   },
 };
 
+const MY_FACTION = {
+  id: 10,
+  name: 'Anadolu İmparatorluğu',
+  title: 'Anadolu İmparatorluğu',
+  tag: 'AND',
+  role: 'owner',
+  myRole: 'owner',
+  ownerId: 101,
+  description: 'Büyük Anadolu ittifakının kurucu klanı. Ekonomi, diplomasi ve harita hakimiyeti.',
+  memberCount: 64,
+  treasuryBalance: 48250,
+  taxRate: 3,
+  totalPixels: 2940500,
+  todayPixels: 42800,
+  createdAt: '2025-08-14T12:00:00.000Z',
+  permissions: {
+    manageFaction: true,
+    manageFactionAppearance: true,
+    manageApplications: true,
+    manageInvites: true,
+    manageMembers: true,
+    manageRanks: true,
+    manageTemplates: true,
+    manageConfigs: true,
+    manageNaps: true,
+    manageCoordination: true,
+    drawCoordination: true,
+  },
+};
+
 const ALLIANCES = [
   {
     id: 501,
     name: 'Avrasya Birliği',
     tag: 'AVR',
     allianceType: 'union',
-    terms: 'Ortak savunma paktı ve ekonomik dayanışma.\nHazine bağışları ortak projelerde kullanılır.',
+    founderFactionId: 10,
+    terms: [
+      'Ortak savunma paktı ve ekonomik dayanışma.',
+      'Hazine bağışları ortak projelerde kullanılır.',
+    ],
     treasuryBalance: state.unionTreasury,
     memberCount: 4,
     totalPixels: 6840000,
     todayPixels: 112400,
+    memberFactionIds: [10, 11, 12, 13],
+    members: [
+      { factionId: 10, id: 10, name: 'Anadolu İmparatorluğu', tag: 'AND', role: 'leader' },
+      { factionId: 11, id: 11, name: 'Akdeniz Konfederasyonu', tag: 'AKD', role: 'member' },
+      { factionId: 12, id: 12, name: 'Karadeniz Donanması', tag: 'KRD', role: 'member' },
+      { factionId: 13, id: 13, name: 'Ege Yıldızları', tag: 'EGE', role: 'member' },
+    ],
     factions: [
       { id: 10, name: 'Anadolu İmparatorluğu', tag: 'AND', role: 'leader' },
       { id: 11, name: 'Akdeniz Konfederasyonu', tag: 'AKD', role: 'member' },
@@ -169,15 +211,44 @@ const ALLIANCES = [
     name: 'Kuzey İttifakı',
     tag: 'KUZ',
     allianceType: 'union',
-    terms: 'Kuzey haritası savunma ve pixel destek birliği.',
+    founderFactionId: 14,
+    terms: ['Kuzey haritası savunma ve pixel destek birliği.'],
     treasuryBalance: 64150,
     memberCount: 3,
     totalPixels: 4120000,
     todayPixels: 68900,
+    memberFactionIds: [14, 15, 16],
+    members: [
+      { factionId: 14, id: 14, name: 'Bozkır Kurtları', tag: 'BZK', role: 'leader' },
+      { factionId: 15, id: 15, name: 'Trakya Muhafızları', tag: 'TRK', role: 'member' },
+      { factionId: 16, id: 16, name: 'Tuna Birliği', tag: 'TUN', role: 'member' },
+    ],
     factions: [
       { id: 14, name: 'Bozkır Kurtları', tag: 'BZK', role: 'leader' },
       { id: 15, name: 'Trakya Muhafızları', tag: 'TRK', role: 'member' },
       { id: 16, name: 'Tuna Birliği', tag: 'TUN', role: 'member' },
+    ],
+  },
+  {
+    id: 503,
+    name: 'Akdeniz Savunma Koalisyonu',
+    tag: 'ASK',
+    allianceType: 'coalition',
+    founderFactionId: 11,
+    targetFactionId: 14,
+    terms: ['Kuzey saldırılarına karşı ortak savunma koalisyonu.'],
+    treasuryBalance: 0,
+    memberCount: 2,
+    totalPixels: 3150000,
+    todayPixels: 51200,
+    memberFactionIds: [11, 13],
+    members: [
+      { factionId: 11, id: 11, name: 'Akdeniz Konfederasyonu', tag: 'AKD', role: 'leader' },
+      { factionId: 13, id: 13, name: 'Ege Yıldızları', tag: 'EGE', role: 'member' },
+    ],
+    factions: [
+      { id: 11, name: 'Akdeniz Konfederasyonu', tag: 'AKD', role: 'leader' },
+      { id: 13, name: 'Ege Yıldızları', tag: 'EGE', role: 'member' },
     ],
   },
 ];
@@ -831,6 +902,104 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/api/preview/set-faction-mode' && req.method === 'POST') {
+    const body = await readJsonBody(req);
+    state.hasFaction = Boolean(body.hasFaction);
+    sendJson(res, 200, { ok: true, hasFaction: state.hasFaction });
+    return;
+  }
+
+  if (pathname === '/api/factions/mine') {
+    sendJson(res, 200, { factions: state.hasFaction ? [MY_FACTION] : [] });
+    return;
+  }
+
+  if (pathname === '/api/factions/my') {
+    sendJson(res, 200, { faction: state.hasFaction ? MY_FACTION : null });
+    return;
+  }
+
+  if (pathname === '/api/factions/naps/status') {
+    sendJson(res, 200, { enabled: true });
+    return;
+  }
+
+  if (pathname === '/api/factions/wars/status') {
+    sendJson(res, 200, { enabled: true });
+    return;
+  }
+
+  if (pathname === '/api/factions/diplomatic-news') {
+    sendJson(res, 200, {
+      news: [
+        {
+          id: 'news-1',
+          kind: 'union',
+          headline: 'Avrasya Birliği yeni savunma paktını onayladı',
+          summary: 'Anadolu İmparatorluğu ve Akdeniz Konfederasyonu ortak piksel koruma anlaşması imzaladı.',
+          createdAt: new Date(Date.now() - 1800_000).toISOString(),
+        },
+        {
+          id: 'news-2',
+          kind: 'war',
+          headline: 'Kuzey sınırında çatışma başladı',
+          summary: 'Bozkır Kurtları ile Akdeniz Savunma Koalisyonu arasında aktif savaş ilan edildi.',
+          createdAt: new Date(Date.now() - 5400_000).toISOString(),
+        },
+      ],
+    });
+    return;
+  }
+
+  if (pathname === '/api/factions/diplomacy/active-wars') {
+    sendJson(res, 200, {
+      wars: [
+        {
+          id: 901,
+          factionA: 10,
+          tagA: 'AND',
+          nameA: 'Anadolu İmparatorluğu',
+          factionB: 14,
+          tagB: 'BZK',
+          nameB: 'Bozkır Kurtları',
+          startedAt: new Date(Date.now() - 3600_000).toISOString(),
+        },
+      ],
+    });
+    return;
+  }
+
+  if (pathname === '/api/factions/diplomacy/war-calls') {
+    sendJson(res, 200, { calls: [] });
+    return;
+  }
+
+  if (pathname === '/api/factions/diplomacy/coalition-peace') {
+    sendJson(res, 200, { proposals: [] });
+    return;
+  }
+
+  if (pathname === '/api/factions/configs/active') {
+    sendJson(res, 200, { config: null });
+    return;
+  }
+
+  if (pathname === '/api/factions/my/member-stats' || pathname === '/api/factions/members') {
+    sendJson(res, 200, {
+      members: state.hasFaction ? [
+        { id: 101, name: 'MustafaTR', role: 'owner', today: 3420, total: 184200, taxExempt: false },
+        { id: 102, name: 'KaanPasha', role: 'leader', today: 2890, total: 162400, taxExempt: false },
+        { id: 103, name: 'ZeynepArt', role: 'officer', today: 1940, total: 98500, taxExempt: true },
+      ] : [],
+    });
+    return;
+  }
+
+  if (pathname === '/api/factions/applications') {
+    sendJson(res, 200, { applications: [] });
+    return;
+  }
+
   if (pathname === '/api/factions/alliances') {
     sendJson(res, 200, {
       alliances: ALLIANCES.map((a) => ({
@@ -842,7 +1011,64 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/factions/alliances/eligible-factions') {
-    sendJson(res, 200, { factions: [] });
+    sendJson(res, 200, {
+      factions: state.hasFaction ? [{ id: MY_FACTION.id, name: MY_FACTION.name, tag: MY_FACTION.tag, role: 'owner' }] : [],
+    });
+    return;
+  }
+
+  if (pathname === '/api/factions/alliances/requests/mine' || pathname === '/api/factions/alliances/requests') {
+    sendJson(res, 200, { requests: [] });
+    return;
+  }
+
+  if (pathname === '/api/factions/alliances/invites/mine') {
+    sendJson(res, 200, { invites: [] });
+    return;
+  }
+
+  if (/^\/api\/factions\/alliances\/\d+\/stats$/.test(pathname)) {
+    sendJson(res, 200, { totalPixels: 6840000, todayPixels: 112400, members: 4 });
+    return;
+  }
+
+  if (/^\/api\/factions\/\d+\/naps\/mine$/.test(pathname)) {
+    sendJson(res, 200, { naps: [] });
+    return;
+  }
+
+  if (/^\/api\/factions\/\d+\/diplomacy$/.test(pathname)) {
+    sendJson(res, 200, {
+      wars: state.hasFaction ? [
+        {
+          id: 901,
+          factionA: 10,
+          tagA: 'AND',
+          nameA: 'Anadolu İmparatorluğu',
+          factionB: 14,
+          tagB: 'BZK',
+          nameB: 'Bozkır Kurtları',
+        },
+      ] : [],
+      treaties: [],
+      alliances: state.hasFaction ? [ALLIANCES[0]] : [],
+    });
+    return;
+  }
+
+  if (/^\/api\/factions\/\d+\/templates$/.test(pathname)) {
+    sendJson(res, 200, { templates: [] });
+    return;
+  }
+
+  if (pathname === '/api/factions/list' || pathname === '/api/factions') {
+    sendJson(res, 200, {
+      factions: [
+        { id: 10, name: 'Anadolu İmparatorluğu', tag: 'AND', memberCount: 64, totalPixels: 2940500, todayPixels: 42800 },
+        { id: 11, name: 'Akdeniz Konfederasyonu', tag: 'AKD', memberCount: 41, totalPixels: 1820400, todayPixels: 28100 },
+        { id: 14, name: 'Bozkır Kurtları', tag: 'BZK', memberCount: 28, totalPixels: 1210300, todayPixels: 19400 },
+      ],
+    });
     return;
   }
 

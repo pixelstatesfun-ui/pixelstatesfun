@@ -6,6 +6,67 @@
 
 export const REGION_MAP_SIZE = 65536;
 
+export const GAME_SEA_COLOR_HEX = '#cae3ff';
+export const GAME_SEA_COLOR_RGB = [202, 227, 255];
+
+export const MARITIME_MODES = {
+  SEA_COLOR: 'sea_color',
+  CLIP: 'clip',
+  RAW: 'raw',
+};
+
+export const BORDER_STYLES = {
+  SOLID: 'solid',
+  DASHED: 'dashed',
+  DOTTED: 'dotted',
+  CHECKER: 'checker',
+};
+
+export const MAX_BORDER_BANDS = 8;
+
+export const FILL_MODES = {
+  SOLID: 'solid',
+  PATTERN: 'pattern',
+  FLAG_IMAGE: 'flag_image',
+  FLAG_STRIPES: 'flag_stripes',
+};
+
+export const FLAG_FIT_MODES = {
+  COVER: 'cover',
+  STRETCH: 'stretch',
+  CONTAIN: 'contain',
+};
+
+export const FLAG_ORIENTATIONS = {
+  HORIZONTAL: 'horizontal',
+  VERTICAL: 'vertical',
+  DIAGONAL_DOWN: 'diagonal_down',
+  DIAGONAL_UP: 'diagonal_up',
+};
+
+export const MAX_FLAG_STRIPES = 10;
+
+export const FONT_PRESETS = [
+  { id: 'pixel5x7', label: '5×7 Piksel (Klasik)', cssFamily: 'monospace' },
+  { id: 'sans-bold', label: 'Sans Bold (Modern)', cssFamily: 'Arial, Helvetica, sans-serif' },
+  { id: 'serif-classic', label: 'Serif (Klasik Harita)', cssFamily: 'Georgia, "Times New Roman", serif' },
+  { id: 'mono-tech', label: 'Monospace (Teknik)', cssFamily: '"Courier New", Consolas, monospace' },
+  { id: 'impact-display', label: 'Display (Kalın Başlık)', cssFamily: 'Impact, "Arial Black", sans-serif' },
+  { id: 'condensed', label: 'Trebuchet / Dar', cssFamily: '"Trebuchet MS", Verdana, sans-serif' },
+];
+
+export const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+];
+
+export const ESRI_LIGHT_GRAY_TILE_URL = (
+  'https://server.arcgisonline.com/ArcGIS/rest/services/'
+  + 'Canvas/World_Light_Gray_Base/MapServer/tile'
+);
+
 export const REGION_GAME_PALETTE_HEX = [
   '#cae3ff', '#ffffff', '#e4e4e4', '#c4c4c4', '#888888',
   '#4e4e4e', '#000000', '#f4b3ae', '#ffa7d1', '#ff54b2',
@@ -243,8 +304,50 @@ export function buildOverpassSubRegionQuery(osmId, adminLevel) {
   return (
     `[out:json][timeout:45];area(${areaId})->.a;`
     + `(relation["boundary"="administrative"]["admin_level"="${safeLevel}"](area.a););`
-    + 'out geom;'
+    + 'out geom qt;'
   );
+}
+
+export function parseOverpassResponseText(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) {
+    const err = new Error('Empty response from Overpass mirror.');
+    err.isRetryable = true;
+    throw err;
+  }
+
+  if (!trimmed.startsWith('{')) {
+    const err = new Error('Overpass mirror returned a non-JSON error page.');
+    err.isRetryable = true;
+    throw err;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    const err = new Error('Invalid JSON received from Overpass mirror.');
+    err.isRetryable = true;
+    throw err;
+  }
+
+  if (!parsed || !Array.isArray(parsed.elements)) {
+    const err = new Error('Unexpected Overpass payload format.');
+    err.isRetryable = true;
+    throw err;
+  }
+
+  if (
+    parsed.elements.length === 0
+    && typeof parsed.remark === 'string'
+    && /timeout|too busy|runtime error|rate_limited/i.test(parsed.remark)
+  ) {
+    const err = new Error(parsed.remark);
+    err.isRetryable = true;
+    throw err;
+  }
+
+  return parsed;
 }
 
 export function parseOverpassSubRegions(elements, mapSize = REGION_MAP_SIZE) {
@@ -301,6 +404,365 @@ export function parseOverpassSubRegions(elements, mapSize = REGION_MAP_SIZE) {
   return parsedRegions;
 }
 
+export function extractGeoJsonSubRegions(data, mapSize = REGION_MAP_SIZE) {
+  if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+    throw new Error('Expected a GeoJSON FeatureCollection with polygon sub-regions.');
+  }
+
+  const parsedRegions = [];
+  let autoId = 1;
+
+  for (const feat of data.features) {
+    if (
+      feat
+      && feat.geometry
+      && (feat.geometry.type === 'Polygon' || feat.geometry.type === 'MultiPolygon')
+    ) {
+      const polys = extractPolygonsFromGeometry(feat.geometry, mapSize);
+      const rings = polys.map((p) => p.outer).filter((r) => r.length >= 3);
+      if (rings.length > 0) {
+        const bounds = computePolygonBounds(polys);
+        const name = getFeatureDisplayName(feat, `Region #${autoId}`);
+        parsedRegions.push({
+          id: `geojson-${autoId}`,
+          name,
+          ways: rings,
+          rings,
+          center: [
+            Math.round((bounds.minX + bounds.maxX) / 2),
+            Math.round((bounds.minY + bounds.maxY) / 2),
+          ],
+        });
+        autoId += 1;
+      }
+    }
+  }
+
+  parsedRegions.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  return parsedRegions;
+}
+
+export function computeLandmaskTilePlan(
+  bounds,
+  maxTiles = 160,
+  mapSize = REGION_MAP_SIZE,
+) {
+  const {
+    minX,
+    minY,
+    maxX,
+    maxY,
+  } = bounds;
+
+  let zoom = 8;
+  let scale = mapSize / (256 * (2 ** zoom));
+  let txMin = 0;
+  let txMax = 0;
+  let tyMin = 0;
+  let tyMax = 0;
+
+  for (let z = 8; z >= 3; z -= 1) {
+    const candidateScale = mapSize / (256 * (2 ** z));
+    const maxIdx = (2 ** z) - 1;
+    const cTxMin = Math.max(0, Math.min(maxIdx, Math.floor(minX / (256 * candidateScale))));
+    const cTxMax = Math.max(0, Math.min(maxIdx, Math.floor(maxX / (256 * candidateScale))));
+    const cTyMin = Math.max(0, Math.min(maxIdx, Math.floor(minY / (256 * candidateScale))));
+    const cTyMax = Math.max(0, Math.min(maxIdx, Math.floor(maxY / (256 * candidateScale))));
+    const count = (cTxMax - cTxMin + 1) * (cTyMax - cTyMin + 1);
+
+    zoom = z;
+    scale = candidateScale;
+    txMin = cTxMin;
+    txMax = cTxMax;
+    tyMin = cTyMin;
+    tyMax = cTyMax;
+
+    if (count <= maxTiles) {
+      break;
+    }
+  }
+
+  const destSize = Math.round(256 * scale);
+  const tiles = [];
+  for (let ty = tyMin; ty <= tyMax; ty += 1) {
+    for (let tx = txMin; tx <= txMax; tx += 1) {
+      tiles.push({
+        z: zoom,
+        tx,
+        ty,
+        destX: Math.round(tx * 256 * scale - minX),
+        destY: Math.round(ty * 256 * scale - minY),
+        destSize,
+        url: `${ESRI_LIGHT_GRAY_TILE_URL}/${zoom}/${ty}/${tx}`,
+      });
+    }
+  }
+
+  return {
+    zoom,
+    scale,
+    txMin,
+    txMax,
+    tyMin,
+    tyMax,
+    tiles,
+  };
+}
+
+export function isEsriLightGrayWaterPixel(r, g, b) {
+  const lum = (r + g + b) / 3;
+  if (lum > 224 || lum < 175) return false;
+  const dist = Math.abs(r - 208) + Math.abs(g - 207) + Math.abs(b - 212);
+  return dist <= 28 && (b - g) >= 2 && (b - r) >= 1;
+}
+
+export function classifyMaritimeMask({
+  maskData,
+  waterData,
+  width,
+  height,
+  includeInlandLakes = false,
+}) {
+  const total = width * height;
+  const classes = new Uint8Array(total);
+  const isWater = new Uint8Array(total);
+
+  for (let i = 0; i < total; i += 1) {
+    const idx = i * 4;
+    if (maskData[idx + 3] >= 128) {
+      classes[i] = 1;
+      if (
+        waterData
+        && waterData[idx + 3] >= 128
+        && isEsriLightGrayWaterPixel(
+          waterData[idx],
+          waterData[idx + 1],
+          waterData[idx + 2],
+        )
+      ) {
+        isWater[i] = 1;
+      }
+    }
+  }
+
+  if (includeInlandLakes) {
+    for (let i = 0; i < total; i += 1) {
+      if (classes[i] === 1 && isWater[i] === 1) {
+        classes[i] = 2;
+      }
+    }
+  } else {
+    const queue = new Int32Array(total);
+    let head = 0;
+    let tail = 0;
+
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * width;
+      const isEdgeY = y === 0 || y === height - 1;
+      for (let x = 0; x < width; x += 1) {
+        const i = rowOff + x;
+        if (classes[i] === 1 && isWater[i] === 1) {
+          const touchesExterior = isEdgeY
+            || x === 0
+            || x === width - 1
+            || classes[i - 1] === 0
+            || classes[i + 1] === 0
+            || classes[i - width] === 0
+            || classes[i + width] === 0;
+          if (touchesExterior) {
+            classes[i] = 2;
+            queue[tail] = i;
+            tail += 1;
+          }
+        }
+      }
+    }
+
+    while (head < tail) {
+      const curr = queue[head];
+      head += 1;
+      const cx = curr % width;
+      const cy = (curr - cx) / width;
+
+      if (cx > 0) {
+        const left = curr - 1;
+        if (classes[left] === 1 && isWater[left] === 1) {
+          classes[left] = 2;
+          queue[tail] = left;
+          tail += 1;
+        }
+      }
+      if (cx + 1 < width) {
+        const right = curr + 1;
+        if (classes[right] === 1 && isWater[right] === 1) {
+          classes[right] = 2;
+          queue[tail] = right;
+          tail += 1;
+        }
+      }
+      if (cy > 0) {
+        const up = curr - width;
+        if (classes[up] === 1 && isWater[up] === 1) {
+          classes[up] = 2;
+          queue[tail] = up;
+          tail += 1;
+        }
+      }
+      if (cy + 1 < height) {
+        const down = curr + width;
+        if (classes[down] === 1 && isWater[down] === 1) {
+          classes[down] = 2;
+          queue[tail] = down;
+          tail += 1;
+        }
+      }
+    }
+  }
+
+  let landCount = 0;
+  let seaCount = 0;
+  for (let i = 0; i < total; i += 1) {
+    if (classes[i] === 1) landCount += 1;
+    else if (classes[i] === 2) seaCount += 1;
+  }
+
+  return {
+    classes,
+    landCount,
+    seaCount,
+  };
+}
+
+export function computeTightMaskCrop(classes, width, height, targetClass = 1) {
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width;
+    for (let x = 0; x < width; x += 1) {
+      if (classes[rowOff + x] === targetClass) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX < minX || maxY < minY) {
+    return {
+      x: 0,
+      y: 0,
+      width,
+      height,
+      isEmpty: true,
+    };
+  }
+
+  return {
+    x: minX,
+    y: minY,
+    width: maxX - minX + 1,
+    height: maxY - minY + 1,
+    isEmpty: false,
+  };
+}
+
+export function applyCoastlineOutline({
+  data,
+  classes,
+  width,
+  height,
+  borderWidth,
+  borderRgb,
+}) {
+  const radius = Math.max(0, Math.round(Number(borderWidth) || 0));
+  if (radius <= 0 || !classes || !borderRgb) return;
+
+  const out = data;
+  const total = width * height;
+  const dist = new Int16Array(total);
+  dist.fill(-1);
+  const queue = new Int32Array(total);
+  let head = 0;
+  let tail = 0;
+
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width;
+    const isEdgeY = y === 0 || y === height - 1;
+    for (let x = 0; x < width; x += 1) {
+      const i = rowOff + x;
+      if (classes[i] === 1) {
+        const isBoundary = isEdgeY
+          || x === 0
+          || x === width - 1
+          || classes[i - 1] !== 1
+          || classes[i + 1] !== 1
+          || classes[i - width] !== 1
+          || classes[i + width] !== 1;
+        if (isBoundary) {
+          dist[i] = 1;
+          queue[tail] = i;
+          tail += 1;
+        }
+      }
+    }
+  }
+
+  const [br, bg, bb] = borderRgb;
+
+  while (head < tail) {
+    const curr = queue[head];
+    head += 1;
+    const d = dist[curr];
+    const idx = curr * 4;
+    out[idx] = br;
+    out[idx + 1] = bg;
+    out[idx + 2] = bb;
+    out[idx + 3] = 255;
+
+    if (d < radius) {
+      const cx = curr % width;
+      const cy = (curr - cx) / width;
+
+      if (cx > 0) {
+        const left = curr - 1;
+        if (classes[left] === 1 && dist[left] === -1) {
+          dist[left] = d + 1;
+          queue[tail] = left;
+          tail += 1;
+        }
+      }
+      if (cx + 1 < width) {
+        const right = curr + 1;
+        if (classes[right] === 1 && dist[right] === -1) {
+          dist[right] = d + 1;
+          queue[tail] = right;
+          tail += 1;
+        }
+      }
+      if (cy > 0) {
+        const up = curr - width;
+        if (classes[up] === 1 && dist[up] === -1) {
+          dist[up] = d + 1;
+          queue[tail] = up;
+          tail += 1;
+        }
+      }
+      if (cy + 1 < height) {
+        const down = curr + width;
+        if (classes[down] === 1 && dist[down] === -1) {
+          dist[down] = d + 1;
+          queue[tail] = down;
+          tail += 1;
+        }
+      }
+    }
+  }
+}
+
 export function findNearestPaletteColor(
   r,
   g,
@@ -327,6 +789,10 @@ export function findNearestPaletteColor(
 export function quantizeAndDitherRow({
   data,
   maskData,
+  pixelClasses = null,
+  maritimeMode = MARITIME_MODES.RAW,
+  seaRgb = GAME_SEA_COLOR_RGB,
+  preserveOutsideFlag = false,
   width,
   y,
   useDither,
@@ -350,12 +816,28 @@ export function quantizeAndDitherRow({
   let opaqueCount = 0;
 
   for (let x = 0; x < width; x += 1) {
-    const idx = (rowOffset + x) * 4;
-    if (maskData[idx + 3] < 128) {
+    const pIdx = rowOffset + x;
+    const idx = pIdx * 4;
+    const cls = pixelClasses
+      ? pixelClasses[pIdx]
+      : (maskData[idx + 3] < 128 ? 0 : 1);
+
+    const keepOutside = preserveOutsideFlag && out[idx + 3] >= 128;
+
+    if (
+      !keepOutside
+      && (cls === 0 || (cls === 2 && maritimeMode === MARITIME_MODES.CLIP))
+    ) {
       out[idx] = 0;
       out[idx + 1] = 0;
       out[idx + 2] = 0;
       out[idx + 3] = 0;
+    } else if (!keepOutside && cls === 2 && maritimeMode === MARITIME_MODES.SEA_COLOR) {
+      opaqueCount += 1;
+      out[idx] = seaRgb[0];
+      out[idx + 1] = seaRgb[1];
+      out[idx + 2] = seaRgb[2];
+      out[idx + 3] = 255;
     } else {
       opaqueCount += 1;
       let r = out[idx];
@@ -404,6 +886,9 @@ export function quantizeAndDitherRow({
 export function quantizeAndDitherBuffer({
   data,
   maskData,
+  pixelClasses = null,
+  maritimeMode = MARITIME_MODES.RAW,
+  seaRgb = GAME_SEA_COLOR_RGB,
   width,
   height,
   useDither = true,
@@ -430,6 +915,9 @@ export function quantizeAndDitherBuffer({
     opaqueCount += quantizeAndDitherRow({
       data,
       maskData,
+      pixelClasses,
+      maritimeMode,
+      seaRgb,
       width,
       y,
       useDither,
@@ -453,6 +941,608 @@ export function quantizeAndDitherBuffer({
   }
 
   return { opaqueCount };
+}
+
+export function expandBorderBandsToDepthMap(
+  bands,
+  paletteRgb = REGION_GAME_PALETTE_RGB,
+) {
+  const safeBands = Array.isArray(bands) ? bands.slice(0, MAX_BORDER_BANDS) : [];
+  const depthColors = [null];
+  const depthBandIndex = [-1];
+  const bandRgbs = [];
+
+  for (const band of safeBands) {
+    const thickness = Math.max(0, Math.min(12, Math.round(Number(band?.thickness) || 0)));
+    if (thickness > 0) {
+      const [r, g, b] = hexToRgb(band?.color || '#000000');
+      const locked = findNearestPaletteColor(r, g, b, paletteRgb);
+      const bandIdx = bandRgbs.length;
+      bandRgbs.push(locked);
+      for (let step = 0; step < thickness; step += 1) {
+        depthColors.push(locked);
+        depthBandIndex.push(bandIdx);
+      }
+    }
+  }
+
+  return {
+    totalThickness: depthColors.length - 1,
+    depthColors,
+    depthBandIndex,
+    bandRgbs,
+  };
+}
+
+export function applyLayeredBorderOutline({
+  data,
+  classes = null,
+  maskData = null,
+  width,
+  height,
+  bands,
+  borderStyle = BORDER_STYLES.SOLID,
+  paletteRgb = REGION_GAME_PALETTE_RGB,
+}) {
+  const {
+    totalThickness,
+    depthColors,
+    depthBandIndex,
+    bandRgbs,
+  } = expandBorderBandsToDepthMap(bands, paletteRgb);
+
+  if (totalThickness <= 0 || (!classes && !maskData)) return;
+
+  const out = data;
+  const total = width * height;
+  const inside = new Uint8Array(total);
+  for (let i = 0; i < total; i += 1) {
+    if (classes) {
+      inside[i] = classes[i] === 1 ? 1 : 0;
+    } else {
+      inside[i] = maskData[i * 4 + 3] >= 128 ? 1 : 0;
+    }
+  }
+
+  const dist = new Int16Array(total);
+  dist.fill(-1);
+  const queue = new Int32Array(total);
+  let head = 0;
+  let tail = 0;
+
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width;
+    const isEdgeY = y === 0 || y === height - 1;
+    for (let x = 0; x < width; x += 1) {
+      const i = rowOff + x;
+      if (inside[i] === 1) {
+        const isBoundary = isEdgeY
+          || x === 0
+          || x === width - 1
+          || inside[i - 1] === 0
+          || inside[i + 1] === 0
+          || inside[i - width] === 0
+          || inside[i + width] === 0;
+        if (isBoundary) {
+          dist[i] = 1;
+          queue[tail] = i;
+          tail += 1;
+        }
+      }
+    }
+  }
+
+  const dashPeriod = Math.max(6, totalThickness * 3);
+  const dashOnLen = Math.ceil(dashPeriod * 0.6);
+  const dotStep = Math.max(2, Math.min(4, Math.ceil(totalThickness / 2) + 1));
+
+  while (head < tail) {
+    const curr = queue[head];
+    head += 1;
+    const d = dist[curr];
+    const cx = curr % width;
+    const cy = (curr - cx) / width;
+
+    let paintRgb = depthColors[d];
+    if (borderStyle === BORDER_STYLES.DASHED) {
+      if (((cx + cy) % dashPeriod) >= dashOnLen) {
+        paintRgb = null;
+      }
+    } else if (borderStyle === BORDER_STYLES.DOTTED) {
+      if (((Math.floor(cx / dotStep) + Math.floor(cy / dotStep)) % 2) !== 0) {
+        paintRgb = null;
+      }
+    } else if (borderStyle === BORDER_STYLES.CHECKER) {
+      if (((cx + cy) % 2) !== 0) {
+        if (bandRgbs.length > 1) {
+          const altIdx = (depthBandIndex[d] + 1) % bandRgbs.length;
+          paintRgb = bandRgbs[altIdx];
+        } else {
+          paintRgb = null;
+        }
+      }
+    }
+
+    if (paintRgb) {
+      const idx = curr * 4;
+      out[idx] = paintRgb[0];
+      out[idx + 1] = paintRgb[1];
+      out[idx + 2] = paintRgb[2];
+      out[idx + 3] = 255;
+    }
+
+    if (d < totalThickness) {
+      if (cx > 0) {
+        const left = curr - 1;
+        if (inside[left] === 1 && dist[left] === -1) {
+          dist[left] = d + 1;
+          queue[tail] = left;
+          tail += 1;
+        }
+      }
+      if (cx + 1 < width) {
+        const right = curr + 1;
+        if (inside[right] === 1 && dist[right] === -1) {
+          dist[right] = d + 1;
+          queue[tail] = right;
+          tail += 1;
+        }
+      }
+      if (cy > 0) {
+        const up = curr - width;
+        if (inside[up] === 1 && dist[up] === -1) {
+          dist[up] = d + 1;
+          queue[tail] = up;
+          tail += 1;
+        }
+      }
+      if (cy + 1 < height) {
+        const down = curr + width;
+        if (inside[down] === 1 && dist[down] === -1) {
+          dist[down] = d + 1;
+          queue[tail] = down;
+          tail += 1;
+        }
+      }
+    }
+  }
+}
+
+export function sanitizeFontFamilyName(filename, existingNames = []) {
+  const withoutExt = String(filename || '')
+    .replace(/\.(ttf|otf|woff2?|eot)$/i, '')
+    .trim();
+  const base = withoutExt
+    .replace(/[^a-zA-Z0-9 _-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 36) || 'CustomFont';
+
+  const used = new Set((existingNames || []).map((n) => String(n).toLowerCase()));
+  if (!used.has(base.toLowerCase())) {
+    return base;
+  }
+  let suffix = 2;
+  while (used.has(`${base} ${suffix}`.toLowerCase())) {
+    suffix += 1;
+  }
+  return `${base} ${suffix}`;
+}
+
+export function resolveFontCssFamily(fontId, customFonts = []) {
+  const custom = (customFonts || []).find((f) => f.id === fontId);
+  if (custom && custom.familyName) {
+    return `"${custom.familyName}", sans-serif`;
+  }
+  const preset = FONT_PRESETS.find((f) => f.id === fontId);
+  return preset ? preset.cssFamily : 'monospace';
+}
+
+export function computeArtLayerDrawRect(layer) {
+  const scale = Math.max(0.05, Math.min(12, Number(layer?.scale) || 1));
+  const width = Math.max(1, Number(layer?.width) || 1);
+  const height = Math.max(1, Number(layer?.height) || 1);
+  return {
+    x: Math.round(Number(layer?.x) || 0),
+    y: Math.round(Number(layer?.y) || 0),
+    drawW: Math.max(1, Math.round(width * scale)),
+    drawH: Math.max(1, Math.round(height * scale)),
+  };
+}
+
+export function compositeArtOverlayOnBuffer({
+  targetData,
+  targetWidth,
+  targetHeight,
+  artData,
+  artWidth,
+  artHeight,
+  offsetX,
+  offsetY,
+  opacity = 1,
+  useDither = true,
+  paletteRgb = REGION_GAME_PALETTE_RGB,
+}) {
+  const out = targetData;
+  const alphaMult = Math.max(0, Math.min(1, Number(opacity) || 1));
+  const startX = Math.max(0, Math.round(offsetX));
+  const startY = Math.max(0, Math.round(offsetY));
+  const endX = Math.min(targetWidth, Math.round(offsetX) + artWidth);
+  const endY = Math.min(targetHeight, Math.round(offsetY) + artHeight);
+  if (startX >= endX || startY >= endY || alphaMult <= 0) {
+    return { addedOpaque: 0 };
+  }
+
+  const spanW = endX - startX;
+  let errCurrR = useDither ? new Float32Array(spanW + 2) : null;
+  let errCurrG = useDither ? new Float32Array(spanW + 2) : null;
+  let errCurrB = useDither ? new Float32Array(spanW + 2) : null;
+  let errNextR = useDither ? new Float32Array(spanW + 2) : null;
+  let errNextG = useDither ? new Float32Array(spanW + 2) : null;
+  let errNextB = useDither ? new Float32Array(spanW + 2) : null;
+
+  let addedOpaque = 0;
+
+  for (let ty = startY; ty < endY; ty += 1) {
+    const ay = ty - Math.round(offsetY);
+    for (let tx = startX; tx < endX; tx += 1) {
+      const ax = tx - Math.round(offsetX);
+      const aIdx = (ay * artWidth + ax) * 4;
+      const effAlpha = (artData[aIdx + 3] / 255) * alphaMult;
+
+      if (effAlpha >= 0.5) {
+        const tIdx = (ty * targetWidth + tx) * 4;
+        const wasTransparent = out[tIdx + 3] < 128;
+
+        let r = artData[aIdx];
+        let g = artData[aIdx + 1];
+        let b = artData[aIdx + 2];
+
+        if (!wasTransparent && effAlpha < 0.99) {
+          r = r * effAlpha + out[tIdx] * (1 - effAlpha);
+          g = g * effAlpha + out[tIdx + 1] * (1 - effAlpha);
+          b = b * effAlpha + out[tIdx + 2] * (1 - effAlpha);
+        }
+
+        const lx = tx - startX;
+        if (useDither) {
+          r = Math.max(0, Math.min(255, r + errCurrR[lx + 1]));
+          g = Math.max(0, Math.min(255, g + errCurrG[lx + 1]));
+          b = Math.max(0, Math.min(255, b + errCurrB[lx + 1]));
+        }
+
+        const nearest = findNearestPaletteColor(r, g, b, paletteRgb);
+        out[tIdx] = nearest[0];
+        out[tIdx + 1] = nearest[1];
+        out[tIdx + 2] = nearest[2];
+        out[tIdx + 3] = 255;
+        if (wasTransparent) addedOpaque += 1;
+
+        if (useDither) {
+          const er = r - nearest[0];
+          const eg = g - nearest[1];
+          const eb = b - nearest[2];
+          errCurrR[lx + 2] += er * 0.4375;
+          errCurrG[lx + 2] += eg * 0.4375;
+          errCurrB[lx + 2] += eb * 0.4375;
+          errNextR[lx] += er * 0.1875;
+          errNextG[lx] += eg * 0.1875;
+          errNextB[lx] += eb * 0.1875;
+          errNextR[lx + 1] += er * 0.3125;
+          errNextG[lx + 1] += eg * 0.3125;
+          errNextB[lx + 1] += eb * 0.3125;
+          errNextR[lx + 2] += er * 0.0625;
+          errNextG[lx + 2] += eg * 0.0625;
+          errNextB[lx + 2] += eb * 0.0625;
+        }
+      }
+    }
+
+    if (useDither) {
+      [errCurrR, errNextR] = [errNextR, errCurrR];
+      [errCurrG, errNextG] = [errNextG, errCurrG];
+      [errCurrB, errNextB] = [errNextB, errCurrB];
+      errNextR.fill(0);
+      errNextG.fill(0);
+      errNextB.fill(0);
+    }
+  }
+
+  return { addedOpaque };
+}
+
+export function normalizeRegionSearchText(text) {
+  return String(text || '')
+    .replace(/İ/g, 'i')
+    .replace(/I/g, 'i')
+    .replace(/ı/g, 'i')
+    .replace(/Ş/g, 's')
+    .replace(/ş/g, 's')
+    .replace(/Ğ/g, 'g')
+    .replace(/ğ/g, 'g')
+    .replace(/Ü/g, 'u')
+    .replace(/ü/g, 'u')
+    .replace(/Ö/g, 'o')
+    .replace(/ö/g, 'o')
+    .replace(/Ç/g, 'c')
+    .replace(/ç/g, 'c')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+export function filterSubRegionsByQuery(subRegions, query) {
+  const list = Array.isArray(subRegions) ? subRegions : [];
+  const raw = String(query || '').trim();
+  if (!raw) return list;
+
+  // Support comma-separated queries like "diyarbakir, urfa, mardin"
+  const terms = raw
+    .split(',')
+    .map((part) => normalizeRegionSearchText(part))
+    .filter(Boolean);
+  if (!terms.length) return list;
+
+  return list.filter((reg) => {
+    const normName = normalizeRegionSearchText(reg && reg.name);
+    return terms.some((term) => normName.includes(term));
+  });
+}
+
+export function buildCombinedRegionsBoundary(regions) {
+  const list = (Array.isArray(regions) ? regions : []).filter(Boolean);
+  const polygons = [];
+  const validRegions = [];
+
+  for (const reg of list) {
+    let regPolys = [];
+    if (Array.isArray(reg.polygons) && reg.polygons.length > 0) {
+      regPolys = reg.polygons.filter(
+        (p) => p && Array.isArray(p.outer) && p.outer.length >= 3,
+      );
+    } else if (Array.isArray(reg.rings) && reg.rings.length > 0) {
+      regPolys = reg.rings
+        .filter((r) => Array.isArray(r) && r.length >= 3)
+        .map((r) => ({ outer: r, holes: [] }));
+    }
+
+    if (regPolys.length > 0) {
+      validRegions.push(reg);
+      for (const poly of regPolys) {
+        polygons.push(poly);
+      }
+    }
+  }
+
+  if (!polygons.length) {
+    return null;
+  }
+
+  const bounds = computePolygonBounds(polygons);
+  if (bounds.width <= 0 || bounds.height <= 0 || !Number.isFinite(bounds.width)) {
+    return null;
+  }
+
+  const names = validRegions.map((r) => r.name || String(r.id || 'Region'));
+  let combinedName;
+  if (names.length === 1) {
+    [combinedName] = names;
+  } else if (names.length <= 3) {
+    combinedName = names.join(' + ');
+  } else {
+    const extraCount = names.length - 3;
+    combinedName = `${names.slice(0, 3).join(' + ')} (+${extraCount})`;
+  }
+
+  return {
+    name: combinedName,
+    polygons,
+    bounds,
+    regionIds: validRegions.map((r) => r.id),
+    regionCount: validRegions.length,
+  };
+}
+
+export function getVisibleSubRegionsForBoundary(subRegions, activeBoundary) {
+  const list = Array.isArray(subRegions) ? subRegions : [];
+  if (!list.length) {
+    return { regions: [], drawBorders: false, drawNames: false };
+  }
+
+  if (!activeBoundary || !activeBoundary.isIsolated) {
+    return { regions: list, drawBorders: true, drawNames: true };
+  }
+
+  const idList = Array.isArray(activeBoundary.isolatedRegionIds)
+    ? activeBoundary.isolatedRegionIds
+    : null;
+  if (!idList || !idList.length) {
+    return { regions: [], drawBorders: false, drawNames: false };
+  }
+
+  const idSet = new Set(idList);
+  const filtered = list.filter((r) => idSet.has(r.id));
+  return {
+    regions: filtered,
+    drawBorders: filtered.length > 1,
+    drawNames: filtered.length >= 1,
+  };
+}
+
+export function normalizeFlagStripes(stripes) {
+  const raw = Array.isArray(stripes) ? stripes.slice(0, MAX_FLAG_STRIPES) : [];
+  const valid = raw
+    .map((s, idx) => ({
+      id: (s && s.id) || `stripe-${idx + 1}`,
+      color: (s && typeof s.color === 'string' && s.color) || '#ffffff',
+      ratio: Math.max(1, Math.min(100, Number(s && s.ratio) || 1)),
+    }));
+
+  if (!valid.length) {
+    return [{
+      id: 'stripe-1',
+      color: '#e50000',
+      ratio: 100,
+      share: 1,
+      percent: 100,
+      startT: 0,
+      endT: 1,
+      rgb: hexToRgb('#e50000'),
+    }];
+  }
+
+  const total = valid.reduce((sum, s) => sum + s.ratio, 0);
+  let cursor = 0;
+  return valid.map((s, idx) => {
+    const share = s.ratio / total;
+    const startT = cursor;
+    const endT = idx === valid.length - 1 ? 1 : cursor + share;
+    cursor = endT;
+    return {
+      ...s,
+      share,
+      percent: Math.round(share * 1000) / 10,
+      startT,
+      endT,
+      rgb: hexToRgb(s.color),
+    };
+  });
+}
+
+export function computeFlagImageDrawRect({
+  imgWidth,
+  imgHeight,
+  targetWidth,
+  targetHeight,
+  fitMode = FLAG_FIT_MODES.COVER,
+  offsetXPercent = 0,
+  offsetYPercent = 0,
+  zoom = 1,
+}) {
+  const iw = Math.max(1, Number(imgWidth) || 1);
+  const ih = Math.max(1, Number(imgHeight) || 1);
+  const tw = Math.max(1, Number(targetWidth) || 1);
+  const th = Math.max(1, Number(targetHeight) || 1);
+  const safeZoom = Math.max(0.5, Math.min(3.0, Number(zoom) || 1));
+
+  let baseW = tw;
+  let baseH = th;
+  if (fitMode === FLAG_FIT_MODES.COVER) {
+    const scale = Math.max(tw / iw, th / ih);
+    baseW = iw * scale;
+    baseH = ih * scale;
+  } else if (fitMode === FLAG_FIT_MODES.CONTAIN) {
+    const scale = Math.min(tw / iw, th / ih);
+    baseW = iw * scale;
+    baseH = ih * scale;
+  }
+
+  const drawW = Math.max(1, Math.round(baseW * safeZoom));
+  const drawH = Math.max(1, Math.round(baseH * safeZoom));
+  const shiftX = ((Number(offsetXPercent) || 0) / 100) * tw;
+  const shiftY = ((Number(offsetYPercent) || 0) / 100) * th;
+  const x = Math.round((tw - drawW) / 2 + shiftX);
+  const y = Math.round((th - drawH) / 2 + shiftY);
+
+  return {
+    x,
+    y,
+    drawW,
+    drawH,
+  };
+}
+
+export function getFlagStripeIndexAtCoord(
+  x,
+  y,
+  width,
+  height,
+  normalizedStripes,
+  orientation = FLAG_ORIENTATIONS.HORIZONTAL,
+) {
+  const w = Math.max(1, width);
+  const h = Math.max(1, height);
+  let tVal;
+
+  if (orientation === FLAG_ORIENTATIONS.VERTICAL) {
+    tVal = (x + 0.5) / w;
+  } else if (orientation === FLAG_ORIENTATIONS.DIAGONAL_DOWN) {
+    tVal = ((x + 0.5) / w + (y + 0.5) / h) * 0.5;
+  } else if (orientation === FLAG_ORIENTATIONS.DIAGONAL_UP) {
+    tVal = ((x + 0.5) / w + (1 - (y + 0.5) / h)) * 0.5;
+  } else {
+    tVal = (y + 0.5) / h;
+  }
+
+  const clamped = Math.max(0, Math.min(0.9999999, tVal));
+  for (let i = 0; i < normalizedStripes.length; i += 1) {
+    if (clamped < normalizedStripes[i].endT) {
+      return i;
+    }
+  }
+  return normalizedStripes.length - 1;
+}
+
+export function fillStripedFlagBuffer({
+  data,
+  width,
+  height,
+  stripes,
+  orientation = FLAG_ORIENTATIONS.HORIZONTAL,
+}) {
+  const normalized = normalizeFlagStripes(stripes);
+  const out = data;
+
+  if (orientation === FLAG_ORIENTATIONS.HORIZONTAL) {
+    for (let y = 0; y < height; y += 1) {
+      const idxStripe = getFlagStripeIndexAtCoord(0, y, width, height, normalized, orientation);
+      const [r, g, b] = normalized[idxStripe].rgb;
+      const rowOff = y * width * 4;
+      for (let x = 0; x < width; x += 1) {
+        const p = rowOff + x * 4;
+        out[p] = r;
+        out[p + 1] = g;
+        out[p + 2] = b;
+        out[p + 3] = 255;
+      }
+    }
+    return normalized;
+  }
+
+  if (orientation === FLAG_ORIENTATIONS.VERTICAL) {
+    const colColors = new Array(width);
+    for (let x = 0; x < width; x += 1) {
+      const idxStripe = getFlagStripeIndexAtCoord(x, 0, width, height, normalized, orientation);
+      colColors[x] = normalized[idxStripe].rgb;
+    }
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * width * 4;
+      for (let x = 0; x < width; x += 1) {
+        const [r, g, b] = colColors[x];
+        const p = rowOff + x * 4;
+        out[p] = r;
+        out[p + 1] = g;
+        out[p + 2] = b;
+        out[p + 3] = 255;
+      }
+    }
+    return normalized;
+  }
+
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width * 4;
+    for (let x = 0; x < width; x += 1) {
+      const idxStripe = getFlagStripeIndexAtCoord(x, y, width, height, normalized, orientation);
+      const [r, g, b] = normalized[idxStripe].rgb;
+      const p = rowOff + x * 4;
+      out[p] = r;
+      out[p + 1] = g;
+      out[p + 2] = b;
+      out[p + 3] = 255;
+    }
+  }
+  return normalized;
 }
 
 export function buildSafeTemplateFilename(activeName, minX, minY) {

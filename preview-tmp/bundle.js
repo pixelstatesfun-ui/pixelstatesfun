@@ -6010,7 +6010,7 @@ const QuickAccessButtons = () => {
         target: 'parent',
         reuse: true,
         args: {
-          page: 'news'
+          page: 'diplomacy'
         }
       }),
       children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_icons_FaHandshake_svg__WEBPACK_IMPORTED_MODULE_4__["default"], {})
@@ -7449,6 +7449,30 @@ const MdParagraph = ({
   });
 };
 /* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(MdParagraph));
+
+/***/ }),
+
+/***/ "./src/components/windows/Diplomacy.jsx":
+/*!**********************************************!*\
+  !*** ./src/components/windows/Diplomacy.jsx ***!
+  \**********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _MyFactions_jsx__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./MyFactions.jsx */ "./src/components/windows/MyFactions.jsx");
+/* harmony import */ var _utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utils/diplomacyMenu.js */ "./src/utils/diplomacyMenu.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Dedicated Diplomacy window (Diplomatic News, Diplomacy, My Faction)
+ */
+
+
+
+const Diplomacy = () => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(_MyFactions_jsx__WEBPACK_IMPORTED_MODULE_0__["default"], {
+  mode: _utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_1__.MENU_MODES.DIPLOMACY
+});
+/* harmony default export */ __webpack_exports__["default"] = (Diplomacy);
 
 /***/ }),
 
@@ -12761,12 +12785,7 @@ const MyFactions = ({
   const factionTabs = isDiplomacyMode ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("nav", {
     className: "faction-tabs",
     "aria-label": "Diplomacy sections",
-    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
-      type: "button",
-      className: page === 'news' ? 'active' : '',
-      onClick: changePage('news'),
-      children: "Diplomatic News"
-    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
       type: "button",
       className: page === 'diplomacy' ? 'active' : '',
       onClick: changePage('diplomacy'),
@@ -12774,6 +12793,11 @@ const MyFactions = ({
         className: "faction-alliance-notification-count",
         children: incomingNapCount
       })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: page === 'news' ? 'active' : '',
+      onClick: changePage('news'),
+      children: "Diplomatic News"
     }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
       type: "button",
       className: page === 'list' || page === 'create' ? 'active' : '',
@@ -13028,7 +13052,35 @@ const MyFactions = ({
   const canManageMembers = isOwner || !!myFactionDetails?.permissions?.manageMembers;
   const isDedicatedDiplomacyPage = isDiplomacyMode && page === 'diplomacy';
   const effectiveDiplomacyTab = (0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.getEffectiveDiplomacyTab)(isDedicatedDiplomacyPage, diplomacyTab);
-  const showDiplomacyHub = isDedicatedDiplomacyPage || subTab === 'diplomacy';
+  const showDiplomacyHub = (0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.shouldRenderDiplomacyHub)(isDedicatedDiplomacyPage, subTab, Boolean(myFactionDetails));
+  const diplomacySubtabsNav = (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("nav", {
+    className: "faction-tabs diplomacy-subtabs",
+    "aria-label": "Diplomacy sub-sections",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+      type: "button",
+      className: effectiveDiplomacyTab === 'naps' ? 'active' : '',
+      onClick: () => setDiplomacyTab('naps'),
+      children: ["NAPs", myFactionDetails && incomingNapCount > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+        className: "faction-alliance-notification-count",
+        children: incomingNapCount
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: effectiveDiplomacyTab === 'wars' ? 'active' : '',
+      onClick: () => setDiplomacyTab('wars'),
+      children: "Wars & Treaties"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: effectiveDiplomacyTab === 'alliances' ? 'active' : '',
+      onClick: () => setDiplomacyTab('alliances'),
+      children: "Alliances"
+    }), !isDedicatedDiplomacyPage && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: effectiveDiplomacyTab === 'news' ? 'active' : '',
+      onClick: () => setDiplomacyTab('news'),
+      children: "Diplomatic News"
+    })]
+  });
   return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
     className: "content userarea faction-userarea",
     children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h2", {
@@ -13088,34 +13140,7 @@ const MyFactions = ({
         })]
       }), showDiplomacyHub && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
         className: "faction-diplomacy-hub",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("nav", {
-          className: "diplomacy-subtabs",
-          "aria-label": "Diplomacy sections",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
-            type: "button",
-            className: effectiveDiplomacyTab === 'naps' ? 'active' : '',
-            onClick: () => setDiplomacyTab('naps'),
-            children: ["NAPs", incomingNapCount > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
-              className: "faction-alliance-notification-count",
-              children: incomingNapCount
-            })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
-            type: "button",
-            className: effectiveDiplomacyTab === 'wars' ? 'active' : '',
-            onClick: () => setDiplomacyTab('wars'),
-            children: "Wars & Treaties"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
-            type: "button",
-            className: effectiveDiplomacyTab === 'alliances' ? 'active' : '',
-            onClick: () => setDiplomacyTab('alliances'),
-            children: "Alliances"
-          }), !isDedicatedDiplomacyPage && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
-            type: "button",
-            className: effectiveDiplomacyTab === 'news' ? 'active' : '',
-            onClick: () => setDiplomacyTab('news'),
-            children: "Diplomatic News"
-          })]
-        }), effectiveDiplomacyTab === 'wars' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_17__["default"], {
+        children: [diplomacySubtabsNav, effectiveDiplomacyTab === 'wars' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_17__["default"], {
           faction: myFactionDetails,
           tab: "diplomacy",
           diplomacySection: "wars"
@@ -15072,10 +15097,39 @@ const MyFactions = ({
           })]
         })
       })]
+    }) : isDedicatedDiplomacyPage ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+      className: "my-faction-container",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-diplomacy-hub",
+        children: [diplomacySubtabsNav, (0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.isDiplomacySubtabPublic)(effectiveDiplomacyTab) ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_17__["default"], {
+          tab: "alliances",
+          profile: true
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-empty-state",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+            children: "You need to be a member of a faction to manage NAPs, wars, and treaties."
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-empty-actions",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-leave-btn",
+              onClick: changePage('directory'),
+              children: "Faction List"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-leave-btn",
+              disabled: !canCreateFaction,
+              title: !canCreateFaction ? "Need 50,000 pixels to create" : undefined,
+              onClick: changePage('create'),
+              children: "\xD6rg\xFCt Olu\u015Ftur"
+            })]
+          })]
+        })]
+      })
     }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
       className: "my-faction-container faction-empty-state",
       children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
-        children: isDedicatedDiplomacyPage ? "You need to be a member of a faction to manage NAPs, wars, treaties, and alliances." : "You are not a member of any faction yet."
+        children: "You are not a member of any faction yet."
       }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
         className: "faction-empty-actions",
         children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
@@ -24264,11 +24318,14 @@ async function copyTextToClipboard(text) {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   DIPLOMACY_SUBTABS: function() { return /* binding */ DIPLOMACY_SUBTABS; },
 /* harmony export */   MENU_MODES: function() { return /* binding */ MENU_MODES; },
 /* harmony export */   getEffectiveDiplomacyTab: function() { return /* binding */ getEffectiveDiplomacyTab; },
 /* harmony export */   getMenuConfig: function() { return /* binding */ getMenuConfig; },
 /* harmony export */   getMenuHeaderKey: function() { return /* binding */ getMenuHeaderKey; },
-/* harmony export */   resolveMenuPage: function() { return /* binding */ resolveMenuPage; }
+/* harmony export */   isDiplomacySubtabPublic: function() { return /* binding */ isDiplomacySubtabPublic; },
+/* harmony export */   resolveMenuPage: function() { return /* binding */ resolveMenuPage; },
+/* harmony export */   shouldRenderDiplomacyHub: function() { return /* binding */ shouldRenderDiplomacyHub; }
 /* harmony export */ });
 /*
  * Pure navigation configuration for Factions vs dedicated Diplomacy windows.
@@ -24288,12 +24345,13 @@ const MODE_CONFIGS = {
   },
   [MENU_MODES.DIPLOMACY]: {
     mode: MENU_MODES.DIPLOMACY,
-    defaultPage: 'news',
-    tabs: ['news', 'diplomacy', 'list'],
-    allowedPages: ['news', 'diplomacy', 'list', 'create'],
-    postDisbandPage: 'news'
+    defaultPage: 'diplomacy',
+    tabs: ['diplomacy', 'news', 'list'],
+    allowedPages: ['diplomacy', 'news', 'list', 'create'],
+    postDisbandPage: 'diplomacy'
   }
 };
+const DIPLOMACY_SUBTABS = ['naps', 'wars', 'alliances'];
 function getMenuConfig(mode) {
   return MODE_CONFIGS[mode] || MODE_CONFIGS[MENU_MODES.FACTIONS];
 }
@@ -24309,6 +24367,15 @@ function getEffectiveDiplomacyTab(isDedicatedDiplomacyPage, diplomacyTab) {
     return 'naps';
   }
   return diplomacyTab || 'naps';
+}
+function isDiplomacySubtabPublic(diplomacyTab) {
+  return diplomacyTab === 'alliances';
+}
+function shouldRenderDiplomacyHub(isDedicatedDiplomacyPage, subTab, hasFaction) {
+  if (isDedicatedDiplomacyPage) {
+    return true;
+  }
+  return Boolean(hasFaction && subTab === 'diplomacy');
 }
 function getMenuHeaderKey(mode, page) {
   if (mode === MENU_MODES.DIPLOMACY) {
@@ -26191,24 +26258,57 @@ function resolveActiveMusicSource({
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   BORDER_STYLES: function() { return /* binding */ BORDER_STYLES; },
+/* harmony export */   ESRI_LIGHT_GRAY_TILE_URL: function() { return /* binding */ ESRI_LIGHT_GRAY_TILE_URL; },
+/* harmony export */   FILL_MODES: function() { return /* binding */ FILL_MODES; },
+/* harmony export */   FLAG_FIT_MODES: function() { return /* binding */ FLAG_FIT_MODES; },
+/* harmony export */   FLAG_ORIENTATIONS: function() { return /* binding */ FLAG_ORIENTATIONS; },
+/* harmony export */   FONT_PRESETS: function() { return /* binding */ FONT_PRESETS; },
+/* harmony export */   GAME_SEA_COLOR_HEX: function() { return /* binding */ GAME_SEA_COLOR_HEX; },
+/* harmony export */   GAME_SEA_COLOR_RGB: function() { return /* binding */ GAME_SEA_COLOR_RGB; },
+/* harmony export */   MARITIME_MODES: function() { return /* binding */ MARITIME_MODES; },
+/* harmony export */   MAX_BORDER_BANDS: function() { return /* binding */ MAX_BORDER_BANDS; },
+/* harmony export */   MAX_FLAG_STRIPES: function() { return /* binding */ MAX_FLAG_STRIPES; },
+/* harmony export */   OVERPASS_ENDPOINTS: function() { return /* binding */ OVERPASS_ENDPOINTS; },
 /* harmony export */   PIXEL_FONT_5X7: function() { return /* binding */ PIXEL_FONT_5X7; },
 /* harmony export */   REGION_GAME_PALETTE_HEX: function() { return /* binding */ REGION_GAME_PALETTE_HEX; },
 /* harmony export */   REGION_GAME_PALETTE_RGB: function() { return /* binding */ REGION_GAME_PALETTE_RGB; },
 /* harmony export */   REGION_MAP_SIZE: function() { return /* binding */ REGION_MAP_SIZE; },
+/* harmony export */   applyCoastlineOutline: function() { return /* binding */ applyCoastlineOutline; },
+/* harmony export */   applyLayeredBorderOutline: function() { return /* binding */ applyLayeredBorderOutline; },
 /* harmony export */   assembleOuterRings: function() { return /* binding */ assembleOuterRings; },
+/* harmony export */   buildCombinedRegionsBoundary: function() { return /* binding */ buildCombinedRegionsBoundary; },
 /* harmony export */   buildOverpassSubRegionQuery: function() { return /* binding */ buildOverpassSubRegionQuery; },
 /* harmony export */   buildSafeTemplateFilename: function() { return /* binding */ buildSafeTemplateFilename; },
+/* harmony export */   classifyMaritimeMask: function() { return /* binding */ classifyMaritimeMask; },
+/* harmony export */   compositeArtOverlayOnBuffer: function() { return /* binding */ compositeArtOverlayOnBuffer; },
+/* harmony export */   computeArtLayerDrawRect: function() { return /* binding */ computeArtLayerDrawRect; },
+/* harmony export */   computeFlagImageDrawRect: function() { return /* binding */ computeFlagImageDrawRect; },
+/* harmony export */   computeLandmaskTilePlan: function() { return /* binding */ computeLandmaskTilePlan; },
 /* harmony export */   computePolygonBounds: function() { return /* binding */ computePolygonBounds; },
+/* harmony export */   computeTightMaskCrop: function() { return /* binding */ computeTightMaskCrop; },
+/* harmony export */   expandBorderBandsToDepthMap: function() { return /* binding */ expandBorderBandsToDepthMap; },
 /* harmony export */   extractGeoJsonFeature: function() { return /* binding */ extractGeoJsonFeature; },
+/* harmony export */   extractGeoJsonSubRegions: function() { return /* binding */ extractGeoJsonSubRegions; },
 /* harmony export */   extractPolygonsFromGeometry: function() { return /* binding */ extractPolygonsFromGeometry; },
+/* harmony export */   fillStripedFlagBuffer: function() { return /* binding */ fillStripedFlagBuffer; },
+/* harmony export */   filterSubRegionsByQuery: function() { return /* binding */ filterSubRegionsByQuery; },
 /* harmony export */   findNearestPaletteColor: function() { return /* binding */ findNearestPaletteColor; },
 /* harmony export */   getFeatureDisplayName: function() { return /* binding */ getFeatureDisplayName; },
+/* harmony export */   getFlagStripeIndexAtCoord: function() { return /* binding */ getFlagStripeIndexAtCoord; },
+/* harmony export */   getVisibleSubRegionsForBoundary: function() { return /* binding */ getVisibleSubRegionsForBoundary; },
 /* harmony export */   hexToRgb: function() { return /* binding */ hexToRgb; },
+/* harmony export */   isEsriLightGrayWaterPixel: function() { return /* binding */ isEsriLightGrayWaterPixel; },
 /* harmony export */   latLonToXY: function() { return /* binding */ latLonToXY; },
+/* harmony export */   normalizeFlagStripes: function() { return /* binding */ normalizeFlagStripes; },
 /* harmony export */   normalizePixelText: function() { return /* binding */ normalizePixelText; },
+/* harmony export */   normalizeRegionSearchText: function() { return /* binding */ normalizeRegionSearchText; },
+/* harmony export */   parseOverpassResponseText: function() { return /* binding */ parseOverpassResponseText; },
 /* harmony export */   parseOverpassSubRegions: function() { return /* binding */ parseOverpassSubRegions; },
 /* harmony export */   quantizeAndDitherBuffer: function() { return /* binding */ quantizeAndDitherBuffer; },
-/* harmony export */   quantizeAndDitherRow: function() { return /* binding */ quantizeAndDitherRow; }
+/* harmony export */   quantizeAndDitherRow: function() { return /* binding */ quantizeAndDitherRow; },
+/* harmony export */   resolveFontCssFamily: function() { return /* binding */ resolveFontCssFamily; },
+/* harmony export */   sanitizeFontFamilyName: function() { return /* binding */ sanitizeFontFamilyName; }
 /* harmony export */ });
 /*
  * Pure geographic projection, GeoJSON/Overpass boundary assembly,
@@ -26217,6 +26317,65 @@ __webpack_require__.r(__webpack_exports__);
  */
 
 const REGION_MAP_SIZE = 65536;
+const GAME_SEA_COLOR_HEX = '#cae3ff';
+const GAME_SEA_COLOR_RGB = [202, 227, 255];
+const MARITIME_MODES = {
+  SEA_COLOR: 'sea_color',
+  CLIP: 'clip',
+  RAW: 'raw'
+};
+const BORDER_STYLES = {
+  SOLID: 'solid',
+  DASHED: 'dashed',
+  DOTTED: 'dotted',
+  CHECKER: 'checker'
+};
+const MAX_BORDER_BANDS = 8;
+const FILL_MODES = {
+  SOLID: 'solid',
+  PATTERN: 'pattern',
+  FLAG_IMAGE: 'flag_image',
+  FLAG_STRIPES: 'flag_stripes'
+};
+const FLAG_FIT_MODES = {
+  COVER: 'cover',
+  STRETCH: 'stretch',
+  CONTAIN: 'contain'
+};
+const FLAG_ORIENTATIONS = {
+  HORIZONTAL: 'horizontal',
+  VERTICAL: 'vertical',
+  DIAGONAL_DOWN: 'diagonal_down',
+  DIAGONAL_UP: 'diagonal_up'
+};
+const MAX_FLAG_STRIPES = 10;
+const FONT_PRESETS = [{
+  id: 'pixel5x7',
+  label: '5×7 Piksel (Klasik)',
+  cssFamily: 'monospace'
+}, {
+  id: 'sans-bold',
+  label: 'Sans Bold (Modern)',
+  cssFamily: 'Arial, Helvetica, sans-serif'
+}, {
+  id: 'serif-classic',
+  label: 'Serif (Klasik Harita)',
+  cssFamily: 'Georgia, "Times New Roman", serif'
+}, {
+  id: 'mono-tech',
+  label: 'Monospace (Teknik)',
+  cssFamily: '"Courier New", Consolas, monospace'
+}, {
+  id: 'impact-display',
+  label: 'Display (Kalın Başlık)',
+  cssFamily: 'Impact, "Arial Black", sans-serif'
+}, {
+  id: 'condensed',
+  label: 'Trebuchet / Dar',
+  cssFamily: '"Trebuchet MS", Verdana, sans-serif'
+}];
+const OVERPASS_ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const ESRI_LIGHT_GRAY_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/' + 'Canvas/World_Light_Gray_Base/MapServer/tile';
 const REGION_GAME_PALETTE_HEX = ['#cae3ff', '#ffffff', '#e4e4e4', '#c4c4c4', '#888888', '#4e4e4e', '#000000', '#f4b3ae', '#ffa7d1', '#ff54b2', '#ff6565', '#e50000', '#9a0000', '#fea460', '#e59500', '#a06a42', '#604028', '#f5dfb0', '#fff889', '#e5d900', '#94e044', '#02be01', '#688338', '#006513', '#00d3dd', '#0083c7', '#0000ea', '#191973', '#cf6ee4', '#820080'];
 function hexToRgb(hex) {
   const clean = String(hex || '#000000').replace(/^#/, '');
@@ -26407,7 +26566,39 @@ function buildOverpassSubRegionQuery(osmId, adminLevel) {
   const numericId = Number(osmId);
   const safeLevel = String(adminLevel || '4').replace(/[^0-9]/g, '') || '4';
   const areaId = 3600000000 + numericId;
-  return `[out:json][timeout:45];area(${areaId})->.a;` + `(relation["boundary"="administrative"]["admin_level"="${safeLevel}"](area.a););` + 'out geom;';
+  return `[out:json][timeout:45];area(${areaId})->.a;` + `(relation["boundary"="administrative"]["admin_level"="${safeLevel}"](area.a););` + 'out geom qt;';
+}
+function parseOverpassResponseText(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) {
+    const err = new Error('Empty response from Overpass mirror.');
+    err.isRetryable = true;
+    throw err;
+  }
+  if (!trimmed.startsWith('{')) {
+    const err = new Error('Overpass mirror returned a non-JSON error page.');
+    err.isRetryable = true;
+    throw err;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    const err = new Error('Invalid JSON received from Overpass mirror.');
+    err.isRetryable = true;
+    throw err;
+  }
+  if (!parsed || !Array.isArray(parsed.elements)) {
+    const err = new Error('Unexpected Overpass payload format.');
+    err.isRetryable = true;
+    throw err;
+  }
+  if (parsed.elements.length === 0 && typeof parsed.remark === 'string' && /timeout|too busy|runtime error|rate_limited/i.test(parsed.remark)) {
+    const err = new Error(parsed.remark);
+    err.isRetryable = true;
+    throw err;
+  }
+  return parsed;
 }
 function parseOverpassSubRegions(elements, mapSize = REGION_MAP_SIZE) {
   const relations = (elements || []).filter(el => el && el.type === 'relation');
@@ -26447,6 +26638,302 @@ function parseOverpassSubRegions(elements, mapSize = REGION_MAP_SIZE) {
   parsedRegions.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   return parsedRegions;
 }
+function extractGeoJsonSubRegions(data, mapSize = REGION_MAP_SIZE) {
+  if (!data || data.type !== 'FeatureCollection' || !Array.isArray(data.features)) {
+    throw new Error('Expected a GeoJSON FeatureCollection with polygon sub-regions.');
+  }
+  const parsedRegions = [];
+  let autoId = 1;
+  for (const feat of data.features) {
+    if (feat && feat.geometry && (feat.geometry.type === 'Polygon' || feat.geometry.type === 'MultiPolygon')) {
+      const polys = extractPolygonsFromGeometry(feat.geometry, mapSize);
+      const rings = polys.map(p => p.outer).filter(r => r.length >= 3);
+      if (rings.length > 0) {
+        const bounds = computePolygonBounds(polys);
+        const name = getFeatureDisplayName(feat, `Region #${autoId}`);
+        parsedRegions.push({
+          id: `geojson-${autoId}`,
+          name,
+          ways: rings,
+          rings,
+          center: [Math.round((bounds.minX + bounds.maxX) / 2), Math.round((bounds.minY + bounds.maxY) / 2)]
+        });
+        autoId += 1;
+      }
+    }
+  }
+  parsedRegions.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  return parsedRegions;
+}
+function computeLandmaskTilePlan(bounds, maxTiles = 160, mapSize = REGION_MAP_SIZE) {
+  const {
+    minX,
+    minY,
+    maxX,
+    maxY
+  } = bounds;
+  let zoom = 8;
+  let scale = mapSize / (256 * 2 ** zoom);
+  let txMin = 0;
+  let txMax = 0;
+  let tyMin = 0;
+  let tyMax = 0;
+  for (let z = 8; z >= 3; z -= 1) {
+    const candidateScale = mapSize / (256 * 2 ** z);
+    const maxIdx = 2 ** z - 1;
+    const cTxMin = Math.max(0, Math.min(maxIdx, Math.floor(minX / (256 * candidateScale))));
+    const cTxMax = Math.max(0, Math.min(maxIdx, Math.floor(maxX / (256 * candidateScale))));
+    const cTyMin = Math.max(0, Math.min(maxIdx, Math.floor(minY / (256 * candidateScale))));
+    const cTyMax = Math.max(0, Math.min(maxIdx, Math.floor(maxY / (256 * candidateScale))));
+    const count = (cTxMax - cTxMin + 1) * (cTyMax - cTyMin + 1);
+    zoom = z;
+    scale = candidateScale;
+    txMin = cTxMin;
+    txMax = cTxMax;
+    tyMin = cTyMin;
+    tyMax = cTyMax;
+    if (count <= maxTiles) {
+      break;
+    }
+  }
+  const destSize = Math.round(256 * scale);
+  const tiles = [];
+  for (let ty = tyMin; ty <= tyMax; ty += 1) {
+    for (let tx = txMin; tx <= txMax; tx += 1) {
+      tiles.push({
+        z: zoom,
+        tx,
+        ty,
+        destX: Math.round(tx * 256 * scale - minX),
+        destY: Math.round(ty * 256 * scale - minY),
+        destSize,
+        url: `${ESRI_LIGHT_GRAY_TILE_URL}/${zoom}/${ty}/${tx}`
+      });
+    }
+  }
+  return {
+    zoom,
+    scale,
+    txMin,
+    txMax,
+    tyMin,
+    tyMax,
+    tiles
+  };
+}
+function isEsriLightGrayWaterPixel(r, g, b) {
+  const lum = (r + g + b) / 3;
+  if (lum > 224 || lum < 175) return false;
+  const dist = Math.abs(r - 208) + Math.abs(g - 207) + Math.abs(b - 212);
+  return dist <= 28 && b - g >= 2 && b - r >= 1;
+}
+function classifyMaritimeMask({
+  maskData,
+  waterData,
+  width,
+  height,
+  includeInlandLakes = false
+}) {
+  const total = width * height;
+  const classes = new Uint8Array(total);
+  const isWater = new Uint8Array(total);
+  for (let i = 0; i < total; i += 1) {
+    const idx = i * 4;
+    if (maskData[idx + 3] >= 128) {
+      classes[i] = 1;
+      if (waterData && waterData[idx + 3] >= 128 && isEsriLightGrayWaterPixel(waterData[idx], waterData[idx + 1], waterData[idx + 2])) {
+        isWater[i] = 1;
+      }
+    }
+  }
+  if (includeInlandLakes) {
+    for (let i = 0; i < total; i += 1) {
+      if (classes[i] === 1 && isWater[i] === 1) {
+        classes[i] = 2;
+      }
+    }
+  } else {
+    const queue = new Int32Array(total);
+    let head = 0;
+    let tail = 0;
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * width;
+      const isEdgeY = y === 0 || y === height - 1;
+      for (let x = 0; x < width; x += 1) {
+        const i = rowOff + x;
+        if (classes[i] === 1 && isWater[i] === 1) {
+          const touchesExterior = isEdgeY || x === 0 || x === width - 1 || classes[i - 1] === 0 || classes[i + 1] === 0 || classes[i - width] === 0 || classes[i + width] === 0;
+          if (touchesExterior) {
+            classes[i] = 2;
+            queue[tail] = i;
+            tail += 1;
+          }
+        }
+      }
+    }
+    while (head < tail) {
+      const curr = queue[head];
+      head += 1;
+      const cx = curr % width;
+      const cy = (curr - cx) / width;
+      if (cx > 0) {
+        const left = curr - 1;
+        if (classes[left] === 1 && isWater[left] === 1) {
+          classes[left] = 2;
+          queue[tail] = left;
+          tail += 1;
+        }
+      }
+      if (cx + 1 < width) {
+        const right = curr + 1;
+        if (classes[right] === 1 && isWater[right] === 1) {
+          classes[right] = 2;
+          queue[tail] = right;
+          tail += 1;
+        }
+      }
+      if (cy > 0) {
+        const up = curr - width;
+        if (classes[up] === 1 && isWater[up] === 1) {
+          classes[up] = 2;
+          queue[tail] = up;
+          tail += 1;
+        }
+      }
+      if (cy + 1 < height) {
+        const down = curr + width;
+        if (classes[down] === 1 && isWater[down] === 1) {
+          classes[down] = 2;
+          queue[tail] = down;
+          tail += 1;
+        }
+      }
+    }
+  }
+  let landCount = 0;
+  let seaCount = 0;
+  for (let i = 0; i < total; i += 1) {
+    if (classes[i] === 1) landCount += 1;else if (classes[i] === 2) seaCount += 1;
+  }
+  return {
+    classes,
+    landCount,
+    seaCount
+  };
+}
+function computeTightMaskCrop(classes, width, height, targetClass = 1) {
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width;
+    for (let x = 0; x < width; x += 1) {
+      if (classes[rowOff + x] === targetClass) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) {
+    return {
+      x: 0,
+      y: 0,
+      width,
+      height,
+      isEmpty: true
+    };
+  }
+  return {
+    x: minX,
+    y: minY,
+    width: maxX - minX + 1,
+    height: maxY - minY + 1,
+    isEmpty: false
+  };
+}
+function applyCoastlineOutline({
+  data,
+  classes,
+  width,
+  height,
+  borderWidth,
+  borderRgb
+}) {
+  const radius = Math.max(0, Math.round(Number(borderWidth) || 0));
+  if (radius <= 0 || !classes || !borderRgb) return;
+  const out = data;
+  const total = width * height;
+  const dist = new Int16Array(total);
+  dist.fill(-1);
+  const queue = new Int32Array(total);
+  let head = 0;
+  let tail = 0;
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width;
+    const isEdgeY = y === 0 || y === height - 1;
+    for (let x = 0; x < width; x += 1) {
+      const i = rowOff + x;
+      if (classes[i] === 1) {
+        const isBoundary = isEdgeY || x === 0 || x === width - 1 || classes[i - 1] !== 1 || classes[i + 1] !== 1 || classes[i - width] !== 1 || classes[i + width] !== 1;
+        if (isBoundary) {
+          dist[i] = 1;
+          queue[tail] = i;
+          tail += 1;
+        }
+      }
+    }
+  }
+  const [br, bg, bb] = borderRgb;
+  while (head < tail) {
+    const curr = queue[head];
+    head += 1;
+    const d = dist[curr];
+    const idx = curr * 4;
+    out[idx] = br;
+    out[idx + 1] = bg;
+    out[idx + 2] = bb;
+    out[idx + 3] = 255;
+    if (d < radius) {
+      const cx = curr % width;
+      const cy = (curr - cx) / width;
+      if (cx > 0) {
+        const left = curr - 1;
+        if (classes[left] === 1 && dist[left] === -1) {
+          dist[left] = d + 1;
+          queue[tail] = left;
+          tail += 1;
+        }
+      }
+      if (cx + 1 < width) {
+        const right = curr + 1;
+        if (classes[right] === 1 && dist[right] === -1) {
+          dist[right] = d + 1;
+          queue[tail] = right;
+          tail += 1;
+        }
+      }
+      if (cy > 0) {
+        const up = curr - width;
+        if (classes[up] === 1 && dist[up] === -1) {
+          dist[up] = d + 1;
+          queue[tail] = up;
+          tail += 1;
+        }
+      }
+      if (cy + 1 < height) {
+        const down = curr + width;
+        if (classes[down] === 1 && dist[down] === -1) {
+          dist[down] = d + 1;
+          queue[tail] = down;
+          tail += 1;
+        }
+      }
+    }
+  }
+}
 function findNearestPaletteColor(r, g, b, paletteRgb = REGION_GAME_PALETTE_RGB) {
   let bestIdx = 0;
   let bestDist = Infinity;
@@ -26466,6 +26953,10 @@ function findNearestPaletteColor(r, g, b, paletteRgb = REGION_GAME_PALETTE_RGB) 
 function quantizeAndDitherRow({
   data,
   maskData,
+  pixelClasses = null,
+  maritimeMode = MARITIME_MODES.RAW,
+  seaRgb = GAME_SEA_COLOR_RGB,
+  preserveOutsideFlag = false,
   width,
   y,
   useDither,
@@ -26487,12 +26978,21 @@ function quantizeAndDitherRow({
   const rowOffset = y * width;
   let opaqueCount = 0;
   for (let x = 0; x < width; x += 1) {
-    const idx = (rowOffset + x) * 4;
-    if (maskData[idx + 3] < 128) {
+    const pIdx = rowOffset + x;
+    const idx = pIdx * 4;
+    const cls = pixelClasses ? pixelClasses[pIdx] : maskData[idx + 3] < 128 ? 0 : 1;
+    const keepOutside = preserveOutsideFlag && out[idx + 3] >= 128;
+    if (!keepOutside && (cls === 0 || cls === 2 && maritimeMode === MARITIME_MODES.CLIP)) {
       out[idx] = 0;
       out[idx + 1] = 0;
       out[idx + 2] = 0;
       out[idx + 3] = 0;
+    } else if (!keepOutside && cls === 2 && maritimeMode === MARITIME_MODES.SEA_COLOR) {
+      opaqueCount += 1;
+      out[idx] = seaRgb[0];
+      out[idx + 1] = seaRgb[1];
+      out[idx + 2] = seaRgb[2];
+      out[idx + 3] = 255;
     } else {
       opaqueCount += 1;
       let r = out[idx];
@@ -26532,6 +27032,9 @@ function quantizeAndDitherRow({
 function quantizeAndDitherBuffer({
   data,
   maskData,
+  pixelClasses = null,
+  maritimeMode = MARITIME_MODES.RAW,
+  seaRgb = GAME_SEA_COLOR_RGB,
   width,
   height,
   useDither = true,
@@ -26556,6 +27059,9 @@ function quantizeAndDitherBuffer({
     opaqueCount += quantizeAndDitherRow({
       data,
       maskData,
+      pixelClasses,
+      maritimeMode,
+      seaRgb,
       width,
       y,
       useDither,
@@ -26579,6 +27085,521 @@ function quantizeAndDitherBuffer({
   return {
     opaqueCount
   };
+}
+function expandBorderBandsToDepthMap(bands, paletteRgb = REGION_GAME_PALETTE_RGB) {
+  const safeBands = Array.isArray(bands) ? bands.slice(0, MAX_BORDER_BANDS) : [];
+  const depthColors = [null];
+  const depthBandIndex = [-1];
+  const bandRgbs = [];
+  for (const band of safeBands) {
+    const thickness = Math.max(0, Math.min(12, Math.round(Number(band?.thickness) || 0)));
+    if (thickness > 0) {
+      const [r, g, b] = hexToRgb(band?.color || '#000000');
+      const locked = findNearestPaletteColor(r, g, b, paletteRgb);
+      const bandIdx = bandRgbs.length;
+      bandRgbs.push(locked);
+      for (let step = 0; step < thickness; step += 1) {
+        depthColors.push(locked);
+        depthBandIndex.push(bandIdx);
+      }
+    }
+  }
+  return {
+    totalThickness: depthColors.length - 1,
+    depthColors,
+    depthBandIndex,
+    bandRgbs
+  };
+}
+function applyLayeredBorderOutline({
+  data,
+  classes = null,
+  maskData = null,
+  width,
+  height,
+  bands,
+  borderStyle = BORDER_STYLES.SOLID,
+  paletteRgb = REGION_GAME_PALETTE_RGB
+}) {
+  const {
+    totalThickness,
+    depthColors,
+    depthBandIndex,
+    bandRgbs
+  } = expandBorderBandsToDepthMap(bands, paletteRgb);
+  if (totalThickness <= 0 || !classes && !maskData) return;
+  const out = data;
+  const total = width * height;
+  const inside = new Uint8Array(total);
+  for (let i = 0; i < total; i += 1) {
+    if (classes) {
+      inside[i] = classes[i] === 1 ? 1 : 0;
+    } else {
+      inside[i] = maskData[i * 4 + 3] >= 128 ? 1 : 0;
+    }
+  }
+  const dist = new Int16Array(total);
+  dist.fill(-1);
+  const queue = new Int32Array(total);
+  let head = 0;
+  let tail = 0;
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width;
+    const isEdgeY = y === 0 || y === height - 1;
+    for (let x = 0; x < width; x += 1) {
+      const i = rowOff + x;
+      if (inside[i] === 1) {
+        const isBoundary = isEdgeY || x === 0 || x === width - 1 || inside[i - 1] === 0 || inside[i + 1] === 0 || inside[i - width] === 0 || inside[i + width] === 0;
+        if (isBoundary) {
+          dist[i] = 1;
+          queue[tail] = i;
+          tail += 1;
+        }
+      }
+    }
+  }
+  const dashPeriod = Math.max(6, totalThickness * 3);
+  const dashOnLen = Math.ceil(dashPeriod * 0.6);
+  const dotStep = Math.max(2, Math.min(4, Math.ceil(totalThickness / 2) + 1));
+  while (head < tail) {
+    const curr = queue[head];
+    head += 1;
+    const d = dist[curr];
+    const cx = curr % width;
+    const cy = (curr - cx) / width;
+    let paintRgb = depthColors[d];
+    if (borderStyle === BORDER_STYLES.DASHED) {
+      if ((cx + cy) % dashPeriod >= dashOnLen) {
+        paintRgb = null;
+      }
+    } else if (borderStyle === BORDER_STYLES.DOTTED) {
+      if ((Math.floor(cx / dotStep) + Math.floor(cy / dotStep)) % 2 !== 0) {
+        paintRgb = null;
+      }
+    } else if (borderStyle === BORDER_STYLES.CHECKER) {
+      if ((cx + cy) % 2 !== 0) {
+        if (bandRgbs.length > 1) {
+          const altIdx = (depthBandIndex[d] + 1) % bandRgbs.length;
+          paintRgb = bandRgbs[altIdx];
+        } else {
+          paintRgb = null;
+        }
+      }
+    }
+    if (paintRgb) {
+      const idx = curr * 4;
+      out[idx] = paintRgb[0];
+      out[idx + 1] = paintRgb[1];
+      out[idx + 2] = paintRgb[2];
+      out[idx + 3] = 255;
+    }
+    if (d < totalThickness) {
+      if (cx > 0) {
+        const left = curr - 1;
+        if (inside[left] === 1 && dist[left] === -1) {
+          dist[left] = d + 1;
+          queue[tail] = left;
+          tail += 1;
+        }
+      }
+      if (cx + 1 < width) {
+        const right = curr + 1;
+        if (inside[right] === 1 && dist[right] === -1) {
+          dist[right] = d + 1;
+          queue[tail] = right;
+          tail += 1;
+        }
+      }
+      if (cy > 0) {
+        const up = curr - width;
+        if (inside[up] === 1 && dist[up] === -1) {
+          dist[up] = d + 1;
+          queue[tail] = up;
+          tail += 1;
+        }
+      }
+      if (cy + 1 < height) {
+        const down = curr + width;
+        if (inside[down] === 1 && dist[down] === -1) {
+          dist[down] = d + 1;
+          queue[tail] = down;
+          tail += 1;
+        }
+      }
+    }
+  }
+}
+function sanitizeFontFamilyName(filename, existingNames = []) {
+  const withoutExt = String(filename || '').replace(/\.(ttf|otf|woff2?|eot)$/i, '').trim();
+  const base = withoutExt.replace(/[^a-zA-Z0-9 _-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 36) || 'CustomFont';
+  const used = new Set((existingNames || []).map(n => String(n).toLowerCase()));
+  if (!used.has(base.toLowerCase())) {
+    return base;
+  }
+  let suffix = 2;
+  while (used.has(`${base} ${suffix}`.toLowerCase())) {
+    suffix += 1;
+  }
+  return `${base} ${suffix}`;
+}
+function resolveFontCssFamily(fontId, customFonts = []) {
+  const custom = (customFonts || []).find(f => f.id === fontId);
+  if (custom && custom.familyName) {
+    return `"${custom.familyName}", sans-serif`;
+  }
+  const preset = FONT_PRESETS.find(f => f.id === fontId);
+  return preset ? preset.cssFamily : 'monospace';
+}
+function computeArtLayerDrawRect(layer) {
+  const scale = Math.max(0.05, Math.min(12, Number(layer?.scale) || 1));
+  const width = Math.max(1, Number(layer?.width) || 1);
+  const height = Math.max(1, Number(layer?.height) || 1);
+  return {
+    x: Math.round(Number(layer?.x) || 0),
+    y: Math.round(Number(layer?.y) || 0),
+    drawW: Math.max(1, Math.round(width * scale)),
+    drawH: Math.max(1, Math.round(height * scale))
+  };
+}
+function compositeArtOverlayOnBuffer({
+  targetData,
+  targetWidth,
+  targetHeight,
+  artData,
+  artWidth,
+  artHeight,
+  offsetX,
+  offsetY,
+  opacity = 1,
+  useDither = true,
+  paletteRgb = REGION_GAME_PALETTE_RGB
+}) {
+  const out = targetData;
+  const alphaMult = Math.max(0, Math.min(1, Number(opacity) || 1));
+  const startX = Math.max(0, Math.round(offsetX));
+  const startY = Math.max(0, Math.round(offsetY));
+  const endX = Math.min(targetWidth, Math.round(offsetX) + artWidth);
+  const endY = Math.min(targetHeight, Math.round(offsetY) + artHeight);
+  if (startX >= endX || startY >= endY || alphaMult <= 0) {
+    return {
+      addedOpaque: 0
+    };
+  }
+  const spanW = endX - startX;
+  let errCurrR = useDither ? new Float32Array(spanW + 2) : null;
+  let errCurrG = useDither ? new Float32Array(spanW + 2) : null;
+  let errCurrB = useDither ? new Float32Array(spanW + 2) : null;
+  let errNextR = useDither ? new Float32Array(spanW + 2) : null;
+  let errNextG = useDither ? new Float32Array(spanW + 2) : null;
+  let errNextB = useDither ? new Float32Array(spanW + 2) : null;
+  let addedOpaque = 0;
+  for (let ty = startY; ty < endY; ty += 1) {
+    const ay = ty - Math.round(offsetY);
+    for (let tx = startX; tx < endX; tx += 1) {
+      const ax = tx - Math.round(offsetX);
+      const aIdx = (ay * artWidth + ax) * 4;
+      const effAlpha = artData[aIdx + 3] / 255 * alphaMult;
+      if (effAlpha >= 0.5) {
+        const tIdx = (ty * targetWidth + tx) * 4;
+        const wasTransparent = out[tIdx + 3] < 128;
+        let r = artData[aIdx];
+        let g = artData[aIdx + 1];
+        let b = artData[aIdx + 2];
+        if (!wasTransparent && effAlpha < 0.99) {
+          r = r * effAlpha + out[tIdx] * (1 - effAlpha);
+          g = g * effAlpha + out[tIdx + 1] * (1 - effAlpha);
+          b = b * effAlpha + out[tIdx + 2] * (1 - effAlpha);
+        }
+        const lx = tx - startX;
+        if (useDither) {
+          r = Math.max(0, Math.min(255, r + errCurrR[lx + 1]));
+          g = Math.max(0, Math.min(255, g + errCurrG[lx + 1]));
+          b = Math.max(0, Math.min(255, b + errCurrB[lx + 1]));
+        }
+        const nearest = findNearestPaletteColor(r, g, b, paletteRgb);
+        out[tIdx] = nearest[0];
+        out[tIdx + 1] = nearest[1];
+        out[tIdx + 2] = nearest[2];
+        out[tIdx + 3] = 255;
+        if (wasTransparent) addedOpaque += 1;
+        if (useDither) {
+          const er = r - nearest[0];
+          const eg = g - nearest[1];
+          const eb = b - nearest[2];
+          errCurrR[lx + 2] += er * 0.4375;
+          errCurrG[lx + 2] += eg * 0.4375;
+          errCurrB[lx + 2] += eb * 0.4375;
+          errNextR[lx] += er * 0.1875;
+          errNextG[lx] += eg * 0.1875;
+          errNextB[lx] += eb * 0.1875;
+          errNextR[lx + 1] += er * 0.3125;
+          errNextG[lx + 1] += eg * 0.3125;
+          errNextB[lx + 1] += eb * 0.3125;
+          errNextR[lx + 2] += er * 0.0625;
+          errNextG[lx + 2] += eg * 0.0625;
+          errNextB[lx + 2] += eb * 0.0625;
+        }
+      }
+    }
+    if (useDither) {
+      [errCurrR, errNextR] = [errNextR, errCurrR];
+      [errCurrG, errNextG] = [errNextG, errCurrG];
+      [errCurrB, errNextB] = [errNextB, errCurrB];
+      errNextR.fill(0);
+      errNextG.fill(0);
+      errNextB.fill(0);
+    }
+  }
+  return {
+    addedOpaque
+  };
+}
+function normalizeRegionSearchText(text) {
+  return String(text || '').replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i').replace(/Ş/g, 's').replace(/ş/g, 's').replace(/Ğ/g, 'g').replace(/ğ/g, 'g').replace(/Ü/g, 'u').replace(/ü/g, 'u').replace(/Ö/g, 'o').replace(/ö/g, 'o').replace(/Ç/g, 'c').replace(/ç/g, 'c').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+function filterSubRegionsByQuery(subRegions, query) {
+  const list = Array.isArray(subRegions) ? subRegions : [];
+  const raw = String(query || '').trim();
+  if (!raw) return list;
+
+  // Support comma-separated queries like "diyarbakir, urfa, mardin"
+  const terms = raw.split(',').map(part => normalizeRegionSearchText(part)).filter(Boolean);
+  if (!terms.length) return list;
+  return list.filter(reg => {
+    const normName = normalizeRegionSearchText(reg && reg.name);
+    return terms.some(term => normName.includes(term));
+  });
+}
+function buildCombinedRegionsBoundary(regions) {
+  const list = (Array.isArray(regions) ? regions : []).filter(Boolean);
+  const polygons = [];
+  const validRegions = [];
+  for (const reg of list) {
+    let regPolys = [];
+    if (Array.isArray(reg.polygons) && reg.polygons.length > 0) {
+      regPolys = reg.polygons.filter(p => p && Array.isArray(p.outer) && p.outer.length >= 3);
+    } else if (Array.isArray(reg.rings) && reg.rings.length > 0) {
+      regPolys = reg.rings.filter(r => Array.isArray(r) && r.length >= 3).map(r => ({
+        outer: r,
+        holes: []
+      }));
+    }
+    if (regPolys.length > 0) {
+      validRegions.push(reg);
+      for (const poly of regPolys) {
+        polygons.push(poly);
+      }
+    }
+  }
+  if (!polygons.length) {
+    return null;
+  }
+  const bounds = computePolygonBounds(polygons);
+  if (bounds.width <= 0 || bounds.height <= 0 || !Number.isFinite(bounds.width)) {
+    return null;
+  }
+  const names = validRegions.map(r => r.name || String(r.id || 'Region'));
+  let combinedName;
+  if (names.length === 1) {
+    [combinedName] = names;
+  } else if (names.length <= 3) {
+    combinedName = names.join(' + ');
+  } else {
+    const extraCount = names.length - 3;
+    combinedName = `${names.slice(0, 3).join(' + ')} (+${extraCount})`;
+  }
+  return {
+    name: combinedName,
+    polygons,
+    bounds,
+    regionIds: validRegions.map(r => r.id),
+    regionCount: validRegions.length
+  };
+}
+function getVisibleSubRegionsForBoundary(subRegions, activeBoundary) {
+  const list = Array.isArray(subRegions) ? subRegions : [];
+  if (!list.length) {
+    return {
+      regions: [],
+      drawBorders: false,
+      drawNames: false
+    };
+  }
+  if (!activeBoundary || !activeBoundary.isIsolated) {
+    return {
+      regions: list,
+      drawBorders: true,
+      drawNames: true
+    };
+  }
+  const idList = Array.isArray(activeBoundary.isolatedRegionIds) ? activeBoundary.isolatedRegionIds : null;
+  if (!idList || !idList.length) {
+    return {
+      regions: [],
+      drawBorders: false,
+      drawNames: false
+    };
+  }
+  const idSet = new Set(idList);
+  const filtered = list.filter(r => idSet.has(r.id));
+  return {
+    regions: filtered,
+    drawBorders: filtered.length > 1,
+    drawNames: filtered.length >= 1
+  };
+}
+function normalizeFlagStripes(stripes) {
+  const raw = Array.isArray(stripes) ? stripes.slice(0, MAX_FLAG_STRIPES) : [];
+  const valid = raw.map((s, idx) => ({
+    id: s && s.id || `stripe-${idx + 1}`,
+    color: s && typeof s.color === 'string' && s.color || '#ffffff',
+    ratio: Math.max(1, Math.min(100, Number(s && s.ratio) || 1))
+  }));
+  if (!valid.length) {
+    return [{
+      id: 'stripe-1',
+      color: '#e50000',
+      ratio: 100,
+      share: 1,
+      percent: 100,
+      startT: 0,
+      endT: 1,
+      rgb: hexToRgb('#e50000')
+    }];
+  }
+  const total = valid.reduce((sum, s) => sum + s.ratio, 0);
+  let cursor = 0;
+  return valid.map((s, idx) => {
+    const share = s.ratio / total;
+    const startT = cursor;
+    const endT = idx === valid.length - 1 ? 1 : cursor + share;
+    cursor = endT;
+    return {
+      ...s,
+      share,
+      percent: Math.round(share * 1000) / 10,
+      startT,
+      endT,
+      rgb: hexToRgb(s.color)
+    };
+  });
+}
+function computeFlagImageDrawRect({
+  imgWidth,
+  imgHeight,
+  targetWidth,
+  targetHeight,
+  fitMode = FLAG_FIT_MODES.COVER,
+  offsetXPercent = 0,
+  offsetYPercent = 0,
+  zoom = 1
+}) {
+  const iw = Math.max(1, Number(imgWidth) || 1);
+  const ih = Math.max(1, Number(imgHeight) || 1);
+  const tw = Math.max(1, Number(targetWidth) || 1);
+  const th = Math.max(1, Number(targetHeight) || 1);
+  const safeZoom = Math.max(0.5, Math.min(3.0, Number(zoom) || 1));
+  let baseW = tw;
+  let baseH = th;
+  if (fitMode === FLAG_FIT_MODES.COVER) {
+    const scale = Math.max(tw / iw, th / ih);
+    baseW = iw * scale;
+    baseH = ih * scale;
+  } else if (fitMode === FLAG_FIT_MODES.CONTAIN) {
+    const scale = Math.min(tw / iw, th / ih);
+    baseW = iw * scale;
+    baseH = ih * scale;
+  }
+  const drawW = Math.max(1, Math.round(baseW * safeZoom));
+  const drawH = Math.max(1, Math.round(baseH * safeZoom));
+  const shiftX = (Number(offsetXPercent) || 0) / 100 * tw;
+  const shiftY = (Number(offsetYPercent) || 0) / 100 * th;
+  const x = Math.round((tw - drawW) / 2 + shiftX);
+  const y = Math.round((th - drawH) / 2 + shiftY);
+  return {
+    x,
+    y,
+    drawW,
+    drawH
+  };
+}
+function getFlagStripeIndexAtCoord(x, y, width, height, normalizedStripes, orientation = FLAG_ORIENTATIONS.HORIZONTAL) {
+  const w = Math.max(1, width);
+  const h = Math.max(1, height);
+  let tVal;
+  if (orientation === FLAG_ORIENTATIONS.VERTICAL) {
+    tVal = (x + 0.5) / w;
+  } else if (orientation === FLAG_ORIENTATIONS.DIAGONAL_DOWN) {
+    tVal = ((x + 0.5) / w + (y + 0.5) / h) * 0.5;
+  } else if (orientation === FLAG_ORIENTATIONS.DIAGONAL_UP) {
+    tVal = ((x + 0.5) / w + (1 - (y + 0.5) / h)) * 0.5;
+  } else {
+    tVal = (y + 0.5) / h;
+  }
+  const clamped = Math.max(0, Math.min(0.9999999, tVal));
+  for (let i = 0; i < normalizedStripes.length; i += 1) {
+    if (clamped < normalizedStripes[i].endT) {
+      return i;
+    }
+  }
+  return normalizedStripes.length - 1;
+}
+function fillStripedFlagBuffer({
+  data,
+  width,
+  height,
+  stripes,
+  orientation = FLAG_ORIENTATIONS.HORIZONTAL
+}) {
+  const normalized = normalizeFlagStripes(stripes);
+  const out = data;
+  if (orientation === FLAG_ORIENTATIONS.HORIZONTAL) {
+    for (let y = 0; y < height; y += 1) {
+      const idxStripe = getFlagStripeIndexAtCoord(0, y, width, height, normalized, orientation);
+      const [r, g, b] = normalized[idxStripe].rgb;
+      const rowOff = y * width * 4;
+      for (let x = 0; x < width; x += 1) {
+        const p = rowOff + x * 4;
+        out[p] = r;
+        out[p + 1] = g;
+        out[p + 2] = b;
+        out[p + 3] = 255;
+      }
+    }
+    return normalized;
+  }
+  if (orientation === FLAG_ORIENTATIONS.VERTICAL) {
+    const colColors = new Array(width);
+    for (let x = 0; x < width; x += 1) {
+      const idxStripe = getFlagStripeIndexAtCoord(x, 0, width, height, normalized, orientation);
+      colColors[x] = normalized[idxStripe].rgb;
+    }
+    for (let y = 0; y < height; y += 1) {
+      const rowOff = y * width * 4;
+      for (let x = 0; x < width; x += 1) {
+        const [r, g, b] = colColors[x];
+        const p = rowOff + x * 4;
+        out[p] = r;
+        out[p + 1] = g;
+        out[p + 2] = b;
+        out[p + 3] = 255;
+      }
+    }
+    return normalized;
+  }
+  for (let y = 0; y < height; y += 1) {
+    const rowOff = y * width * 4;
+    for (let x = 0; x < width; x += 1) {
+      const idxStripe = getFlagStripeIndexAtCoord(x, y, width, height, normalized, orientation);
+      const [r, g, b] = normalized[idxStripe].rgb;
+      const p = rowOff + x * 4;
+      out[p] = r;
+      out[p + 1] = g;
+      out[p + 2] = b;
+      out[p + 3] = 255;
+    }
+  }
+  return normalized;
 }
 function buildSafeTemplateFilename(activeName, minX, minY) {
   const safeName = normalizePixelText(activeName).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'template';
@@ -28476,7 +29497,7 @@ var __webpack_exports__ = {};
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
-/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
+/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
 /* harmony import */ var _src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../src/store/react-redux/index.js */ "./src/store/react-redux/index.js");
 /* harmony import */ var _src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../src/components/context/window.js */ "./src/components/context/window.js");
 /* harmony import */ var _src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../src/components/CurrencyMenu.jsx */ "./src/components/CurrencyMenu.jsx");
@@ -28486,20 +29507,24 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _src_components_windows_InventoryMarket_jsx__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../src/components/windows/InventoryMarket.jsx */ "./src/components/windows/InventoryMarket.jsx");
 /* harmony import */ var _src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../src/components/windows/FactionProfileView.jsx */ "./src/components/windows/FactionProfileView.jsx");
 /* harmony import */ var _src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../src/components/windows/FactionSystemTab.jsx */ "./src/components/windows/FactionSystemTab.jsx");
-/* harmony import */ var _src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../src/components/windows/User.jsx */ "./src/components/windows/User.jsx");
-/* harmony import */ var _src_components_windows_UserArea_jsx__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../src/components/windows/UserArea.jsx */ "./src/components/windows/UserArea.jsx");
-/* harmony import */ var _src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../src/components/windows/Templates.jsx */ "./src/components/windows/Templates.jsx");
-/* harmony import */ var _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../src/utils/regionTemplateEngine.js */ "./src/utils/regionTemplateEngine.js");
-/* harmony import */ var _src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../src/components/TemplatePlacementBar.jsx */ "./src/components/TemplatePlacementBar.jsx");
-/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
-/* harmony import */ var _src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ../src/ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
-/* harmony import */ var _src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ../src/utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
-/* harmony import */ var _src_core_utils_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ../src/core/utils.js */ "./src/core/utils.js");
-/* harmony import */ var _src_core_vip_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ../src/core/vip.js */ "./src/core/vip.js");
-/* harmony import */ var _src_core_constants_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../src/core/constants.js */ "./src/core/constants.js");
-/* harmony import */ var _src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../src/controls/keypress.js */ "./src/controls/keypress.js");
-/* harmony import */ var _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ./mock-templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
-/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/* harmony import */ var _src_components_windows_Diplomacy_jsx__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../src/components/windows/Diplomacy.jsx */ "./src/components/windows/Diplomacy.jsx");
+/* harmony import */ var _src_components_windows_MyFactions_jsx__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../src/components/windows/MyFactions.jsx */ "./src/components/windows/MyFactions.jsx");
+/* harmony import */ var _src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../src/components/windows/User.jsx */ "./src/components/windows/User.jsx");
+/* harmony import */ var _src_components_windows_UserArea_jsx__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../src/components/windows/UserArea.jsx */ "./src/components/windows/UserArea.jsx");
+/* harmony import */ var _src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../src/components/windows/Templates.jsx */ "./src/components/windows/Templates.jsx");
+/* harmony import */ var _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../src/utils/regionTemplateEngine.js */ "./src/utils/regionTemplateEngine.js");
+/* harmony import */ var _src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ../src/components/TemplatePlacementBar.jsx */ "./src/components/TemplatePlacementBar.jsx");
+/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
+/* harmony import */ var _src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ../src/ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/* harmony import */ var _src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ../src/utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
+/* harmony import */ var _src_core_utils_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../src/core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _src_core_vip_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../src/core/vip.js */ "./src/core/vip.js");
+/* harmony import */ var _src_core_constants_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ../src/core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ../src/controls/keypress.js */ "./src/controls/keypress.js");
+/* harmony import */ var _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ./mock-templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
 
 
 
@@ -28553,6 +29578,7 @@ const initialState = {
   profile: {
     fetched: true,
     badges: [],
+    factions: [],
     avatarId: null,
     flag: 'tr',
     flagLegit: true,
@@ -28586,7 +29612,7 @@ const initialState = {
     canvasId: '0',
     canvasIdent: 'd',
     canvasSize: 65536,
-    rendererType: _src_core_constants_js__WEBPACK_IMPORTED_MODULE_21__.CANVAS_TYPES.TWOD,
+    rendererType: _src_core_constants_js__WEBPACK_IMPORTED_MODULE_23__.CANVAS_TYPES.TWOD,
     brushSize: 1,
     view: [110, -40],
     hover: [110, -40],
@@ -28596,7 +29622,7 @@ const initialState = {
         title: 'Earth',
         desc: 'World Canvas',
         size: 65536,
-        colors: _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_14__.REGION_GAME_PALETTE_RGB,
+        colors: _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_16__.REGION_GAME_PALETTE_RGB,
         cli: 0
       },
       1: {
@@ -28604,7 +29630,7 @@ const initialState = {
         title: 'Moon',
         desc: 'Moon Canvas',
         size: 1024,
-        colors: _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_14__.REGION_GAME_PALETTE_RGB,
+        colors: _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_16__.REGION_GAME_PALETTE_RGB,
         cli: 0
       }
     }
@@ -28633,7 +29659,7 @@ function reducer(state = initialState, action) {
       };
     case 's/CYCLE_BRUSH_SIZE':
       {
-        const allowed = (0,_src_core_vip_js__WEBPACK_IMPORTED_MODULE_20__.getVipBrushSizes)(action.vipTier, {
+        const allowed = (0,_src_core_vip_js__WEBPACK_IMPORTED_MODULE_22__.getVipBrushSizes)(action.vipTier, {
           hasBrush13Boost: action.hasBrush13Boost
         });
         const idx = allowed.indexOf(state.canvas.brushSize);
@@ -28766,8 +29792,8 @@ function reducer(state = initialState, action) {
       return state;
   }
 }
-const store = (0,redux__WEBPACK_IMPORTED_MODULE_25__.createStore)(reducer);
-(0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__.bindPreviewTemplateStore)(store);
+const store = (0,redux__WEBPACK_IMPORTED_MODULE_27__.createStore)(reducer);
+(0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_25__.bindPreviewTemplateStore)(store);
 
 // Minimal thunk support so CurrencyMenu & InventoryMarket dispatch(fetchMe()) works cleanly
 const origDispatch = store.dispatch;
@@ -28775,14 +29801,14 @@ store.dispatch = action => {
   if (typeof action === 'function') {
     return action(store.dispatch, store.getState);
   }
-  if (action && action.type === 'OPEN_WINDOW') {
+  if (action && (action.type === 'OPEN_WIN' || action.type === 'OPEN_WINDOW')) {
     window.dispatchEvent(new CustomEvent('preview:navigate', {
       detail: action
     }));
   }
   return origDispatch(action);
 };
-window.addEventListener('keydown', (0,_src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_22__.createKeyDownHandler)(store));
+window.addEventListener('keydown', (0,_src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_24__.createKeyDownHandler)(store));
 const SAMPLE_FACTION_PROFILES = {
   10: {
     id: 10,
@@ -28891,7 +29917,7 @@ function TemplatePlacementPlayground() {
   });
   const winBodyRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
-    _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__["default"].seedDefaults().then(() => {
+    _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_25__["default"].seedDefaults().then(() => {
       window.setTimeout(() => {
         if (winBodyRef.current) {
           winBodyRef.current.scrollTop = winBodyRef.current.scrollHeight;
@@ -28899,7 +29925,7 @@ function TemplatePlacementPlayground() {
       }, 80);
     });
   }, []);
-  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.subscribeTemplatePlacement)(snap => {
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.subscribeTemplatePlacement)(snap => {
     setPlacementActive(Boolean(snap.active));
   }), []);
   const setView = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useCallback)(nextView => {
@@ -28912,7 +29938,7 @@ function TemplatePlacementPlayground() {
     const canvas = canvasRef.current;
     if (!canvas) return [0, 0];
     const rect = canvas.getBoundingClientRect();
-    return (0,_src_core_utils_js__WEBPACK_IMPORTED_MODULE_19__.screenToWorld)(viewRef.current, scaleRef.current, canvas, [clientX - rect.left, clientY - rect.top]);
+    return (0,_src_core_utils_js__WEBPACK_IMPORTED_MODULE_21__.screenToWorld)(viewRef.current, scaleRef.current, canvas, [clientX - rect.left, clientY - rect.top]);
   }, []);
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const canvas = canvasRef.current;
@@ -28991,14 +30017,14 @@ function TemplatePlacementPlayground() {
         ctx.globalAlpha = Math.max(0.15, Math.min(1, (ovOpacity || 75) / 100));
         templates.forEach(tpl => {
           if (!tpl.enabled || String(tpl.canvasId) !== String(canvasId)) return;
-          const img = (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__.getLoadedTemplateImage)(tpl.imageId);
+          const img = (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_25__.getLoadedTemplateImage)(tpl.imageId);
           if (!img) return;
           ctx.drawImage(img, toScreenX(tpl.x), toScreenY(tpl.y), tpl.width * curScale, tpl.height * curScale);
         });
         ctx.restore();
       }
-      if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
-        (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.renderTemplatePlacementOverlay)(ctx, canvasId, canvas, curView, curScale);
+      if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.isTemplatePlacementActive)()) {
+        (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.renderTemplatePlacementOverlay)(ctx, canvasId, canvas, curView, curScale);
       }
       raf = window.requestAnimationFrame(draw);
     };
@@ -29006,7 +30032,7 @@ function TemplatePlacementPlayground() {
     return () => window.cancelAnimationFrame(raf);
   }, [canvasId, templates, ovEnabled, ovOpacity, paintedPixels]);
   const handleQuickSample = async kind => {
-    const sampleFile = await (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__.makeSampleTemplateFile)(kind);
+    const sampleFile = await (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_25__.makeSampleTemplateFile)(kind);
     const title = kind === 'castle' ? 'Kale Şablonu' : 'Anadolu Bayrağı';
     const fileInput = document.querySelector('#wm input[type="file"]');
     if (fileInput) {
@@ -29021,27 +30047,27 @@ function TemplatePlacementPlayground() {
       return;
     }
     const uniqueTitle = templates.some(t => t.title === title) ? `${title} ${templates.length + 1}` : title;
-    await _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__["default"].addFile(sampleFile, uniqueTitle, canvasId, Math.round(viewRef.current[0] - 20), Math.round(viewRef.current[1] - 16));
+    await _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_25__["default"].addFile(sampleFile, uniqueTitle, canvasId, Math.round(viewRef.current[0] - 20), Math.round(viewRef.current[1] - 16));
     setStatusNote(`"${uniqueTitle}" eklendi — yanındaki "Taşı" butonuyla imleçle taşıyabilirsin!`);
     setTimeout(() => setStatusNote(null), 4000);
   };
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
     className: "tpl-preview-viewport",
-    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("canvas", {
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("canvas", {
       ref: canvasRef,
       className: "tpl-preview-canvas",
       style: {
         cursor: placementActive ? 'crosshair' : 'grab'
       },
       onContextMenu: e => {
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) e.preventDefault();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.isTemplatePlacementActive)()) e.preventDefault();
       },
       onMouseDown: e => {
         const [wx, wy] = toWorld(e.clientX, e.clientY);
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
-          const p = (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.getTemplatePlacementState)();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.isTemplatePlacementActive)()) {
+          const p = (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.getTemplatePlacementState)();
           const isLeft = e.button === 0;
-          const inside = isLeft && p.pinned && (0,_src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_18__.hitTestPlacementBox)({
+          const inside = isLeft && p.pinned && (0,_src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_20__.hitTestPlacementBox)({
             worldX: wx,
             worldY: wy,
             x: p.x,
@@ -29071,9 +30097,9 @@ function TemplatePlacementPlayground() {
         const [wx, wy] = toWorld(e.clientX, e.clientY);
         setHoverWorld([Math.floor(wx), Math.floor(wy)]);
         const d = dragRef.current;
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.isTemplatePlacementActive)()) {
           if (d.mode === 'drag-tpl') {
-            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.setPlacementOrigin)(Math.round(wx - d.grabOffset[0]), Math.round(wy - d.grabOffset[1]), canvasSize);
+            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.setPlacementOrigin)(Math.round(wx - d.grabOffset[0]), Math.round(wy - d.grabOffset[1]), canvasSize);
             return;
           }
           if (d.mode === 'pan') {
@@ -29084,7 +30110,7 @@ function TemplatePlacementPlayground() {
             }
             return;
           }
-          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.updatePlacementFromCursor)(wx, wy, canvasSize);
+          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.updatePlacementFromCursor)(wx, wy, canvasSize);
           return;
         }
         if (d.mode === 'pan') {
@@ -29098,10 +30124,10 @@ function TemplatePlacementPlayground() {
       onMouseUp: e => {
         const d = dragRef.current;
         const moved = Math.abs(e.clientX - d.startPt[0]) >= 6 || Math.abs(e.clientY - d.startPt[1]) >= 6;
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.isTemplatePlacementActive)()) {
           if (d.mode === 'pan' && d.button === 0 && !moved) {
             const [wx, wy] = toWorld(e.clientX, e.clientY);
-            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.placeAtWorldPoint)(wx, wy, canvasSize, true);
+            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.placeAtWorldPoint)(wx, wy, canvasSize, true);
           }
           dragRef.current.mode = null;
           return;
@@ -29117,8 +30143,8 @@ function TemplatePlacementPlayground() {
         dragRef.current.mode = null;
       },
       onDoubleClick: () => {
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
-          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.confirmTemplatePlacement)();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.isTemplatePlacementActive)()) {
+          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_19__.confirmTemplatePlacement)();
         }
       },
       onWheel: e => {
@@ -29126,47 +30152,47 @@ function TemplatePlacementPlayground() {
         const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
         setScale(s => Math.max(1, Math.min(24, Number((s * factor).toFixed(2)))));
       }
-    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_15__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_17__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
       className: "tpl-preview-hud-bottom",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
         className: "tpl-coord-pill",
         children: ["(", hoverWorld[0], ", ", hoverWorld[1], ") \xB7 ", scale.toFixed(1), "x"]
-      }), !placementActive && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+      }), !placementActive && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
         type: "button",
         className: "tpl-open-win-btn",
         onClick: () => setWindowOpen(o => !o),
         children: windowOpen ? 'Şablon Penceresini Gizle' : 'Şablonlar Penceresini Aç'
       })]
-    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
       id: "wm",
       className: "tpl-preview-wm",
       style: {
         display: placementActive || !windowOpen ? 'none' : 'flex'
       },
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
         className: "tpl-preview-win-header",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("span", {
           children: "\u015Eablonlar (Canl\u0131 Test)"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
           className: "tpl-preview-quick-btns",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             onClick: () => handleQuickSample('castle'),
             children: "+ \xD6rnek Kale Ekle"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             onClick: () => setWindowOpen(false),
             "aria-label": "Kapat",
             children: "\u2715"
           })]
         })]
-      }), statusNote && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+      }), statusNote && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
         className: "tpl-preview-note",
         children: statusNote
-      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
         className: "tpl-preview-win-body",
         ref: winBodyRef,
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_13__["default"], {})
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_15__["default"], {})
       })]
     })]
   });
@@ -29176,7 +30202,7 @@ function WarHaloDemoCanvas() {
     const canvas = document.getElementById('war-halo-demo-canvas');
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_16__.setWarTerritoryState)(0, {
+    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_18__.setWarTerritoryState)(0, {
       isAtWar: true,
       ownTemplates: [],
       enemyTemplates: [],
@@ -29209,7 +30235,7 @@ function WarHaloDemoCanvas() {
       ctx.fillRect(180, 120, 140, 160);
       ctx.fillStyle = '#991b1b';
       ctx.fillRect(320, 120, 140, 160);
-      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_16__.renderWarTerritoryOverlay)(ctx, 0, {
+      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_18__.renderWarTerritoryOverlay)(ctx, 0, {
         width: canvas.width,
         height: canvas.height
       }, [0, 0], 1);
@@ -29218,7 +30244,7 @@ function WarHaloDemoCanvas() {
     rafId = window.requestAnimationFrame(draw);
     return () => window.cancelAnimationFrame(rafId);
   }, []);
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("canvas", {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("canvas", {
     id: "war-halo-demo-canvas",
     width: "640",
     height: "400",
@@ -29233,9 +30259,12 @@ function WarHaloDemoCanvas() {
   });
 }
 function PreviewApp() {
-  const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('userarea');
+  const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('content');
   const [themeFile, setThemeFile] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('theme-dark-round.css');
-  const [invWindowOpen, setInvWindowOpen] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(true);
+  const [invWindowOpen, setInvWindowOpen] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [overlayWindow, setOverlayWindow] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
+  const [hasFactionMode, setHasFactionMode] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(true);
+  const [factionEpoch, setFactionEpoch] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(0);
   const [selectedFactionId, setSelectedFactionId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(10);
   const [selectedUser, setSelectedUser] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('MustafaTR');
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
@@ -29274,7 +30303,26 @@ function PreviewApp() {
       } = event.detail || {};
       if (windowType === 'INVENTORY_MARKET') {
         setActiveView('content');
+        setOverlayWindow(null);
         setInvWindowOpen(true);
+      } else if (windowType === 'DIPLOMACY') {
+        setActiveView('content');
+        setInvWindowOpen(false);
+        setOverlayWindow({
+          type: 'DIPLOMACY',
+          args: args || {}
+        });
+      } else if (windowType === 'MYFACTIONS') {
+        setActiveView('content');
+        setInvWindowOpen(false);
+        setOverlayWindow({
+          type: 'MYFACTIONS',
+          args: args || {}
+        });
+      } else if (windowType === 'USERAREA') {
+        setActiveView('userarea');
+      } else if (windowType === 'TEMPLATES') {
+        setActiveView('templates');
       } else if (windowType === 'FACTION' && args?.factionId) {
         setSelectedFactionId(Number(args.factionId) in SAMPLE_FACTION_PROFILES ? Number(args.factionId) : 10);
         setActiveView('faction');
@@ -29286,6 +30334,20 @@ function PreviewApp() {
     window.addEventListener('preview:navigate', onNav);
     return () => window.removeEventListener('preview:navigate', onNav);
   }, []);
+  const handleToggleFactionMode = async nextHasFaction => {
+    await fetch('/api/preview/set-faction-mode', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        hasFaction: nextHasFaction
+      })
+    });
+    setHasFactionMode(nextHasFaction);
+    setFactionEpoch(n => n + 1);
+    window.dispatchEvent(new Event('factionmembershipchange'));
+  };
   const handleAddGold = async () => {
     await fetch('/api/preview/add-coins', {
       method: 'POST',
@@ -29314,82 +30376,92 @@ function PreviewApp() {
     }));
   };
   const currentFactionProfile = SAMPLE_FACTION_PROFILES[selectedFactionId] || SAMPLE_FACTION_PROFILES[10];
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
     store: store,
-    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
       className: "preview-shell",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("header", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("header", {
         className: "preview-toolbar",
         role: "navigation",
         "aria-label": "\xD6nizleme G\xF6r\xFCn\xFCmleri",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
           className: "preview-brand",
           children: "PixelStates Canl\u0131 Test Modu"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
           className: "preview-tabs",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             className: activeView === 'userarea' ? 'active' : '',
             onClick: () => setActiveView('userarea'),
             children: "\u015Eablon At\xF6lyesi (UserArea)"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             className: activeView === 'content' ? 'active' : '',
             onClick: () => setActiveView('content'),
             children: "Ma\u011Faza, Envanter & Pazar"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             className: activeView === 'templates' ? 'active' : '',
             onClick: () => setActiveView('templates'),
             children: "\u015Eablon Yerle\u015Ftirme"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             className: activeView === 'faction' ? 'active' : '',
             onClick: () => setActiveView('faction'),
             children: "Klan Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             className: activeView === 'user' ? 'active' : '',
             onClick: () => setActiveView('user'),
             children: "Oyuncu Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             className: activeView === 'union' ? 'active' : '',
             onClick: () => setActiveView('union'),
             children: "Union Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
             type: "button",
             className: activeView === 'halo' ? 'active' : '',
             onClick: () => setActiveView('halo'),
             children: "\xC7at\u0131\u015Fma Halosu"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("select", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("select", {
             className: "preview-theme-select",
             "aria-label": "Tema Se\xE7",
             value: themeFile,
             onChange: e => setThemeFile(e.target.value),
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("option", {
               value: "theme-dark-round.css",
               children: "Tema: Koyu Yuvarlak"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("option", {
               value: "theme-dark.css",
               children: "Tema: Koyu"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("option", {
               value: "theme-arkeros.css",
               children: "Tema: Arkeros"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("option", {
               value: "theme-light-round.css",
               children: "Tema: A\xE7\u0131k Krem"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("option", {
               value: "",
               children: "Tema: Varsay\u0131lan A\xE7\u0131k"
             })]
-          }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.Fragment, {
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+          }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.Fragment, {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
+              type: "button",
+              className: hasFactionMode ? 'active' : '',
+              onClick: () => handleToggleFactionMode(true),
+              children: "\xD6rg\xFCtl\xFC"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
+              type: "button",
+              className: !hasFactionMode ? 'active' : '',
+              onClick: () => handleToggleFactionMode(false),
+              children: "\xD6rg\xFCts\xFCz"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
               type: "button",
               className: "helper-btn",
               onClick: handleAddGold,
               children: "+1.000 Alt\u0131n"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
               type: "button",
               className: "helper-btn",
               onClick: handleDemoRareBanner,
@@ -29397,99 +30469,136 @@ function PreviewApp() {
             })]
           })]
         })]
-      }), activeView === 'userarea' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
+      }), activeView === 'userarea' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
           className: "preview-userarea-window",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("span", {
               children: "Kullan\u0131c\u0131 Alan\u0131 \u2014 \u015Eablon At\xF6lyesi (D\xF6n\xFC\u015Ft\xFCr\xFCc\xFC & \u015Eablon \xDCretici)"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             className: "preview-userarea-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_UserArea_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {})
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_windows_UserArea_jsx__WEBPACK_IMPORTED_MODULE_14__["default"], {})
           })]
         })
-      }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
+      }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("main", {
         className: "preview-stage preview-content-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
           className: "preview-hud-mock",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_RareDropBanner_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_RareDropBanner_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             id: "menubutton",
             className: "actionbuttons",
             title: "Men\xFC",
             children: "\u2630"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_buttons_QuickAccessButtons_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_buttons_BrushButton_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {}), invWindowOpen && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_buttons_QuickAccessButtons_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_buttons_BrushButton_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {}), invWindowOpen && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
             className: "preview-inv-window",
             role: "dialog",
             "aria-label": "Envanter ve Pazar",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
               className: "preview-inv-topbar",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("span", {
                 children: "Envanter ve Pazar"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
                 type: "button",
                 className: "preview-inv-close",
                 "aria-label": "Kapat",
                 onClick: () => setInvWindowOpen(false),
                 children: "\u2715"
               })]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
               className: "preview-inv-body",
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_InventoryMarket_jsx__WEBPACK_IMPORTED_MODULE_8__["default"], {})
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_windows_InventoryMarket_jsx__WEBPACK_IMPORTED_MODULE_8__["default"], {})
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+          }), overlayWindow && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
+            className: "preview-inv-window",
+            style: {
+              width: 'min(980px, calc(100vw - 84px))',
+              height: 'min(680px, calc(100vh - 150px))',
+              top: '124px'
+            },
+            role: "dialog",
+            "aria-label": overlayWindow.type === 'DIPLOMACY' ? 'Diplomacy' : 'Factions',
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
+              className: "preview-inv-topbar",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("span", {
+                children: overlayWindow.type === 'DIPLOMACY' ? 'Diplomasi' : 'Örgütler'
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
+                type: "button",
+                className: "preview-inv-close",
+                "aria-label": "Kapat",
+                onClick: () => setOverlayWindow(null),
+                children: "\u2715"
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
+              className: "preview-inv-body",
+              style: {
+                background: 'var(--pixelstates-surface, var(--control-bg, #ffffff))',
+                color: 'var(--pixelstates-text, var(--control-txt-color, #111827))',
+                padding: '12px'
+              },
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
+                value: {
+                  args: overlayWindow.args || {},
+                  changeTitle: () => {},
+                  setTitle: () => {},
+                  close: () => setOverlayWindow(null)
+                },
+                children: overlayWindow.type === 'DIPLOMACY' ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_windows_Diplomacy_jsx__WEBPACK_IMPORTED_MODULE_11__["default"], {}) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_windows_MyFactions_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {})
+              }, `${overlayWindow.type}-${factionEpoch}-${JSON.stringify(overlayWindow.args || {})}`)
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
             className: "preview-test-status",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("strong", {
                 children: "Test \u0130pu\xE7lar\u0131:"
               })
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
-              children: ["\u2022 Sol \xFCstteki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
+              children: ["\u2022 Sol \xFCstteki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("strong", {
                 children: "alt\u0131n butonundan \u2192 Ma\u011Faza"
               }), " ile sand\u0131k ve VIP alabilir, oranlar\u0131 inceleyebilirsin."]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
-              children: ["\u2022 Soldaki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
+              children: ["\u2022 Soldaki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("strong", {
                 children: "\xE7anta butonundan"
               }), " Envanter ve Pazar penceresini a\xE7\u0131p kapatabilirsin."]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
-              children: ["\u2022 ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
+              children: ["\u2022 ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("strong", {
                 children: "13x13 Kalem"
-              }), " kullan\u0131nca sol alttaki kalem butonundan ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
+              }), " kullan\u0131nca sol alttaki kalem butonundan ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("strong", {
                 children: "13x13"
               }), " boyutunu test edebilirsin."]
             })]
           })]
         })
-      }), activeView === 'templates' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
+      }), activeView === 'templates' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("main", {
         className: "preview-stage preview-templates-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(TemplatePlacementPlayground, {})
-      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(TemplatePlacementPlayground, {})
+      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("span", {
               children: "Klan Profili (Faction List)"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 10 ? 'active' : '',
                 onClick: () => setSelectedFactionId(10),
                 children: "[AND] %3 Varsay\u0131lan"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 11 ? 'active' : '',
                 onClick: () => setSelectedFactionId(11),
                 children: "[AKD] %5 Vergi"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {
               profile: currentFactionProfile,
               userId: 101,
               myFaction: {
@@ -29499,31 +30608,31 @@ function PreviewApp() {
             })
           })]
         })
-      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
+      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("span", {
               children: "Oyuncu Profili"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'MustafaTR' ? 'active' : '',
                 onClick: () => setSelectedUser('MustafaTR'),
                 children: "MustafaTR"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'KaanPasha' ? 'active' : '',
                 onClick: () => setSelectedUser('KaanPasha'),
                 children: "KaanPasha"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
               value: {
                 args: {
                   username: selectedUser
@@ -29532,39 +30641,39 @@ function PreviewApp() {
                 setTitle: () => {},
                 close: () => {}
               },
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_11__["default"], {})
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_13__["default"], {})
             }, selectedUser)
           })]
         })
-      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
+      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("span", {
               children: "Unionlar & Union Profili"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_10__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_10__["default"], {
               tab: "alliances",
               profile: true
             })
           })]
         })
-      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
+      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("span", {
               children: "Aktif \xC7at\u0131\u015Fma B\xF6lgesi Halosu (Sar\u0131 \xB7 %45 G\xF6r\xFCn\xFCrl\xFCk)"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(WarHaloDemoCanvas, {})
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(WarHaloDemoCanvas, {})
           })]
         })
       })]
@@ -29572,7 +30681,7 @@ function PreviewApp() {
   });
 }
 document.documentElement.lang = 'tr';
-(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(PreviewApp, {}), document.getElementById('app'));
+(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_26__.jsx)(PreviewApp, {}), document.getElementById('app'));
 }();
 /******/ })()
 ;

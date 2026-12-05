@@ -53,7 +53,7 @@ const QuickAccessButtons = () => {
         onClick={() => link('DIPLOMACY', {
           target: 'parent',
           reuse: true,
-          args: { page: 'news' },
+          args: { page: 'diplomacy' },
         })}
       >
         <FaHandshake />

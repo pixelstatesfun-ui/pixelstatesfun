@@ -3343,4 +3343,416 @@ msgstr "Henüz Şablon Oluşturulmadı"
 msgid "Search for any country or region on the left panel. You can load province/state borders with Overpass, isolate a single sub-region, or upload your own pattern image and download a 1:1 transparent PNG."
 msgstr "Sol panelden herhangi bir ülke veya bölge arayın. Ardından İç Sınırları Getir ile il/eyalet sınırlarını ekleyebilir, tek bir bölgeyi izole edebilir veya kendi desen görselinizi yükleyip 1:1 şeffaf PNG indirebilirsiniz."
 
+msgid "65536×65536 Web Mercator • 1:1 Pixel • Coastline Mask • Overpass Borders"
+msgstr "65536×65536 Web Mercator • 1:1 Piksel • Kıyı Maskesi • Overpass İç Sınırları"
+
+msgid "Loading coastline landmask tiles..."
+msgstr "Kıyı şeridi kara/deniz maskesi yükleniyor..."
+
+msgid "Coastline tiles could not be loaded; rendered raw OSM boundary instead."
+msgstr "Kıyı maskesi yüklenemedi; ham OSM sınırı çizildi."
+
+msgid "Sea"
+msgstr "Deniz"
+
+msgid "Querying Overpass mirror (${ host }) for level ${ adminLevel }..."
+msgstr "Overpass sunucusu (${ host }) sorgulanıyor (Seviye ${ adminLevel })..."
+
+msgid "All Overpass mirrors are currently busy or timed out. Wait a moment and retry, or load a local sub-regions GeoJSON."
+msgstr "Tüm Overpass sunucuları şu an yoğun veya zaman aşımına uğradı. Biraz bekleyip tekrar deneyin ya da yerel Alt Bölge GeoJSON yükleyin."
+
+msgid "No polygon features found in file."
+msgstr "Dosyada poligon verisi bulunamadı."
+
+msgid "Sea / Maritime Borders (Territorial Waters)"
+msgstr "Deniz Sınırları (Karasuları)"
+
+msgid "Paint Sea with Game Ocean Color (#cae3ff)"
+msgstr "Denizi Oyun Rengiyle Boya (#cae3ff)"
+
+msgid "Clip to Real Coastline (Transparent Sea)"
+msgstr "Gerçek Kıyıya Kırp (Deniz Şeffaf)"
+
+msgid "Raw OSM Boundary (Include Sea Waters)"
+msgstr "Ham OSM Sınırı (Karasuları Dahil)"
+
+msgid "Preserves real coastlines by painting OSM territorial seas in PixelStates ocean blue (#cae3ff) and outlining only land."
+msgstr "Gerçek kıyı şeridini korur; OSM karasularını oyunun deniz rengiyle (#cae3ff) boyar ve dış sınırı yalnızca kara kıyılarına çizer."
+
+msgid "Removes OSM territorial seas completely, outlines the real coastline, and auto-crops Anchor X, Y to land."
+msgstr "OSM karasularını tamamen şeffaf yapar, gerçek kıyı şeridini çizer ve Anchor X, Y koordinatını karaya göre otomatik kırpar."
+
+msgid "Uses the unmodified OpenStreetMap polygon including maritime waters."
+msgstr "Karasuları dahil ham OpenStreetMap poligon sınırını aynen kullanır."
+
+msgid "Also treat inland lakes as sea"
+msgstr "İç gölleri de deniz olarak say"
+
+msgid "Backup: Load Sub-regions GeoJSON (FeatureCollection)"
+msgstr "Yedek: Yerel Alt Bölgeler GeoJSON Yükle (FeatureCollection)"
+
+msgid "Outer Border Style & Color Layers"
+msgstr "Dış Sınır Tarzı & Renk Katmanları"
+
+msgid "Border Pattern Style"
+msgstr "Sınır Desen Tarzı"
+
+msgid "Solid (Continuous)"
+msgstr "Düz (Kesintisiz)"
+
+msgid "Dashed"
+msgstr "Kesikli (Dashed)"
+
+msgid "Dotted"
+msgstr "Noktalı (Dotted)"
+
+msgid "Checkerboard (2-Tone)"
+msgstr "Dama / İki Tonlu (Checker)"
+
+msgid "Add Color Layer"
+msgstr "Renk Katmanı Ekle"
+
+msgid "Single (3px)"
+msgstr "Tek Renk (3px)"
+
+msgid "Double (B/W)"
+msgstr "Çift (Siyah-Beyaz)"
+
+msgid "Triple Stripe"
+msgstr "3'lü Şerit"
+
+msgid "5-Color Stripe"
+msgstr "5 Renkli Şerit"
+
+msgid "None (0px)"
+msgstr "Sınırsız (0px)"
+
+msgid "Outermost (1st) to Innermost"
+msgstr "En Dıştan (1. Renk) İçe Doğru"
+
+msgid "Color"
+msgstr "Renk"
+
+msgid "No outer border. Click \"+ Add Color Layer\" to add 1st, 2nd, 3rd... border colors."
+msgstr "Dış sınır yok. 1., 2., 3. renk katmanlarını eklemek için \"+ Renk Katmanı Ekle\" butonuna tıkla."
+
+msgid "${ orderNum }. Color"
+msgstr "${ orderNum }. Renk"
+
+msgid "${ orderNum }. Color Thickness"
+msgstr "${ orderNum }. Renk Kalınlığı"
+
+msgid "Move ${ orderNum }. color outward"
+msgstr "${ orderNum }. rengi dışa taşı"
+
+msgid "Move Outward"
+msgstr "Dışa Taşı"
+
+msgid "Move ${ orderNum }. color inward"
+msgstr "${ orderNum }. rengi içe taşı"
+
+msgid "Move Inward"
+msgstr "İçe Taşı"
+
+msgid "Remove ${ orderNum }. color"
+msgstr "${ orderNum }. rengi kaldır"
+
+msgid "Pick color for Layer ${ activeNum }"
+msgstr "${ activeNum }. Renk için renk seç"
+
+msgid "City / Region Label Font & Size"
+msgstr "Şehir / Bölge İsim Fontu & Boyutu"
+
+msgid "City / Region Font"
+msgstr "Şehir / Bölge Fontu"
+
+msgid "Built-in Fonts"
+msgstr "Hazır Fontlar"
+
+msgid "Uploaded Custom Fonts"
+msgstr "Yüklenen Özel Fontlar"
+
+msgid "City Name Size"
+msgstr "Şehir İsim Boyutu"
+
+msgid "Black Outline Behind City Names"
+msgstr "Şehir İsimlerinin Arkasına Siyah Kontur Ekle"
+
+msgid "City Name Color"
+msgstr "Şehir İsim Rengi"
+
+msgid "Upload Custom Font (.ttf, .otf, .woff, .woff2)"
+msgstr "Kendi Fontunu Yükle (.ttf, .otf, .woff, .woff2)"
+
+msgid "Remove font"
+msgstr "Fontu kaldır"
+
+msgid "Custom Art & Manual Placement"
+msgstr "Özel Art Yükleme & Elle Yerleştirme"
+
+msgid "layer"
+msgstr "katman"
+
+msgid "Upload Custom Art / Logo / Flag (PNG/JPG/WebP)"
+msgstr "Kendi Art / Logo / Bayrağını Yükle (PNG/JPG/WebP)"
+
+msgid "Drag uploaded art directly on the preview canvas to position it, or resize from its bottom-right corner handle."
+msgstr "Yüklediğin artı sağdaki önizleme üzerinde fare ile sürükleyip konumlandırabilir veya sağ alt köşesinden boyutlandırabilirsin."
+
+msgid "Show Interactive Drag Handles on Preview"
+msgstr "Önizlemede Sürükleme Çerçevelerini Göster"
+
+msgid "Hide Layer"
+msgstr "Katmanı Gizle"
+
+msgid "Show Layer"
+msgstr "Katmanı Göster"
+
+msgid "Move Up"
+msgstr "Yukarı Taşı"
+
+msgid "Move Down"
+msgstr "Aşağı Taşı"
+
+msgid "Delete Art"
+msgstr "Artı Sil"
+
+msgid "Center"
+msgstr "Ortala"
+
+msgid "Art Scale"
+msgstr "Art Ölçeği"
+
+msgid "Clip Art Inside Country Boundary"
+msgstr "Artı Ülke Sınırı İçinde Kırp"
+
+msgid "Draw City / Region Names"
+msgstr "Şehir / Bölge İsimlerini Yaz"
+
+msgid "Custom Text Overlay"
+msgstr "Özel Metin Katmanı"
+
+msgid "Overlay Text Font"
+msgstr "Metin Katmanı Fontu"
+
+msgid "Your browser does not support custom font loading."
+msgstr "Tarayıcın özel font yüklemeyi desteklemiyor."
+
+msgid "Custom font loaded: ${ familyName }"
+msgstr "Özel font yüklendi: ${ familyName }"
+
+msgid "Could not load font:"
+msgstr "Font yüklenemedi:"
+
+msgid "Added ${ count } art layer(s). Drag on the preview to position."
+msgstr "${ count } art katmanı eklendi. Konumlandırmak için önizleme üzerinde sürükle."
+
+msgid "Move art layer ${ layerName }"
+msgstr "${ layerName } art katmanını taşı"
+
+msgid "Resize art layer ${ layerName }"
+msgstr "${ layerName } art katmanını boyutlandır"
+
+msgid "Drag to resize"
+msgstr "Boyutlandırmak için sürükle"
+
+msgid "Clear Selection"
+msgstr "Seçimi Temizle"
+
+msgid "Filter sub-regions"
+msgstr "Alt bölgeleri filtrele"
+
+msgid "Search regions (e.g. Diyarbakır, Urfa, Mardin)"
+msgstr "Bölge ara (örn: Diyarbakır, Urfa, Mardin)"
+
+msgid "Select all currently visible regions"
+msgstr "Görünen tüm bölgeleri seç"
+
+msgid "Select Matching (${ visibleCount })"
+msgstr "Eşleşenleri Seç (${ visibleCount })"
+
+msgid "Select All"
+msgstr "Tümünü Seç"
+
+msgid "Deselect ${ regName }"
+msgstr "${ regName } seçimini kaldır"
+
+msgid "Isolate Selected Regions (${ selectedCount })"
+msgstr "Seçilen Bölgeleri İzole Et (${ selectedCount })"
+
+msgid "Check multiple provinces or districts (e.g. Diyarbakır, Şanlıurfa, Mardin) to generate a combined template."
+msgstr "Birden fazla il veya ilçeyi (örn: Diyarbakır, Şanlıurfa, Mardin) işaretleyip tek bir birleşik şablon oluşturabilirsin."
+
+msgid "No matching sub-regions found."
+msgstr "Eşleşen alt bölge bulunamadı."
+
+msgid "Matching Boundaries (click to select, or + Add to combine):"
+msgstr "Eşleşen Sınırlar (seçmek için tıkla veya birleştirmek için + Ekle):"
+
+msgid "Add this region to the current template"
+msgstr "Bu bölgeyi mevcut şablona ekle"
+
+msgid "+ Add"
+msgstr "+ Ekle"
+
+msgid "Combined Regions"
+msgstr "Birleştirilen Bölgeler"
+
+msgid "Remove ${ regName }"
+msgstr "${ regName } bölgesini çıkar"
+
+msgid "\"${ dupName }\" is already added."
+msgstr "\"${ dupName }\" zaten ekli."
+
+msgid "Added \"${ addedName }\" (${ totalCount } regions combined)."
+msgstr "\"${ addedName }\" eklendi (${ totalCount } bölge birleştirildi)."
+
+msgid "Removed \"${ removedName }\" from combined regions."
+msgstr "\"${ removedName }\" birleştirilen bölgelerden çıkarıldı."
+
+msgid "Could not assemble a closed polygon for the selected region(s)."
+msgstr "Seçilen bölge(ler) için kapalı poligon oluşturulamadı."
+
+msgid "Isolated ${ isolatedCount } regions (${ isolatedName }) as a combined template."
+msgstr "${ isolatedCount } bölge (${ isolatedName }) birleşik şablon olarak izole edildi."
+
+msgid "Flag, Pattern & Fill Settings"
+msgstr "Bayrak, Desen & Dolgu Ayarları"
+
+msgid "Fill Mode"
+msgstr "Dolgu Modu"
+
+msgid "Solid Color"
+msgstr "Düz Renk"
+
+msgid "Upload Flag"
+msgstr "Bayrak Yükle"
+
+msgid "Striped Flag"
+msgstr "Şeritli Bayrak"
+
+msgid "Tiled Pattern"
+msgstr "Tekrarlı Desen"
+
+msgid "Solid Fill Color"
+msgstr "Düz Dolgu Rengi"
+
+msgid "Tiled Pattern Image"
+msgstr "Tekrarlı Desen Görseli"
+
+msgid "Full-Country Flag Image"
+msgstr "Tüm Ülkeyi Kaplayan Bayrak"
+
+msgid "Remove Flag"
+msgstr "Bayrağı Kaldır"
+
+msgid "Upload or Drag Flag Image (PNG/JPG/WebP/SVG)"
+msgstr "Bayrak Dosyası Yükle veya Sürükle (PNG/JPG/WebP/SVG)"
+
+msgid "Upload Flag Image"
+msgstr "Bayrak Görseli Yükle"
+
+msgid "Uploaded Flag"
+msgstr "Yüklenen Bayrak"
+
+msgid "Flag Fit Mode"
+msgstr "Bayrak Yerleşim Modu"
+
+msgid "Cover Entire Country (Keep Aspect)"
+msgstr "Ülkeyi Kapla (Oranı Koru)"
+
+msgid "Stretch Edge-to-Edge"
+msgstr "Ülkeye Tam Sığdır (Esnet)"
+
+msgid "Fit Inside Country (Contain)"
+msgstr "İçine Sığdır (Oranı Koru)"
+
+msgid "Zoom"
+msgstr "Yakınlaştır"
+
+msgid "Flag Zoom"
+msgstr "Bayrak Yakınlaştırma"
+
+msgid "Flag Horizontal Offset"
+msgstr "Bayrak Yatay Kaydırma"
+
+msgid "Flag Vertical Offset"
+msgstr "Bayrak Dikey Kaydırma"
+
+msgid "Clip Flag Outside Country Boundary"
+msgstr "Ülke Sınırlarının Dışını Kes"
+
+msgid "Cuts the flag cleanly along the country's borders and coastlines."
+msgstr "Bayrağı ülkenin kara sınırları ve kıyıları boyunca temizce keser."
+
+msgid "Keeps the full rectangular flag behind the country outline without cropping outside edges."
+msgstr "Bayrağı sınırların dışında da kesmeden tam dikdörtgen olarak bırakır, ülke sınırını üstüne çizer."
+
+msgid "Apply Flag to Country"
+msgstr "Bayrağı Ülkeye Uygula"
+
+msgid "Flag loaded (${ imgW }×${ imgH } px)."
+msgstr "Bayrak yüklendi (${ imgW }×${ imgH } px)."
+
+msgid "Flag image cleared."
+msgstr "Bayrak görseli kaldırıldı."
+
+msgid "Striped Flag Designer"
+msgstr "Şeritli Bayrak Tasarımcısı"
+
+msgid "${ stripeCount } stripes"
+msgstr "${ stripeCount } şerit"
+
+msgid "Flag Stripe Orientation"
+msgstr "Bayrak Şerit Yönü"
+
+msgid "Horizontal Stripes"
+msgstr "Yatay Şeritler"
+
+msgid "Vertical Stripes"
+msgstr "Dikey Şeritler"
+
+msgid "Diagonal (Top-Left → Bottom-Right)"
+msgstr "Çapraz (Sol-Üst → Sağ-Alt)"
+
+msgid "Diagonal (Bottom-Left → Top-Right)"
+msgstr "Çapraz (Sol-Alt → Sağ-Üst)"
+
+msgid "+ Add Stripe"
+msgstr "+ Şerit Ekle"
+
+msgid "3 Equal (1:1:1)"
+msgstr "3 Eşit (1:1:1)"
+
+msgid "Wide Center (1:2:1)"
+msgstr "Geniş Orta (1:2:1)"
+
+msgid "Top Wide (2:1:1)"
+msgstr "Üst Geniş (2:1:1)"
+
+msgid "5-Stripe (Thin Dividers)"
+msgstr "5 Şerit (İnce Ara)"
+
+msgid "2 Equal (1:1)"
+msgstr "2 Eşit (1:1)"
+
+msgid "Flag preview"
+msgstr "Bayrak önizlemesi"
+
+msgid "Stripe ${ stripeNum }"
+msgstr "${ stripeNum }. Şerit"
+
+msgid "Stripe ${ stripeNum } Ratio"
+msgstr "${ stripeNum }. Şerit Oranı"
+
+msgid "Remove Stripe"
+msgstr "Şeridi Sil"
+
+msgid "Pick color for Stripe ${ activeNum }"
+msgstr "${ activeNum }. Şerit için renk seç"
+
+
+
+
+
 

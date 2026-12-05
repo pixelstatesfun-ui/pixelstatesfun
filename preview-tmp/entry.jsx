@@ -10,6 +10,8 @@ import RareDropBanner from '../src/components/RareDropBanner.jsx';
 import InventoryMarket from '../src/components/windows/InventoryMarket.jsx';
 import FactionProfileView from '../src/components/windows/FactionProfileView.jsx';
 import FactionSystemTab from '../src/components/windows/FactionSystemTab.jsx';
+import Diplomacy from '../src/components/windows/Diplomacy.jsx';
+import MyFactions from '../src/components/windows/MyFactions.jsx';
 import User from '../src/components/windows/User.jsx';
 import UserArea from '../src/components/windows/UserArea.jsx';
 import Templates from '../src/components/windows/Templates.jsx';
@@ -64,6 +66,7 @@ const initialState = {
   profile: {
     fetched: true,
     badges: [],
+    factions: [],
     avatarId: null,
     flag: 'tr',
     flagLegit: true,
@@ -288,7 +291,7 @@ store.dispatch = (action) => {
   if (typeof action === 'function') {
     return action(store.dispatch, store.getState);
   }
-  if (action && action.type === 'OPEN_WINDOW') {
+  if (action && (action.type === 'OPEN_WIN' || action.type === 'OPEN_WINDOW')) {
     window.dispatchEvent(new CustomEvent('preview:navigate', { detail: action }));
   }
   return origDispatch(action);
@@ -712,9 +715,12 @@ function WarHaloDemoCanvas() {
 }
 
 function PreviewApp() {
-  const [activeView, setActiveView] = useState('userarea');
+  const [activeView, setActiveView] = useState('content');
   const [themeFile, setThemeFile] = useState('theme-dark-round.css');
-  const [invWindowOpen, setInvWindowOpen] = useState(true);
+  const [invWindowOpen, setInvWindowOpen] = useState(false);
+  const [overlayWindow, setOverlayWindow] = useState(null);
+  const [hasFactionMode, setHasFactionMode] = useState(true);
+  const [factionEpoch, setFactionEpoch] = useState(0);
   const [selectedFactionId, setSelectedFactionId] = useState(10);
   const [selectedUser, setSelectedUser] = useState('MustafaTR');
 
@@ -748,7 +754,20 @@ function PreviewApp() {
       const { windowType, args } = event.detail || {};
       if (windowType === 'INVENTORY_MARKET') {
         setActiveView('content');
+        setOverlayWindow(null);
         setInvWindowOpen(true);
+      } else if (windowType === 'DIPLOMACY') {
+        setActiveView('content');
+        setInvWindowOpen(false);
+        setOverlayWindow({ type: 'DIPLOMACY', args: args || {} });
+      } else if (windowType === 'MYFACTIONS') {
+        setActiveView('content');
+        setInvWindowOpen(false);
+        setOverlayWindow({ type: 'MYFACTIONS', args: args || {} });
+      } else if (windowType === 'USERAREA') {
+        setActiveView('userarea');
+      } else if (windowType === 'TEMPLATES') {
+        setActiveView('templates');
       } else if (windowType === 'FACTION' && args?.factionId) {
         setSelectedFactionId(Number(args.factionId) in SAMPLE_FACTION_PROFILES ? Number(args.factionId) : 10);
         setActiveView('faction');
@@ -760,6 +779,17 @@ function PreviewApp() {
     window.addEventListener('preview:navigate', onNav);
     return () => window.removeEventListener('preview:navigate', onNav);
   }, []);
+
+  const handleToggleFactionMode = async (nextHasFaction) => {
+    await fetch('/api/preview/set-faction-mode', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hasFaction: nextHasFaction }),
+    });
+    setHasFactionMode(nextHasFaction);
+    setFactionEpoch((n) => n + 1);
+    window.dispatchEvent(new Event('factionmembershipchange'));
+  };
 
   const handleAddGold = async () => {
     await fetch('/api/preview/add-coins', {
@@ -857,6 +887,20 @@ function PreviewApp() {
             </select>
             {activeView === 'content' && (
               <>
+                <button
+                  type="button"
+                  className={hasFactionMode ? 'active' : ''}
+                  onClick={() => handleToggleFactionMode(true)}
+                >
+                  Örgütlü
+                </button>
+                <button
+                  type="button"
+                  className={!hasFactionMode ? 'active' : ''}
+                  onClick={() => handleToggleFactionMode(false)}
+                >
+                  Örgütsüz
+                </button>
                 <button type="button" className="helper-btn" onClick={handleAddGold}>
                   +1.000 Altın
                 </button>
@@ -907,6 +951,47 @@ function PreviewApp() {
                   </div>
                   <div className="preview-inv-body">
                     <InventoryMarket />
+                  </div>
+                </div>
+              )}
+
+              {overlayWindow && (
+                <div
+                  className="preview-inv-window"
+                  style={{ width: 'min(980px, calc(100vw - 84px))', height: 'min(680px, calc(100vh - 150px))', top: '124px' }}
+                  role="dialog"
+                  aria-label={overlayWindow.type === 'DIPLOMACY' ? 'Diplomacy' : 'Factions'}
+                >
+                  <div className="preview-inv-topbar">
+                    <span>{overlayWindow.type === 'DIPLOMACY' ? 'Diplomasi' : 'Örgütler'}</span>
+                    <button
+                      type="button"
+                      className="preview-inv-close"
+                      aria-label="Kapat"
+                      onClick={() => setOverlayWindow(null)}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div
+                    className="preview-inv-body"
+                    style={{
+                      background: 'var(--pixelstates-surface, var(--control-bg, #ffffff))',
+                      color: 'var(--pixelstates-text, var(--control-txt-color, #111827))',
+                      padding: '12px',
+                    }}
+                  >
+                    <WindowContext.Provider
+                      key={`${overlayWindow.type}-${factionEpoch}-${JSON.stringify(overlayWindow.args || {})}`}
+                      value={{
+                        args: overlayWindow.args || {},
+                        changeTitle: () => {},
+                        setTitle: () => {},
+                        close: () => setOverlayWindow(null),
+                      }}
+                    >
+                      {overlayWindow.type === 'DIPLOMACY' ? <Diplomacy /> : <MyFactions />}
+                    </WindowContext.Provider>
                   </div>
                 </div>
               )}
