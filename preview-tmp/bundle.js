@@ -89,6 +89,104 @@ const SvgFaShieldAlt = props => /*#__PURE__*/React.createElement("svg", _extends
 
 /***/ }),
 
+/***/ "./src/icons/HiArrowsExpand.svg":
+/*!**************************************!*\
+  !*** ./src/icons/HiArrowsExpand.svg ***!
+  \**************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgHiArrowsExpand = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  width: 20,
+  height: 20,
+  fill: "none"
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fill: "#0F172A",
+  d: "m13.28 7.78 3.22-3.22v2.69a.75.75 0 0 0 1.5 0v-4.5a.75.75 0 0 0-.75-.75h-4.5a.75.75 0 0 0 0 1.5h2.69l-3.22 3.22a.75.75 0 0 0 1.06 1.06M2 17.25v-4.5a.75.75 0 0 1 1.5 0v2.69l3.22-3.22a.75.75 0 0 1 1.06 1.06L4.56 16.5h2.69a.75.75 0 0 1 0 1.5h-4.5a.747.747 0 0 1-.75-.75M12.22 13.28l3.22 3.22h-2.69a.75.75 0 0 0 0 1.5h4.5a.747.747 0 0 0 .75-.75v-4.5a.75.75 0 0 0-1.5 0v2.69l-3.22-3.22a.75.75 0 1 0-1.06 1.06M3.5 4.56l3.22 3.22a.75.75 0 0 0 1.06-1.06L4.56 3.5h2.69a.75.75 0 0 0 0-1.5h-4.5a.75.75 0 0 0-.75.75v4.5a.75.75 0 0 0 1.5 0z"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgHiArrowsExpand);
+
+/***/ }),
+
+/***/ "./src/icons/HiStop.svg":
+/*!******************************!*\
+  !*** ./src/icons/HiStop.svg ***!
+  \******************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgHiStop = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  fill: "currentColor",
+  "aria-hidden": "true",
+  "data-slot": "icon",
+  viewBox: "0 0 24 24"
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fillRule: "evenodd",
+  d: "M4.5 7.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z",
+  clipRule: "evenodd"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgHiStop);
+
+/***/ }),
+
+/***/ "./src/icons/HiWindow.svg":
+/*!********************************!*\
+  !*** ./src/icons/HiWindow.svg ***!
+  \********************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgHiWindow = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  fill: "currentColor",
+  "aria-hidden": "true",
+  "data-slot": "icon",
+  viewBox: "0 0 24 24"
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fillRule: "evenodd",
+  d: "M2.25 6a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3zm18 3H3.75v9a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5zm-15-3.75A.75.75 0 0 0 4.5 6v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V6a.75.75 0 0 0-.75-.75zm1.5.75a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75zm3-.75A.75.75 0 0 0 9 6v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V6a.75.75 0 0 0-.75-.75z",
+  clipRule: "evenodd"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgHiWindow);
+
+/***/ }),
+
+/***/ "./src/icons/ImAttachment.svg":
+/*!************************************!*\
+  !*** ./src/icons/ImAttachment.svg ***!
+  \************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgImAttachment = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  width: 16,
+  height: 16
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  d: "M10.404 5.11 9.389 4.096 4.314 9.17a2.152 2.152 0 1 0 3.045 3.044l6.09-6.089a3.588 3.588 0 0 0-5.075-5.074L1.98 7.444l-.014.013c-1.955 1.955-1.955 5.123 0 7.077s5.123 1.954 7.078 0l.013-.014.001.001 4.365-4.364-1.015-1.014-4.365 4.363-.013.013c-1.392 1.392-3.656 1.392-5.048 0a3.57 3.57 0 0 1 .014-5.06l-.001-.001L9.39 2.065c.839-.84 2.205-.84 3.045 0s.839 2.205 0 3.044l-6.09 6.089a.718.718 0 0 1-1.015-1.014z"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgImAttachment);
+
+/***/ }),
+
 /***/ "./src/icons/IoIosRefresh.svg":
 /*!************************************!*\
   !*** ./src/icons/IoIosRefresh.svg ***!
@@ -123,6 +221,106 @@ const SvgIoIosRefresh = props => /*#__PURE__*/React.createElement("svg", _extend
 
 /***/ }),
 
+/***/ "./src/icons/IoTrashOutline.svg":
+/*!**************************************!*\
+  !*** ./src/icons/IoTrashOutline.svg ***!
+  \**************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path, _path2, _path3;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgIoTrashOutline = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  className: "IoTrashOutline_svg__ionicon",
+  viewBox: "0 0 512 512"
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  strokeWidth: 32,
+  d: "m112 112 20 320c.95 18.49 14.4 32 32 32h184c17.67 0 30.87-13.51 32-32l20-320"
+})), _path2 || (_path2 = /*#__PURE__*/React.createElement("path", {
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeMiterlimit: 10,
+  strokeWidth: 32,
+  d: "M80 112h352"
+})), _path3 || (_path3 = /*#__PURE__*/React.createElement("path", {
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  strokeWidth: 32,
+  d: "M192 112V72h0a23.93 23.93 0 0 1 24-24h80a23.93 23.93 0 0 1 24 24h0v40m-64 64v224m-72-224 8 224m136-224-8 224"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgIoTrashOutline);
+
+/***/ }),
+
+/***/ "./src/icons/LuFileVideo2.svg":
+/*!************************************!*\
+  !*** ./src/icons/LuFileVideo2.svg ***!
+  \************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path, _path2, _rect;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgLuFileVideo2 = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  width: 24,
+  height: 24,
+  fill: "none",
+  stroke: "currentColor",
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  strokeWidth: 2
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  d: "M4 12V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2"
+})), _path2 || (_path2 = /*#__PURE__*/React.createElement("path", {
+  d: "M14 2v5a1 1 0 0 0 1 1h5M10 17.843l3.033-1.755a.64.64 0 0 1 .967.56v4.704a.65.65 0 0 1-.967.56L10 20.157"
+})), _rect || (_rect = /*#__PURE__*/React.createElement("rect", {
+  width: 7,
+  height: 6,
+  x: 3,
+  y: 16,
+  rx: 1
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgLuFileVideo2);
+
+/***/ }),
+
+/***/ "./src/icons/MdFileDownload.svg":
+/*!**************************************!*\
+  !*** ./src/icons/MdFileDownload.svg ***!
+  \**************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path, _path2;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgMdFileDownload = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  width: 24,
+  height: 24
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  fill: "none",
+  d: "M0 0h24v24H0z"
+})), _path2 || (_path2 = /*#__PURE__*/React.createElement("path", {
+  d: "M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgMdFileDownload);
+
+/***/ }),
+
 /***/ "./src/icons/MdPerson.svg":
 /*!********************************!*\
   !*** ./src/icons/MdPerson.svg ***!
@@ -148,6 +346,28 @@ const SvgMdPerson = props => /*#__PURE__*/React.createElement("svg", _extends({
 
 /***/ }),
 
+/***/ "./src/icons/RiSave3Line.svg":
+/*!***********************************!*\
+  !*** ./src/icons/RiSave3Line.svg ***!
+  \***********************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* provided dependency */ var React = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+var _path;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const SvgRiSave3Line = props => /*#__PURE__*/React.createElement("svg", _extends({
+  xmlns: "http://www.w3.org/2000/svg",
+  fill: "currentColor",
+  viewBox: "0 0 24 24"
+}, props), _path || (_path = /*#__PURE__*/React.createElement("path", {
+  d: "M18 19h1V6.828L17.172 5H16v4H7V5H5v14h1v-7h12zM4 3h14l2.707 2.707a1 1 0 0 1 .293.707V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1m4 11v5h8v-5z"
+})));
+/* harmony default export */ __webpack_exports__["default"] = (SvgRiSave3Line);
+
+/***/ }),
+
 /***/ "./src/icons/icons-flame.svg":
 /*!***********************************!*\
   !*** ./src/icons/icons-flame.svg ***!
@@ -168,6 +388,68 @@ const SvgIconsFlame = props => /*#__PURE__*/React.createElement("svg", _extends(
   d: "M8 16c3.314 0 6-2 6-5.5 0-1.5-.5-4-2.5-6 .25 1.5-1.25 2-1.25 2C11 4 9 .5 6 0c.357 2 .5 4-2 6-1.25 1-2 2.729-2 4.5C2 14 4.686 16 8 16m0-1c-1.657 0-3-1-3-2.75 0-.75.25-2 1.25-3C6.125 10 7 10.5 7 10.5c-.375-1.25.5-3.25 2-3.5-.179 1-.25 2 1 3 .625.5 1 1.364 1 2.25C11 14 9.657 15 8 15"
 })));
 /* harmony default export */ __webpack_exports__["default"] = (SvgIconsFlame);
+
+/***/ }),
+
+/***/ "./src/components/Avatar.jsx":
+/*!***********************************!*\
+  !*** ./src/components/Avatar.jsx ***!
+  \***********************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./hooks/link.js */ "./src/components/hooks/link.js");
+/* harmony import */ var _utils_media_utils_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/media/utils.js */ "./src/utils/media/utils.js");
+/* harmony import */ var _core_vipPersonalization_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../core/vipPersonalization.js */ "./src/core/vipPersonalization.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * display an avatar
+ */
+
+
+
+
+
+
+const Avatar = ({
+  uid,
+  isDarkMode,
+  avatarId,
+  vipTier = 0,
+  avatarGlow = null
+}) => {
+  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_2__["default"])();
+  const effectiveGlow = (0,_core_vipPersonalization_js__WEBPACK_IMPORTED_MODULE_4__.getVipAvatarGlow)(vipTier, avatarGlow);
+  const avatarStyle = {
+    backgroundColor: (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_0__.getColorFromId)(uid, isDarkMode),
+    color: isDarkMode ? '#636363' : '#a7a5a5'
+  };
+  const [image, thumb] = (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_3__.getUrlsFromMediaIdAndName)(avatarId, 'avatar');
+  if (thumb) {
+    avatarStyle.backgroundImage = `url(${(0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_1__.cdn)`${thumb}`})`;
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+    className: `avatar${vipTier > 1 ? ' vip-plus' : vipTier === 1 ? ' vip' : ''}${vipTier >= 3 ? ' vip-emperor' : ''}${effectiveGlow ? ` glow-${effectiveGlow}` : ''}`,
+    style: avatarStyle,
+    onClick: image ? evt => {
+      evt.stopPropagation();
+      if (image) {
+        link('PLAYER', {
+          reuse: true,
+          target: 'blank',
+          args: {
+            uri: image
+          }
+        });
+      }
+    } : undefined,
+    children: !image && (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_0__.getCharFromId)(uid)
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (Avatar);
 
 /***/ }),
 
@@ -249,6 +531,490 @@ const BadgeList = ({
   });
 };
 /* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(BadgeList));
+
+/***/ }),
+
+/***/ "./src/components/ChangeMail.jsx":
+/*!***************************************!*\
+  !*** ./src/components/ChangeMail.jsx ***!
+  \***************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _DeleteList_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./DeleteList.jsx */ "./src/components/DeleteList.jsx");
+/* harmony import */ var _utils_validation_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/validation.js */ "./src/utils/validation.js");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Form to Change ANY Third Party Identiier AND Sessions AND OIDC Consents,
+ * it is called ChangeMail, because that is what it originally was
+ */
+
+
+
+
+
+
+
+
+
+
+
+function validate(havePassword, email, password) {
+  const errors = [];
+  if (havePassword) {
+    const passerror = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validatePassword)(password);
+    if (passerror) errors.push(passerror);
+  }
+  const mailerror = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validateEMail)(email);
+  if (mailerror) errors.push(mailerror);
+  return errors;
+}
+const ChangeMail = ({
+  done
+}) => {
+  const [password, setPassword] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [email, setEmail] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [tpids, setTpids] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [sessions, setSessions] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [consents, setConsents] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [submitting, setSubmitting] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [errors, setErrors] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const havePassword = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_3__.useSelector)(state => state.user.havePassword);
+  const updateTpids = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    const res = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__.requestTpids)();
+    if (res.errors) {
+      setErrors(res.errors);
+    }
+    setTpids(res.tpids);
+    setSessions(res.sessions);
+    setConsents(res.consents);
+  }, []);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    updateTpids();
+  }, []);
+  const changeMail = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async evt => {
+    evt.preventDefault();
+    if (submitting) {
+      return;
+    }
+    const valErrors = validate(havePassword, email, password);
+    if (valErrors.length > 0) {
+      setErrors(valErrors);
+      return;
+    }
+    setSubmitting(true);
+    const {
+      errors: respErrors
+    } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__.requestMailChange)(email, password);
+    setSubmitting(false);
+    if (respErrors) {
+      setErrors(respErrors);
+      return;
+    }
+    setErrors([]);
+    setEmail('');
+    setPassword('');
+    updateTpids();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [email, havePassword, password, submitting]);
+  const tpidLogos = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => {
+    const logos = {};
+    Object.keys(_core_constants_js__WEBPACK_IMPORTED_MODULE_7__.THREEPID_PROVIDERS).forEach(providerString => {
+      const provider = _core_constants_js__WEBPACK_IMPORTED_MODULE_7__.THREEPID_PROVIDERS[providerString];
+      logos[provider] = `/${providerString.toLowerCase()}logo.svg`;
+    });
+    return logos;
+  }, []);
+  const removeTpid = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async id => {
+    if (submitting) {
+      return;
+    }
+    if (havePassword) {
+      const passerror = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validatePassword)(password);
+      if (passerror) {
+        setErrors([passerror]);
+        return;
+      }
+    }
+    setSubmitting(true);
+    const {
+      errors: respErrors
+    } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__.requestRemoveTpid)(id, password);
+    setSubmitting(false);
+    if (respErrors) {
+      setErrors(respErrors);
+      return;
+    }
+    setErrors([]);
+    setPassword('');
+    setTpids(tpids.filter(({
+      id: tid
+    }) => tid !== id));
+  }, [password, tpids, submitting, havePassword]);
+  const closeSession = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async id => {
+    if (submitting) {
+      return;
+    }
+    if (havePassword) {
+      const passerror = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validatePassword)(password);
+      if (passerror) {
+        setErrors([passerror]);
+        return;
+      }
+    }
+    setSubmitting(true);
+    const {
+      errors: respErrors
+    } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__.requestCloseSession)(id, password);
+    setSubmitting(false);
+    if (respErrors) {
+      setErrors(respErrors);
+      return;
+    }
+    setErrors([]);
+    setSessions(sessions.filter(({
+      id: sid
+    }) => sid !== id));
+  }, [password, sessions, submitting, havePassword]);
+  const removeConsent = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async id => {
+    if (submitting) {
+      return;
+    }
+    setSubmitting(true);
+    const {
+      errors: respErrors
+    } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__.requestRemoveConsent)(id);
+    setSubmitting(false);
+    if (respErrors) {
+      setErrors(respErrors);
+      return;
+    }
+    setErrors([]);
+    setConsents(consents.filter(({
+      id: cid
+    }) => cid !== id));
+  }, [consents, submitting]);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+    className: "inarea",
+    children: [errors.map(error => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("p", {
+      className: "errormessage",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+        children: "Hata"
+      }), ":\xA0", error]
+    }, error)), havePassword && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+      children: ["Bu sayfay\u0131 kullanabilmek i\xE7in Parolan\u0131z\u0131 girin:", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("input", {
+        value: password,
+        onChange: evt => setPassword(evt.target.value),
+        type: "password",
+        placeholder: "Parola"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+        className: "modaldivider"
+      })]
+    }, "pass"), (() => {
+      /* this is so ugly, but it is what it is.. */
+      if (tpids === null && !errors.length) {
+        return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+          children: "...Giri\u015F y\xF6ntemleri ve oturumlar y\xFCkleniyor..."
+        });
+      }
+      if (!tpids?.length) {
+        return null;
+      }
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+          children: "Bir Giri\u015F Y\xF6netimini kald\u0131r:"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_DeleteList_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          list: tpids.map(({
+            id,
+            provider,
+            tpid
+          }) => [id, tpid, tpidLogos[provider]]),
+          callback: removeTpid,
+          enabled: !submitting
+        })]
+      }, "tpids");
+    })(), tpids && !tpids.some(({
+      provider
+    }) => provider === _core_constants_js__WEBPACK_IMPORTED_MODULE_7__.THREEPID_PROVIDERS.DISCORD) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+        children: "Discord is optional for gameplay; link for VIP/moderator roles."
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("a", {
+        href: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_8__.u)`/tp/link/discord?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}${window.location.hash}`)}`,
+        children: "Link Discord account"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+        className: "modaldivider"
+      })]
+    }, "link-discord"), (tpids?.length || tpids === null && !errors.length) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+      className: "modaldivider"
+    }), sessions?.length > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+        children: "Oturumdan \xE7\u0131k:"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_DeleteList_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {
+        list: sessions.map(({
+          id,
+          country,
+          os,
+          browser,
+          current
+        }) => [id, `${current ? '♦ ' : ''}${browser} / ${os}`, `/cf/${country}.gif`]),
+        callback: closeSession,
+        enabled: !submitting
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+        className: "modaldivider"
+      })]
+    }, "sessions"), consents?.length > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_2__.Fragment, {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+        children: "\xDC\xE7\xFCnc\xFC parti uygulamalar\u0131n iznini geri \xE7ek:"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)(_DeleteList_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {
+        list: consents.map(({
+          id,
+          name,
+          domain,
+          image
+        }) => [id, `${name} [ ${domain} ]`, image || '/oidc.svg']),
+        callback: removeConsent,
+        enabled: !submitting
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+        className: "modaldivider"
+      })]
+    }, "consents"), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+      children: "Add a new E-Mail Address here:"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("form", {
+      onSubmit: changeMail,
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("input", {
+        value: email,
+        onChange: evt => setEmail(evt.target.value),
+        type: "text",
+        placeholder: "Yeni E-posta"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+        type: "submit",
+        children: submitting ? '...' : "Kaydet"
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("div", {
+      className: "modaldivider"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+      type: "button",
+      onClick: done,
+      children: "Geri D\xF6n"
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(ChangeMail));
+
+/***/ }),
+
+/***/ "./src/components/ChangeName.jsx":
+/*!***************************************!*\
+  !*** ./src/components/ChangeName.jsx ***!
+  \***************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _utils_validation_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/validation.js */ "./src/utils/validation.js");
+/* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../store/actions/thunks.js */ "./src/store/actions/thunks.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Change Name Form
+ */
+
+
+
+
+
+
+
+const ChangeName = ({
+  done
+}) => {
+  const [name, setStName] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [submitting, setSubmitting] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [errors, setErrors] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  const handleSubmit = async evt => {
+    evt.preventDefault();
+    if (submitting) {
+      return;
+    }
+    const error = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_3__.validateName)(name);
+    if (error) {
+      setErrors([error]);
+      return;
+    }
+    setSubmitting(true);
+    const respErrors = await dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_4__.changeUser)({
+      name
+    }));
+    setSubmitting(false);
+    if (respErrors.length) {
+      setErrors(respErrors);
+      return;
+    }
+    done();
+  };
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+    className: "inarea",
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("form", {
+      onSubmit: handleSubmit,
+      children: [errors.map(error => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("p", {
+        className: "errormessage",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          children: "Hata"
+        }), ":\xA0", error]
+      }, error)), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("input", {
+        value: name,
+        onChange: evt => setStName(evt.target.value),
+        type: "text",
+        placeholder: "New Nickname"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("br", {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "submit",
+        children: submitting ? '...' : "Kaydet"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        onClick: done,
+        children: "Bitti"
+      })]
+    })
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(ChangeName));
+
+/***/ }),
+
+/***/ "./src/components/ChangePassword.jsx":
+/*!*******************************************!*\
+  !*** ./src/components/ChangePassword.jsx ***!
+  \*******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _utils_validation_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/validation.js */ "./src/utils/validation.js");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Change Password Form
+ */
+
+
+
+
+
+
+
+
+function validate(havePassword, password, newPassword, confirmPassword) {
+  const errors = [];
+  if (havePassword) {
+    const oldpasserror = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_4__.validatePassword)(password);
+    if (oldpasserror) errors.push(oldpasserror);
+  }
+  if (newPassword !== confirmPassword) {
+    errors.push("Parolalar uyu\u015Fmuyor.");
+    return errors;
+  }
+  const passerror = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_4__.validatePassword)(newPassword);
+  if (passerror) errors.push(passerror);
+  return errors;
+}
+const ChangePassword = ({
+  done
+}) => {
+  const [password, setPassword] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [newPassword, setNewPassword] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [confirmPassword, setConfirmPassword] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [success, setSuccess] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [submitting, setSubmitting] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [errors, setErrors] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const havePassword = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.user.havePassword);
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  if (success) {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("div", {
+      className: "inarea",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("p", {
+        className: "modalmessage",
+        children: "Parolan\u0131z ba\u015Far\u0131yla de\u011Fi\u015Ftirildi."
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
+        type: "button",
+        onClick: done,
+        children: "Close"
+      })]
+    });
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+    className: "inarea",
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("form", {
+      onSubmit: async e => {
+        e.preventDefault();
+        if (submitting) return;
+        const valerrors = validate(havePassword, password, newPassword, confirmPassword);
+        setErrors(valerrors);
+        if (valerrors.length) return;
+        setSubmitting(true);
+        const {
+          errors: resperrors
+        } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_5__.requestPasswordChange)(newPassword, password);
+        if (resperrors) {
+          setErrors(resperrors);
+          setSubmitting(false);
+          return;
+        }
+        dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_3__.setHavePassword)(true));
+        setSuccess(true);
+      },
+      children: [errors.map(error => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("p", {
+        className: "errormessage",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("span", {
+          children: "Hata"
+        }), ":\xA0", error]
+      }, error)), havePassword ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("input", {
+          value: password,
+          onChange: evt => setPassword(evt.target.value),
+          type: "password",
+          placeholder: "Eski Parola"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("br", {})]
+      }, "oldpass") : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("p", {
+        children: /* eslint-disable-next-line max-len */"Bir parola ayarlaman\u0131z 3. parti uygulamalarla giri\u015Fin d\u0131\u015F\u0131nda kullan\u0131c\u0131 ad\u0131 veya e-postan\u0131z ile giri\u015F yapabilmenizi sa\u011Flar."
+      }, "passinfo"), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("input", {
+        value: newPassword,
+        onChange: evt => setNewPassword(evt.target.value),
+        type: "password",
+        placeholder: havePassword ? "Yeni Parola" : "Parola"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("br", {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("input", {
+        value: confirmPassword,
+        onChange: evt => setConfirmPassword(evt.target.value),
+        type: "password",
+        placeholder: havePassword ? "Yeni Parolay\u0131 Do\u011Frula" : "Parolay\u0131 Onayla"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("br", {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
+        type: "submit",
+        children: submitting ? '...' : "Kaydet"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
+        type: "button",
+        onClick: done,
+        children: "Geri D\xF6n"
+      })]
+    })
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (ChangePassword);
 
 /***/ }),
 
@@ -1142,6 +1908,966 @@ const CurrencyMenu = () => {
   });
 };
 /* harmony default export */ __webpack_exports__["default"] = (CurrencyMenu);
+
+/***/ }),
+
+/***/ "./src/components/DeleteAccount.jsx":
+/*!******************************************!*\
+  !*** ./src/components/DeleteAccount.jsx ***!
+  \******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _utils_validation_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/validation.js */ "./src/utils/validation.js");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Change Password Form
+ */
+
+
+
+
+
+
+
+
+const DeleteAccount = ({
+  done
+}) => {
+  const [password, setPassword] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [submitting, setSubmitting] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [confirm, setConfirm] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [errors, setErrors] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const havePassword = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.user.havePassword);
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  const handleSubmit = async evt => {
+    evt.preventDefault();
+    if (submitting) {
+      return;
+    }
+    if (!confirm) {
+      setConfirm(true);
+      return;
+    }
+    if (havePassword) {
+      const validationError = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_3__.validatePassword)(password);
+      if (validationError) {
+        setErrors([validationError]);
+        return;
+      }
+    }
+    setSubmitting(true);
+    const {
+      errors: respErrors
+    } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_4__.requestDeleteAccount)(password);
+    setSubmitting(false);
+    if (respErrors) {
+      setErrors(respErrors);
+      return;
+    }
+    dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_5__.logoutUser)());
+  };
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("div", {
+    className: "inarea",
+    style: {
+      backgroundColor: '#ff6666'
+    },
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("form", {
+      onSubmit: handleSubmit,
+      children: [errors.map(error => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)("p", {
+        className: "errormessage",
+        style: {
+          color: '#000'
+        },
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("span", {
+          children: "Hata"
+        }), ":\xA0", error]
+      }, error)), havePassword && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("input", {
+          value: password,
+          onChange: evt => setPassword(evt.target.value),
+          type: "password",
+          placeholder: "Parola"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("br", {})]
+      }, "pass"), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
+        type: "submit",
+        disabled: submitting,
+        className: confirm ? 'confirm' : undefined,
+        children: confirm ? "Yes, really delete Me" : "Delete My Account"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_6__.jsx)("button", {
+        type: "button",
+        onClick: done,
+        children: "Geri D\xF6n"
+      })]
+    })
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (DeleteAccount);
+
+/***/ }),
+
+/***/ "./src/components/DeleteList.jsx":
+/*!***************************************!*\
+  !*** ./src/components/DeleteList.jsx ***!
+  \***************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+/**
+ * A list of items, where every single entry can be deleted
+ * @param list [
+ *   [identifier, string, iconUrl, [isDisabled]], ...
+ * ]
+ * @param callback that will be called with identifier and string
+ * @param joinident if identifier should be shown as well
+ * @param enabled boolean
+ */
+
+const DeleteList = ({
+  list,
+  callback,
+  enabled,
+  joinident
+}) => {
+  const [selected, setSelected] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  if (!list.length) {
+    return null;
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("div", {
+    className: "deletelist",
+    children: list.map(([identifier, name, iconUrl]) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsxs)("div", {
+      className: `deletelistitem ${selected === identifier ? 'selected' : 'unselected'}`,
+      title: `${"Kald\u0131r"} ${name}`,
+      role: "button",
+      onClick: () => setSelected(selected === identifier ? null : identifier),
+      tabIndex: 0,
+      children: [iconUrl ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("img", {
+        alt: "",
+        src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_2__.cdn)`${iconUrl}`
+      }, "ic") : '⦸ ', joinident ? `${name} [${identifier}]` : `${name} `, (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("button", {
+        type: "button",
+        disabled: !(enabled && selected === identifier),
+        onClick: () => callback(identifier, name),
+        children: selected === identifier ? '🗑' : '‣'
+      })]
+    }, identifier))
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(DeleteList));
+
+/***/ }),
+
+/***/ "./src/components/FileUpload.jsx":
+/*!***************************************!*\
+  !*** ./src/components/FileUpload.jsx ***!
+  \***************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _icons_ImAttachment_svg__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../icons/ImAttachment.svg */ "./src/icons/ImAttachment.svg");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var _utils_media_utils_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/media/utils.js */ "./src/utils/media/utils.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Component to upload files
+ */
+
+
+
+
+
+
+const FileUploadElement = ({
+  // id of this file upload
+  id,
+  // file
+  file,
+  // boolean if field is active
+  active,
+  // number of upload progress (parent does the uploading)
+  completion,
+  // minimum height / width of elements
+  size,
+  // callback to call to close, argument must be id
+  close,
+  // callback to inform parent that a file shall be removed, argument must be id
+  removeFile
+}) => {
+  const [render, setRender] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [previewUrl, setPreviewUrl] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+      return () => {
+        URL.revokeObjectURL(url);
+      };
+    }
+    return undefined;
+  }, [file]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (active && !render) {
+      requestAnimationFrame(() => {
+        setRender(true);
+      });
+    }
+  }, [active, render]);
+  let progressWidth = 0;
+  if (completion > 0) {
+    progressWidth = completion;
+  }
+  progressWidth = `${String(progressWidth)}%`;
+  let progressColor;
+  switch (completion) {
+    case 100:
+      progressColor = '#22c55e';
+      break;
+    default:
+      progressColor = '#3b82f6';
+  }
+  const resultContainerWidth = size || 40;
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+    style: {
+      width: active && render ? resultContainerWidth : 0,
+      height: resultContainerWidth
+    },
+    className: "fileupload-result-container",
+    onTransitionEnd: active ? undefined : () => close(id),
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("button", {
+      tabIndex: 0,
+      type: "button",
+      className: "fileupload-result-btn",
+      onClick: () => removeFile(id),
+      title: "Kald\u0131rmak i\xE7in t\u0131klay\u0131n",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+        style: previewUrl ? {
+          backgroundImage: `url(${previewUrl})`,
+          filter: completion === 100 ? undefined : 'grayscale(100%)'
+        } : undefined,
+        className: previewUrl ? 'fileupload-result-btn-preview' : 'fileupload-result-btn-placeholder',
+        children: !previewUrl && '📷'
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+        style: {
+          width: progressWidth,
+          backgroundColor: progressColor
+        },
+        className: "fileupload-result-progress"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+        className: "fileupload-result-x",
+        style: {
+          backgroundColor: completion === -1 ? '#ef4444' : 'rgba(0, 0, 0, 0.7)'
+        },
+        children: completion === -1 ? '!' : '×'
+      })]
+    })
+  });
+};
+const FileUpload = ({
+  acceptedTypes = 'image/*,video/*',
+  maxFiles = 4,
+  // minimum height / width of elements
+  size,
+  // callback to print errors, gets array of error messages
+  printErrors,
+  // ref that we define a function on, that the parent calls when all should
+  // be uploaded
+  uploadRef,
+  /*
+   * boolean whether or not we keep files after upload
+   */
+  keepFiles,
+  /*
+   * routes to use for upload within /api/media, is only used if we need a
+   * route doing specific things, like a flag upload that resizes an image
+   * to 16x11 and only allowed images
+   */
+  uploadRoute,
+  preflightRoute
+}) => {
+  /*
+   * whether or not input button is active and rendered, used for animating it
+   * similar to FileUploadElement
+   * 0: fade-in width:0
+   * 1: shown
+   * 2: fade-out width:0
+   * 3: hidden
+   */
+  const [inputButtonState, setInputButtonState] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(1);
+  /*
+   * amount of currently displayed FileUploadElements, tracked for efficient
+   * inputButton fade-in fade-out
+   */
+  const [displayedUploadElements, setDisplayedUploadElements] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
+  /*
+   * array with information for selected files
+   * [{ id, file, active, completion, [fileInfo] }, ...]
+   * completion:
+   *   undefined if file not checked
+   *   null if checked and upload not started yet
+   *   -1 when upload failed,
+   *   0-100 progress otherwise
+   */
+  const [fileInfos, setFileInfos] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  /*
+   * object with informations of uploads
+   * {
+   *   uploads: [{
+   *     controller: AbortController,
+   *     promise,
+   *     ids: Set<id>,
+   *   }], // also includes preflights
+   *   uploadTimeout, // timeout for auto-upload
+   *   preflightTimeout, // timeout for preflight
+   *   incrId, // incrmeneting id for files
+   *   unmounted, // boolean
+   * }
+   */
+  const uploadInfoRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)({
+    preflightTimeout: null,
+    uploadTimeout: null,
+    incrId: 1,
+    uploads: [],
+    unmounted: false
+  });
+  const inputRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)(null);
+  const handleInputClick = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(() => {
+    const inputElement = inputRef.current;
+    if (!inputElement) {
+      return;
+    }
+    // TODO no need to cancel uploads here, its for testing
+    if (uploadInfoRef.current.uploadTimeout) {
+      clearTimeout(uploadInfoRef.current.uploadTimeout);
+      uploadInfoRef.current.uploadTimeout = null;
+    }
+    if (uploadInfoRef.current.preflightTimeout) {
+      clearTimeout(uploadInfoRef.current.preflightTimeout);
+      uploadInfoRef.current.preflightTimeout = null;
+    }
+    inputElement.click();
+  }, []);
+
+  /**
+   * upload file or preflight
+   */
+  const uploadFile = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async preflight => {
+    const files = [];
+    const ids = new Set();
+    const timeoutName = preflight ? 'preflightTimeout' : 'uploadTimeout';
+    const completionCheck = preflight ? undefined : null;
+    await new Promise(resolve => {
+      setFileInfos(oldInfos => {
+        const newInfos = oldInfos.map(info => {
+          if (info.active && info.completion === completionCheck) {
+            files.push(info.file);
+            ids.add(info.id);
+            return {
+              ...info,
+              completion: 0
+            };
+          }
+          return info;
+        });
+        resolve();
+        return newInfos;
+      });
+    });
+    if (!files.length) {
+      return;
+    }
+    if (uploadInfoRef.current[timeoutName]) {
+      clearTimeout(uploadInfoRef.current[timeoutName]);
+      uploadInfoRef.current[timeoutName] = null;
+    }
+    const uploadInfo = {
+      ids
+    };
+    let resolvePromise;
+    uploadInfo.promise = new Promise(resolve => {
+      resolvePromise = () => {
+        uploadInfoRef.current.uploads = uploadInfoRef.current.uploads.filter(p => p !== uploadInfo);
+        resolve();
+      };
+    });
+    uploadInfo.controller = new AbortController();
+    uploadInfoRef.current.uploads.push(uploadInfo);
+    let response;
+    if (preflight) {
+      response = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_3__.requestFileUploadPreflight)(files, uploadInfo.controller, preflightRoute);
+    } else {
+      response = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_3__.requestFileUpload)(files, uploadInfo.controller, complete => {
+        setFileInfos(oldInfos => oldInfos.map(info => {
+          if (ids.has(info.id)) {
+            return {
+              ...info,
+              completion: complete
+            };
+          }
+          return info;
+        }));
+      }, uploadRoute);
+    }
+
+    // if component is already unmounted, get out
+    if (uploadInfoRef.current.unmounted) {
+      resolvePromise();
+      return;
+    }
+    if (response === null) {
+      // aborted
+      setFileInfos(oldInfos => oldInfos.map(info => {
+        if (ids.has(info.id)) {
+          return {
+            ...info,
+            completion: completionCheck
+          };
+        }
+        return info;
+      }));
+      resolvePromise();
+      return;
+    }
+    const {
+      availableFiles,
+      readyToUpload,
+      errors
+    } = response;
+    if (availableFiles) {
+      for (let i = 0; i < availableFiles.length; i += 1) {
+        /*
+         *   hash,
+         *   extension,
+         *   mimeType,
+         *   shortId,
+         *   name,
+         *   originalFilename,
+         *   [existed],
+         */
+        const fileInfo = availableFiles[i];
+        const [name, id] = (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_4__.extractIdFromFilename)(fileInfo.name);
+        fileInfo.name = name;
+        fileInfo.id = id;
+      }
+    }
+    /* readyToUpload is only set when preflight */
+    if (readyToUpload) {
+      for (let i = 0; i < readyToUpload.length; i += 1) {
+        const fileInfo = readyToUpload[i];
+        const [name, id] = (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_4__.extractIdFromFilename)(fileInfo.name);
+        fileInfo.name = name;
+        fileInfo.id = id;
+      }
+    }
+    setFileInfos(oldInfos => oldInfos.map(info => {
+      const {
+        id
+      } = info;
+      if (ids.has(id)) {
+        const fileInfo = availableFiles?.find(ui => ui.id === id);
+        if (fileInfo) {
+          return {
+            ...info,
+            fileInfo,
+            completion: 100
+          };
+        }
+        if (readyToUpload?.find(ui => ui.id === id)) {
+          return {
+            ...info,
+            completion: null
+          };
+        }
+        return {
+          ...info,
+          completion: -1
+        };
+      }
+      return info;
+    }));
+    if (errors) {
+      // error
+      if (printErrors) {
+        printErrors(errors);
+      } else {
+        errors.forEach(console.log);
+      }
+    }
+    resolvePromise();
+  }, [printErrors, uploadRoute, preflightRoute]);
+  const doPreflight = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    await uploadFile(true);
+    if (uploadInfoRef.current.uploadTimeout) {
+      clearTimeout(uploadInfoRef.current.uploadTimeout);
+    }
+    uploadInfoRef.current.uploadTimeout = setTimeout(uploadFile, 2000);
+  }, [uploadFile]);
+  const handleInputChange = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(evt => {
+    let file = evt.target.files?.[0];
+    if (file) {
+      uploadInfoRef.current.incrId += 1;
+      // add id to filename
+      const id = uploadInfoRef.current.incrId;
+      file = new File([file], (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_4__.addIdToFilename)(file.name, id), {
+        type: file.type,
+        lastModified: file.lastModified
+      });
+      setFileInfos(oldInfos => [...oldInfos, {
+        id,
+        file,
+        active: true
+      }]);
+      setDisplayedUploadElements(c => c + 1);
+      evt.target.value = '';
+      // schedule upload
+      if (uploadInfoRef.current.uploadTimeout) {
+        clearTimeout(uploadInfoRef.current.uploadTimeout);
+        uploadInfoRef.current.uploadTimeout = null;
+      }
+      if (uploadInfoRef.current.preflightTimeout) {
+        clearTimeout(uploadInfoRef.current.preflightTimeout);
+      }
+      uploadInfoRef.current.preflightTimeout = setTimeout(doPreflight, 500);
+    }
+  }, [doPreflight]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    /**
+     * function called by the parent when it wants to force all uploads
+     * and get the files
+     * @return [{
+     *   hash,
+     *   extension,
+     *   mimeType,
+     *   shortId,
+     *   name,
+     *   originalFilename,
+     *   [existed],
+     * }, ...]
+     */
+    uploadRef.current = async () => {
+      // upload the rest
+      if (uploadInfoRef.current.preflightTimeout) {
+        clearTimeout(uploadInfoRef.current.preflightTimeout);
+        uploadInfoRef.current.preflightTimeout = null;
+      }
+      await doPreflight(true);
+      if (uploadInfoRef.current.uploadTimeout) {
+        clearTimeout(uploadInfoRef.current.uploadTimeout);
+        uploadInfoRef.current.uploadTimeout = null;
+      }
+      await uploadFile();
+      /* wait for running uploads */
+      await Promise.all(uploadInfoRef.current.uploads.map(i => i.promise));
+      const oldInfos = await new Promise(resolve => {
+        setFileInfos(infos => {
+          resolve(infos);
+          return infos;
+        });
+      });
+      if (!keepFiles) {
+        setDisplayedUploadElements(0);
+        setFileInfos([]);
+      }
+      const finishedFileInfos = [];
+      for (let i = 0; i < oldInfos.length; i += 1) {
+        const {
+          fileInfo
+        } = oldInfos[i];
+        if (fileInfo) {
+          finishedFileInfos.push(fileInfo);
+        }
+      }
+      return finishedFileInfos;
+    };
+  }, [uploadRef, uploadFile, doPreflight, keepFiles]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => () => {
+    // clear timeouts
+    if (uploadInfoRef.current.uploadTimeout) {
+      clearTimeout(uploadInfoRef.current.uploadTimeout);
+      uploadInfoRef.current.uploadTimeout = null;
+    }
+    if (uploadInfoRef.current.preflightTimeout) {
+      clearTimeout(uploadInfoRef.current.preflightTimeout);
+      uploadInfoRef.current.preflightTimeout = null;
+    }
+    /*
+      * null on this ref used to detect that component is unmounted
+      */
+    uploadInfoRef.current.unmounted = true;
+    // cancel uploads
+    const uploadInfos = uploadInfoRef.current.uploads;
+    for (let i = 0; i < uploadInfos.length; i += 1) {
+      const {
+        controller
+      } = uploadInfos[i];
+      if (!controller.signal.aborted) {
+        controller.abort();
+      }
+    }
+  }, []);
+  const removeFile = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(id => {
+    // cancel current upload that includes field
+    const uploadInfo = uploadInfoRef.current.uploads.find(({
+      ids
+    }) => ids.includes(id));
+    if (uploadInfo) {
+      const {
+        controller
+      } = uploadInfo;
+      if (controller && !controller.signal.aborted) {
+        controller.abort();
+      }
+    }
+    // remove file
+    setFileInfos(oldInfos => oldInfos.map(info => {
+      if (info.id !== id) {
+        return info;
+      }
+      return {
+        ...info,
+        active: false
+      };
+    }));
+    setDisplayedUploadElements(c => c - 1);
+  }, []);
+  const closeFileUploadElement = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(id => {
+    setFileInfos(oldInfos => oldInfos.filter(info => info.id !== id));
+  }, []);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useLayoutEffect)(() => {
+    if (maxFiles - displayedUploadElements > 0) {
+      if (inputButtonState > 1) {
+        setInputButtonState(0);
+      }
+    } else if (inputButtonState < 2) {
+      setInputButtonState(2);
+    }
+  }, [maxFiles, displayedUploadElements, inputButtonState]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (inputButtonState === 0) {
+      requestAnimationFrame(() => {
+        setInputButtonState(1);
+      });
+    }
+  }, [inputButtonState]);
+  const inputContainerWidth = size || 24;
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.Fragment, {
+    children: [fileInfos.map(({
+      id,
+      file,
+      active,
+      completion
+    }) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(FileUploadElement, {
+      id: id,
+      file: file,
+      active: active,
+      completion: completion,
+      close: closeFileUploadElement,
+      removeFile: removeFile,
+      size: size
+    }, id)), inputButtonState !== 3 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      style: {
+        width: inputButtonState === 1 ? inputContainerWidth : 0,
+        height: inputContainerWidth
+      },
+      className: "fileupload-input-container",
+      onTransitionEnd: inputButtonState !== 2 ? undefined : () => setInputButtonState(3),
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        className: "fileupload-input-btn",
+        tabIndex: 0,
+        title: "Dosya Ekle",
+        onClick: handleInputClick,
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_icons_ImAttachment_svg__WEBPACK_IMPORTED_MODULE_2__["default"], {})
+      }, "ipt"), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("input", {
+        ref: inputRef,
+        type: "file",
+        accept: acceptedTypes,
+        onChange: handleInputChange,
+        className: "fileupload-input-hidden"
+      }, "fi")]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(FileUpload));
+
+/***/ }),
+
+/***/ "./src/components/LogInForm.jsx":
+/*!**************************************!*\
+  !*** ./src/components/LogInForm.jsx ***!
+  \**************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _utils_validation_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../utils/validation.js */ "./src/utils/validation.js");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Form to log in or reset a password
+ */
+
+
+
+
+
+
+
+
+
+
+/* eslint-disable max-len */
+
+function validateLogin(nameoremail, password) {
+  const errors = [];
+  const mailerror = nameoremail.indexOf('@') !== -1 ? (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validateEMail)(nameoremail) : (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validateName)(nameoremail);
+  if (mailerror) errors.push(mailerror);
+  const passworderror = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validatePassword)(password);
+  if (passworderror) errors.push(passworderror);
+  return errors;
+}
+function validateEmail(email) {
+  const errors = [];
+  const mailerror = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validateEMail)(email);
+  if (mailerror) errors.push(mailerror);
+  return errors;
+}
+const inputStyles = {
+  display: 'inline-block',
+  width: '75%',
+  maxWidth: '35em'
+};
+const logoStyle = {
+  marginRight: 5
+};
+const LogInForm = ({
+  /*
+   * on reauthenticate, we do not set cookies and get the token directly, which
+   * is used for forced OpenID login window
+   */
+  title,
+  onLoginSuccess,
+  reauthenticate
+}) => {
+  const [submitting, setSubmitting] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [errors, setErrors] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [success, setSuccess] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [page, setPage] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('login');
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_3__.useDispatch)();
+  const changePage = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(newPage => () => {
+    setSuccess(false);
+    setErrors([]);
+    setPage(newPage);
+  }, []);
+  const submitLogin = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async evt => {
+    evt.preventDefault();
+    if (submitting) {
+      return;
+    }
+    const nameoremail = evt.target.nameoremail.value;
+    const password = evt.target.password.value;
+    /* durationsel is ignored server-side if we reauthenticate */
+    const durationsel = evt.target.durationsel.value;
+    const valErrors = validateLogin(nameoremail, password);
+    if (valErrors.length > 0) {
+      setErrors(valErrors);
+      return;
+    }
+    setSubmitting(true);
+    const {
+      errors: respErrors,
+      me,
+      token
+    } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__.requestLogin)(nameoremail, password, durationsel, reauthenticate);
+    setSubmitting(false);
+    if (respErrors) {
+      setErrors(respErrors);
+      return;
+    }
+    if (onLoginSuccess) {
+      onLoginSuccess({
+        me,
+        token
+      });
+    }
+    dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_7__.loginUser)(me));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitting]);
+  const submitRestore = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async evt => {
+    evt.preventDefault();
+    if (submitting) {
+      return;
+    }
+    const email = evt.target.email.value;
+    const valErrors = validateEmail(email);
+    if (valErrors.length > 0) {
+      setErrors(valErrors);
+      return;
+    }
+    setSubmitting(true);
+    const {
+      errors: respErrors
+    } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_6__.requestNewPassword)(email);
+    setSubmitting(false);
+    if (respErrors) {
+      setErrors(respErrors);
+      return;
+    }
+    setSuccess(true);
+  }, [submitting]);
+  const path = encodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("div", {
+    className: "content",
+    children: [title && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+      children: title
+    }), (() => {
+      switch (page) {
+        case 'login':
+          return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("h2", {
+              children: "Kullan\u0131c\u0131 ad\u0131 veya E-Posta ile giri\u015F yap:"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("form", {
+              onSubmit: submitLogin,
+              children: [errors.map(error => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("p", {
+                className: "errormessage",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+                  children: "Hata"
+                }), ":\xA0", error]
+              }, error)), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("input", {
+                style: inputStyles,
+                name: "nameoremail",
+                autoComplete: "email",
+                type: "text",
+                placeholder: "Kullan\u0131c\u0131 Ad\u0131 veya E-Posta"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("input", {
+                style: inputStyles,
+                name: "password",
+                autoComplete: "current-password",
+                type: "password",
+                placeholder: "Parola"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("p", {
+                children: ["Giri\u015F yap\u0131l\u0131 kal: ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("select", {
+                  defaultValue: 24 * 31,
+                  name: "durationsel",
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("option", {
+                    value: 0,
+                    children: "Taray\u0131c\u0131y\u0131 kapatana kadar"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("option", {
+                    value: 24 * 7,
+                    children: "Bir haftal\u0131\u011F\u0131na"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("option", {
+                    value: 24 * 31,
+                    children: "Bir ayl\u0131\u011F\u0131na"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("option", {
+                    value: 24 * 265,
+                    children: "Bir y\u0131ll\u0131\u011Fna"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("option", {
+                    value: "forever",
+                    children: "Sonsuza dek"
+                  })]
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+                  type: "submit",
+                  children: submitting ? '...' : "Giri\u015F Yap"
+                })
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+                className: "modallink",
+                onClick: changePage('restore'),
+                role: "presentation",
+                children: "Parolam\u0131 Unuttum."
+              })
+            }), !reauthenticate && window.ssv?.availableTp?.length > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("h2", {
+                children: "veya bunlar ile giri\u015F yap:"
+              }), window.ssv.availableTp.map(abbr => {
+                const providerName = _core_constants_js__WEBPACK_IMPORTED_MODULE_8__.THREEPID_ABBR[abbr];
+                return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("a", {
+                  href: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_4__.u)`/tp/${abbr}?o=${path}`,
+                  children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("img", {
+                    style: logoStyle,
+                    width: 32,
+                    src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_4__.cdn)`/${providerName.toLowerCase()}logo.svg`,
+                    title: providerName,
+                    alt: providerName
+                  })
+                }, abbr);
+              })]
+            }, "tp")]
+          }, "log");
+        case 'restore':
+          return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("h2", {
+              children: "Parolan\u0131 s\u0131f\u0131rla"
+            }), success ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+                className: "modalmessage",
+                children: "Parolan\u0131z\u0131 de\u011Fi\u015Ftirmeniz i\xE7in talimatlar i\xE7eren bir e-posta g\xF6nderildi."
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+                type: "button",
+                onClick: changePage('login'),
+                children: "Geri"
+              })]
+            }, "succ") : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("p", {
+                children: "E-Posta adresinizi giriniz, ard\u0131ndan size yeni bir parola g\xF6nderece\u011Fiz:"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("form", {
+                onSubmit: submitRestore,
+                children: [errors.map(error => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsxs)("p", {
+                  className: "errormessage",
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("span", {
+                    children: "Hata"
+                  }), ":\xA0", error]
+                }, error)), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("input", {
+                  style: inputStyles,
+                  name: "email",
+                  autoComplete: "email",
+                  type: "text",
+                  placeholder: "E-Posta Adresi"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("br", {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+                  type: "submit",
+                  children: submitting ? '...' : "G\xF6nder"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_9__.jsx)("button", {
+                  type: "button",
+                  onClick: changePage('login'),
+                  children: "Geri D\xF6n"
+                })]
+              })]
+            }, "do")]
+          }, "rest");
+        default:
+          return null;
+      }
+    })()]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_2__.memo)(LogInForm));
 
 /***/ }),
 
@@ -2237,6 +3963,506 @@ const SettingsItemSelect = ({
 
 /***/ }),
 
+/***/ "./src/components/SocialSettings.jsx":
+/*!*******************************************!*\
+  !*** ./src/components/SocialSettings.jsx ***!
+  \*******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _icons_RiSave3Line_svg__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../icons/RiSave3Line.svg */ "./src/icons/RiSave3Line.svg");
+/* harmony import */ var _icons_IoTrashOutline_svg__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../icons/IoTrashOutline.svg */ "./src/icons/IoTrashOutline.svg");
+/* harmony import */ var _DeleteList_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./DeleteList.jsx */ "./src/components/DeleteList.jsx");
+/* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../store/actions/thunks.js */ "./src/store/actions/thunks.js");
+/* harmony import */ var _hooks_useProfile_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./hooks/useProfile.js */ "./src/components/hooks/useProfile.js");
+/* harmony import */ var _store_selectors_gui_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../store/selectors/gui.js */ "./src/store/selectors/gui.js");
+/* harmony import */ var _SettingsItem_jsx__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./SettingsItem.jsx */ "./src/components/SettingsItem.jsx");
+/* harmony import */ var _FileUpload_jsx__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./FileUpload.jsx */ "./src/components/FileUpload.jsx");
+/* harmony import */ var _Avatar_jsx__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./Avatar.jsx */ "./src/components/Avatar.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Change Mail Form
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+const selectBlocks = state => [state.chat.blocked, state.user.blockDm, state.user.priv, state.user.id];
+
+/* eslint-disable max-len */
+const SocialSettings = ({
+  done
+}) => {
+  const [blocked, blockDm, priv, userId] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(selectBlocks, _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.shallowEqual);
+  const [fetchChange, setFetchChange] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const avatarId = (0,_hooks_useProfile_js__WEBPACK_IMPORTED_MODULE_7__["default"])(profile => profile.avatarId);
+  const isDarkMode = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(_store_selectors_gui_js__WEBPACK_IMPORTED_MODULE_8__.selectIsDarkMode);
+  const uploadRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsxs)("div", {
+    className: "inarea",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsxs)("div", {
+      className: "setitem",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsxs)("div", {
+        className: "setrow",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("h3", {
+          className: "settitle",
+          children: "Avatar"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsxs)("div", {
+          className: "little-fileupload-container",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_Avatar_jsx__WEBPACK_IMPORTED_MODULE_11__["default"], {
+            uid: userId,
+            isDarkMode: isDarkMode,
+            avatarId: avatarId
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_FileUpload_jsx__WEBPACK_IMPORTED_MODULE_10__["default"], {
+            acceptedTypes: "image/*",
+            maxFiles: 1,
+            uploadRef: uploadRef,
+            preflightRoute: "avatarpreflight",
+            uploadRoute: "avatarupload"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("button", {
+            type: "button",
+            onClick: async () => {
+              if (!fetchChange) {
+                setFetchChange(true);
+                try {
+                  await dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_6__.changeProfile)({
+                    avatarId: null
+                  }, true));
+                } finally {
+                  setFetchChange(false);
+                }
+              }
+            },
+            title: "Temizle",
+            disabled: fetchChange || avatarId === null,
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_icons_IoTrashOutline_svg__WEBPACK_IMPORTED_MODULE_4__["default"], {})
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("button", {
+            type: "button",
+            onClick: async () => {
+              if (!fetchChange) {
+                setFetchChange(true);
+                try {
+                  const files = await uploadRef.current?.();
+                  if (files?.length) {
+                    await dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_6__.changeProfile)({
+                      avatarId: files[0].mediaId
+                    }, true));
+                  }
+                } finally {
+                  setFetchChange(false);
+                }
+              }
+            },
+            title: "Kaydet",
+            disabled: fetchChange,
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_icons_RiSave3Line_svg__WEBPACK_IMPORTED_MODULE_3__["default"], {})
+          })]
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("div", {
+        className: "modaldesc",
+        children: "Avatar\u0131n\u0131 se\xE7. Desteklenen Bi\xE7imler: jpeg, gif, png, webp"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("div", {
+        className: "modaldivider"
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_SettingsItem_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {
+      title: "DM'leri Engelle",
+      value: blockDm,
+      onToggle: async () => {
+        if (!fetchChange) {
+          setFetchChange(true);
+          await dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_6__.changeUser)({
+            blockDm: !blockDm
+          }, true));
+          setFetchChange(false);
+        }
+      },
+      children: "T\xFCm \xD6zel Mesajlar\u0131 engelle. Bunu etkinle\u015Ftirmek ba\u015Fka kullan\u0131c\u0131lar\u0131n sizle ileti\u015Fime ge\xE7mesini engelleyecektir. Siz hala ba\u015Fkalar\u0131 ile ileti\u015Fime ge\xE7ebileceksiniz, mevcut olan sohbetleriniz a\xE7\u0131k kalacakt\u0131r."
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_SettingsItem_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {
+      title: "Gizli",
+      value: priv,
+      onToggle: async () => {
+        if (!fetchChange) {
+          setFetchChange(true);
+          await dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_6__.changeUser)({
+            priv: !priv
+          }, true));
+          setFetchChange(false);
+        }
+      },
+      children: "Beni istatistiklerde g\xF6sterme"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("h3", {
+      style: {
+        textAlign: 'left',
+        marginLeft: 10
+      },
+      children: "Kullan\u0131c\u0131lar\u0131n Engelini Kald\u0131r"
+    }), blocked.length ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_DeleteList_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
+      list: blocked,
+      callback: async (id, name) => {
+        if (!fetchChange) {
+          setFetchChange(true);
+          dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_6__.setUserBlock)(id, name, false));
+          setFetchChange(false);
+        }
+      },
+      enabled: !fetchChange
+    }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("p", {
+      children: "Engelledi\u011Fin kullan\u0131c\u0131 yok"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("div", {
+      className: "modaldivider"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)("button", {
+      type: "button",
+      onClick: done,
+      style: {
+        margin: 10
+      },
+      children: "Done"
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(SocialSettings));
+
+/***/ }),
+
+/***/ "./src/components/Table.jsx":
+/*!**********************************!*\
+  !*** ./src/components/Table.jsx ***!
+  \**********************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./hooks/link.js */ "./src/components/hooks/link.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _utils_media_utils_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../utils/media/utils.js */ "./src/utils/media/utils.js");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _markdown_MdParagraph_jsx__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./markdown/MdParagraph.jsx */ "./src/components/markdown/MdParagraph.jsx");
+/* harmony import */ var _utils_flagMapping_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../utils/flagMapping.js */ "./src/utils/flagMapping.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * show some data as table
+ */
+
+
+
+
+
+
+
+
+
+const Table = ({
+  rows,
+  columnIds,
+  types,
+  uniqueColumnKey = 0,
+  sortColumnKey = 0
+}) => {
+  const [sortAsc, setSortAsc] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(true);
+  const [sortBy, setSortBy] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(sortColumnKey);
+  const [expandedAllianceId, setExpandedAllianceId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(null);
+  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_2__["default"])();
+  const columnIdToNames = {
+    avatar: "Avatar",
+    flag: "Flag",
+    title: "Ba\u015Fl\u0131k",
+    name: "Ad",
+    description: "A\xE7\u0131klama",
+    /* t: Column title in tables */
+    time: "Time",
+    /* t: Column title of column indicating whether or not a faction is able to be joined in public */
+    ispublic: "Public",
+    members: "\xDCyeler",
+    role: "Rol",
+    joined: "Kat\u0131l\u0131nd\u0131",
+    /* eslint-disable camelcase */
+    today_rank: "G\xFCnl\xFCk S\u0131ralama",
+    today_pixel: "Daily Pixels",
+    yesterday_rank: "R\xFCtbe",
+    yesterday_pixel: "Pixels",
+    /* eslint-enable camelcase */
+    rank: "R\xFCtbe",
+    pixel: "Pixels"
+  };
+  if (!columnIds || !rows || !types) {
+    return null;
+  }
+  const factionLabelIndex = columnIds.indexOf('faction_label');
+  const visibleColumns = types.filter(type => type !== 'hidden').length;
+  const sortValue = row => types[sortBy] === 'faction' ? row[factionLabelIndex]?.displayName || row[sortBy] : row[sortBy];
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("table", {
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("thead", {
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("tr", {
+        children: columnIds.map((col, ind) => {
+          if (types[ind] === 'hidden') {
+            return null;
+          }
+          return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("th", {
+            style: sortBy === ind ? {
+              cursor: 'pointer',
+              fontWeight: 'normal'
+            } : {
+              cursor: 'pointer'
+            },
+            onClick: () => {
+              if (sortBy === ind) {
+                setSortAsc(!sortAsc);
+              } else {
+                setSortBy(ind);
+              }
+            },
+            children: columnIdToNames[col] || col
+          }, col);
+        })
+      })
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("tbody", {
+      children: rows.slice().sort((a, b) => {
+        a = sortValue(a);
+        b = sortValue(b);
+        if (typeof a === 'string' && typeof b === 'string') {
+          let ret = a.localeCompare(b);
+          if (sortAsc) ret *= -1;
+          return ret;
+        }
+        if (!a) a = 0;
+        if (!b) b = 0;
+        if (a < b) return sortAsc ? -1 : 1;
+        if (a > b) return sortAsc ? 1 : -1;
+        return 0;
+      }).map(row => {
+        const label = row[factionLabelIndex];
+        const expandable = label?.type === 'alliance' && Number.isInteger(label.allianceId) && Array.isArray(label.members);
+        const expanded = expandable && expandedAllianceId === label.allianceId;
+        const toggleAlliance = () => setExpandedAllianceId(expanded ? null : label.allianceId);
+        return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("tr", {
+            className: expandable ? 'ranking-alliance-row' : undefined,
+            onClick: expandable ? toggleAlliance : undefined,
+            children: row.map((val, ind) => {
+              const type = types[ind];
+              const key = columnIds[ind];
+              if (type === 'hidden') return null;
+              if (!val && val !== 0 && type !== 'user' && type !== 'faction') {
+                return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {}, key);
+              }
+              switch (type) {
+                case 'bool':
+                  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                    children: val && 'X'
+                  }, key);
+                case 'number':
+                  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                    className: "number-cell",
+                    children: (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_5__.numberToStringFull)(val)
+                  }, key);
+                case 'mdstring':
+                  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_markdown_MdParagraph_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {
+                      text: val
+                    })
+                  });
+                case 'faction':
+                  {
+                    if (!val) {
+                      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                        children: "Gizli"
+                      }, key);
+                    }
+                    const separator = val.lastIndexOf(',');
+                    if (separator === -1) {
+                      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                        children: val
+                      }, key);
+                    }
+                    const name = val.substring(separator + 1);
+                    const displayName = label?.displayName || name;
+                    const resolvedTitle = label?.type === 'alliance' ? label.allianceType === 'union' ? "Union" : label.allianceType === 'coalition' ? "Coalition" : label.title : label ? label.title : val.substring(0, separator);
+                    const badgeClass = label?.type === 'alliance' ? `faction-badge faction-badge-${label.allianceType || 'coalition'}` : 'faction-badge';
+                    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("td", {
+                      children: [expandable && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("button", {
+                        className: "ranking-alliance-toggle",
+                        type: "button",
+                        "aria-expanded": expanded,
+                        onClick: event => {
+                          event.stopPropagation();
+                          toggleAlliance();
+                        },
+                        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+                          "aria-hidden": "true",
+                          children: expanded ? '▾' : '▸'
+                        }), ' ', displayName]
+                      }), !expandable && (label?.type === 'alliance' ? displayName : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+                        role: "button",
+                        tabIndex: -1,
+                        className: "modallink",
+                        onClick: evt => {
+                          evt.stopPropagation();
+                          link('FACTION', {
+                            target: 'blank',
+                            args: {
+                              name
+                            }
+                          });
+                        },
+                        children: displayName
+                      })), resolvedTitle && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.Fragment, {
+                        children: [" ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+                          className: badgeClass,
+                          children: resolvedTitle
+                        })]
+                      })]
+                    }, key);
+                  }
+                case 'user':
+                  {
+                    if (!val) {
+                      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                        children: "Gizli"
+                      }, key);
+                    }
+                    const seperator = val.lastIndexOf(',');
+                    if (seperator === -1) {
+                      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                        children: val
+                      }, key);
+                    }
+                    const userId = val.substring(seperator + 1);
+                    const userLabel = val.substring(0, seperator);
+                    const flagSeperator = userLabel.indexOf('|');
+                    const flag = flagSeperator === -1 ? null : userLabel.substring(0, flagSeperator);
+                    const flagIsMedia = flag?.startsWith('media:');
+                    const staffIconName = (0,_utils_flagMapping_js__WEBPACK_IMPORTED_MODULE_7__.getStaffIconName)(flag);
+                    const flagSrc = flagIsMedia ? (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_4__.getUrlsFromMediaIdAndName)(flag.substring(6))[0] : `/cf/${staffIconName || flag}.${staffIconName ? 'png' : 'gif'}`;
+                    const name = flagSeperator === -1 ? userLabel : userLabel.substring(flagSeperator + 1);
+                    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("td", {
+                      children: [flag && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("img", {
+                        src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_3__.cdn)`${flagSrc}`,
+                        className: `chatflag ranking-name-flag${staffIconName ? ' staff-icon' : ''}`,
+                        alt: ""
+                      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+                        role: "button",
+                        tabIndex: -1,
+                        className: "modallink",
+                        onClick: evt => {
+                          evt.stopPropagation();
+                          link('USER', {
+                            target: 'parent',
+                            args: {
+                              username: userId
+                            }
+                          });
+                        },
+                        children: name
+                      })]
+                    }, key);
+                  }
+                case 'mediaId':
+                  {
+                    let [url,, thumb] = (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_4__.getUrlsFromMediaIdAndName)(val);
+                    if (thumb) {
+                      thumb = `url(${(0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_3__.cdn)`${thumb}`})`;
+                    }
+                    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+                        className: "search-media",
+                        style: {
+                          backgroundImage: thumb || undefined
+                        },
+                        onClick: url ? evt => {
+                          evt.stopPropagation();
+                          link('PLAYER', {
+                            reuse: true,
+                            target: 'blank',
+                            args: {
+                              uri: url
+                            }
+                          });
+                        } : undefined
+                      })
+                    }, key);
+                  }
+                case 'flagId':
+                  {
+                    if (!val) {
+                      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {}, key);
+                    }
+                    const isMedia = val?.startsWith('media:');
+                    const url = isMedia ? (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_4__.getUrlsFromMediaIdAndName)(val.substring(6))[0] : `/cf/${val}.gif`;
+                    if (url) {
+                      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("img", {
+                          src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_3__.cdn)`${url}`,
+                          className: "chatflag",
+                          title: val,
+                          alt: ""
+                        })
+                      }, key);
+                    }
+                    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {}, key);
+                  }
+                case 'ts':
+                  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                    children: new Date(val).toLocaleDateString()
+                  }, key);
+                default:
+                  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+                    children: val
+                  }, key);
+              }
+            })
+          }), expanded && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("tr", {
+            className: "ranking-alliance-members",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("td", {
+              colSpan: visibleColumns,
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+                className: "ranking-alliance-roster",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("strong", {
+                  children: label.allianceType === 'union' ? "Union Members" : label.allianceType === 'coalition' ? "Coalition Members" : "Alliance Members"
+                }), label.members.length ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("ul", {
+                  children: label.members.map(member => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("li", {
+                    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("button", {
+                      className: "ranking-alliance-toggle",
+                      type: "button",
+                      onClick: () => link('FACTION', {
+                        target: 'blank',
+                        args: {
+                          name: member.name
+                        }
+                      }),
+                      children: [member.tag && `[${member.tag}] `, member.displayName]
+                    })
+                  }, member.id))
+                }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
+                  children: "No member factions found."
+                })]
+              })
+            })
+          })]
+        }, expandable ? `alliance:${label.allianceId}` : row[uniqueColumnKey]);
+      })
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (Table);
+
+/***/ }),
+
 /***/ "./src/components/TemplateItem.jsx":
 /*!*****************************************!*\
   !*** ./src/components/TemplateItem.jsx ***!
@@ -2817,6 +5043,571 @@ const TemplatePlacementBar = () => {
 
 /***/ }),
 
+/***/ "./src/components/TimelapseMaker.jsx":
+/*!*******************************************!*\
+  !*** ./src/components/TimelapseMaker.jsx ***!
+  \*******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/actions/thunks.js */ "./src/store/actions/thunks.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+/* eslint-disable jsx-a11y/media-has-caption */
+
+const TimelapseMaker = () => {
+  const [canvases, setCanvases] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [canvasId, setCanvasId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [startDate, setStartDate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [endDate, setEndDate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [startXY, setStartXY] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('0, 0');
+  const [endXY, setEndXY] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('100, 100');
+  const [fps, setFps] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('12');
+  const [frameskip, setFrameskip] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('3');
+  const [loading, setLoading] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [progress, setProgress] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)({
+    percent: 0,
+    stage: ''
+  });
+  const [error, setError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [videoUrl, setVideoUrl] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  const getLocalizedStage = stage => {
+    switch (stage) {
+      case 'Preparing history':
+        return "Preparing history";
+      case 'Loading historical frames':
+        return "Loading historical frames";
+      case 'Creating video':
+        return "Creating video";
+      case 'Finishing up':
+        return "Finishing up";
+      case 'Completed':
+        return "Completed";
+      default:
+        return stage;
+    }
+  };
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    let cancelled = false;
+    fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_2__.api)`/api/canvases`, {
+      credentials: 'include'
+    }).then(async response => {
+      if (!response.ok) {
+        throw new Error("Could not load canvases");
+      }
+      return response.json();
+    }).then(({
+      canvases: data,
+      defaultCanvas
+    }) => {
+      if (cancelled) {
+        return;
+      }
+      const available = Object.entries(data).filter(([, canvas]) => !canvas.v && !canvas.hid && !canvas.ed).map(([id, canvas]) => ({
+        id,
+        title: canvas.title || `Canvas ${id}`
+      }));
+      setCanvases(available);
+      setCanvasId(String(defaultCanvas || available[0]?.id || ''));
+    }).catch(fetchError => {
+      if (!cancelled) {
+        setError(fetchError.message);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => () => {
+    if (videoUrl) {
+      URL.revokeObjectURL(videoUrl);
+    }
+  }, [videoUrl]);
+  async function submit(event) {
+    event.preventDefault();
+    if (loading) {
+      return;
+    }
+    const parseCoordinates = value => {
+      const match = value.match(/^\s*(-?\d+)\s*,\s*(-?\d+)\s*$/);
+      return match ? [Number(match[1]), Number(match[2])] : null;
+    };
+    const startCoordinates = parseCoordinates(startXY);
+    const endCoordinates = parseCoordinates(endXY);
+    if (!startCoordinates || !endCoordinates) {
+      setError("Enter coordinates as X, Y (for example: 12, 34).");
+      return;
+    }
+    setLoading(true);
+    setProgress({
+      percent: 0,
+      stage: "Preparing history"
+    });
+    setError('');
+    let notificationPermission;
+    if ('Notification' in window && Notification.permission === 'default') {
+      notificationPermission = Notification.requestPermission().catch(permissionError => {
+        console.error(`Could not request notification permission: ${permissionError.message}`);
+        return 'denied';
+      });
+    }
+    setVideoUrl(oldUrl => {
+      if (oldUrl) {
+        URL.revokeObjectURL(oldUrl);
+      }
+      return '';
+    });
+    const progressId = window.crypto.randomUUID();
+    const progressTimer = window.setInterval(async () => {
+      try {
+        const progressResponse = await fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_2__.api)`/api/timelapse/progress/${progressId}`, {
+          credentials: 'include'
+        });
+        if (!progressResponse.ok) {
+          return;
+        }
+        const data = await progressResponse.json();
+        setProgress({
+          ...data,
+          stage: getLocalizedStage(data.stage)
+        });
+      } catch (progressError) {
+        console.error(`Could not read timelapse progress: ${progressError.message}`);
+        window.clearInterval(progressTimer);
+      }
+    }, 1500);
+    try {
+      const response = await fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_2__.api)`/api/timelapse`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          canvasId,
+          startDate,
+          endDate,
+          x: startCoordinates[0],
+          y: startCoordinates[1],
+          endX: endCoordinates[0],
+          endY: endCoordinates[1],
+          fps: Number(fps),
+          frameskip: Number(frameskip),
+          progressId
+        })
+      });
+      if (!response.ok) {
+        let message = "Could not create the timelapse";
+        try {
+          const data = await response.json();
+          message = data.errors?.[0] || message;
+        } catch {
+          // Keep the generic error if the server did not return JSON.
+        }
+        throw new Error(message);
+      }
+      const completedVideoUrl = URL.createObjectURL(await response.blob());
+      setVideoUrl(completedVideoUrl);
+      setProgress({
+        percent: 100,
+        stage: "Completed"
+      });
+      dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.notify)("Your timelapse is ready to view and download."));
+      if ('Notification' in window) {
+        const permission = notificationPermission ? await notificationPermission : Notification.permission;
+        if (permission === 'granted') {
+          const browserNotification = new Notification("Your timelapse is ready", {
+            body: "Return to the game to watch or download it."
+          });
+          browserNotification.onclick = () => {
+            window.focus();
+            browserNotification.close();
+          };
+        }
+      }
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      window.clearInterval(progressTimer);
+      setLoading(false);
+    }
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("section", {
+    className: "userarea-panel",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("h3", {
+      children: "Timelapse maker"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
+      children: "Choose any area on the canvas and up to 7 days."
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
+      children: "A timelapse can be created once every 30 minutes."
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("form", {
+      onSubmit: submit,
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("label", {
+        children: ["Tuval", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("select", {
+          value: canvasId,
+          onChange: event => setCanvasId(event.currentTarget.value),
+          required: true,
+          children: canvases.map(({
+            id,
+            title
+          }) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("option", {
+            value: id,
+            children: title
+          }, id))
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
+        style: {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: 8
+        },
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("label", {
+          children: ["Start XY", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("input", {
+            type: "text",
+            value: startXY,
+            onInput: event => setStartXY(event.currentTarget.value),
+            placeholder: "X, Y",
+            required: true,
+            style: {
+              width: '100%',
+              boxSizing: 'border-box'
+            }
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("label", {
+          children: ["End XY", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("input", {
+            type: "text",
+            value: endXY,
+            onInput: event => setEndXY(event.currentTarget.value),
+            placeholder: "X, Y",
+            required: true,
+            style: {
+              width: '100%',
+              boxSizing: 'border-box'
+            }
+          })]
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
+        style: {
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 8
+        },
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("label", {
+          children: ["Start date", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("input", {
+            type: "date",
+            value: startDate,
+            onInput: event => setStartDate(event.currentTarget.value),
+            required: true
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("label", {
+          children: ["End date", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("input", {
+            type: "date",
+            value: endDate,
+            onInput: event => setEndDate(event.currentTarget.value),
+            required: true
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("label", {
+          children: ["FPS", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("input", {
+            type: "number",
+            min: "1",
+            max: "30",
+            value: fps,
+            onInput: event => setFps(event.currentTarget.value),
+            required: true
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("label", {
+          children: ["Frame skip", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("input", {
+            type: "number",
+            min: "1",
+            max: "24",
+            value: frameskip,
+            onInput: event => setFrameskip(event.currentTarget.value),
+            required: true
+          })]
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
+        type: "submit",
+        disabled: loading || !canvases.length,
+        children: loading ? "Creating timelapse..." : "Create timelapse"
+      })]
+    }), loading && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
+      className: "timelapse-progress",
+      "aria-live": "polite",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
+        className: "timelapse-progress-label",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+          children: progress.stage
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("span", {
+          children: [progress.percent, "%"]
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("progress", {
+        max: "100",
+        value: progress.percent,
+        "aria-label": "Timelapse creation progress"
+      })]
+    }), error && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
+      role: "alert",
+      children: error
+    }), videoUrl && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
+      style: {
+        marginTop: 16
+      },
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("video", {
+        src: videoUrl,
+        controls: true,
+        playsInline: true,
+        preload: "metadata",
+        style: {
+          display: 'block',
+          width: '100%',
+          maxWidth: 512,
+          maxHeight: 512,
+          marginBottom: 10,
+          background: '#111',
+          borderRadius: 6
+        },
+        children: "Your browser cannot preview this timelapse video."
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("a", {
+        href: videoUrl,
+        download: "pixelstates-timelapse.mp4",
+        className: "button",
+        children: "Download timelapse video"
+      })]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (TimelapseMaker);
+
+/***/ }),
+
+/***/ "./src/components/UserMessages.jsx":
+/*!*****************************************!*\
+  !*** ./src/components/UserMessages.jsx ***!
+  \*****************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Messages on top of UserArea
+ */
+
+
+
+
+
+
+const UserMessages = () => {
+  const [resentVerify, setResentVerify] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [verifyAnswer, setVerifyAnswer] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const messages = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_3__.useSelector)(state => state.user.messages);
+  if (!messages) {
+    return null;
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    style: {
+      paddingLeft: '5%',
+      paddingRight: '5%'
+    },
+    children: [messages.includes('not_verified') && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+      className: "usermessages",
+      children: verifyAnswer ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+        style: {
+          fontWeight: 'bold'
+        },
+        children: verifyAnswer
+      }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+        children: [// eslint-disable-next-line max-len
+        "L\xFCtfen e-posta adresinizi do\u011Frulay\u0131n veya yenisini ekleyin, yoksa hesab\u0131n\u0131z gelecekte silinebilir.", "\xA0", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+          role: "button",
+          tabIndex: -1,
+          className: "modallink",
+          onClick: async () => {
+            if (resentVerify) return;
+            setResentVerify(true);
+            const {
+              errors
+            } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_4__.requestResendVerify)();
+            const answer = errors ? errors[0] : "Sana yeni bir do\u011Frulama postas\u0131 g\xF6nderdik.";
+            setVerifyAnswer(answer);
+          },
+          children: "Yeni bir do\u011Frulama postas\u0131 i\xE7in buraya t\u0131kla."
+        })]
+      }, "umv")
+    }), messages.map(message => {
+      if (message === 'not_verified') return null;
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+        className: "usermessages",
+        children: message
+      }, message);
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_2__.memo)(UserMessages));
+
+/***/ }),
+
+/***/ "./src/components/UserNotifications.jsx":
+/*!**********************************************!*\
+  !*** ./src/components/UserNotifications.jsx ***!
+  \**********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _icons_IoTrashOutline_svg__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../icons/IoTrashOutline.svg */ "./src/icons/IoTrashOutline.svg");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./hooks/link.js */ "./src/components/hooks/link.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+
+const UserNotifications = () => {
+  const [notifications, setNotifications] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [error, setError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [deletingId, setDeletingId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [clearingAll, setClearingAll] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_4__["default"])();
+  const notifyCountChanged = count => {
+    window.dispatchEvent(new CustomEvent('user-notifications-updated', {
+      detail: count
+    }));
+  };
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    let mounted = true;
+    (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_3__.requestNotifications)().then(response => {
+      if (!mounted) {
+        return;
+      }
+      if (response.errors) {
+        setError(response.errors[0]);
+        return;
+      }
+      setNotifications(Array.isArray(response) ? response : []);
+      notifyCountChanged(Array.isArray(response) ? response.length : 0);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  const deleteNotification = async id => {
+    if (deletingId !== null || clearingAll) {
+      return;
+    }
+    setDeletingId(String(id));
+    setError('');
+    const errors = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_3__.requestDeleteNotification)(id);
+    if (errors.length) {
+      setError(errors[0]);
+    } else {
+      const updated = notifications.filter(notification => String(notification.id) !== String(id));
+      setNotifications(updated);
+      notifyCountChanged(updated.length);
+    }
+    setDeletingId(null);
+  };
+  const clearAll = async () => {
+    if (deletingId !== null || clearingAll) {
+      return;
+    }
+    setClearingAll(true);
+    setError('');
+    const errors = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_3__.requestDeleteNotification)();
+    if (errors.length) {
+      setError(errors[0]);
+    } else {
+      setNotifications([]);
+      notifyCountChanged(0);
+    }
+    setClearingAll(false);
+  };
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+    className: "user-notifications",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("h3", {
+      children: "Notifications"
+    }), error && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+      className: "errormessage",
+      children: error
+    }), !notifications.length && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+      children: "You have no notifications."
+    }), notifications.map(notification => {
+      const {
+        id,
+        senderUid,
+        senderName,
+        senderUserlvl,
+        message,
+        createdAt
+      } = notification;
+      const senderRole = senderUserlvl >= _core_constants_js__WEBPACK_IMPORTED_MODULE_1__.USERLVL.ADMIN ? "Admin" : senderUserlvl >= _core_constants_js__WEBPACK_IMPORTED_MODULE_1__.USERLVL.MOD ? "Moderator" : "Player";
+      const timestamp = new Date(createdAt);
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("article", {
+        className: "user-notification",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("strong", {
+            children: [senderUid ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+              role: "button",
+              tabIndex: 0,
+              className: "modallink",
+              onClick: () => link('USER', {
+                target: 'parent',
+                args: {
+                  username: senderUid
+                }
+              }),
+              children: senderName
+            }) : senderName, ` (${senderRole})`]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("time", {
+            dateTime: timestamp.toISOString(),
+            children: timestamp.toLocaleString()
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+            children: message
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+          type: "button",
+          className: "user-notification-delete",
+          "aria-label": "Delete notification",
+          title: "Delete notification",
+          disabled: deletingId !== null || clearingAll,
+          onClick: () => deleteNotification(id),
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_icons_IoTrashOutline_svg__WEBPACK_IMPORTED_MODULE_2__["default"], {})
+        })]
+      }, id);
+    }), notifications.length > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+      className: "user-notifications-actions",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        disabled: deletingId !== null || clearingAll,
+        onClick: clearAll,
+        children: clearingAll ? "Clearing..." : "Clear all"
+      })
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (UserNotifications);
+
+/***/ }),
+
 /***/ "./src/components/VipBanner.jsx":
 /*!**************************************!*\
   !*** ./src/components/VipBanner.jsx ***!
@@ -2859,6 +5650,253 @@ const VipBanner = ({
   });
 };
 /* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(VipBanner));
+
+/***/ }),
+
+/***/ "./src/components/VipPersonalization.jsx":
+/*!***********************************************!*\
+  !*** ./src/components/VipPersonalization.jsx ***!
+  \***********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../store/actions/thunks.js */ "./src/store/actions/thunks.js");
+/* harmony import */ var _core_vipPersonalization_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../core/vipPersonalization.js */ "./src/core/vipPersonalization.js");
+/* harmony import */ var _FileUpload_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./FileUpload.jsx */ "./src/components/FileUpload.jsx");
+/* harmony import */ var _VipBanner_jsx__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./VipBanner.jsx */ "./src/components/VipBanner.jsx");
+/* harmony import */ var _hooks_useProfile_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./hooks/useProfile.js */ "./src/components/hooks/useProfile.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+
+
+
+
+const VipPersonalization = ({
+  vipTier,
+  avatarGlow,
+  nicknameGradient,
+  onClose,
+  onEditAvatar
+}) => {
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  const uploadRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)();
+  const [fetchChange, setFetchChange] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(false);
+  const [activeTab, setActiveTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('avatar');
+  const [bannerPreset, bannerId] = (0,_hooks_useProfile_js__WEBPACK_IMPORTED_MODULE_7__["default"])(profile => [profile.bannerPreset, profile.bannerId]);
+  const selectedGlow = avatarGlow || 'gold';
+  const [gradientStart, setGradientStart] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('#6ee7ff');
+  const [gradientEnd, setGradientEnd] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('#c084fc');
+  const hasEmperorPerks = vipTier >= 3;
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    if (nicknameGradient) {
+      const [start, end] = nicknameGradient.split(',');
+      setGradientStart(start);
+      setGradientEnd(end);
+    }
+  }, [nicknameGradient]);
+  if (vipTier < 1) {
+    return null;
+  }
+  const saveProfileChange = async changes => {
+    if (fetchChange) {
+      return;
+    }
+    setFetchChange(true);
+    try {
+      await dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_3__.changeProfile)(changes, true));
+    } finally {
+      setFetchChange(false);
+    }
+  };
+  return (0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.createPortal)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+    className: "vip-customize-overlay",
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("section", {
+      className: "vip-personalization vip-customize-window",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": "VIP personalization",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("header", {
+        className: "vip-customize-titlebar",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("span", {
+            className: "vip-customize-kicker",
+            children: "VIP STUDIO"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h3", {
+            children: "Customize profile"
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          type: "button",
+          className: "vip-customize-close",
+          "aria-label": "Close customization",
+          onClick: onClose,
+          children: "\xD7"
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("nav", {
+        className: "vip-customize-tabs",
+        "aria-label": "Customization sections",
+        children: [['avatar', "Avatar"], ['banner', "Banner"], ...(hasEmperorPerks ? [['nickname', "Nickname"]] : [])].map(([tab, label]) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          type: "button",
+          className: activeTab === tab ? 'active' : '',
+          "aria-pressed": activeTab === tab,
+          onClick: () => setActiveTab(tab),
+          children: label
+        }, tab))
+      }), activeTab === 'avatar' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("section", {
+        className: "vip-customize-panel",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h4", {
+          children: "Avatar glow"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
+          children: "Choose the glow shown around your profile avatar."
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          className: "vip-glow-options",
+          children: [['silver', "Silver"], ['gold', "Gold"], ['aurora', "Aurora"]].map(([glow, label]) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+            type: "button",
+            className: `vip-glow-option glow-${glow}${selectedGlow === glow ? ' selected' : ''}`,
+            disabled: fetchChange,
+            "aria-pressed": selectedGlow === glow,
+            onClick: () => saveProfileChange({
+              avatarGlow: glow
+            }),
+            children: label
+          }, glow))
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          className: "vip-avatar-actions",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+            type: "button",
+            className: "vip-secondary-action",
+            disabled: fetchChange,
+            onClick: () => saveProfileChange({
+              avatarGlow: null
+            }),
+            children: "Clear glow"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+            type: "button",
+            className: "vip-secondary-action",
+            onClick: () => {
+              onClose();
+              onEditAvatar();
+            },
+            children: "Change or remove avatar"
+          })]
+        })]
+      }), activeTab === 'banner' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("section", {
+        className: "vip-customize-panel",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h4", {
+          children: "Profile banner"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
+          children: "Choose a banner design or upload your own."
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          className: "vip-banner-options",
+          children: Object.entries(_core_vipPersonalization_js__WEBPACK_IMPORTED_MODULE_4__.VIP_BANNER_PRESETS).filter(([preset]) => (0,_core_vipPersonalization_js__WEBPACK_IMPORTED_MODULE_4__.isAllowedVipBannerPreset)(preset, vipTier)).map(([preset, option]) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+            type: "button",
+            className: `vip-banner-option${bannerPreset === preset && !bannerId ? ' selected' : ''}`,
+            style: {
+              backgroundImage: option.background
+            },
+            "aria-pressed": bannerPreset === preset && !bannerId,
+            disabled: fetchChange,
+            onClick: () => saveProfileChange({
+              bannerPreset: preset
+            }),
+            children: option.label
+          }, preset))
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          className: "vip-banner-preview-wrap",
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_VipBanner_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {
+            preset: bannerPreset,
+            bannerId: bannerId,
+            vipTier: vipTier
+          })
+        }), (bannerPreset || bannerId) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          type: "button",
+          className: "vip-secondary-action",
+          disabled: fetchChange,
+          onClick: () => saveProfileChange(hasEmperorPerks ? {
+            bannerPreset: null,
+            bannerId: null
+          } : {
+            bannerPreset: null
+          }),
+          children: "Clear banner"
+        }), hasEmperorPerks && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+          className: "vip-custom-banner",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h4", {
+            children: "Custom banner (Emperor)"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_FileUpload_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {
+            acceptedTypes: "image/*",
+            maxFiles: 1,
+            size: 44,
+            uploadRef: uploadRef,
+            preflightRoute: "bannerpreflight",
+            uploadRoute: "bannerupload"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+            type: "button",
+            disabled: fetchChange,
+            onClick: async () => {
+              if (fetchChange) {
+                return;
+              }
+              const files = await uploadRef.current?.();
+              if (files?.length) {
+                await saveProfileChange({
+                  bannerId: files[0].mediaId
+                });
+              }
+            },
+            children: "Save uploaded banner"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("p", {
+            children: "Upload an image exactly 1200 \xD7 300 pixels."
+          })]
+        })]
+      }), activeTab === 'nickname' && hasEmperorPerks && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("section", {
+        className: "vip-customize-panel vip-custom-color",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("h4", {
+          children: "Custom nickname gradient (Emperor)"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("div", {
+          className: "vip-gradient-preview",
+          style: {
+            backgroundImage: `linear-gradient(90deg, ${gradientStart}, ${gradientEnd})`
+          }
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("label", {
+          children: ["First gradient color", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("input", {
+            type: "color",
+            value: gradientStart,
+            onInput: event => setGradientStart(event.currentTarget.value)
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("label", {
+          children: ["Second gradient color", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("input", {
+            type: "color",
+            value: gradientEnd,
+            onInput: event => setGradientEnd(event.currentTarget.value)
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          type: "button",
+          disabled: fetchChange,
+          onClick: () => saveProfileChange({
+            nicknameGradient: `${gradientStart},${gradientEnd}`
+          }),
+          children: "Save gradient"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("button", {
+          type: "button",
+          disabled: fetchChange || !nicknameGradient,
+          onClick: () => saveProfileChange({
+            nicknameGradient: null
+          }),
+          children: "Reset gradient"
+        })]
+      })]
+    })
+  }), document.body);
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(VipPersonalization));
 
 /***/ }),
 
@@ -3022,6 +6060,1395 @@ const QuickAccessButtons = () => {
   });
 };
 /* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(QuickAccessButtons));
+
+/***/ }),
+
+/***/ "./src/components/embeds/AfreecaTv.jsx":
+/*!*********************************************!*\
+  !*** ./src/components/embeds/AfreecaTv.jsx ***!
+  \*********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DirectLinkEmbed.jsx */ "./src/components/embeds/DirectLinkEmbed.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+function getIdFromURL(url) {
+  let searchTerm;
+  if (url.includes('play.afreecatv')) {
+    searchTerm = '.com/';
+  } else {
+    searchTerm = '/player/';
+  }
+  let vPos = url.indexOf(searchTerm);
+  if (vPos === -1) {
+    return null;
+  }
+  vPos += searchTerm.length;
+  let vEnd;
+  for (vEnd = vPos; vEnd < url.length && !['&', '?', '/'].includes(url[vEnd]); vEnd += 1);
+  return url.substring(vPos, vEnd);
+}
+const AfreecaTv = ({
+  url,
+  fill,
+  maxHeight
+}) => {
+  const id = getIdFromURL(url);
+  if (!id) {
+    return null;
+  }
+  let embedUrl;
+  if (url.includes('vod.afreecatv')) {
+    embedUrl = `https://vod.afreecatv.com/player/${id}/embed?autoPlay=true&showChat=true`;
+  } else {
+    embedUrl = `https://play.afreecatv.com/${id}/embed`;
+  }
+  const Embed = _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_0__["default"][0];
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(Embed, {
+    url: embedUrl,
+    maxHeight: maxHeight,
+    fill: fill
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([AfreecaTv, getIdFromURL, getIdFromURL, '/embico/afreecatv.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/BitChute.jsx":
+/*!********************************************!*\
+  !*** ./src/components/embeds/BitChute.jsx ***!
+  \********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./DirectLinkEmbed.jsx */ "./src/components/embeds/DirectLinkEmbed.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+function getIdFromURL(url) {
+  let vPos = url.indexOf('/video/');
+  if (vPos === -1) {
+    return null;
+  }
+  vPos += 7;
+  let vEnd;
+  for (vEnd = vPos; vEnd < url.length && !['&', '?', '/'].includes(url[vEnd]); vEnd += 1);
+  return url.substring(vPos, vEnd);
+}
+const BitChute = ({
+  url,
+  fill,
+  maxHeight
+}) => {
+  const id = getIdFromURL(url);
+  if (!id) {
+    return null;
+  }
+  const Embed = _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_0__["default"][0];
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)(Embed, {
+    url: `https://www.bitchute.com/embed/${id}`,
+    maxHeight: maxHeight,
+    fill: fill
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([BitChute, getIdFromURL, getIdFromURL, '/embico/bitchute.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/DirectLinkEmbed.jsx":
+/*!***************************************************!*\
+  !*** ./src/components/embeds/DirectLinkEmbed.jsx ***!
+  \***************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+const DirectLinkEmbed = ({
+  url,
+  fill,
+  maxHeight,
+  aspectRatio = 56.35,
+  strictReferrer
+}) => {
+  const iFrame = (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("iframe", {
+    style: {
+      position: 'absolute',
+      width: '100%',
+      height: '100%'
+    },
+    src: url,
+    frameBorder: "0"
+    // eslint-disable-next-line max-len
+    ,
+    referrerPolicy: strictReferrer ? 'strict-origin-when-cross-origin' : 'no-referrer',
+    allow: "autoplay; picture-in-picture; encrypted-media",
+    scrolling: "no"
+    // eslint-disable-next-line max-len
+    ,
+    sandbox: "allow-scripts allow-modals allow-forms allow-popups allow-same-origin allow-presentation",
+    allowFullScreen: true,
+    title: "Embedded Videosite"
+  });
+  return fill ? iFrame : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_0__.jsx)("div", {
+    style: {
+      position: 'relative',
+      height: 0,
+      width: '100%',
+      paddingBottom: maxHeight ? `min(${aspectRatio}%, ${maxHeight}px)` : `${aspectRatio}%`,
+      maxWidth: maxHeight && maxHeight * 100 / aspectRatio,
+      left: maxHeight && '50%',
+      transform: maxHeight && 'translateX(-50%)',
+      textAlign: 'initial',
+      margin: 3
+    },
+    children: iFrame
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([DirectLinkEmbed, () => true, null, '/embico/direct.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/DirectLinkMedia.jsx":
+/*!***************************************************!*\
+  !*** ./src/components/embeds/DirectLinkMedia.jsx ***!
+  \***************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/* eslint-disable jsx-a11y/media-has-caption */
+
+
+
+
+const DirectLinkMedia = ({
+  url,
+  fill,
+  maxHeight,
+  type
+}) => {
+  const [, ext] = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_0__.splitUrl)(url);
+  if (type === 'video' || _core_constants_js__WEBPACK_IMPORTED_MODULE_1__.VIDEO_EXTENSIONS.includes(ext)) {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+      style: {
+        textAlign: 'center',
+        overflow: 'hidden',
+        height: fill && '100%'
+      },
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("video", {
+        style: {
+          maxWidth: '100%',
+          maxHeight: maxHeight || '100%',
+          height: fill && '100%',
+          width: fill && '100%'
+        },
+        controls: true,
+        autoPlay: true,
+        src: url,
+        referrerPolicy: "no-referrer"
+      })
+    });
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+    style: {
+      textAlign: 'center',
+      overflow: 'hidden',
+      height: fill && '100%',
+      alignContent: fill && 'center'
+    },
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("img", {
+      alt: `${url}`,
+      src: url,
+      style: {
+        maxWidth: '100%',
+        maxHeight: maxHeight || '100%'
+      },
+      referrerPolicy: "no-referrer"
+    })
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([DirectLinkMedia, url => {
+  const [, ext] = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_0__.splitUrl)(url);
+  return _core_constants_js__WEBPACK_IMPORTED_MODULE_1__.VIDEO_EXTENSIONS.includes(ext) || _core_constants_js__WEBPACK_IMPORTED_MODULE_1__.IMAGE_EXTENSIONS.includes(ext);
+}, null, '/embico/direct.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/LocalMedia.jsx":
+/*!**********************************************!*\
+  !*** ./src/components/embeds/LocalMedia.jsx ***!
+  \**********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _icons_MdFileDownload_svg__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../icons/MdFileDownload.svg */ "./src/icons/MdFileDownload.svg");
+/* harmony import */ var _icons_HiStop_svg__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../icons/HiStop.svg */ "./src/icons/HiStop.svg");
+/* harmony import */ var _icons_HiWindow_svg__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../icons/HiWindow.svg */ "./src/icons/HiWindow.svg");
+/* harmony import */ var _icons_LuFileVideo2_svg__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../icons/LuFileVideo2.svg */ "./src/icons/LuFileVideo2.svg");
+/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../hooks/link.js */ "./src/components/hooks/link.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _context_menu_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../context/menu.js */ "./src/components/context/menu.js");
+/* harmony import */ var _utils_media_utils_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../utils/media/utils.js */ "./src/utils/media/utils.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Renders a markdown image embed from our own media storage
+ */
+/* eslint-disable jsx-a11y/media-has-caption */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const LocalMedia = ({
+  url,
+  fill,
+  width,
+  height,
+  scrollRef,
+  avgColor,
+  compact,
+  title: gTitle,
+  type: gType,
+  mediaId: gMediaId
+}) => {
+  const [expanded, setExpanded] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [imageLoaded, setImageLoaded] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_7__["default"])();
+  const userlvl = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.user.userlvl);
+  const {
+    openMenu
+  } = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useContext)(_context_menu_js__WEBPACK_IMPORTED_MODULE_10__["default"]);
+  const [mediaId, fullUrl, thumbUrl, iconUrl, title, type, backgroundColor] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => {
+    let oMediaId = gMediaId;
+    let oTitle = gTitle;
+    let oType = gType;
+    if (url) {
+      [oMediaId, oTitle] = (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_11__.getMediaDetailsFromUrl)(url);
+    }
+    const oExtension = oMediaId?.substring(oMediaId.indexOf(':') + 1);
+    if (!oType) {
+      if (_core_constants_js__WEBPACK_IMPORTED_MODULE_12__.IMAGE_EXTENSIONS.includes(oExtension)) {
+        oType = 'image';
+      } else if (_core_constants_js__WEBPACK_IMPORTED_MODULE_12__.VIDEO_EXTENSIONS.includes(oExtension)) {
+        oType = 'video';
+      }
+    }
+    return [oMediaId, ...(0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_11__.getUrlsFromMediaIdAndName)(oMediaId, oTitle), oTitle, oType, avgColor && `#${avgColor.toString(16).padStart(6, '0')}`];
+  }, [url, gTitle, gType, gMediaId, avgColor]);
+  const toggleExpand = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(evt => {
+    evt?.stopPropagation();
+    if (!fill) {
+      console.log('toggle expand');
+      setExpanded(oldExpanded => !oldExpanded);
+      if (scrollRef?.current) {
+        requestAnimationFrame(() => {
+          scrollRef?.current?.();
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!fullUrl || !type) {
+    return null;
+  }
+  if (compact && iconUrl && !expanded && !fill) {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsxs)("div", {
+      className: "attcontainer icon",
+      onClick: toggleExpand,
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("img", {
+        alt: title,
+        src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_8__.cdn)`${iconUrl}`,
+        loading: "lazy",
+        className: "icon"
+      }), type === 'video' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("div", {
+        className: "attplaybutton icon",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)(_icons_LuFileVideo2_svg__WEBPACK_IMPORTED_MODULE_6__["default"], {})
+      })]
+    });
+  }
+  let thumbWidth = width;
+  if (width && height) {
+    if (width > 200 || height > 150) {
+      const ratio = Math.min(200 / width, 150 / height);
+      thumbWidth = Math.round(width * ratio);
+    }
+  }
+  let containerClass;
+  const containerStyle = {};
+  const attachmentStyle = {};
+  if (fill) {
+    containerClass = 'fill';
+    containerStyle.width = '100%';
+    containerStyle.height = '100%';
+    if (type === 'video') {
+      attachmentStyle.width = '100%';
+      attachmentStyle.height = '100%';
+    } else {
+      attachmentStyle.maxWidth = '100%';
+      attachmentStyle.maxHeight = '100%';
+    }
+  } else {
+    if (expanded) {
+      containerClass = 'expanded';
+    } else {
+      containerClass = 'thumb';
+    }
+    if (width && height && !compact) {
+      /*
+      * if dimensions are known, container will occupy the space and image will
+      * be 100%
+      */
+      containerStyle.aspectRatio = `${width} / ${height}`;
+      containerStyle.width = '100%';
+      containerStyle.maxHeight = '100%';
+      attachmentStyle.width = '100%';
+      attachmentStyle.height = '100%';
+      if (expanded) {
+        containerStyle.maxWidth = width;
+      } else {
+        containerStyle.maxWidth = thumbWidth;
+      }
+    } else {
+      attachmentStyle.maxWidth = '100%';
+      attachmentStyle.maxHeight = '100%';
+    }
+  }
+  const onLoad = () => setImageLoaded(true);
+  if (backgroundColor && !imageLoaded) {
+    containerStyle.backgroundColor = backgroundColor;
+  }
+  containerClass += ' attcontainer';
+  if (thumbUrl && !expanded && !fill) {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsxs)("div", {
+      className: containerClass,
+      style: containerStyle,
+      onClick: toggleExpand,
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("img", {
+        alt: title,
+        src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_8__.cdn)`${thumbUrl}`,
+        loading: "lazy",
+        className: "attachment",
+        style: attachmentStyle,
+        onLoad: onLoad
+      }), type === 'video' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("div", {
+        className: "attplaybutton",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)(_icons_LuFileVideo2_svg__WEBPACK_IMPORTED_MODULE_6__["default"], {})
+      })]
+    });
+  }
+  const isMod = userlvl >= _core_constants_js__WEBPACK_IMPORTED_MODULE_12__.USERLVL.CHATMOD;
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsxs)("div", {
+    className: containerClass,
+    style: containerStyle,
+    onClick: toggleExpand,
+    children: [(() => {
+      switch (type) {
+        case 'image':
+          return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("img", {
+            alt: title,
+            src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_8__.cdn)`${fullUrl}`,
+            className: "attachment",
+            style: attachmentStyle,
+            referrerPolicy: "no-referrer",
+            onLoad: onLoad
+          });
+        case 'video':
+          return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("video", {
+            src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_8__.cdn)`${fullUrl}`,
+            className: "attachment",
+            style: attachmentStyle,
+            onLoadedData: onLoad,
+            controls: true,
+            autoPlay: true,
+            onClick: e => e.stopPropagation()
+          });
+        default:
+          return null;
+      }
+    })(), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsxs)("span", {
+      className: "att-buttoncontainer",
+      children: [isMod && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("span", {
+        onClick: evt => {
+          evt.stopPropagation();
+          openMenu('BANMEDIA', evt.clientX, evt.clientY, {
+            mediaId
+          }, 'tr');
+        },
+        className: "att-button",
+        title: "Medyay\u0131 yasakla",
+        children: "\uD83D\uDD28"
+      }, "emebb"), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("a", {
+        href: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_8__.cdn)`${fullUrl}`,
+        target: "_blank",
+        className: "att-button",
+        title: "\u0130ndir",
+        rel: "noreferrer",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)(_icons_MdFileDownload_svg__WEBPACK_IMPORTED_MODULE_3__["default"], {})
+      }), !fill && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsxs)(preact__WEBPACK_IMPORTED_MODULE_1__.Fragment, {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("span", {
+          onClick: evt => {
+            evt.stopPropagation();
+            link('PLAYER', {
+              reuse: true,
+              target: 'blank',
+              args: {
+                uri: fullUrl
+              }
+            });
+            if (type === 'video') {
+              toggleExpand();
+            }
+          },
+          className: "att-button",
+          title: "A\xE7\u0131l\u0131r Pencerede A\xE7",
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)(_icons_HiWindow_svg__WEBPACK_IMPORTED_MODULE_5__["default"], {})
+        }, "emebp"), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)("span", {
+          onClick: toggleExpand,
+          className: "att-redbutton",
+          title: "K\xFC\xE7\xFClt",
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_13__.jsx)(_icons_HiStop_svg__WEBPACK_IMPORTED_MODULE_4__["default"], {})
+        }, "embr")]
+      }, "fillbtn")]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([LocalMedia, url => {
+  const [path, ext] = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_9__.splitUrl)(url);
+  if (!ext || !path.startsWith('/m/') || path[4] === '/') {
+    return false;
+  }
+  return _core_constants_js__WEBPACK_IMPORTED_MODULE_12__.VIDEO_EXTENSIONS.includes(ext) || _core_constants_js__WEBPACK_IMPORTED_MODULE_12__.IMAGE_EXTENSIONS.includes(ext);
+}, null, '/embico/direct.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/Matrix.jsx":
+/*!******************************************!*\
+  !*** ./src/components/embeds/Matrix.jsx ***!
+  \******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DirectLinkMedia.jsx */ "./src/components/embeds/DirectLinkMedia.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+const Matrix = ({
+  url,
+  fill,
+  maxHeight
+}) => {
+  const cleanUrl = url.substring(0, url.indexOf('?type='));
+  const type = url.includes('?type=video') ? 'video' : 'image';
+  const Embed = _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_1__["default"][0];
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(Embed, {
+    url: cleanUrl,
+    fill: fill,
+    type: type,
+    maxHeight: maxHeight
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([(0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(Matrix), url => url.includes('?type=video') || url.includes('?type=image'), null, '/embico/matrix.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/Odysee.jsx":
+/*!******************************************!*\
+  !*** ./src/components/embeds/Odysee.jsx ***!
+  \******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./DirectLinkEmbed.jsx */ "./src/components/embeds/DirectLinkEmbed.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Odysee oembed API does not allow CORS request,
+ * therefore we can't use it right now.
+ * Still keeping this here in case that the policy changes in the future
+ */
+
+
+
+
+function stripCol(str) {
+  const posCol = str.lastIndexOf(':');
+  if (posCol !== -1) {
+    return str.substring(0, posCol);
+  }
+  return str;
+}
+const urlStr = '/@';
+const Odysee = ({
+  url,
+  fill,
+  maxHeight
+}) => {
+  let oid;
+  let posA = url.indexOf(urlStr);
+  if (posA !== -1) {
+    oid = url.substring(url.indexOf('/', posA + urlStr.length) + 1);
+  } else {
+    posA = url.indexOf('//');
+    if (posA === -1) {
+      posA = 0;
+    }
+    oid = url.substring(url.indexOf('/', posA + 2) + 1);
+  }
+  oid = stripCol((0,_core_utils_js__WEBPACK_IMPORTED_MODULE_1__.stripQuery)(oid));
+  const Embed = _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_2__["default"][0];
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(Embed, {
+    url: `https://odysee.com/$/embed/${oid}`,
+    fill: fill,
+    maxHeight: maxHeight
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([(0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(Odysee), url => {
+  const urlPart = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_1__.stripQuery)(url);
+  let posA = urlPart.indexOf(urlStr);
+  if (posA !== -1) {
+    // https://odysee.com/@user:1/video:1
+    if (posA === -1 || posA + 4 >= urlPart.length) {
+      return false;
+    }
+    posA = urlPart.indexOf('/', posA + urlStr.length);
+    return !(posA === -1 || posA + 2 >= urlPart.length);
+  }
+  // https://odysee.com/video:6bd300b38bf1b30fa56e53c191b0652682c2ae6f
+  posA = urlPart.indexOf('//');
+  if (posA === -1) {
+    posA = 0;
+  }
+  posA = urlPart.indexOf('/', posA + 2);
+  return !(posA === -1 || posA + 2 >= urlPart.length);
+}, url => {
+  let urlPart = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_1__.stripQuery)(url);
+  let posA = urlPart.indexOf(urlStr);
+  if (posA !== -1) {
+    urlPart = urlPart.substring(posA + urlStr.length);
+    let name = urlPart.substring(0, urlPart.indexOf('/'));
+    urlPart = stripCol(urlPart.substring(name.length + 1));
+    name = stripCol(name);
+    return `${name} | ${urlPart}`;
+  }
+  posA = urlPart.indexOf('//');
+  if (posA === -1) {
+    posA = 0;
+  }
+  urlPart = urlPart.substring(urlPart.indexOf('/', posA + 2) + 1);
+  urlPart = stripCol((0,_core_utils_js__WEBPACK_IMPORTED_MODULE_1__.stripQuery)(urlPart));
+  return urlPart;
+}, '/embico/odysee.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/Telegram.jsx":
+/*!********************************************!*\
+  !*** ./src/components/embeds/Telegram.jsx ***!
+  \********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _hooks_postMessage_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../hooks/postMessage.js */ "./src/components/hooks/postMessage.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+const urlStr = 't.me/';
+const Telegram = ({
+  url,
+  fill
+}) => {
+  const [frameHeight, setFrameHeight] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(200);
+  const [frameWidth, setFrameWidth] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('100%');
+  const iFrameRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)(null);
+  (0,_hooks_postMessage_js__WEBPACK_IMPORTED_MODULE_3__["default"])(iFrameRef, data => {
+    try {
+      const pdata = JSON.parse(data);
+      if (pdata.event === 'resize') {
+        if (pdata.width) setFrameWidth(pdata.width);
+        if (pdata.height) setFrameHeight(pdata.height);
+      }
+    } catch {
+      console.error('Could not read postMessage from frame', data);
+    }
+  });
+  let userPost = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_2__.stripQuery)(url);
+  userPost = userPost.substring(userPost.indexOf(urlStr) + urlStr.length);
+  const sslash = userPost.indexOf('/', userPost.indexOf('/') + 1);
+  if (sslash !== -1) {
+    userPost = userPost.substring(0, sslash);
+  }
+  const iFrame = (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("iframe", {
+    ref: iFrameRef,
+    style: {
+      width: frameWidth,
+      minWidth: '100%',
+      height: frameHeight
+    },
+    src: `https://t.me/${userPost}?embed=1`,
+    frameBorder: "0",
+    referrerPolicy: "no-referrer",
+    allow: "autoplay",
+    scrolling: "no"
+    // eslint-disable-next-line max-len
+    ,
+    sandbox: "allow-scripts allow-modals allow-forms allow-popups allow-same-origin allow-presentation",
+    allowFullScreen: true,
+    title: "Embedded telegram"
+  });
+  return fill ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
+    style: {
+      height: fill && '100%',
+      alignContent: fill && 'center'
+    },
+    children: iFrame
+  }) : iFrame;
+};
+/* harmony default export */ __webpack_exports__["default"] = ([(0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(Telegram), url => {
+  // https://t.me/name/34
+  let statPos = url.indexOf(urlStr);
+  if (statPos === -1 || statPos + urlStr.length + 1 >= url.length) {
+    return false;
+  }
+  statPos = url.indexOf('/', statPos + urlStr.length + 1);
+  if (statPos === -1 || statPos + 2 >= url.length) {
+    return false;
+  }
+  return true;
+}, url => {
+  let title = url.substring(url.indexOf(urlStr) + urlStr.length);
+  title = title.substring(0, title.indexOf('/'));
+  return title;
+}, '/embico/telegram.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/TikTok.jsx":
+/*!******************************************!*\
+  !*** ./src/components/embeds/TikTok.jsx ***!
+  \******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+function getUserFromUrl(url) {
+  let aPos = url.indexOf('/@');
+  if (aPos === -1) {
+    return url;
+  }
+  aPos += 1;
+  let bPos = url.indexOf('/', aPos);
+  if (bPos === -1) {
+    bPos = url.length;
+  }
+  return url.substring(aPos, bPos);
+}
+const TikTok = ({
+  url,
+  fill
+}) => {
+  let tid = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_1__.stripQuery)(url);
+  tid = tid.substring(tid.lastIndexOf('/') + 1);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("div", {
+    style: {
+      textAlign: 'center',
+      height: fill && '100%',
+      alignContent: fill && 'center'
+    },
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)("iframe", {
+      style: {
+        borderRadius: 5,
+        height: 768,
+        width: 320
+      },
+      src: `https://www.tiktok.com/embed/v2/${tid}`,
+      frameBorder: "0",
+      referrerPolicy: "no-referrer",
+      allow: "autoplay",
+      scrolling: "no"
+      // eslint-disable-next-line max-len
+      ,
+      sandbox: "allow-scripts allow-modals allow-forms allow-popups allow-same-origin allow-presentation",
+      allowFullScreen: true,
+      title: "Embedded tiktok"
+    })
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([(0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(TikTok), url => url.includes('/video/'), url => getUserFromUrl(url), '/embico/tiktok.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/TwitchTv.jsx":
+/*!********************************************!*\
+  !*** ./src/components/embeds/TwitchTv.jsx ***!
+  \********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DirectLinkEmbed.jsx */ "./src/components/embeds/DirectLinkEmbed.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+function getIdFromURL(url) {
+  let vPos = url.indexOf('/videos/');
+  if (vPos !== -1) {
+    vPos += 8;
+  } else {
+    vPos = url.indexOf('.tv/') + 4;
+  }
+  let vEnd;
+  for (vEnd = vPos; vEnd < url.length && !['&', '?', '/'].includes(url[vEnd]); vEnd += 1);
+  return url.substring(vPos, vEnd);
+}
+const TwitchTv = ({
+  url,
+  fill,
+  maxHeight
+}) => {
+  const id = getIdFromURL(url);
+  if (!id) {
+    return null;
+  }
+  let embedUrl = `https://player.twitch.tv/?autoplay=true&parent=${window.location.hostname}`;
+  if (url.includes('/videos/')) {
+    embedUrl += `&video=${id}`;
+  } else {
+    embedUrl += `&channel=${id}`;
+  }
+  const Embed = _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_1__["default"][0];
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(Embed, {
+    url: embedUrl,
+    maxHeight: maxHeight,
+    fill: fill
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([(0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(TwitchTv), getIdFromURL, getIdFromURL, '/embico/twitchtv.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/Twitter.jsx":
+/*!*******************************************!*\
+  !*** ./src/components/embeds/Twitter.jsx ***!
+  \*******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _hooks_postMessage_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../hooks/postMessage.js */ "./src/components/hooks/postMessage.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+const urlStr = '/status/';
+const Twitter = ({
+  url,
+  fill
+}) => {
+  const [frameHeight, setFrameHeight] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(200);
+  const [frameWidth, setFrameWidth] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(500);
+  const iFrameRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)(null);
+  (0,_hooks_postMessage_js__WEBPACK_IMPORTED_MODULE_3__["default"])(iFrameRef, data => {
+    try {
+      if (data['twttr.embed']?.method === 'twttr.private.resize' && data['twttr.embed'].params?.[0]?.height) {
+        setFrameWidth(data['twttr.embed'].params[0].width);
+        setFrameHeight(data['twttr.embed'].params[0].height);
+      }
+    } catch {
+      console.error('Could not read postMessage from frame', data);
+    }
+  });
+  let tid = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_2__.stripQuery)(url);
+  tid = tid.substring(tid.indexOf(urlStr) + urlStr.length);
+  if (tid.indexOf('/') !== -1) {
+    tid = tid.substring(tid.indexOf('/'));
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
+    style: {
+      textAlign: 'center',
+      height: fill && '100%',
+      alignContent: fill && 'center'
+    },
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("iframe", {
+      ref: iFrameRef,
+      style: {
+        width: frameWidth,
+        height: frameHeight,
+        borderRadius: 12
+      },
+      src: `https://platform.twitter.com/embed/Tweet.html?dnt=true&embedId=twitter-widget-&frame=false&hideCard=false&hideThread=true&id=${tid}&theme=light`,
+      frameBorder: "0",
+      referrerPolicy: "no-referrer",
+      allow: "autoplay; picture-in-picture",
+      scrolling: "no"
+      // eslint-disable-next-line max-len
+      ,
+      sandbox: "allow-scripts allow-modals allow-forms allow-popups allow-same-origin allow-presentation",
+      allowFullScreen: true,
+      title: "Embedded twitter"
+    })
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([(0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(Twitter), url => {
+  const statPos = url.indexOf(urlStr);
+  if (statPos === -1 || statPos + urlStr.length + 1 >= url.length) {
+    return false;
+  }
+  return true;
+}, url => {
+  let title = url.substring(0, url.indexOf(urlStr));
+  title = title.substring(title.lastIndexOf('/') + 1);
+  return title;
+}, '/embico/twitter.png']);
+
+/***/ }),
+
+/***/ "./src/components/embeds/YouTube.jsx":
+/*!*******************************************!*\
+  !*** ./src/components/embeds/YouTube.jsx ***!
+  \*******************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./DirectLinkEmbed.jsx */ "./src/components/embeds/DirectLinkEmbed.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+function getIdFromURL(url) {
+  let searchTerm;
+  if (url.includes('youtube')) {
+    if (url.includes('/shorts/')) {
+      searchTerm = '/shorts/';
+    } else {
+      searchTerm = 'v=';
+    }
+  } else {
+    searchTerm = 'e/';
+  }
+  let vPos = url.indexOf(searchTerm);
+  if (vPos === -1) {
+    return null;
+  }
+  vPos += searchTerm.length;
+  let vEnd;
+  for (vEnd = vPos; vEnd < url.length && !['&', '?', '/'].includes(url[vEnd]); vEnd += 1);
+  return url.substring(vPos, vEnd);
+}
+const YouTube = ({
+  url,
+  fill,
+  maxHeight
+}) => {
+  const id = getIdFromURL(url);
+  if (!id) {
+    return null;
+  }
+  const Embed = _DirectLinkEmbed_jsx__WEBPACK_IMPORTED_MODULE_1__["default"][0];
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_2__.jsx)(Embed, {
+    url: `https://www.youtube.com/embed/${id}?autoplay=1`,
+    maxHeight: maxHeight,
+    fill: fill,
+    aspectRatio: url.includes('/shorts/') ? 177.77 : undefined,
+    strictReferrer: true
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ([(0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(YouTube), getIdFromURL, getIdFromURL, '/embico/youtube.png']);
+
+/***/ }),
+
+/***/ "./src/components/markdown/MdLink.jsx":
+/*!********************************************!*\
+  !*** ./src/components/markdown/MdLink.jsx ***!
+  \********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _icons_HiArrowsExpand_svg__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../icons/HiArrowsExpand.svg */ "./src/icons/HiArrowsExpand.svg");
+/* harmony import */ var _icons_HiStop_svg__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../icons/HiStop.svg */ "./src/icons/HiStop.svg");
+/* harmony import */ var _icons_HiWindow_svg__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../icons/HiWindow.svg */ "./src/icons/HiWindow.svg");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _embeds_index_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../embeds/index.js */ "./src/components/embeds/index.js");
+/* harmony import */ var _context_embed_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../context/embed.js */ "./src/components/context/embed.js");
+/* harmony import */ var _windows_popUpAvailable_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../windows/popUpAvailable.js */ "./src/components/windows/popUpAvailable.js");
+/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../hooks/link.js */ "./src/components/hooks/link.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Renders a markdown link
+ * Also provides previews
+ * Links are assumed to start with protocol (http:// etc.)
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+const titleAllowed = ['odysee', 'twitter', 'matrix.gs-os', 'youtube', 'youtu.be', 'bitchute', 'tiktok', 't.me', 'play.afreecatv', 'vod.afreecatv', 'twitch.tv', '/'];
+const MdLink = ({
+  href,
+  title
+}) => {
+  const {
+    isEmbedOpen,
+    openEmbed,
+    closeEmbed
+  } = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useContext)(_context_embed_js__WEBPACK_IMPORTED_MODULE_7__["default"]);
+  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_9__["default"])();
+  const [desc, uri] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => {
+    let newDesc = (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_5__.getLinkDesc)(href);
+    let newUri = href;
+    // make full urls of our own wesbite relative
+    if (newDesc === (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_5__.getLinkDesc)(window.location.host)) {
+      newDesc = '/';
+      newUri = href.substring(href.indexOf(window.location.host) + window.location.host.length);
+    }
+    return [newDesc, newUri];
+  }, [href]);
+  if (!desc || !uri) {
+    return null;
+  }
+
+  // treat pixelplanet links separately
+  if (uri.startsWith('/#')) {
+    const coords = uri.substring(1);
+    if ((0,_windows_popUpAvailable_js__WEBPACK_IMPORTED_MODULE_8__.isPopUp)() && window.opener && !window.opener.closed) {
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("a", {
+        href: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_10__.u)`${uri}`,
+        target: "main",
+        children: title || coords
+      });
+    }
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("a", {
+      href: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_10__.u)`${uri}`,
+      children: title || coords
+    });
+  }
+  const embedObj = _embeds_index_js__WEBPACK_IMPORTED_MODULE_6__["default"][desc];
+  const embedAvailable = embedObj && embedObj[1](uri);
+  let parsedTitle;
+  if (title && titleAllowed.includes(desc)) {
+    parsedTitle = title;
+  } else if (embedAvailable && embedObj[2]) {
+    parsedTitle = embedObj[2](uri);
+  } else {
+    parsedTitle = uri;
+  }
+  const isOpen = isEmbedOpen(uri);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.Fragment, {
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("a", {
+      href: uri,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      children: parsedTitle
+    }), embedAvailable && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsxs)("span", {
+      className: "mdlink-buttoncontainer",
+      children: ["\xA0", embedObj[3] && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("img", {
+        style: {
+          width: '1em',
+          height: '1em',
+          verticalAlign: 'middle'
+        },
+        src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_10__.cdn)`${embedObj[3]}`,
+        alt: `${desc}-icon`
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("span", {
+        onClick: evt => {
+          evt.stopPropagation();
+          link('PLAYER', {
+            reuse: true,
+            target: 'blank',
+            args: {
+              uri
+            }
+          });
+        },
+        title: "A\xE7\u0131l\u0131r Pencerede A\xE7",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_icons_HiWindow_svg__WEBPACK_IMPORTED_MODULE_4__["default"], {
+          className: "mdlink-button"
+        })
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)("span", {
+        onClick: () => {
+          if (isOpen) {
+            closeEmbed(uri);
+          } else {
+            openEmbed([desc, uri]);
+          }
+        },
+        children: isOpen ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_icons_HiStop_svg__WEBPACK_IMPORTED_MODULE_3__["default"], {
+          className: "mdlink-redbutton",
+          title: "G\xF6m\xFCl\xFC \u0130\xE7eri\u011Fi Gizle"
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_11__.jsx)(_icons_HiArrowsExpand_svg__WEBPACK_IMPORTED_MODULE_2__["default"], {
+          className: "mdlink-button",
+          title: "G\xF6m\xFCl\xFC \u0130\xE7eri\u011Fi G\xF6ster"
+        })
+      })]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(MdLink));
+
+/***/ }),
+
+/***/ "./src/components/markdown/MdMention.jsx":
+/*!***********************************************!*\
+  !*** ./src/components/markdown/MdMention.jsx ***!
+  \***********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _core_utils_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _store_selectors_gui_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../store/selectors/gui.js */ "./src/store/selectors/gui.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Parse Mention of Username
+ */
+
+
+
+
+
+const MdMention = ({
+  name,
+  uid
+}) => {
+  const id = uid && uid.trim();
+  const isDarkMode = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(_store_selectors_gui_js__WEBPACK_IMPORTED_MODULE_3__.selectIsDarkMode);
+  const ownId = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(state => state.user.id);
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("span", {
+    className:
+    // eslint-disable-next-line eqeqeq
+    id == ownId ? 'ping' : 'mention',
+    style: {
+      color: (0,_core_utils_js__WEBPACK_IMPORTED_MODULE_2__.setBrightness)((0,_core_utils_js__WEBPACK_IMPORTED_MODULE_2__.colorFromText)(name), isDarkMode)
+    },
+    children: `@${name}`
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_0__.memo)(MdMention));
+
+/***/ }),
+
+/***/ "./src/components/markdown/MdParagraph.jsx":
+/*!*************************************************!*\
+  !*** ./src/components/markdown/MdParagraph.jsx ***!
+  \*************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _MdLink_jsx__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./MdLink.jsx */ "./src/components/markdown/MdLink.jsx");
+/* harmony import */ var _MdMention_jsx__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./MdMention.jsx */ "./src/components/markdown/MdMention.jsx");
+/* harmony import */ var _embeds_index_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../embeds/index.js */ "./src/components/embeds/index.js");
+/* harmony import */ var _context_embed_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../context/embed.js */ "./src/components/context/embed.js");
+/* harmony import */ var _utils_markdown_MarkdownParser_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../utils/markdown/MarkdownParser.js */ "./preview-tmp/mock-markdownParser.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Renders Markdown that got parsed by core/MarkdownParser
+ */
+
+
+
+
+
+
+
+
+
+const EMOJI_TOKEN = /:([A-Z0-9_]{1,32}):|:emoji:([A-Za-z0-9_-]+\.(?:gif|webp|png)):/g;
+let emojiCatalogPromise;
+const emojiCatalogSubscribers = new Set();
+let emojiCatalogGeneration = 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener('emoji-catalog-updated', () => {
+    emojiCatalogPromise = null;
+    emojiCatalogGeneration += 1;
+    emojiCatalogSubscribers.forEach(refresh => refresh());
+  });
+}
+function fetchEmojiCatalog() {
+  if (!emojiCatalogPromise) {
+    emojiCatalogPromise = fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.api)`/api/emojis`, {
+      credentials: 'include'
+    }).then(response => {
+      if (!response.ok) {
+        throw new Error(`Emoji catalog returned HTTP ${response.status}`);
+      }
+      return response.json();
+    }).then(({
+      emojis
+    }) => Object.fromEntries(emojis.map(({
+      code,
+      filename
+    }) => [code, filename]))).catch(error => {
+      emojiCatalogPromise = null;
+      throw error;
+    });
+  }
+  return emojiCatalogPromise;
+}
+function renderText(text, emojiFiles) {
+  if (typeof text !== 'string' || !emojiFiles || !text.includes(':')) {
+    return text;
+  }
+  const result = [];
+  let previousIndex = 0;
+  let match;
+  EMOJI_TOKEN.lastIndex = 0;
+  while (match = EMOJI_TOKEN.exec(text)) {
+    const filename = match[2] || emojiFiles[match[1]];
+    if (!filename) {
+      continue;
+    }
+    if (match.index > previousIndex) {
+      result.push(text.slice(previousIndex, match.index));
+    }
+    result.push((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("img", {
+      src: match[2] ? (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.api)`/api/emojis/file/${filename}` : (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.api)`/api/emojis/code/${match[1]}`,
+      alt: match[0],
+      title: match[0],
+      loading: "lazy",
+      style: {
+        width: 50,
+        height: 50,
+        maxWidth: '100%',
+        objectFit: 'contain',
+        verticalAlign: 'middle'
+      }
+    }, `${filename}-${match.index}`));
+    previousIndex = EMOJI_TOKEN.lastIndex;
+  }
+  if (!result.length) {
+    return text;
+  }
+  if (previousIndex < text.length) {
+    result.push(text.slice(previousIndex));
+  }
+  return result;
+}
+
+/**
+ * parse a markdown paragraph,
+ * either text or pArray should be given, not both
+ * @param {
+ *   text: markdown text
+ *   pArray: parsed markdown array
+ * }
+ */
+const RecursiveMdParagraph = ({
+  pArray,
+  emojiFiles
+}) => pArray.map(part => {
+  if (!Array.isArray(part)) {
+    return renderText(part, emojiFiles);
+  }
+  const type = part[0];
+  switch (type) {
+    case 'c':
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("code", {
+        children: part[1]
+      });
+    case '*':
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("strong", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(RecursiveMdParagraph, {
+          pArray: part[1],
+          emojiFiles: emojiFiles
+        })
+      });
+    case '~':
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("s", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(RecursiveMdParagraph, {
+          pArray: part[1],
+          emojiFiles: emojiFiles
+        })
+      });
+    case '+':
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("em", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(RecursiveMdParagraph, {
+          pArray: part[1],
+          emojiFiles: emojiFiles
+        })
+      });
+    case '_':
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)("u", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(RecursiveMdParagraph, {
+          pArray: part[1],
+          emojiFiles: emojiFiles
+        })
+      });
+    case 'img':
+    case 'l':
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_MdLink_jsx__WEBPACK_IMPORTED_MODULE_2__["default"], {
+        href: part[2],
+        title: part[1]
+      });
+    case '@':
+      return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_MdMention_jsx__WEBPACK_IMPORTED_MODULE_3__["default"], {
+        uid: part[2],
+        name: part[1]
+      });
+    default:
+      return type;
+  }
+});
+const MdParagraph = ({
+  text,
+  attachmentInfo = [],
+  className,
+  scrollRef,
+  compact,
+  pArray: gPArray,
+  pAttachments: gPAttachments
+}) => {
+  /*
+   * [[desc, href], ...]
+   */
+  const [shownEmbeds, setShownEmbeds] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [emojiFiles, setEmojiFiles] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    let cancelled = false;
+    const refresh = () => {
+      const generation = emojiCatalogGeneration;
+      fetchEmojiCatalog().then(files => {
+        if (!cancelled && generation === emojiCatalogGeneration) {
+          setEmojiFiles(files);
+        }
+      }).catch(error => {
+        console.error(`Could not load chat emoji catalog: ${error.message}`);
+      });
+    };
+    emojiCatalogSubscribers.add(refresh);
+    refresh();
+    return () => {
+      cancelled = true;
+      emojiCatalogSubscribers.delete(refresh);
+    };
+  }, []);
+  const contextData = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => ({
+    isEmbedOpen: href => shownEmbeds.some(embedOpts => embedOpts[1] === href),
+    openEmbed: embedOpts => {
+      if (scrollRef?.current) {
+        requestAnimationFrame(() => {
+          scrollRef?.current?.();
+        });
+      }
+      return setShownEmbeds(cs => [...cs, embedOpts]);
+    },
+    closeEmbed: href => setShownEmbeds(cs => cs.filter(embedOpts => embedOpts[1] !== href))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [shownEmbeds]);
+  const [pArray, pAttachments] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => {
+    if (gPArray) {
+      return [gPArray, gPAttachments || []];
+    }
+    return (0,_utils_markdown_MarkdownParser_js__WEBPACK_IMPORTED_MODULE_6__.parseParagraph)(text);
+  }, [text, gPArray, gPAttachments]);
+  const Attachment = _embeds_index_js__WEBPACK_IMPORTED_MODULE_4__["default"]['/'][0];
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_context_embed_js__WEBPACK_IMPORTED_MODULE_5__["default"].Provider, {
+    value: contextData,
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+      className: className || 'md-paragraph',
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(RecursiveMdParagraph, {
+        pArray: pArray,
+        emojiFiles: emojiFiles
+      }), (shownEmbeds.length > 0 || pAttachments.length > 0) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsxs)("div", {
+        className: "att-and-embeds",
+        children: [shownEmbeds.map(([desc, href]) => {
+          const Embed = _embeds_index_js__WEBPACK_IMPORTED_MODULE_4__["default"][desc][0];
+          return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(Embed, {
+            url: href,
+            maxHeight: 300,
+            scrollRef: scrollRef
+          }, href);
+        }), pAttachments.map(([title, mediaId]) => {
+          const fileInfo = attachmentInfo.find(([id]) => id === mediaId);
+          if (!fileInfo) {
+            return null;
+          }
+          const [, type,, width, height, avgColor] = fileInfo;
+          return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(Attachment, {
+            mediaId: mediaId,
+            title: title,
+            width: width,
+            height: height,
+            avgColor: avgColor,
+            type: type,
+            scrollRef: scrollRef,
+            compact: compact
+          }, mediaId);
+        })]
+      })]
+    })
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(MdParagraph));
 
 /***/ }),
 
@@ -3384,6 +7811,317 @@ const DiplomaticNews = () => {
   });
 };
 /* harmony default export */ __webpack_exports__["default"] = (DiplomaticNews);
+
+/***/ }),
+
+/***/ "./src/components/windows/FactionBrowser.jsx":
+/*!***************************************************!*\
+  !*** ./src/components/windows/FactionBrowser.jsx ***!
+  \***************************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _utils_media_utils_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../utils/media/utils.js */ "./src/utils/media/utils.js");
+/* harmony import */ var _FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./FactionProfileView.jsx */ "./src/components/windows/FactionProfileView.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
+
+
+
+
+const PAGE_SIZE = 50;
+async function requestJson(route, options = {}) {
+  const response = await fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_2__.api)`${route}`, {
+    credentials: 'include',
+    ...options,
+    headers: {
+      ...(options.body ? {
+        'Content-Type': 'application/json'
+      } : {}),
+      ...options.headers
+    }
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "\u0130\u015Flem ba\u015Far\u0131s\u0131z oldu.");
+  return result;
+}
+function imageUrl(id) {
+  if (!id) return null;
+  if (id.startsWith('/')) return (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_2__.cdn)`${id}`;
+  const [url] = (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_3__.getUrlsFromMediaIdAndName)(id, 'avatar');
+  return url ? (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_2__.cdn)`${url}` : null;
+}
+function FactionAvatar({
+  value,
+  large = false
+}) {
+  const url = imageUrl(value);
+  return url ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("img", {
+    className: `faction-profile-avatar${large ? ' large' : ''}`,
+    src: url,
+    alt: ""
+  }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("div", {
+    className: `faction-profile-avatar faction-profile-avatar-empty${large ? ' large' : ''}`,
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("svg", {
+      viewBox: "0 0 24 24",
+      "aria-hidden": "true",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("path", {
+        d: "M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Zm0 2.3L6 8.7v6.6l6 3.4 6-3.4V8.7l-6-3.4Z"
+      })
+    })
+  });
+}
+const FactionBrowser = () => {
+  const [factions, setFactions] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [search, setSearch] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [openOnly, setOpenOnly] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [offset, setOffset] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
+  const [profile, setProfile] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [myFaction, setMyFaction] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [myPermissions, setMyPermissions] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [myTerritory, setMyTerritory] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [targetTerritory, setTargetTerritory] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [naps, setNaps] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [submittedApplications, setSubmittedApplications] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)({});
+  const [napsEnabled, setNapsEnabled] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [error, setError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [busy, setBusy] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const userId = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(state => state.user.id);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    requestJson('/api/factions/naps/status').then(result => setNapsEnabled(Boolean(result.enabled))).catch(() => setNapsEnabled(false));
+  }, []);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!userId) return;
+    requestJson('/api/factions/mine').then(result => setMyFaction(result.factions?.[0] || null)).catch(() => setMyFaction(null));
+  }, [userId]);
+  const loadList = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    try {
+      const params = new URLSearchParams({
+        limit: String(PAGE_SIZE),
+        offset: String(offset),
+        search,
+        open: openOnly ? 'true' : 'false'
+      });
+      const result = await requestJson(`/api/factions/list?${params}`);
+      setFactions(result.factions || []);
+      setError('');
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }, [offset, search, openOnly]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    const timeout = setTimeout(loadList, 200);
+    return () => clearTimeout(timeout);
+  }, [loadList]);
+  const loadProfile = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async factionId => {
+    setProfile(null);
+    setMyFaction(null);
+    setMyPermissions(null);
+    setMyTerritory(null);
+    setTargetTerritory(null);
+    setNaps([]);
+    setError('');
+    try {
+      const result = await requestJson(`/api/factions/${factionId}/profile`);
+      setProfile(result.faction);
+      const allyTerritory = await requestJson(`/api/factions/${factionId}/territory`).catch(() => null);
+      setTargetTerritory(allyTerritory);
+      if (!userId) return;
+      const mineResult = await requestJson('/api/factions/mine');
+      const own = mineResult.factions?.[0];
+      if (!own) return;
+      setMyFaction(own);
+      const [ownResult, ownTerritoryResult, napResult] = await Promise.all([requestJson(`/api/factions/my?factionId=${own.id}`), requestJson(`/api/factions/${own.id}/territory`), napsEnabled ? requestJson(`/api/factions/${own.id}/naps/mine`) : Promise.resolve({
+        naps: []
+      })]);
+      setMyPermissions(ownResult.faction.permissions);
+      setMyTerritory(ownTerritoryResult);
+      setNaps(napResult.naps || []);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }, [userId, napsEnabled]);
+  const performNapAction = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async nap => {
+    if (!napsEnabled || !myPermissions?.manageNaps || !myFaction || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await requestJson(`/api/factions/${myFaction.id}/naps/${nap.id}`, {
+        method: 'DELETE'
+      });
+      window.dispatchEvent(new Event('factionnapupdate'));
+      await loadProfile(profile.id);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+    setBusy(false);
+  }, [busy, loadProfile, myFaction, myPermissions, napsEnabled, profile]);
+  const proposeNap = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!napsEnabled || !myFaction || !profile || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await requestJson(`/api/factions/${myFaction.id}/naps/request`, {
+        method: 'POST',
+        body: JSON.stringify({
+          otherFactionId: profile.id
+        })
+      });
+      window.dispatchEvent(new Event('factionnapupdate'));
+      await loadProfile(profile.id);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+    setBusy(false);
+  }, [busy, loadProfile, myFaction, napsEnabled, profile]);
+  const submitApplication = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async faction => {
+    setBusy(true);
+    setError('');
+    try {
+      if (faction.openJoin) {
+        await requestJson('/api/factions/join', {
+          method: 'POST',
+          body: JSON.stringify({
+            factionId: faction.id
+          })
+        });
+        setMyFaction(faction);
+        window.dispatchEvent(new Event('factionmembershipchange'));
+        setError("You joined the faction.");
+      } else {
+        await requestJson('/api/factions/apply', {
+          method: 'POST',
+          body: JSON.stringify({
+            factionId: faction.id,
+            message: ''
+          })
+        });
+        setSubmittedApplications(current => ({
+          ...current,
+          [faction.id]: true
+        }));
+        setError("Application submitted. The faction admins have been notified.");
+      }
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+    setBusy(false);
+  }, []);
+  if (profile) {
+    const canManageNaps = !!myPermissions?.manageNaps;
+    const sameFaction = myFaction?.id === profile.id;
+    const canProposeNap = napsEnabled && canManageNaps && !sameFaction && !!myTerritory && !!targetTerritory;
+    const profileNaps = myFaction && !sameFaction ? naps.filter(nap => nap.otherFaction?.id === profile.id) : profile.naps || [];
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {
+      profile: profile,
+      onBack: () => setProfile(null),
+      backLabel: "Back to list",
+      userId: userId,
+      myFaction: myFaction,
+      busy: busy,
+      applicationSent: Boolean(submittedApplications[profile.id]),
+      onJoinOrApply: submitApplication,
+      canProposeNap: canProposeNap,
+      onProposeNap: proposeNap,
+      napsEnabled: napsEnabled,
+      profileNaps: profileNaps,
+      canManageNaps: canManageNaps,
+      onNapAction: performNapAction,
+      error: error
+    });
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("section", {
+    className: "faction-browser",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "faction-directory-controls",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("input", {
+        type: "search",
+        value: search,
+        onInput: event => {
+          setOffset(0);
+          setSearch(event.currentTarget.value);
+        },
+        placeholder: "Search by name or tag",
+        "aria-label": "Search factions"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("label", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("input", {
+          type: "checkbox",
+          checked: openOnly,
+          onChange: event => {
+            setOffset(0);
+            setOpenOnly(event.currentTarget.checked);
+          }
+        }), "Open only"]
+      })]
+    }), error && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+      className: "faction-browser-message",
+      role: "alert",
+      children: error
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "faction-directory-list",
+      children: [factions.map(faction => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("article", {
+        className: "faction-directory-card",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(FactionAvatar, {
+          value: faction.flag
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+          className: "faction-directory-copy",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+            type: "button",
+            className: "faction-directory-name",
+            onClick: () => loadProfile(faction.id),
+            children: faction.name
+          }), faction.rankTitle && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.Fragment, {
+            children: [" ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+              className: "faction-badge",
+              children: faction.rankTitle
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("span", {
+            className: "faction-directory-tag",
+            children: ["[", faction.tag, "]"]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+            children: faction.isPrivate ? "Private faction" : faction.description || "No description yet."
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("small", {
+            children: ["\xDCyeler", ": ", faction.members]
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+          className: "faction-directory-action",
+          children: [!faction.isPrivate && userId && !myFaction && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+            type: "button",
+            disabled: busy || submittedApplications[faction.id],
+            onClick: () => submitApplication(faction),
+            children: submittedApplications[faction.id] ? "Application sent" : faction.openJoin ? "Kat\u0131l" : "Apply"
+          }), faction.isPrivate && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+            children: "Gizli"
+          })]
+        })]
+      }, faction.id)), !factions.length && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("p", {
+        className: "faction-empty",
+        children: "No factions found."
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsxs)("div", {
+      className: "faction-directory-pagination",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        disabled: offset === 0,
+        onClick: () => setOffset(Math.max(0, offset - PAGE_SIZE)),
+        children: "Prev"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("span", {
+        children: Math.floor(offset / PAGE_SIZE) + 1
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+        type: "button",
+        disabled: factions.length < PAGE_SIZE,
+        onClick: () => setOffset(offset + PAGE_SIZE),
+        children: "Next"
+      })]
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = (FactionBrowser);
 
 /***/ }),
 
@@ -6560,6 +11298,3807 @@ const InventoryMarket = () => {
 
 /***/ }),
 
+/***/ "./src/components/windows/MyFactions.jsx":
+/*!***********************************************!*\
+  !*** ./src/components/windows/MyFactions.jsx ***!
+  \***********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _context_window_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../context/window.js */ "./src/components/context/window.js");
+/* harmony import */ var _utils_validation_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../utils/validation.js */ "./src/utils/validation.js");
+/* harmony import */ var _utils_economyRules_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../utils/economyRules.js */ "./src/utils/economyRules.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _utils_media_utils_js__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../utils/media/utils.js */ "./src/utils/media/utils.js");
+/* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../../store/actions/thunks.js */ "./src/store/actions/thunks.js");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _FileUpload_jsx__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../FileUpload.jsx */ "./src/components/FileUpload.jsx");
+/* harmony import */ var _hooks_useProfile_js__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../hooks/useProfile.js */ "./src/components/hooks/useProfile.js");
+/* harmony import */ var _hooks_link_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../hooks/link.js */ "./src/components/hooks/link.js");
+/* harmony import */ var _Table_jsx__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../Table.jsx */ "./src/components/Table.jsx");
+/* harmony import */ var _FactionBrowser_jsx__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./FactionBrowser.jsx */ "./src/components/windows/FactionBrowser.jsx");
+/* harmony import */ var _FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./FactionSystemTab.jsx */ "./src/components/windows/FactionSystemTab.jsx");
+/* harmony import */ var _DiplomaticNews_jsx__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./DiplomaticNews.jsx */ "./src/components/windows/DiplomaticNews.jsx");
+/* harmony import */ var _TreatyTermsBuilder_jsx__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./TreatyTermsBuilder.jsx */ "./src/components/windows/TreatyTermsBuilder.jsx");
+/* harmony import */ var _TerritorySelector_jsx__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./TerritorySelector.jsx */ "./src/components/windows/TerritorySelector.jsx");
+/* harmony import */ var _MusicBroadcastPanel_jsx__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../MusicBroadcastPanel.jsx */ "./src/components/MusicBroadcastPanel.jsx");
+/* harmony import */ var _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../../ui/templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
+/* harmony import */ var _ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ../../ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/* harmony import */ var _store_actions_templates_js__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ../../store/actions/templates.js */ "./src/store/actions/templates.js");
+/* harmony import */ var _utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ../../utils/diplomacyMenu.js */ "./src/utils/diplomacyMenu.js");
+/* harmony import */ var _utils_factionKickRules_js__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ../../utils/factionKickRules.js */ "./src/utils/factionKickRules.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * user faction overview
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function formatPixels(num) {
+  if (!num || Number.isNaN(Number(num))) return '0';
+  const n = Number(num);
+  if (n >= 1000000) {
+    const m = (n / 1000000).toFixed(2).replace(/\.?0+$/, '');
+    return `${m}M`;
+  }
+  if (n >= 1000) {
+    const k = (n / 1000).toFixed(n >= 10000 ? 0 : 2).replace(/\.?0+$/, '');
+    return `${k}k`;
+  }
+  return String(n);
+}
+function formatFactionDate(dateVal) {
+  if (!dateVal) return '';
+  const d = new Date(dateVal);
+  if (Number.isNaN(d.getTime())) return String(dateVal);
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function formatDateOnly(dateVal) {
+  if (!dateVal) return '';
+  const d = new Date(dateVal);
+  if (Number.isNaN(d.getTime())) return String(dateVal).split('T')[0];
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+async function requestJson(route, options = {}) {
+  const response = await fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.api)`${route}`, {
+    credentials: 'include',
+    ...options,
+    headers: {
+      ...(options.body ? {
+        'Content-Type': 'application/json'
+      } : {}),
+      ...options.headers
+    }
+  });
+  const responseText = await response.text();
+  let result;
+  try {
+    result = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    const detail = response.ok ? "The server returned a non-JSON response." : `The server returned a non-JSON response (HTTP ${response.status}).`;
+    throw new Error(detail);
+  }
+  if (!response.ok) throw new Error(result.error || result.errors?.[0] || "\u0130\u015Flem ba\u015Far\u0131s\u0131z oldu.");
+  return result;
+}
+function resolveAvatarUrl(avatarVal) {
+  if (!avatarVal) return null;
+  if (avatarVal.startsWith('/') || avatarVal.startsWith('http')) return avatarVal;
+  const [url] = (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_8__.getUrlsFromMediaIdAndName)(avatarVal, 'avatar');
+  return url ? (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.cdn)`${url}` : null;
+}
+const ROLE_NAMES = {
+  owner: "Owner",
+  leader: "Leader",
+  deputy: "Deputy",
+  officer: "Officer",
+  member: "Member"
+};
+const PERMISSION_CONFIG = [{
+  key: 'manageFaction',
+  label: "Manage Faction Settings",
+  desc: "Edit title, description, privacy, and open join"
+}, {
+  key: 'manageFactionAppearance',
+  label: "Manage Faction Appearance",
+  desc: "Change the faction avatar and banner"
+}, {
+  key: 'manageApplications',
+  label: "Manage Applications",
+  desc: "Review and accept/reject join applications"
+}, {
+  key: 'manageInvites',
+  label: "Manage Invitations",
+  desc: "Invite players to the faction"
+}, {
+  key: 'manageMembers',
+  label: "Manage Members",
+  desc: "Kick lower-ranked members"
+}, {
+  key: 'manageRanks',
+  label: "Manage Admin & Roles",
+  desc: "Promote/demote and configure member permissions"
+}, {
+  key: 'manageTemplates',
+  label: "\u015Eablonlar\u0131 Y\xF6net",
+  desc: "Upload, set, and delete faction canvas templates"
+}, {
+  key: 'manageConfigs',
+  label: "Manage Configurations",
+  desc: "Configure canvas coordination and settings"
+}, {
+  key: 'manageNaps',
+  label: "Manage NAPs",
+  desc: "Propose and manage Non-Aggression Pacts"
+}, {
+  key: 'manageCoordination',
+  label: "Manage Coordination",
+  desc: "Configure coordination IDs"
+}, {
+  key: 'drawCoordination',
+  label: "Canvas Planning Access",
+  desc: "Use the faction drawing tool to add private plans and arrows that only faction members can see"
+}];
+const DEFAULT_ROLE_PERMS = {
+  member: {},
+  officer: {
+    manageApplications: true
+  },
+  deputy: {
+    manageApplications: true,
+    manageInvites: true,
+    manageMembers: true,
+    manageTemplates: true
+  },
+  leader: {
+    manageFaction: true,
+    manageApplications: true,
+    manageInvites: true,
+    manageMembers: true,
+    manageRanks: true,
+    manageTemplates: true,
+    manageConfigs: true,
+    manageNaps: true,
+    manageCoordination: true
+  }
+};
+const MyFactions = ({
+  mode = _utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.MENU_MODES.FACTIONS
+}) => {
+  const menuConfig = (0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.getMenuConfig)(mode);
+  const isDiplomacyMode = menuConfig.mode === _utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.MENU_MODES.DIPLOMACY;
+  const link = (0,_hooks_link_js__WEBPACK_IMPORTED_MODULE_14__["default"])();
+  const windowCtx = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useContext)(_context_window_js__WEBPACK_IMPORTED_MODULE_4__["default"]);
+  const requestedPage = windowCtx?.args?.page;
+  const requestedSubTab = windowCtx?.args?.subTab;
+  const requestedDiplomacyTab = windowCtx?.args?.diplomacyTab;
+  const [page, setPage] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(() => (0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.resolveMenuPage)(menuConfig.mode, requestedPage));
+  const [subTab, setSubTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(requestedSubTab || 'home');
+  const [diplomacyTab, setDiplomacyTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(requestedDiplomacyTab || 'naps');
+  const [allAlliances, setAllAlliances] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [napConditions, setNapConditions] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [advancedTerritory, setAdvancedTerritory] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [confirmLeave, setConfirmLeave] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (requestedPage) setPage((0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.resolveMenuPage)(menuConfig.mode, requestedPage));
+  }, [menuConfig.mode, requestedPage]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (requestedSubTab) setSubTab(requestedSubTab);
+  }, [requestedSubTab]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (requestedDiplomacyTab) setDiplomacyTab(requestedDiplomacyTab);
+  }, [requestedDiplomacyTab]);
+  const [copiedTag, setCopiedTag] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [myFactionDetails, setMyFactionDetails] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [membersList, setMembersList] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [memberStatsError, setMemberStatsError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [applicationsList, setApplicationsList] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [loadingApplications, setLoadingApplications] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [applicationActionId, setApplicationActionId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [napsList, setNapsList] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [napsEnabled, setNapsEnabled] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [showNapReview, setShowNapReview] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const canReviewNaps = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.user.userlvl >= _core_constants_js__WEBPACK_IMPORTED_MODULE_3__.USERLVL.MOD);
+  const [warsEnabled, setWarsEnabled] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [warsStatusLoaded, setWarsStatusLoaded] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [activeTemplate, setActiveTemplate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [submitting, setSubmitting] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [errors, setErrors] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [showUploadTemplateModal, setShowUploadTemplateModal] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [showNewNapModal, setShowNewNapModal] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [showFullscreenTerritoryModal, setShowFullscreenTerritoryModal] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [showEditInfoModal, setShowEditInfoModal] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [showMemberModal, setShowMemberModal] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [selectedMember, setSelectedMember] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [memberRole, setMemberRole] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('member');
+  const [memberPerms, setMemberPerms] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)({});
+  const [savingMemberPerms, setSavingMemberPerms] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [memberModalError, setMemberModalError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [confirmKickUserId, setConfirmKickUserId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [showDisbandModal, setShowDisbandModal] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [disbandConfirmName, setDisbandConfirmName] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [disbanding, setDisbanding] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [disbandError, setDisbandError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [templateFile, setTemplateFile] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [templateCanvasId, setTemplateCanvasId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
+  const [templateX, setTemplateX] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
+  const [templateY, setTemplateY] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
+  const [uploadingTemplate, setUploadingTemplate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [napTargetTag, setNapTargetTag] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [napTargetQuery, setNapTargetQuery] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [napTargetMatches, setNapTargetMatches] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [napTargetSearching, setNapTargetSearching] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [napTargetSearchError, setNapTargetSearchError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [napTargetFaction, setNapTargetFaction] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [targetTemplate, setTargetTemplate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [loadingTargetTemplate, setLoadingTargetTemplate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [targetTemplateError, setTargetTemplateError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [napStartDate, setNapStartDate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(new Date().toISOString().split('T')[0]);
+  const [napEndDate, setNapEndDate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 30);
+    return d.toISOString().split('T')[0];
+  });
+  const [targetBBox, setTargetBBox] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [myBBox, setMyBBox] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [activeTerritoryTab, setActiveTerritoryTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('my');
+  const editorTemplate = activeTerritoryTab === 'target' ? targetTemplate || activeTemplate : activeTemplate;
+  const [selectionTool, setSelectionTool] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('rect');
+  const [isDrawing, setIsDrawing] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [drawPoints, setDrawPoints] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)([]);
+  const [dragStartPoint, setDragStartPoint] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [currentDragRect, setCurrentDragRect] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [submittingNap, setSubmittingNap] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [napModalError, setNapModalError] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const openNewNapModal = () => {
+    setNapModalError('');
+    setNapTargetQuery('');
+    setNapTargetMatches([]);
+    setNapTargetSearching(false);
+    setNapTargetSearchError('');
+    setNapTargetFaction(null);
+    setNapTargetTag('');
+    setTargetTemplate(null);
+    setTargetTemplateError('');
+    setActiveTerritoryTab('my');
+    setTargetBBox(null);
+    setMyBBox(null);
+    setNapConditions([]);
+    setAdvancedTerritory(null);
+    requestJson('/api/factions/alliances').then(res => setAllAlliances(res.alliances || [])).catch(() => {});
+    setShowNewNapModal(true);
+  };
+  const [editTitle, setEditTitle] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [editDescription, setEditDescription] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [savingDetails, setSavingDetails] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const lassoCanvasRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)(null);
+  const templateImgRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)(null);
+  const [canvasSize, setCanvasSize] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)({
+    width: 800,
+    naturalWidth: 800
+  });
+  const uploadRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const bannerUploadRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const factionAvatarEditRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const factionBannerEditRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  const [profileFactions, fetched] = (0,_hooks_useProfile_js__WEBPACK_IMPORTED_MODULE_13__["default"])(profile => [profile.factions]);
+  const [totalPixels, factionRanking, currentUserId, userTemplatesList, ovEnabled, activeCanvasId, canvasesMap, canvasView] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => [state.ranks.totalPixels, state.ranks.factionRanking, state.user.id, state.templates?.list || [], state.templates?.ovEnabled || false, state.canvas?.canvasId, state.canvas?.canvases || {}, state.canvas?.view || [0, 0]], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.shallowEqual);
+  const [installingTemplate, setInstallingTemplate] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [installSuccessMessage, setInstallSuccessMessage] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [factionEconomy, setFactionEconomy] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [taxRateDraft, setTaxRateDraft] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(String(_utils_economyRules_js__WEBPACK_IMPORTED_MODULE_6__.DEFAULT_FACTION_TAX_PERCENT));
+  const [donateDraft, setDonateDraft] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('25');
+  const [economyBusy, setEconomyBusy] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [economyNotice, setEconomyNotice] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('');
+  const [memberTaxExempt, setMemberTaxExempt] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const canCreateFaction = totalPixels >= 50000;
+  const loadMyFaction = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!currentUserId) return;
+    try {
+      const mineResult = await requestJson('/api/factions/mine');
+      const own = mineResult.factions?.[0];
+      if (own?.id) {
+        const detailResult = await requestJson(`/api/factions/my?factionId=${own.id}`);
+        setMyFactionDetails(detailResult.faction || null);
+      } else if (profileFactions?.length > 0) {
+        // Fallback to profile faction data
+        const fallback = profileFactions[0];
+        setMyFactionDetails({
+          id: fallback.id || null,
+          name: fallback.title || fallback.name,
+          title: fallback.title || fallback.name,
+          tag: fallback.tag || fallback.name?.slice(0, 5)?.toUpperCase() || '',
+          description: fallback.description || '',
+          avatarId: fallback.avatarId,
+          flag: fallback.avatarId,
+          memberCount: fallback.memberCount || 1,
+          createdAt: fallback.createdAt || null,
+          totalPixels: 0,
+          todayPixels: 0,
+          permissions: {}
+        });
+      } else {
+        setMyFactionDetails(null);
+      }
+    } catch {
+      if (profileFactions?.length > 0) {
+        const fallback = profileFactions[0];
+        setMyFactionDetails({
+          id: fallback.id || null,
+          name: fallback.title || fallback.name,
+          title: fallback.title || fallback.name,
+          tag: fallback.tag || fallback.name?.slice(0, 5)?.toUpperCase() || '',
+          description: fallback.description || '',
+          avatarId: fallback.avatarId,
+          flag: fallback.avatarId,
+          memberCount: fallback.memberCount || 1,
+          createdAt: fallback.createdAt || null,
+          totalPixels: 0,
+          todayPixels: 0,
+          permissions: {}
+        });
+      } else {
+        setMyFactionDetails(null);
+      }
+    }
+  }, [currentUserId, profileFactions]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    loadMyFaction();
+  }, [loadMyFaction]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    const handleMembershipChange = () => loadMyFaction();
+    window.addEventListener('factionmembershipchange', handleMembershipChange);
+    return () => {
+      window.removeEventListener('factionmembershipchange', handleMembershipChange);
+    };
+  }, [loadMyFaction]);
+  const loadMembers = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!myFactionDetails?.id) return;
+    setMemberStatsError('');
+    try {
+      const res = await requestJson(`/api/factions/my/member-stats?factionId=${myFactionDetails.id}`);
+      setMembersList(res.members || []);
+    } catch (statsError) {
+      setMemberStatsError(statsError.message);
+      try {
+        const res = await requestJson(`/api/factions/members?factionId=${myFactionDetails.id}`);
+        setMembersList(res.members || []);
+      } catch (membersError) {
+        setMemberStatsError(membersError.message);
+        setMembersList([]);
+      }
+    }
+  }, [myFactionDetails]);
+  const loadApplications = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!myFactionDetails?.id) return;
+    setLoadingApplications(true);
+    try {
+      const res = await requestJson(`/api/factions/applications?factionId=${myFactionDetails.id}`);
+      setApplicationsList(res.applications || []);
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setLoadingApplications(false);
+    }
+  }, [myFactionDetails?.id]);
+  const loadNaps = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!napsEnabled) {
+      setNapsList([]);
+      return;
+    }
+    if (!myFactionDetails?.id) return;
+    try {
+      const res = await requestJson(`/api/factions/${myFactionDetails.id}/naps/mine`);
+      setNapsList(res.naps || []);
+    } catch {
+      setNapsList([]);
+    }
+  }, [myFactionDetails, napsEnabled]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    requestJson('/api/factions/naps/status').then(res => setNapsEnabled(Boolean(res.enabled))).catch(() => setNapsEnabled(false));
+    requestJson('/api/factions/wars/status').then(res => setWarsEnabled(Boolean(res.enabled))).catch(() => setWarsEnabled(false)).finally(() => setWarsStatusLoaded(true));
+  }, []);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (warsStatusLoaded && !warsEnabled && ['alliances', 'diplomacy'].includes(subTab)) {
+      setSubTab('home');
+    }
+  }, [subTab, warsEnabled, warsStatusLoaded]);
+  const loadTemplate = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!myFactionDetails?.id) return;
+    try {
+      const res = await requestJson(`/api/factions/configs/active?factionId=${myFactionDetails.id}`);
+      setActiveTemplate(res.config || null);
+    } catch {
+      setActiveTemplate(null);
+    }
+  }, [myFactionDetails]);
+  const loadFactionEconomy = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!currentUserId) return;
+    try {
+      const res = await requestJson('/api/factions/economy/me');
+      setFactionEconomy(res);
+      if (res?.faction) {
+        setTaxRateDraft(String((0,_utils_economyRules_js__WEBPACK_IMPORTED_MODULE_6__.resolveEffectiveFactionTaxRate)(res.faction.taxRate)));
+      }
+    } catch {
+      // ignore economy fetch error if guest
+    }
+  }, [currentUserId]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (isDiplomacyMode && page === 'diplomacy') {
+      const effTab = (0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.getEffectiveDiplomacyTab)(true, diplomacyTab);
+      if (effTab === 'naps') {
+        loadNaps();
+        loadTemplate();
+      }
+      return;
+    }
+    if (subTab === 'members') {
+      loadMembers();
+      loadFactionEconomy();
+    } else if (subTab === 'notifications') loadApplications();else if (subTab === 'naps' || subTab === 'diplomacy' && diplomacyTab === 'naps') {
+      loadNaps();
+      loadTemplate();
+    } else if (subTab === 'templates') loadTemplate();else if (subTab === 'config') {
+      loadTemplate();
+      loadFactionEconomy();
+    } else if (subTab === 'home') {
+      loadFactionEconomy();
+    }
+  }, [isDiplomacyMode, page, subTab, diplomacyTab, loadMembers, loadApplications, loadNaps, loadTemplate, loadFactionEconomy]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!napsEnabled || !myFactionDetails?.id) return undefined;
+    loadNaps();
+    const handleNapUpdate = () => loadNaps();
+    window.addEventListener('factionnapupdate', handleNapUpdate);
+    return () => window.removeEventListener('factionnapupdate', handleNapUpdate);
+  }, [napsEnabled, myFactionDetails?.id, loadNaps]);
+  const bboxToCanvasCoords = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)((bbox, canvas, img) => {
+    if (!bbox || !canvas || !img || !editorTemplate) return null;
+    const originX = Number(editorTemplate.x) || 0;
+    const originY = Number(editorTemplate.y) || 0;
+    const imgMinX = bbox.x1 - originX;
+    const imgMaxX = bbox.x2 - originX;
+    const imgMinY = bbox.y1 - originY;
+    const imgMaxY = bbox.y2 - originY;
+    const scaleX = canvas.width / img.naturalWidth;
+    const scaleY = canvas.height / img.naturalHeight;
+    const x = Math.max(0, Math.min(canvas.width, imgMinX * scaleX));
+    const y = Math.max(0, Math.min(canvas.height, imgMinY * scaleY));
+    const w = Math.max(2, Math.min(canvas.width - x, (imgMaxX - imgMinX + 1) * scaleX));
+    const h = Math.max(2, Math.min(canvas.height - y, (imgMaxY - imgMinY + 1) * scaleY));
+    return {
+      x,
+      y,
+      w,
+      h
+    };
+  }, [editorTemplate]);
+  const computeBBoxFromCanvasCoords = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)((minX, maxX, minY, maxY) => {
+    const canvas = lassoCanvasRef.current;
+    const img = templateImgRef.current;
+    if (!canvas || !img || !editorTemplate) return null;
+    const scaleX = img.naturalWidth / canvas.width;
+    const scaleY = img.naturalHeight / canvas.height;
+    const imgMinX = Math.round(minX * scaleX);
+    const imgMaxX = Math.round(maxX * scaleX);
+    const imgMinY = Math.round(minY * scaleY);
+    const imgMaxY = Math.round(maxY * scaleY);
+    const originX = Number(editorTemplate.x) || 0;
+    const originY = Number(editorTemplate.y) || 0;
+    const canvasMinX = originX + imgMinX;
+    const canvasMaxX = originX + imgMaxX;
+    const canvasMinY = originY + imgMinY;
+    const canvasMaxY = originY + imgMaxY;
+    return {
+      canvasId: Number(editorTemplate.canvasId) || 0,
+      x1: Math.min(canvasMinX, canvasMaxX),
+      y1: Math.min(canvasMinY, canvasMaxY),
+      x2: Math.max(canvasMinX, canvasMaxX),
+      y2: Math.max(canvasMinY, canvasMaxY)
+    };
+  }, [editorTemplate]);
+  const redrawTerritoryCanvas = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(() => {
+    const canvas = lassoCanvasRef.current;
+    const img = templateImgRef.current;
+    if (!canvas || !img) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    // Outer boundary of template image (red outline)
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, canvas.width - 2, canvas.height - 2);
+
+    // 1. Target Faction Territory (Red/Coral)
+    if (activeTerritoryTab === 'target' && targetBBox) {
+      const rect = bboxToCanvasCoords(targetBBox, canvas, img);
+      if (rect) {
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+        const targetTag = napTargetTag.trim() || "TARGET";
+        const label = `[${targetTag}] Their Territory`;
+        ctx.font = 'bold 11px sans-serif';
+        const tw = ctx.measureText(label).width;
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(20, 20, 26, 0.9)';
+        ctx.fillRect(rect.x + 4, Math.max(4, rect.y + 4), tw + 12, 20);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rect.x + 4, Math.max(4, rect.y + 4), tw + 12, 20);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText(label, rect.x + 10, Math.max(4, rect.y + 4) + 14);
+      }
+    }
+
+    // 2. Your Faction Territory (Blue)
+    if (activeTerritoryTab === 'my' && myBBox) {
+      const rect = bboxToCanvasCoords(myBBox, canvas, img);
+      if (rect) {
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+        const factionTag = myFactionDetails?.tag || "YOU";
+        const label = `[${factionTag}] Your Territory`;
+        ctx.font = 'bold 11px sans-serif';
+        const tw = ctx.measureText(label).width;
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(20, 20, 26, 0.9)';
+        ctx.fillRect(rect.x + 4, Math.max(4, rect.y + 4), tw + 12, 20);
+        ctx.strokeStyle = '#3b82f6';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rect.x + 4, Math.max(4, rect.y + 4), tw + 12, 20);
+        ctx.fillStyle = '#93c5fd';
+        ctx.fillText(label, rect.x + 10, Math.max(4, rect.y + 4) + 14);
+      }
+    }
+
+    // Active live drawing
+    if (isDrawing) {
+      const isTarget = activeTerritoryTab === 'target';
+      const strokeCol = isTarget ? '#ef4444' : '#3b82f6';
+      const fillCol = isTarget ? 'rgba(239, 68, 68, 0.3)' : 'rgba(59, 130, 246, 0.3)';
+      if (selectionTool === 'rect' && currentDragRect) {
+        const rx = Math.min(currentDragRect.x1, currentDragRect.x2);
+        const ry = Math.min(currentDragRect.y1, currentDragRect.y2);
+        const rw = Math.abs(currentDragRect.x2 - currentDragRect.x1);
+        const rh = Math.abs(currentDragRect.y2 - currentDragRect.y1);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2;
+        ctx.fillStyle = fillCol;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+      } else if (selectionTool === 'lasso' && drawPoints.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(drawPoints[0].x, drawPoints[0].y);
+        for (let i = 1; i < drawPoints.length; i += 1) {
+          ctx.lineTo(drawPoints[i].x, drawPoints[i].y);
+        }
+        ctx.closePath();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+      }
+    }
+  }, [targetBBox, myBBox, isDrawing, activeTerritoryTab, selectionTool, currentDragRect, drawPoints, napTargetTag, myFactionDetails?.tag, bboxToCanvasCoords]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    redrawTerritoryCanvas();
+  }, [redrawTerritoryCanvas]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!showNewNapModal || !myFactionDetails?.id) {
+      setNapTargetMatches([]);
+      setNapTargetSearching(false);
+      setNapTargetSearchError('');
+      return undefined;
+    }
+    const search = napTargetQuery.trim();
+    if (search.length < 2) {
+      setNapTargetMatches([]);
+      setNapTargetSearching(false);
+      setNapTargetSearchError('');
+      return undefined;
+    }
+    let active = true;
+    setNapTargetSearching(true);
+    setNapTargetSearchError('');
+    const timer = setTimeout(async () => {
+      try {
+        const result = await requestJson(`/api/factions/list?limit=50&search=${encodeURIComponent(search)}`);
+        if (!active) return;
+        const matches = (result.factions || []).filter(entry => !entry.isPrivate && Number(entry.id) !== Number(myFactionDetails.id));
+        setNapTargetMatches(matches);
+        setNapTargetSearchError('');
+      } catch (searchErr) {
+        if (active) {
+          setNapTargetMatches([]);
+          setNapTargetSearchError(searchErr.message);
+        }
+      } finally {
+        if (active) setNapTargetSearching(false);
+      }
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [showNewNapModal, napTargetQuery, myFactionDetails?.id]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    let cancelled = false;
+    let objectUrl;
+    const targetId = Number(napTargetFaction?.id || 0);
+    const tag = (napTargetFaction?.tag || napTargetTag).trim().toUpperCase();
+    setTargetBBox(null);
+    if (!showNewNapModal || !myFactionDetails?.id || !targetId && !/^[A-Z0-9]{2,3}$/.test(tag)) {
+      setTargetTemplate(null);
+      setLoadingTargetTemplate(false);
+      setTargetTemplateError('');
+      return () => {};
+    }
+    setTargetTemplate(null);
+    setLoadingTargetTemplate(true);
+    setTargetTemplateError('');
+    const timer = setTimeout(async () => {
+      try {
+        const queryUrl = targetId ? (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.api)`/api/factions/naps/template-preview?sourceFactionId=${myFactionDetails.id}&targetFactionId=${targetId}` : (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.api)`/api/factions/naps/template-preview?sourceFactionId=${myFactionDetails.id}&targetTag=${encodeURIComponent(tag)}`;
+        const response = await fetch(queryUrl, {
+          credentials: 'include'
+        });
+        if (!response.ok) {
+          let errorMessage = "Could not load the target faction template.";
+          try {
+            const errorResponse = await response.json();
+            errorMessage = errorResponse.error || errorMessage;
+          } catch {
+            // Keep the template preview error when the response is not JSON.
+          }
+          throw new Error(errorMessage);
+        }
+        objectUrl = URL.createObjectURL(await response.blob());
+        if (cancelled) {
+          URL.revokeObjectURL(objectUrl);
+          return;
+        }
+        setTargetTemplate({
+          templateUrl: objectUrl,
+          canvasId: Number(response.headers.get('X-Template-Canvas-Id')) || 0,
+          x: Number(response.headers.get('X-Template-X')) || 0,
+          y: Number(response.headers.get('X-Template-Y')) || 0,
+          tag: response.headers.get('X-Template-Faction-Tag') || tag
+        });
+      } catch (error) {
+        if (!cancelled) setTargetTemplateError(error.message);
+      } finally {
+        if (!cancelled) setLoadingTargetTemplate(false);
+      }
+    }, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [napTargetFaction?.id, napTargetFaction?.tag, napTargetTag, showNewNapModal, myFactionDetails?.id]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    templateImgRef.current = null;
+    if (!showNewNapModal && !showFullscreenTerritoryModal || !editorTemplate?.templateUrl) {
+      const canvas = lassoCanvasRef.current;
+      if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      return () => {};
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const src = editorTemplate.templateUrl.startsWith('http') || editorTemplate.templateUrl.startsWith('/') || editorTemplate.templateUrl.startsWith('blob:') ? editorTemplate.templateUrl : (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.cdn)`${editorTemplate.templateUrl}`;
+    img.src = src;
+    img.onload = () => {
+      if (cancelled) return;
+      templateImgRef.current = img;
+      const canvas = lassoCanvasRef.current;
+      if (canvas) {
+        let w = img.naturalWidth;
+        let h = img.naturalHeight;
+        if (showFullscreenTerritoryModal) {
+          const targetW = Math.min(window.innerWidth - 100, 1400);
+          const targetH = Math.min(window.innerHeight - 260, 850);
+          const scale = Math.min(targetW / w, targetH / h);
+          w = Math.max(200, Math.round(w * scale));
+          h = Math.max(150, Math.round(h * scale));
+        } else {
+          const maxWidth = Math.min(window.innerWidth - 64, 440);
+          const maxHeight = 500;
+          const ratio = w / h;
+          if (w > maxWidth) {
+            w = maxWidth;
+            h = Math.round(w / ratio);
+          }
+          if (h > maxHeight) {
+            h = maxHeight;
+            w = Math.round(h * ratio);
+          }
+        }
+        canvas.width = Math.max(100, Math.round(w));
+        canvas.height = Math.max(100, Math.round(h));
+        setCanvasSize({
+          width: canvas.width,
+          naturalWidth: img.naturalWidth
+        });
+        redrawTerritoryCanvas();
+      }
+    };
+    return () => {
+      cancelled = true;
+    };
+  }, [showNewNapModal, showFullscreenTerritoryModal, editorTemplate, redrawTerritoryCanvas]);
+  const getCanvasPoint = (e, canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: Math.max(0, Math.min(canvas.width - 1, (clientX - rect.left) * canvas.width / rect.width)),
+      y: Math.max(0, Math.min(canvas.height - 1, (clientY - rect.top) * canvas.height / rect.height))
+    };
+  };
+  const handleCanvasMouseDown = e => {
+    if (e.button === 2) return;
+    e.preventDefault();
+    const canvas = lassoCanvasRef.current;
+    if (!canvas || !templateImgRef.current) return;
+    const {
+      x,
+      y
+    } = getCanvasPoint(e, canvas);
+    setIsDrawing(true);
+    if (selectionTool === 'rect') {
+      setDragStartPoint({
+        x,
+        y
+      });
+      setCurrentDragRect({
+        x1: x,
+        y1: y,
+        x2: x,
+        y2: y
+      });
+    } else {
+      setDrawPoints([{
+        x,
+        y
+      }]);
+    }
+  };
+  const handleCanvasMouseMove = e => {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const canvas = lassoCanvasRef.current;
+    if (!canvas || !templateImgRef.current) return;
+    const {
+      x,
+      y
+    } = getCanvasPoint(e, canvas);
+    if (selectionTool === 'rect' && dragStartPoint) {
+      setCurrentDragRect({
+        x1: dragStartPoint.x,
+        y1: dragStartPoint.y,
+        x2: x,
+        y2: y
+      });
+    } else if (selectionTool === 'lasso') {
+      setDrawPoints(prev => [...prev, {
+        x,
+        y
+      }]);
+    }
+  };
+  const handleCanvasMouseUp = () => {
+    if (!isDrawing) return;
+    setIsDrawing(false);
+    const canvas = lassoCanvasRef.current;
+    const img = templateImgRef.current;
+    if (!canvas || !img) return;
+    if (selectionTool === 'rect' && currentDragRect) {
+      const minX = Math.min(currentDragRect.x1, currentDragRect.x2);
+      const maxX = Math.max(currentDragRect.x1, currentDragRect.x2);
+      const minY = Math.min(currentDragRect.y1, currentDragRect.y2);
+      const maxY = Math.max(currentDragRect.y1, currentDragRect.y2);
+      if (maxX - minX >= 2 && maxY - minY >= 2) {
+        const bbox = computeBBoxFromCanvasCoords(minX, maxX, minY, maxY);
+        if (bbox) {
+          if (activeTerritoryTab === 'target') setTargetBBox(bbox);else setMyBBox(bbox);
+        }
+      }
+      setCurrentDragRect(null);
+      setDragStartPoint(null);
+    } else if (selectionTool === 'lasso' && drawPoints.length >= 2) {
+      const minX = Math.min(...drawPoints.map(p => p.x));
+      const maxX = Math.max(...drawPoints.map(p => p.x));
+      const minY = Math.min(...drawPoints.map(p => p.y));
+      const maxY = Math.max(...drawPoints.map(p => p.y));
+      if (maxX - minX >= 2 && maxY - minY >= 2) {
+        const bbox = computeBBoxFromCanvasCoords(minX, maxX, minY, maxY);
+        if (bbox) {
+          if (activeTerritoryTab === 'target') setTargetBBox(bbox);else setMyBBox(bbox);
+        }
+      }
+      setDrawPoints([]);
+    }
+  };
+  const handleSelectFullTemplateForCurrentTab = () => {
+    const img = templateImgRef.current;
+    if (!img || !editorTemplate) return;
+    const originX = Number(editorTemplate.x) || 0;
+    const originY = Number(editorTemplate.y) || 0;
+    const bbox = {
+      canvasId: Number(editorTemplate.canvasId) || 0,
+      x1: originX,
+      y1: originY,
+      x2: originX + img.naturalWidth - 1,
+      y2: originY + img.naturalHeight - 1
+    };
+    if (activeTerritoryTab === 'target') setTargetBBox(bbox);else setMyBBox(bbox);
+  };
+  const handleClearCurrentTab = () => {
+    if (activeTerritoryTab === 'target') setTargetBBox(null);else setMyBBox(null);
+    setCurrentDragRect(null);
+    setDrawPoints([]);
+  };
+  const handleClearBoth = () => {
+    setTargetBBox(null);
+    setMyBBox(null);
+    setCurrentDragRect(null);
+    setDrawPoints([]);
+  };
+  const getCounterBadgeText = () => {
+    const totalW = canvasSize.naturalWidth || 800;
+    if (isDrawing && currentDragRect && canvasSize.width) {
+      const scaleX = totalW / canvasSize.width;
+      const curW = Math.round(Math.abs(currentDragRect.x2 - currentDragRect.x1) * scaleX);
+      return `${curW}/${totalW}`;
+    }
+    const currentBBox = activeTerritoryTab === 'target' ? targetBBox : myBBox;
+    if (currentBBox) {
+      const curW = Math.abs(currentBBox.x2 - currentBBox.x1) + 1;
+      return `${curW}/${totalW}`;
+    }
+    return `0/${totalW}`;
+  };
+  const handleTemplateUploadSubmit = async e => {
+    e.preventDefault();
+    if (!templateFile) {
+      setErrors(["Please select an image file to upload."]);
+      return;
+    }
+    setUploadingTemplate(true);
+    setErrors([]);
+    try {
+      const formData = new FormData();
+      formData.append('image', templateFile);
+      formData.append('canvasId', String(templateCanvasId));
+      formData.append('x', String(templateX));
+      formData.append('y', String(templateY));
+      const response = await fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.api)`/api/factions/template`, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || result.errors?.[0] || "Template upload failed.");
+      }
+      setShowUploadTemplateModal(false);
+      setTemplateFile(null);
+      await loadTemplate();
+      if (myFactionDetails?.id) await loadMyFaction();
+    } catch (err) {
+      setErrors([err.message]);
+    }
+    setUploadingTemplate(false);
+  };
+  const handleNewNapSubmit = async e => {
+    e.preventDefault();
+    const targetId = Number(napTargetFaction?.id || 0);
+    const tag = (napTargetFaction?.tag || napTargetTag).trim().toUpperCase();
+    if (!targetId && tag.length < 2) {
+      setNapModalError("Please search and select a target faction.");
+      return;
+    }
+    setSubmittingNap(true);
+    setNapModalError('');
+    try {
+      const territoryPayload = advancedTerritory || (targetBBox || myBBox ? {
+        canvasId: Number(targetBBox?.canvasId ?? myBBox?.canvasId ?? activeTemplate?.canvasId) || 0,
+        targetTerritory: targetBBox || undefined,
+        myTerritory: myBBox || undefined
+      } : undefined);
+      await requestJson(`/api/factions/${myFactionDetails.id}/naps/request`, {
+        method: 'POST',
+        body: JSON.stringify({
+          ...(targetId ? {
+            targetFactionId: targetId
+          } : {}),
+          ...(tag ? {
+            otherTag: tag
+          } : {}),
+          startDate: napStartDate,
+          endDate: napEndDate,
+          territory: territoryPayload,
+          terms: napConditions
+        })
+      });
+      setShowNewNapModal(false);
+      setNapTargetQuery('');
+      setNapTargetMatches([]);
+      setNapTargetFaction(null);
+      setNapTargetTag('');
+      setTargetBBox(null);
+      setMyBBox(null);
+      setAdvancedTerritory(null);
+      setNapConditions([]);
+      setDrawPoints([]);
+      setCurrentDragRect(null);
+      window.dispatchEvent(new Event('factionnapupdate'));
+      await loadNaps();
+    } catch (err) {
+      setNapModalError(err.message);
+    }
+    setSubmittingNap(false);
+  };
+  const handleTogglePrivacy = async () => {
+    if (!myFactionDetails?.id) return;
+    try {
+      await requestJson(`/api/factions/${myFactionDetails.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          isPrivate: !myFactionDetails.isPrivate
+        })
+      });
+      await loadMyFaction();
+    } catch (err) {
+      setErrors([err.message]);
+    }
+  };
+  const handleToggleOpenJoin = async () => {
+    if (!myFactionDetails?.id) return;
+    try {
+      await requestJson(`/api/factions/${myFactionDetails.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          openJoin: !myFactionDetails.openJoin
+        })
+      });
+      await loadMyFaction();
+    } catch (err) {
+      setErrors([err.message]);
+    }
+  };
+  const handleSaveDetails = async e => {
+    e.preventDefault();
+    if (!myFactionDetails?.id) return;
+    setSavingDetails(true);
+    try {
+      await requestJson(`/api/factions/${myFactionDetails.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: editTitle.trim(),
+          description: editDescription.trim()
+        })
+      });
+      setShowEditInfoModal(false);
+      await loadMyFaction();
+    } catch (err) {
+      setErrors([err.message]);
+    }
+    setSavingDetails(false);
+  };
+  const updateFactionAppearance = async (field, uploadRefForField, clear = false) => {
+    if (!myFactionDetails?.id) return;
+    setSubmitting(true);
+    setErrors([]);
+    try {
+      let mediaId = null;
+      if (!clear) {
+        const [file] = (await uploadRefForField.current?.()) || [];
+        if (!file) throw new Error("Choose an image and wait for it to upload.");
+        mediaId = file.shortId && file.extension ? `${file.shortId}:${file.extension}` : file.mediaId;
+        if (!mediaId) throw new Error("The image upload did not return a media ID.");
+      }
+      await requestJson(`/api/factions/${myFactionDetails.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          [field]: mediaId
+        })
+      });
+      await loadMyFaction();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+  const handleDisbandFaction = async e => {
+    e.preventDefault();
+    if (!myFactionDetails?.id) return;
+    const currentName = myFactionDetails.name || myFactionDetails.title;
+    if (disbandConfirmName.trim() !== currentName) {
+      setDisbandError("Confirmation name does not match the faction name.");
+      return;
+    }
+    setDisbanding(true);
+    setDisbandError('');
+    try {
+      await requestJson(`/api/factions/${myFactionDetails.id}`, {
+        method: 'DELETE',
+        body: JSON.stringify({
+          confirmName: disbandConfirmName.trim()
+        })
+      });
+      setShowDisbandModal(false);
+      setMyFactionDetails(null);
+      await loadMyFaction();
+      changePage(menuConfig.postDisbandPage)();
+    } catch (err) {
+      setDisbandError(err.message);
+    } finally {
+      setDisbanding(false);
+    }
+  };
+  const openMemberPermissionsModal = member => {
+    setSelectedMember(member);
+    setMemberRole(member.role || 'member');
+    setMemberPerms(member.permissions || DEFAULT_ROLE_PERMS[member.role] || {});
+    setMemberTaxExempt(Boolean(member.taxExempt));
+    setMemberModalError('');
+    setConfirmKickUserId(null);
+    setShowMemberModal(true);
+  };
+  const handleToggleMemberTaxExempt = async (member, nextExempt) => {
+    if (!myFactionDetails?.id) return;
+    setEconomyNotice('');
+    try {
+      await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/member-tax-exempt`, {
+        method: 'POST',
+        body: JSON.stringify({
+          userId: member.id,
+          taxExempt: Boolean(nextExempt)
+        })
+      });
+      await loadMembers();
+    } catch (err) {
+      setErrors([err.message]);
+    }
+  };
+  const handleSaveTaxRate = async e => {
+    e.preventDefault();
+    if (!myFactionDetails?.id) return;
+    setEconomyBusy(true);
+    setEconomyNotice('');
+    setErrors([]);
+    try {
+      const rate = Math.max(0, Math.min(5, Number(taxRateDraft) || 0));
+      const res = await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/tax-config`, {
+        method: 'POST',
+        body: JSON.stringify({
+          taxRate: rate
+        })
+      });
+      setTaxRateDraft(String(res.taxRate ?? rate));
+      setEconomyNotice("Faction tax rate updated.");
+      await loadFactionEconomy();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setEconomyBusy(false);
+    }
+  };
+  const handleDonateToFaction = async e => {
+    e.preventDefault();
+    if (!myFactionDetails?.id) return;
+    const amt = Math.floor(Number(donateDraft) || 0);
+    if (amt < 1) return;
+    setEconomyBusy(true);
+    setEconomyNotice('');
+    setErrors([]);
+    try {
+      await requestJson('/api/factions/economy/donate', {
+        method: 'POST',
+        body: JSON.stringify({
+          targetType: 'faction',
+          targetId: myFactionDetails.id,
+          amount: amt
+        })
+      });
+      setEconomyNotice("Donation sent to faction treasury.");
+      window.dispatchEvent(new CustomEvent('economyupdated'));
+      await loadFactionEconomy();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setEconomyBusy(false);
+    }
+  };
+  const handleSeizeFactionTreasury = async () => {
+    if (!myFactionDetails?.id) return;
+    setEconomyBusy(true);
+    setEconomyNotice('');
+    setErrors([]);
+    try {
+      const res = await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/seize`, {
+        method: 'POST'
+      });
+      const seizedAmt = Number(res.seized || 0);
+      setEconomyNotice(`Seized ${seizedAmt} coins (daily 1% leader allowance).`);
+      window.dispatchEvent(new CustomEvent('economyupdated'));
+      await loadFactionEconomy();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setEconomyBusy(false);
+    }
+  };
+  const handleRoleChange = newRole => {
+    setMemberRole(newRole);
+    setMemberPerms(prev => ({
+      ...prev,
+      ...(DEFAULT_ROLE_PERMS[newRole] || {})
+    }));
+  };
+  const handleSaveMemberPermissions = async e => {
+    e.preventDefault();
+    if (!selectedMember || !myFactionDetails?.id) return;
+    setSavingMemberPerms(true);
+    setMemberModalError('');
+    try {
+      await requestJson('/api/factions/members/permissions', {
+        method: 'POST',
+        body: JSON.stringify({
+          factionId: myFactionDetails.id,
+          userId: selectedMember.id,
+          role: memberRole,
+          permissions: memberPerms
+        })
+      });
+      if (Boolean(selectedMember.taxExempt) !== Boolean(memberTaxExempt)) {
+        await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/member-tax-exempt`, {
+          method: 'POST',
+          body: JSON.stringify({
+            userId: selectedMember.id,
+            taxExempt: Boolean(memberTaxExempt)
+          })
+        });
+      }
+      setShowMemberModal(false);
+      await loadMembers();
+    } catch (err) {
+      setMemberModalError(err.message);
+    }
+    setSavingMemberPerms(false);
+  };
+  const handleKickMember = async (targetMember = selectedMember) => {
+    if (!targetMember || !myFactionDetails?.id) return;
+    const targetId = Number(targetMember.id);
+    if (confirmKickUserId !== targetId) {
+      setConfirmKickUserId(targetId);
+      return;
+    }
+    setSavingMemberPerms(true);
+    setMemberModalError('');
+    setErrors([]);
+    try {
+      await requestJson('/api/factions/kick', {
+        method: 'POST',
+        body: JSON.stringify({
+          factionId: myFactionDetails.id,
+          userId: targetId
+        })
+      });
+      setConfirmKickUserId(null);
+      setShowMemberModal(false);
+      await Promise.all([loadMembers(), loadMyFaction()]);
+    } catch (err) {
+      setConfirmKickUserId(null);
+      if (showMemberModal) {
+        setMemberModalError(err.message);
+      } else {
+        setErrors([err.message]);
+      }
+    }
+    setSavingMemberPerms(false);
+  };
+  const handleApplicationDecision = async (application, accepted) => {
+    if (applicationActionId !== null || !myFactionDetails?.id) return;
+    setApplicationActionId(application.id);
+    setErrors([]);
+    try {
+      await requestJson(`/api/factions/applications/${accepted ? 'accept' : 'reject'}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          applicationId: application.id
+        })
+      });
+      await loadApplications();
+      if (accepted) await loadMembers();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setApplicationActionId(null);
+    }
+  };
+  const factionTemplateTitle = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => {
+    const tag = myFactionDetails?.tag || '';
+    return tag ? `[${tag}] Faction Template` : 'Faction Template';
+  }, [myFactionDetails?.tag]);
+  const isTemplateInstalled = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => {
+    return (userTemplatesList || []).some(templateItem => templateItem.title === factionTemplateTitle);
+  }, [userTemplatesList, factionTemplateTitle]);
+  const handleInstallToMyTemplates = async () => {
+    if (!activeTemplate?.templateUrl) return;
+    setInstallingTemplate(true);
+    setInstallSuccessMessage('');
+    try {
+      const src = activeTemplate.templateUrl.startsWith('http') || activeTemplate.templateUrl.startsWith('/') ? activeTemplate.templateUrl : (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.cdn)`${activeTemplate.templateUrl}`;
+      const response = await fetch(src);
+      if (!response.ok) throw new Error("Failed to download template image.");
+      const blob = await response.blob();
+      const ext = blob.type?.includes('png') ? 'png' : 'webp';
+      const file = new File([blob], `faction-template.${ext}`, {
+        type: blob.type || 'image/png'
+      });
+      const title = factionTemplateTitle;
+      const canvasId = Number(activeTemplate.canvasId) || 0;
+      const x = Number(activeTemplate.x) || 0;
+      const y = Number(activeTemplate.y) || 0;
+      const existing = (userTemplatesList || []).find(templateItem => templateItem.title === title);
+      if (existing) {
+        if (existing.imageId) {
+          await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_22__["default"].updateFile(existing.imageId, file);
+        }
+        _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_22__["default"].changeTemplate(title, {
+          title,
+          canvasId,
+          x,
+          y,
+          enabled: true
+        });
+      } else {
+        await _ui_templateLoader_js__WEBPACK_IMPORTED_MODULE_22__["default"].addFile(file, title, canvasId, x, y);
+      }
+      if (!ovEnabled) {
+        dispatch((0,_store_actions_templates_js__WEBPACK_IMPORTED_MODULE_24__.toggleOVEnabled)());
+      }
+      setInstallSuccessMessage(`✓ ${"Installed to your templates!"}`);
+      setTimeout(() => setInstallSuccessMessage(''), 4000);
+    } catch (err) {
+      console.error('Install template error:', err);
+      setErrors([`${"Failed to install template"}: ${err.message}`]);
+    }
+    setInstallingTemplate(false);
+  };
+  const changePage = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(newPage => () => {
+    setSubmitting(false);
+    setErrors([]);
+    if (isDiplomacyMode && (newPage === 'directory' || newPage === 'stats')) {
+      link('MYFACTIONS', {
+        target: 'parent',
+        reuse: true,
+        args: {
+          page: newPage
+        }
+      });
+      return;
+    }
+    setPage((0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.resolveMenuPage)(menuConfig.mode, newPage));
+  }, [isDiplomacyMode, link, menuConfig.mode]);
+  const showFactionStats = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(() => {
+    if (isDiplomacyMode) {
+      link('MYFACTIONS', {
+        target: 'parent',
+        reuse: true,
+        args: {
+          page: 'stats'
+        }
+      });
+      return;
+    }
+    dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_9__.fetchStats)());
+    setPage('stats');
+  }, [dispatch, isDiplomacyMode, link]);
+  const handleCopyTag = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    const tag = myFactionDetails?.tag;
+    if (!tag) return;
+    try {
+      await navigator.clipboard.writeText(`[${tag}]`);
+    } catch {
+      const field = document.createElement('textarea');
+      field.value = `[${tag}]`;
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand('copy');
+      field.remove();
+    }
+    setCopiedTag(true);
+    setTimeout(() => setCopiedTag(false), 1500);
+  }, [myFactionDetails]);
+  const handleLeaveFaction = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    if (!confirmLeave) {
+      setConfirmLeave(true);
+      setTimeout(() => setConfirmLeave(false), 6000);
+      return;
+    }
+    setSubmitting(true);
+    setErrors([]);
+    try {
+      if (myFactionDetails?.id) {
+        await requestJson('/api/factions/leave', {
+          method: 'POST',
+          body: JSON.stringify({
+            factionId: myFactionDetails.id
+          })
+        });
+      }
+      if (myFactionDetails?.name) {
+        await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_10__.requestLeaveFaction)(myFactionDetails.name);
+      }
+      setMyFactionDetails(null);
+      setConfirmLeave(false);
+      dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_9__.changeProfile)({
+        activeFactionRole: null
+      }));
+      await loadMyFaction();
+    } catch (err) {
+      setErrors([err.message]);
+    }
+    setSubmitting(false);
+  }, [confirmLeave, myFactionDetails, dispatch, loadMyFaction]);
+  const submitCreateFaction = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async evt => {
+    evt.preventDefault();
+    if (submitting) return;
+    const name = evt.target.name.value.trim();
+    const tag = evt.target.tag.value.trim().toUpperCase();
+    const title = evt.target.title.value.trim();
+    const description = evt.target.description.value.trim();
+    const isPrivate = evt.target.isprivate.checked;
+    const isPublic = evt.target.ispublic.checked;
+    const valErrors = [];
+    let error = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validateFactionName)(name);
+    if (error) valErrors.push(error);
+    error = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validateFactionTag)(tag);
+    if (error) valErrors.push(error);
+    error = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validateFactionTitle)(title);
+    if (error) valErrors.push(error);
+    error = (0,_utils_validation_js__WEBPACK_IMPORTED_MODULE_5__.validateDescription)(description);
+    if (error) valErrors.push(error);
+    if (valErrors.length) {
+      setErrors(valErrors);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const [avatarFiles, bannerFiles] = await Promise.all([uploadRef.current?.() || [], bannerUploadRef.current?.() || []]);
+      if (avatarFiles.length !== 1 || bannerFiles.length !== 1) {
+        setErrors(["You must select both an avatar and a banner for your faction"]);
+        return;
+      }
+      const getMediaId = ({
+        mediaId,
+        shortId,
+        extension
+      }) => shortId && extension ? `${shortId}:${extension}` : mediaId;
+      const avatarId = getMediaId(avatarFiles[0]);
+      const bannerId = getMediaId(bannerFiles[0]);
+      if (!avatarId || !bannerId) {
+        setErrors(["Your faction avatar and banner must finish uploading first"]);
+        return;
+      }
+      const {
+        errors: respErrors,
+        patches
+      } = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_10__.requestCreateFaction)(name, tag, title, description, isPrivate, isPublic, avatarId, bannerId);
+      if (patches) {
+        dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_11__.applyPatches)(patches));
+      }
+      if (respErrors) {
+        setErrors(respErrors);
+      } else {
+        setErrors([]);
+        setPage('list');
+        setSubTab('home');
+        await loadMyFaction();
+      }
+    } catch (requestError) {
+      setErrors([requestError.message]);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [submitting, dispatch, loadMyFaction]);
+  const incomingNapCount = napsList.filter(n => n.status === 'pending' && Boolean(n.incoming)).length;
+  const headerKey = (0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.getMenuHeaderKey)(menuConfig.mode, page);
+  const headerTitle = headerKey === 'diplomacy' ? "Diplomacy" : headerKey === 'create' ? "\xD6rg\xFCt Olu\u015Ftur" : "\xD6rg\xFCtler";
+  const factionTabs = isDiplomacyMode ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("nav", {
+    className: "faction-tabs",
+    "aria-label": "Diplomacy sections",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: page === 'news' ? 'active' : '',
+      onClick: changePage('news'),
+      children: "Diplomatic News"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+      type: "button",
+      className: page === 'diplomacy' ? 'active' : '',
+      onClick: changePage('diplomacy'),
+      children: ["Diplomacy", incomingNapCount > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+        className: "faction-alliance-notification-count",
+        children: incomingNapCount
+      })]
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: page === 'list' || page === 'create' ? 'active' : '',
+      onClick: changePage('list'),
+      children: "My Faction"
+    })]
+  }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("nav", {
+    className: "faction-tabs",
+    "aria-label": "Faction sections",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: page === 'list' || page === 'create' ? 'active' : '',
+      onClick: changePage('list'),
+      children: "My Faction"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: page === 'directory' ? 'active' : '',
+      onClick: changePage('directory'),
+      children: "Faction List"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: page === 'news' ? 'active' : '',
+      onClick: changePage('news'),
+      children: "Diplomatic News"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      className: page === 'stats' ? 'active' : '',
+      onClick: showFactionStats,
+      children: "Faction Statistics"
+    })]
+  });
+  if (showNapReview && canReviewNaps && napsEnabled) {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+      className: "content userarea faction-userarea",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+        type: "button",
+        onClick: () => setShowNapReview(false),
+        children: "Geri"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_17__["default"], {
+        tab: "napReview"
+      })]
+    });
+  }
+  if (!fetched) {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+      className: "content",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+        children: "Y\xFCkleniyor..."
+      })
+    }, "loading");
+  }
+  if (!isDiplomacyMode && page === 'directory') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+      className: "content userarea faction-userarea",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h2", {
+        className: "faction-header-title",
+        children: headerTitle
+      }), factionTabs, (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FactionBrowser_jsx__WEBPACK_IMPORTED_MODULE_16__["default"], {})]
+    }, "directory");
+  }
+  if (page === 'news') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+      className: "content userarea faction-userarea",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h2", {
+        className: "faction-header-title",
+        children: headerTitle
+      }), factionTabs, (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_DiplomaticNews_jsx__WEBPACK_IMPORTED_MODULE_18__["default"], {})]
+    }, "news");
+  }
+  if (!isDiplomacyMode && page === 'stats') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+      className: "content userarea faction-userarea",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h2", {
+        className: "faction-header-title",
+        children: headerTitle
+      }), factionTabs, (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-stats",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+          children: "Top Factions by Total Pixels"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_Table_jsx__WEBPACK_IMPORTED_MODULE_15__["default"], {
+          rows: factionRanking.rows,
+          columnIds: factionRanking.columnIds,
+          types: factionRanking.types,
+          uniqueColumnKey: factionRanking.uniqueColumnKey,
+          sortColumnKey: 0
+        })]
+      })]
+    }, "stats");
+  }
+  if (page === 'create') {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+      className: "content userarea faction-userarea",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h2", {
+        className: "faction-header-title",
+        children: headerTitle
+      }), factionTabs, (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+        className: "faction-requirement",
+        children: ["Creating a faction requires at least 50,000 placed pixels.", ` ${totalPixels.toLocaleString()} / 50,000`]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("form", {
+        onSubmit: submitCreateFaction,
+        className: "client-form",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-group",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+            children: ["Ad", ":", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+              type: "text",
+              name: "name",
+              placeholder: "name",
+              required: true
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("small", {
+            children: ["\xD6rg\xFCt\xFCn\xFCz\xFCn ad\u0131 (bu daha sonradan de\u011Fi\u015Ftirilemez)", " [a-z][A-Z][0-9].-_"]
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-group",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+            children: ["Tag", ":", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+              type: "text",
+              name: "tag",
+              placeholder: "TAG (e.g. PXF)",
+              maxLength: 3,
+              required: true
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+            children: "Tag of your faction (2-3 uppercase latin letters or numbers, e.g. PXF)"
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-group form-group-avatar",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+            children: ["Avatar", ":", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FileUpload_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {
+              acceptedTypes: "image/*",
+              keepFiles: true,
+              maxFiles: 1,
+              uploadRef: uploadRef,
+              preflightRoute: "avatarpreflight",
+              uploadRoute: "avatarupload",
+              size: 60
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+            children: "An image representing your faction (automatically fitted)"
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-group form-group-avatar",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+            children: ["Banner", ":", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FileUpload_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {
+              acceptedTypes: "image/*",
+              keepFiles: true,
+              maxFiles: 1,
+              uploadRef: bannerUploadRef,
+              preflightRoute: "preflight",
+              uploadRoute: "upload",
+              size: 60
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+            children: "A wide image displayed on your faction home and in chat"
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-group",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+            htmlFor: "title",
+            children: ["Ba\u015Fl\u0131k", ":", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+              type: "text",
+              name: "title",
+              placeholder: "title",
+              required: true
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+            children: "\xD6rg\xFCt\xFCn\xFCz\xFCn ba\u015Fl\u0131\u011F\u0131"
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-group",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+            children: ["A\xE7\u0131klama", ":", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("textarea", {
+              name: "description",
+              placeholder: "\xD6rg\xFCt\xFCn\xFCz\xFC a\xE7\u0131klayan k\u0131sa bir metin girin",
+              rows: "3",
+              required: true
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+            children: "\xD6rg\xFCt\xFCn\xFCn a\xE7\u0131klamas\u0131"
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-group checkbox-group",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+            className: "checkbox-label",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+              type: "checkbox",
+              name: "isprivate",
+              defaultChecked: false
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              className: "checkmark"
+            }), "\xD6rg\xFCt\xFC aramada g\xF6sterme"]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+            children: "Genel aramadan veya profile bakarak ba\u015Fkalar\u0131n\u0131n bu \xF6rg\xFCt\xFC bulmas\u0131n\u0131 engelle."
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-group checkbox-group",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+            className: "checkbox-label",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+              type: "checkbox",
+              name: "ispublic",
+              defaultChecked: false
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              className: "checkmark"
+            }), "Herkesin bu \xF6rg\xFCte kat\u0131lmas\u0131na izin ver"]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+            children: "\u0130nsanlar\u0131n \xF6rg\xFCte davet gerekmeden kat\u0131lmas\u0131na izin ver."
+          })]
+        }), errors.map(error => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+          className: "errormessage",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Hata"
+          }), ":\xA0", error]
+        }, error)), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+          className: "faction-cost-hint",
+          children: "\xD6rg\xFCt kurmak 50 oyun paras\u0131na mal olur (yerle\u015Ftirilen her 1.000 piksel i\xE7in 1 oyun paras\u0131 kazan\u0131l\u0131r)."
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "form-actions",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "submit",
+            disabled: submitting || !canCreateFaction,
+            children: "Create Faction (50 Coins)"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            onClick: changePage('list'),
+            children: "Geri D\xF6n"
+          })]
+        })]
+      })]
+    }, "create");
+  }
+
+  // Page is 'list' ("My Faction")
+  const avatarUrl = resolveAvatarUrl(myFactionDetails?.avatarId || myFactionDetails?.flag || myFactionDetails?.flagUrl);
+  const bannerUrl = resolveAvatarUrl(myFactionDetails?.bannerId);
+  const factionTag = myFactionDetails?.tag || '';
+  const factionTitle = myFactionDetails?.name || myFactionDetails?.title || '';
+  const factionId = myFactionDetails?.id || '';
+  const totalPixelsCount = myFactionDetails?.totalPixels || 0;
+  const todayPixelsCount = myFactionDetails?.todayPixels || 0;
+  const memberCount = myFactionDetails?.memberCount || 1;
+  const createdDate = myFactionDetails?.createdAt;
+  const descriptionText = myFactionDetails?.description || '';
+  const isOwner = myFactionDetails?.role === 'owner' || myFactionDetails?.ownerId === currentUserId;
+  const canManageAppearance = isOwner || !!myFactionDetails?.permissions?.manageFactionAppearance;
+  const canManageTemplates = isOwner || !!myFactionDetails?.permissions?.manageTemplates;
+  const canManageNaps = isOwner || !!myFactionDetails?.permissions?.manageNaps;
+  const canManageConfigs = isOwner || !!myFactionDetails?.permissions?.manageConfigs;
+  const canManageRanks = isOwner || !!myFactionDetails?.permissions?.manageRanks;
+  const canManageApplications = isOwner || !!myFactionDetails?.permissions?.manageApplications;
+  const canManageMembers = isOwner || !!myFactionDetails?.permissions?.manageMembers;
+  const isDedicatedDiplomacyPage = isDiplomacyMode && page === 'diplomacy';
+  const effectiveDiplomacyTab = (0,_utils_diplomacyMenu_js__WEBPACK_IMPORTED_MODULE_25__.getEffectiveDiplomacyTab)(isDedicatedDiplomacyPage, diplomacyTab);
+  const showDiplomacyHub = isDedicatedDiplomacyPage || subTab === 'diplomacy';
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+    className: "content userarea faction-userarea",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h2", {
+      className: "faction-header-title",
+      children: headerTitle
+    }), factionTabs, canReviewNaps && napsEnabled && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+      type: "button",
+      onClick: () => setShowNapReview(true),
+      children: "Review NAP proposals"
+    }), errors.map(error => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+      className: "errormessage",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+        children: "Hata"
+      }), ":\xA0", error]
+    }, error)), myFactionDetails ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+      className: "my-faction-container",
+      children: [!isDedicatedDiplomacyPage && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("nav", {
+        className: "faction-subtabs",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: subTab === 'home' ? 'active' : '',
+          onClick: () => setSubTab('home'),
+          children: "Home"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: subTab === 'members' ? 'active' : '',
+          onClick: () => setSubTab('members'),
+          children: "\xDCyeler"
+        }), canManageApplications && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+          type: "button",
+          className: subTab === 'notifications' ? 'active' : '',
+          onClick: () => setSubTab('notifications'),
+          children: ["Notifications", applicationsList.length > 0 ? ` (${applicationsList.length})` : '']
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: subTab === 'stats' ? 'active' : '',
+          onClick: () => setSubTab('stats'),
+          children: "Stats"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: subTab === 'templates' ? 'active' : '',
+          onClick: () => setSubTab('templates'),
+          children: "\u015Eablonlar"
+        }), (isOwner || canManageConfigs || canManageTemplates || canManageNaps) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: subTab === 'config' ? 'active' : '',
+          onClick: () => setSubTab('config'),
+          children: "Config"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+          type: "button",
+          className: subTab === 'diplomacy' ? 'active' : '',
+          onClick: () => setSubTab('diplomacy'),
+          children: ["Diplomacy", incomingNapCount > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            className: "faction-alliance-notification-count",
+            children: incomingNapCount
+          })]
+        })]
+      }), showDiplomacyHub && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-diplomacy-hub",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("nav", {
+          className: "diplomacy-subtabs",
+          "aria-label": "Diplomacy sections",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+            type: "button",
+            className: effectiveDiplomacyTab === 'naps' ? 'active' : '',
+            onClick: () => setDiplomacyTab('naps'),
+            children: ["NAPs", incomingNapCount > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              className: "faction-alliance-notification-count",
+              children: incomingNapCount
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            className: effectiveDiplomacyTab === 'wars' ? 'active' : '',
+            onClick: () => setDiplomacyTab('wars'),
+            children: "Wars & Treaties"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            className: effectiveDiplomacyTab === 'alliances' ? 'active' : '',
+            onClick: () => setDiplomacyTab('alliances'),
+            children: "Alliances"
+          }), !isDedicatedDiplomacyPage && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            className: effectiveDiplomacyTab === 'news' ? 'active' : '',
+            onClick: () => setDiplomacyTab('news'),
+            children: "Diplomatic News"
+          })]
+        }), effectiveDiplomacyTab === 'wars' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_17__["default"], {
+          faction: myFactionDetails,
+          tab: "diplomacy",
+          diplomacySection: "wars"
+        }), effectiveDiplomacyTab === 'alliances' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_17__["default"], {
+          faction: myFactionDetails,
+          tab: "alliances"
+        }), !isDedicatedDiplomacyPage && effectiveDiplomacyTab === 'news' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_DiplomaticNews_jsx__WEBPACK_IMPORTED_MODULE_18__["default"], {})]
+      }), !isDedicatedDiplomacyPage && subTab === 'home' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-home-card faction-home-profile-card",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+          className: "faction-home-card-banner",
+          style: bannerUrl ? {
+            backgroundImage: `url("${bannerUrl}")`
+          } : undefined,
+          children: canManageAppearance && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-media-editor faction-home-banner-editor",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              children: "Change banner"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FileUpload_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {
+              acceptedTypes: "image/*",
+              keepFiles: true,
+              maxFiles: 1,
+              uploadRef: factionBannerEditRef,
+              preflightRoute: "preflight",
+              uploadRoute: "upload",
+              size: 36
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn primary",
+              disabled: submitting,
+              onClick: () => updateFactionAppearance('bannerId', factionBannerEditRef),
+              children: "Kaydet"
+            }), myFactionDetails?.bannerId && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn",
+              disabled: submitting,
+              onClick: () => updateFactionAppearance('bannerId', factionBannerEditRef, true),
+              children: "Kald\u0131r"
+            })]
+          })
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-home-avatar-wrap",
+          children: [avatarUrl ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("img", {
+            src: avatarUrl,
+            className: "faction-home-avatar",
+            alt: ""
+          }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+            className: "faction-home-avatar faction-home-avatar-placeholder",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+              viewBox: "0 0 24 24",
+              width: "32",
+              height: "32",
+              fill: "currentColor",
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                d: "M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Zm0 2.3L6 8.7v6.6l6 3.4 6-3.4V8.7l-6-3.4Z"
+              })
+            })
+          }), canManageAppearance && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-media-editor faction-home-avatar-editor",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              children: "Change avatar"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_FileUpload_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {
+              acceptedTypes: "image/*",
+              keepFiles: true,
+              maxFiles: 1,
+              uploadRef: factionAvatarEditRef,
+              preflightRoute: "preflight",
+              uploadRoute: "upload",
+              size: 36
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn primary",
+              disabled: submitting,
+              onClick: () => updateFactionAppearance('avatarId', factionAvatarEditRef),
+              children: "Kaydet"
+            }), myFactionDetails?.avatarId && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn",
+              disabled: submitting,
+              onClick: () => updateFactionAppearance('avatarId', factionAvatarEditRef, true),
+              children: "Kald\u0131r"
+            })]
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-home-info",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-title",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+              children: ["[", factionTag, "] ", factionTitle, " #", factionId]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-icon-btn",
+              title: "Copy faction tag",
+              onClick: handleCopyTag,
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+                viewBox: "0 0 24 24",
+                width: "16",
+                height: "16",
+                fill: "currentColor",
+                "aria-hidden": "true",
+                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                  d: "M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"
+                })
+              })
+            }), copiedTag && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              className: "faction-copied-hint",
+              children: "Kopyaland\u0131!"
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-stat",
+            children: ["Pixels", ": ", formatPixels(totalPixelsCount)]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-stat",
+            children: ["Today placed pixels", ": ", formatPixels(todayPixelsCount)]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-stat",
+            children: ["\xDCyeler", ": ", memberCount]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-stat",
+            children: ["Klan Hazinesi", ":", ' ', Number(factionEconomy?.faction?.balance ?? myFactionDetails?.treasuryBalance ?? 0).toLocaleString(), ' ', "para"]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-stat",
+            children: ["Vergi Oran\u0131", ":", ' ', (0,_utils_economyRules_js__WEBPACK_IMPORTED_MODULE_6__.resolveEffectiveFactionTaxRate)(factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate), "%"]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-home-stat",
+            children: ["Created date", ": ", formatFactionDate(createdDate)]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+            className: "faction-home-desc",
+            children: descriptionText
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: `faction-leave-btn${confirmLeave ? ' confirm' : ''}`,
+          onClick: handleLeaveFaction,
+          disabled: submitting,
+          children: confirmLeave ? "Onayla" : "Ayr\u0131l"
+        })]
+      }), !isDedicatedDiplomacyPage && subTab === 'members' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-subpanel",
+        children: [memberStatsError && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+          className: "errormessage",
+          role: "alert",
+          children: ["Member pixel statistics could not be loaded:", " ", memberStatsError]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          style: {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '8px'
+          },
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("h3", {
+            style: {
+              margin: 0
+            },
+            children: ["\xDCyeler", " (", membersList.length || memberCount, ")"]
+          }), canManageRanks && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            style: {
+              fontSize: '0.8rem',
+              color: 'var(--caption-txt-color, #6b7280)'
+            },
+            children: "Click a member to manage role & permissions"
+          })]
+        }), membersList.length > 0 ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("table", {
+          className: "faction-subpanel-table",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("thead", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("tr", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("th", {
+                children: "Member"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("th", {
+                children: "Rol"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("th", {
+                children: "Total Pixels"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("th", {
+                children: "Bug\xFCn"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("th", {
+                children: "Tax"
+              }), (canManageRanks || canManageMembers) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("th", {
+                children: "Action"
+              })]
+            })
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("tbody", {
+            children: membersList.map(member => {
+              const memberAvatar = resolveAvatarUrl(member.avatar);
+              const isOwnerRole = member.role === 'owner' || Number(member.id) === Number(myFactionDetails?.ownerId);
+              const isSelf = Number(member.id) === Number(currentUserId);
+              const canEditThisMember = canManageRanks && !isOwnerRole && !isSelf;
+              const canKickThisMember = canManageMembers && (0,_utils_factionKickRules_js__WEBPACK_IMPORTED_MODULE_26__.evaluateFactionKick)({
+                actorUserId: currentUserId,
+                targetUserId: member.id,
+                factionOwnerId: myFactionDetails?.ownerId,
+                actorRole: myFactionDetails?.role,
+                actorPermissions: myFactionDetails?.permissions,
+                targetRole: member.role
+              }).ok;
+              const isExempt = Boolean(member.taxExempt);
+              const canToggleTax = isOwner || myFactionDetails?.role === 'leader' || canManageMembers;
+              const isConfirmingKick = confirmKickUserId === Number(member.id);
+              return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("tr", {
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("td", {
+                  children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                    className: "faction-member-row",
+                    children: [memberAvatar ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("img", {
+                      src: memberAvatar,
+                      className: "faction-member-avatar",
+                      alt: ""
+                    }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+                      className: "faction-member-avatar faction-home-avatar-placeholder"
+                    }), canEditThisMember ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                      type: "button",
+                      className: "faction-member-name-button",
+                      onClick: () => openMemberPermissionsModal(member),
+                      title: "Manage this member's role and permissions",
+                      children: member.name || member.username
+                    }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                      children: member.name || member.username
+                    })]
+                  })
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("td", {
+                  children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    className: `faction-role-pill ${member.role || 'member'}`,
+                    children: ROLE_NAMES[member.role] || member.role
+                  })
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("td", {
+                  children: member.total === undefined ? '—' : formatPixels(member.total)
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("td", {
+                  children: member.today === undefined ? '—' : formatPixels(member.today)
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("td", {
+                  children: canToggleTax ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+                    className: "faction-tax-exempt-toggle",
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                      type: "checkbox",
+                      checked: isExempt,
+                      onChange: e => handleToggleMemberTaxExempt(member, e.currentTarget.checked)
+                    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                      children: isExempt ? "Muaf" : "Vergili"
+                    })]
+                  }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    children: isExempt ? "Muaf" : "Vergili"
+                  })
+                }), (canManageRanks || canManageMembers) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("td", {
+                  children: canEditThisMember || canKickThisMember ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                    style: {
+                      display: 'flex',
+                      gap: '6px',
+                      flexWrap: 'wrap'
+                    },
+                    children: [canEditThisMember && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                      type: "button",
+                      className: "faction-btn sm",
+                      onClick: e => {
+                        e.stopPropagation();
+                        openMemberPermissionsModal(member);
+                      },
+                      children: "Manage"
+                    }), canKickThisMember && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                      type: "button",
+                      className: "faction-btn sm danger",
+                      disabled: savingMemberPerms,
+                      onClick: e => {
+                        e.stopPropagation();
+                        handleKickMember(member);
+                      },
+                      children: isConfirmingKick ? "Atmay\u0131 Onayla" : "At"
+                    })]
+                  }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    style: {
+                      fontSize: '0.75rem',
+                      color: '#9ca3af'
+                    },
+                    children: "\u2014"
+                  })
+                })]
+              }, member.id);
+            })
+          })]
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+          className: "faction-empty",
+          children: "Y\xFCkleniyor..."
+        })]
+      }), !isDedicatedDiplomacyPage && subTab === 'notifications' && canManageApplications && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-subpanel",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+          children: "Join Applications"
+        }), loadingApplications ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+          className: "faction-empty",
+          children: "Y\xFCkleniyor..."
+        }) : applicationsList.length ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+          className: "faction-applications-list",
+          children: applicationsList.map(application => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("article", {
+            className: "faction-application",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                children: application.name || application.username
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+                children: formatFactionDate(application.createdAt)
+              }), application.message && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                children: application.message
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-application-actions",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: "faction-btn primary",
+                disabled: applicationActionId !== null,
+                onClick: () => handleApplicationDecision(application, true),
+                children: applicationActionId === application.id ? "Processing..." : "Accept"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: "faction-btn danger",
+                disabled: applicationActionId !== null,
+                onClick: () => handleApplicationDecision(application, false),
+                children: "Reject"
+              })]
+            })]
+          }, application.id))
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+          className: "faction-empty",
+          children: "There are no pending join applications."
+        })]
+      }), !isDedicatedDiplomacyPage && subTab === 'stats' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-subpanel",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+          children: "Faction Statistics"
+        }), bannerUrl && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("img", {
+          className: "faction-stats-banner",
+          src: bannerUrl,
+          alt: `${factionTitle} banner`
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          style: {
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '12px',
+            marginTop: '12px'
+          },
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-nap-warning",
+            style: {
+              textAlign: 'center'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h4", {
+              children: "Total Pixels"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+              style: {
+                fontSize: '1.25rem',
+                fontWeight: 'bold'
+              },
+              children: totalPixelsCount.toLocaleString()
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-nap-warning",
+            style: {
+              textAlign: 'center'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h4", {
+              children: "Pixels Today"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+              style: {
+                fontSize: '1.25rem',
+                fontWeight: 'bold'
+              },
+              children: todayPixelsCount.toLocaleString()
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-nap-warning",
+            style: {
+              textAlign: 'center'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h4", {
+              children: "\xDCyeler"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+              style: {
+                fontSize: '1.25rem',
+                fontWeight: 'bold'
+              },
+              children: memberCount
+            })]
+          })]
+        })]
+      }), !isDedicatedDiplomacyPage && subTab === 'templates' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-subpanel",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          style: {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '14px',
+            flexWrap: 'wrap',
+            gap: '8px'
+          },
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+            style: {
+              margin: 0
+            },
+            children: "Faction Templates"
+          }), canManageTemplates && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+            type: "button",
+            className: "faction-btn primary",
+            onClick: () => {
+              setTemplateX(activeTemplate?.x || 0);
+              setTemplateY(activeTemplate?.y || 0);
+              setTemplateCanvasId(activeTemplate?.canvasId || 0);
+              setShowUploadTemplateModal(true);
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+              viewBox: "0 0 24 24",
+              width: "16",
+              height: "16",
+              fill: "currentColor",
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                d: "M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"
+              })
+            }), "Set Template"]
+          })]
+        }), activeTemplate ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-home-card",
+          style: {
+            marginTop: '12px',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center'
+          },
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+              children: ["Active Template", ":"]
+            }), " ", "Tuval", " ", activeTemplate.canvasId, ", X: ", activeTemplate.x, ", Y: ", activeTemplate.y]
+          }), activeTemplate.templateUrl && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("img", {
+            src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.cdn)`${activeTemplate.templateUrl}`,
+            alt: "Template",
+            style: {
+              maxWidth: '300px',
+              maxHeight: '200px',
+              objectFit: 'contain',
+              margin: '10px 0',
+              borderRadius: '8px',
+              border: '1px solid #eee'
+            }
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            style: {
+              margin: '14px 0 8px',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '6px'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: "faction-btn primary",
+              style: {
+                padding: '8px 22px',
+                fontSize: '0.95rem',
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px'
+              },
+              disabled: installingTemplate,
+              onClick: handleInstallToMyTemplates,
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+                viewBox: "0 0 24 24",
+                width: "18",
+                height: "18",
+                fill: "currentColor",
+                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                  d: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"
+                })
+              }), installingTemplate ? "Installing..." : isTemplateInstalled ? "Update in My Templates" : "Install to My Templates"]
+            }), installSuccessMessage && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              style: {
+                color: '#16a34a',
+                fontSize: '0.85rem',
+                fontWeight: 600
+              },
+              children: installSuccessMessage
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("small", {
+              style: {
+                color: 'var(--caption-txt-color, #6b7280)',
+                fontSize: '0.8rem'
+              },
+              children: ["Adds this template to your personal game overlay", " (", "Tuval", " ", activeTemplate.canvasId, ", X: ", activeTemplate.x, ", Y: ", activeTemplate.y, ")"]
+            })]
+          }), canManageTemplates && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            style: {
+              display: 'flex',
+              gap: '10px',
+              marginTop: '10px'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn",
+              onClick: () => {
+                setTemplateX(activeTemplate?.x || 0);
+                setTemplateY(activeTemplate?.y || 0);
+                setTemplateCanvasId(activeTemplate?.canvasId || 0);
+                setShowUploadTemplateModal(true);
+              },
+              children: "Change Template"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-leave-btn confirm",
+              onClick: async () => {
+                try {
+                  await requestJson(`/api/factions/${myFactionDetails.id}/template`, {
+                    method: 'DELETE'
+                  });
+                  loadTemplate();
+                } catch (err) {
+                  setErrors([err.message]);
+                }
+              },
+              children: "Remove Template"
+            })]
+          })]
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          style: {
+            textAlign: 'center',
+            padding: '24px 12px'
+          },
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+            className: "faction-empty",
+            style: {
+              margin: '0 0 16px'
+            },
+            children: "No active template for this faction."
+          }), canManageTemplates && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+            type: "button",
+            className: "faction-btn primary",
+            onClick: () => {
+              setTemplateX(0);
+              setTemplateY(0);
+              setTemplateCanvasId(0);
+              setShowUploadTemplateModal(true);
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+              viewBox: "0 0 24 24",
+              width: "16",
+              height: "16",
+              fill: "currentColor",
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                d: "M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"
+              })
+            }), "Set Template"]
+          })]
+        })]
+      }), !isDedicatedDiplomacyPage && subTab === 'config' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-subpanel",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+          children: "Faction Settings & Actions"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-config-grid",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-config-card",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-config-info",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                children: "Template Management"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                children: "Upload a new image template to establish your faction canvas territory."
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                className: "faction-badge",
+                children: activeTemplate ? `${"Active"}: ${"Tuval"} ${activeTemplate.canvasId} (${activeTemplate.x}, ${activeTemplate.y})` : "No active template"
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: "faction-btn primary",
+              disabled: !canManageTemplates,
+              title: !canManageTemplates ? "Only owner or members with template permissions can upload" : undefined,
+              onClick: () => {
+                setTemplateX(activeTemplate?.x || 0);
+                setTemplateY(activeTemplate?.y || 0);
+                setTemplateCanvasId(activeTemplate?.canvasId || 0);
+                setShowUploadTemplateModal(true);
+              },
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+                viewBox: "0 0 24 24",
+                width: "16",
+                height: "16",
+                fill: "currentColor",
+                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                  d: "M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"
+                })
+              }), "Upload Template"]
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-config-card",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-config-info",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                children: "Non-Aggression Pact (NAP)"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                children: napsEnabled ? "Propose a non-aggression pact with another faction protecting defined territories." : "This feature will be available soon."
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                className: "faction-badge",
+                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                  className: !napsEnabled ? 'faction-badge-soon' : undefined,
+                  children: napsEnabled ? `${napsList.filter(n => n.status === 'active').length} ${"Active NAPs"}` : "SOON"
+                })
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: "faction-btn primary",
+              disabled: !napsEnabled || !canManageNaps,
+              title: !napsEnabled ? "NAP feature is coming soon." : !canManageNaps ? "Only owner or members with NAP permissions can propose NAPs" : undefined,
+              onClick: openNewNapModal,
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+                viewBox: "0 0 24 24",
+                width: "16",
+                height: "16",
+                fill: "currentColor",
+                children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                  d: "M18 11.2h-2.2V9c0-1.7-1.3-3-3-3H7c-1.7 0-3 1.3-3 3v6c0 1.7 1.3 3 3 3h2v2c0 1.7 1.3 3 3 3h6c1.7 0 3-1.3 3-3v-6c0-1.7-1.3-2.8-3-2.8z"
+                })
+              }), napsEnabled ? "New NAP" : "SOON"]
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-config-card",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-config-info",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                children: "Search Privacy"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                children: "Control whether your faction appears in public search and list."
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                className: "faction-badge",
+                children: myFactionDetails?.isPrivate ? "Hidden from search" : "Visible in search"
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn",
+              disabled: !canManageConfigs,
+              onClick: handleTogglePrivacy,
+              children: myFactionDetails?.isPrivate ? "Make Public" : "Make Hidden"
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-config-card",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-config-info",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                children: "Membership Access"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                children: "Allow anyone to join freely or require invitations/applications."
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                className: "faction-badge",
+                children: myFactionDetails?.openJoin ? "Anyone can join" : "Invite only"
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn",
+              disabled: !canManageConfigs,
+              onClick: handleToggleOpenJoin,
+              children: myFactionDetails?.openJoin ? "Set to Invite Only" : "Allow Open Join"
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-config-card",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-config-info",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                children: "Faction Details"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+                children: ["Tag", ": [", factionTag, "] | ", "Ad", ": ", factionTitle]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                className: "faction-desc-preview",
+                children: descriptionText || "No description provided."
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn",
+              disabled: !canManageConfigs,
+              onClick: () => {
+                setEditTitle(factionTitle);
+                setEditDescription(descriptionText);
+                setShowEditInfoModal(true);
+              },
+              children: "Edit Details"
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-config-card faction-economy-config-card",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-config-info",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                children: "\xD6rg\xFCt Hazinesi ve Vergi Politikas\u0131"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+                children: ["Hazine Bakiyesi", ":", ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+                  children: [Number(factionEconomy?.faction?.balance || 0).toLocaleString(), " ", "para"]
+                }), ' · ', "G\xFCnl\xFCk \xDCye Vergisi", ":", ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+                  children: [(0,_utils_economyRules_js__WEBPACK_IMPORTED_MODULE_6__.resolveEffectiveFactionTaxRate)(factionEconomy?.faction?.taxRate), "%"]
+                }), " (", "max 5%", ")"]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                className: "faction-economy-hint",
+                children: "Members can donate coins (non-withdrawable). Only the Faction Leader can seize up to 1% of the treasury once per day."
+              }), economyNotice && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                className: "faction-economy-notice",
+                role: "status",
+                children: economyNotice
+              }), (factionEconomy?.faction?.tributesReceiving?.length > 0 || factionEconomy?.faction?.tributesPaying?.length > 0) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                className: "faction-tribute-summary",
+                children: [factionEconomy.faction.tributesReceiving.map(tr => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                  className: "faction-tribute-item incoming",
+                  children: ["+", tr.dailyAmount, " ", "coins/day tribute from", " [", tr.tag, "] ", tr.name]
+                }, `in-${tr.id}`)), factionEconomy.faction.tributesPaying.map(tr => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                  className: "faction-tribute-item outgoing",
+                  children: ["\u2212", tr.dailyAmount, " ", "coins/day tribute to", " [", tr.tag, "] ", tr.name]
+                }, `out-${tr.id}`))]
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-economy-controls",
+              children: [(isOwner || myFactionDetails?.role === 'leader' || canManageConfigs) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("form", {
+                className: "faction-economy-inline-form",
+                onSubmit: handleSaveTaxRate,
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    children: "Tax % (0\u20135)"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                    type: "number",
+                    min: "0",
+                    max: "5",
+                    step: "0.5",
+                    value: taxRateDraft,
+                    onInput: e => setTaxRateDraft(e.currentTarget.value)
+                  })]
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                  type: "submit",
+                  className: "faction-btn primary sm",
+                  disabled: economyBusy,
+                  children: "Save Tax"
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("form", {
+                className: "faction-economy-inline-form",
+                onSubmit: handleDonateToFaction,
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    children: "Donate Coins"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                    type: "number",
+                    min: "1",
+                    step: "1",
+                    value: donateDraft,
+                    onInput: e => setDonateDraft(e.currentTarget.value)
+                  })]
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                  type: "submit",
+                  className: "faction-btn sm",
+                  disabled: economyBusy,
+                  children: "Donate"
+                })]
+              }), (isOwner || myFactionDetails?.role === 'leader') && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: "faction-btn sm",
+                disabled: economyBusy || !factionEconomy?.faction?.canSeizeToday,
+                title: factionEconomy?.faction?.seizeReason || "Seize 1% of treasury once per day",
+                onClick: handleSeizeFactionTreasury,
+                children: factionEconomy?.faction?.canSeizeToday ? `${"Seize 1% Daily"} (+${factionEconomy.faction.seizeAmount})` : "Daily 1% Seize Unavailable"
+              })]
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+            className: "faction-config-card faction-music-config-card",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_MusicBroadcastPanel_jsx__WEBPACK_IMPORTED_MODULE_21__["default"], {
+              scope: "faction",
+              scopeId: myFactionDetails?.id,
+              isLeader: Boolean(isOwner || myFactionDetails?.role === 'leader')
+            })
+          }), isOwner && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "faction-config-card",
+            style: {
+              borderColor: 'rgba(239, 68, 68, 0.45)',
+              background: 'rgba(239, 68, 68, 0.04)'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-config-info",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                style: {
+                  color: '#dc2626'
+                },
+                children: "Disband Faction"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                children: "Permanently delete your faction, channels, templates, and pacts. This action cannot be undone."
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                className: "faction-badge",
+                style: {
+                  background: '#fee2e2',
+                  color: '#b91c1c'
+                },
+                children: "Owner Only"
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn danger",
+              onClick: () => {
+                setDisbandConfirmName('');
+                setDisbandError('');
+                setShowDisbandModal(true);
+              },
+              children: "\xD6rg\xFCt\xFC Sil"
+            })]
+          })]
+        })]
+      }), showDiplomacyHub && effectiveDiplomacyTab === 'naps' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-subpanel",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          style: {
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '14px',
+            flexWrap: 'wrap',
+            gap: '8px'
+          },
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+            style: {
+              margin: 0
+            },
+            children: "Non-Aggression Pacts (NAPs)"
+          }), canManageNaps && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+            type: "button",
+            className: "faction-btn primary",
+            disabled: !napsEnabled,
+            title: !napsEnabled ? "NAP feature is coming soon." : undefined,
+            onClick: openNewNapModal,
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+              viewBox: "0 0 24 24",
+              width: "16",
+              height: "16",
+              fill: "currentColor",
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                d: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"
+              })
+            }), napsEnabled ? "New NAP Proposal" : "SOON"]
+          })]
+        }), !napsEnabled ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-nap-warning",
+          role: "status",
+          style: {
+            textAlign: 'center',
+            padding: '24px'
+          },
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+            className: "faction-badge faction-badge-soon",
+            children: "SOON"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+            children: "NAP functionality is temporarily unavailable and will be added soon."
+          })]
+        }) : napsList.length > 0 ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+          style: {
+            display: 'grid',
+            gap: '14px',
+            marginTop: '12px'
+          },
+          children: napsList.map(nap => {
+            const isPending = nap.status === 'pending';
+            const isIncoming = Boolean(nap.incoming);
+            const isOutgoing = isPending && !isIncoming;
+            const myBreakApproval = nap.incoming ? nap.breakBApproved : nap.breakAApproved;
+            const otherBreakApproval = nap.incoming ? nap.breakAApproved : nap.breakBApproved;
+            const otherAvatar = resolveAvatarUrl(nap.otherFaction?.flagUrl);
+            return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              style: {
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '12px',
+                padding: '16px',
+                background: 'var(--control-bg, #f9fafb)',
+                border: '1px solid var(--border-seperator-color, #e5e7eb)',
+                borderRadius: '12px',
+                boxShadow: '0 2px 5px rgba(0,0,0,0.03)'
+              },
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                style: {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '10px'
+                },
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                  style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px'
+                  },
+                  children: [otherAvatar ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("img", {
+                    src: otherAvatar,
+                    alt: "",
+                    style: {
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '50%',
+                      objectFit: 'cover',
+                      border: '1px solid #d1d5db'
+                    }
+                  }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+                    className: "faction-home-avatar-placeholder",
+                    style: {
+                      width: '40px',
+                      height: '40px',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: '#3b82f6',
+                      color: '#fff',
+                      fontWeight: 'bold',
+                      fontSize: '0.85rem'
+                    },
+                    children: nap.otherFaction?.tag || 'NAP'
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                      style: {
+                        fontSize: '1.05rem',
+                        fontWeight: 'bold',
+                        color: 'var(--control-txt-color, #111827)'
+                      },
+                      children: ["[", nap.otherFaction?.tag, "] ", nap.otherFaction?.name]
+                    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                      style: {
+                        fontSize: '0.8rem',
+                        color: 'var(--caption-txt-color, #6b7280)'
+                      },
+                      children: ["Faction ID", ": #", nap.otherFaction?.id]
+                    })]
+                  })]
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                  children: [nap.status === 'active' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                    style: {
+                      display: 'grid',
+                      justifyItems: 'end',
+                      gap: '5px'
+                    },
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+                      style: {
+                        background: '#dcfce7',
+                        color: '#15803d',
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: '9999px',
+                        fontSize: '0.8rem',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px'
+                      },
+                      children: ["\u2713 ", "Active NAP"]
+                    }), (myBreakApproval || otherBreakApproval) && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("small", {
+                      children: ["Termination approvals", ": ", "your faction", " ", myBreakApproval ? '✓' : '—', " / ", "other faction", " ", otherBreakApproval ? '✓' : '—']
+                    })]
+                  }), isIncoming && isPending && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+                    style: {
+                      background: '#fef3c7',
+                      color: '#b45309',
+                      fontWeight: 600,
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      fontSize: '0.8rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    },
+                    children: ["\uD83D\uDCE9 ", "Incoming Proposal \u2014 Awaiting Your Approval"]
+                  }), isOutgoing && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+                    style: {
+                      background: '#e0e7ff',
+                      color: '#4338ca',
+                      fontWeight: 600,
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      fontSize: '0.8rem',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    },
+                    children: ["\uD83D\uDCE4 ", "Sent \u2014 Awaiting Target Faction Approval"]
+                  }), nap.status === 'rejected' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+                    style: {
+                      background: '#fee2e2',
+                      color: '#b91c1c',
+                      fontWeight: 600,
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      fontSize: '0.8rem'
+                    },
+                    children: ["\u2715 ", "Denied"]
+                  }), nap.status === 'broken' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    style: {
+                      background: '#fee2e2',
+                      color: '#b91c1c',
+                      fontWeight: 600,
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      fontSize: '0.8rem'
+                    },
+                    children: "Terminated"
+                  })]
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                style: {
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                  gap: '12px',
+                  padding: '12px 14px',
+                  background: 'var(--window-bg, #ffffff)',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-seperator-color, #f3f4f6)',
+                  fontSize: '0.85rem'
+                },
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    style: {
+                      color: 'var(--caption-txt-color, #6b7280)',
+                      display: 'block',
+                      fontSize: '0.78rem',
+                      marginBottom: '2px'
+                    },
+                    children: "Validity Period"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                    children: nap.startDate ? `${formatDateOnly(nap.startDate)} — ${formatDateOnly(nap.endDate)}` : "Indefinite duration"
+                  })]
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    style: {
+                      color: 'var(--caption-txt-color, #6b7280)',
+                      display: 'block',
+                      fontSize: '0.78rem',
+                      marginBottom: '2px'
+                    },
+                    children: "Protected Territory"
+                  }), nap.territory ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+                    style: {
+                      color: '#2563eb'
+                    },
+                    children: [[nap.territory.myTerritory, nap.territory.targetTerritory].filter(Boolean).map(area => `#${area.canvasId} [${area.x1}, ${area.y1}]–[${area.x2}, ${area.y2}]`).join(' / ') || `#${nap.territory.canvasId ?? 0} [${nap.territory.x1}, ${nap.territory.y1}]–[${nap.territory.x2}, ${nap.territory.y2}]`, nap.territory.mode === 'template_mask' && nap.territory.pixelCount ? ` · ${"Template Mask"} (${nap.territory.pixelCount.toLocaleString()} px)` : nap.territory.polygon?.length ? ` · ${nap.territory.mode || 'polygon'} (${nap.territory.polygon.length} pts)` : '']
+                  }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    style: {
+                      color: 'var(--caption-txt-color, #6b7280)'
+                    },
+                    children: "Full active template territory"
+                  })]
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    style: {
+                      color: 'var(--caption-txt-color, #6b7280)',
+                      display: 'block',
+                      fontSize: '0.78rem',
+                      marginBottom: '2px'
+                    },
+                    children: "Date Created"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    children: formatFactionDate(nap.createdAt)
+                  })]
+                })]
+              }), Array.isArray(nap.terms) && nap.terms.length > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("ul", {
+                className: "faction-treaty-terms",
+                children: nap.terms.map((term, termIdx) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("li", {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                    children: typeof term === 'string' ? "Clause" : term.type
+                  }), ': ', (0,_TreatyTermsBuilder_jsx__WEBPACK_IMPORTED_MODULE_19__.formatTreatyTermSummary)(term), term?.forcesCoalitionDissolution && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                    className: "treaty-term-warning-badge",
+                    children: "Forces Coalition Dissolution"
+                  })]
+                }, `${nap.id}-clause-${termIdx}`))
+              }), canManageNaps && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                style: {
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  gap: '10px',
+                  marginTop: '4px',
+                  flexWrap: 'wrap'
+                },
+                children: [isIncoming && isPending && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.Fragment, {
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                    type: "button",
+                    className: "faction-btn primary sm",
+                    onClick: async () => {
+                      try {
+                        await requestJson(`/api/factions/naps/${nap.id}/approve`, {
+                          method: 'POST',
+                          body: '{}'
+                        });
+                        window.dispatchEvent(new Event('factionnapupdate'));
+                        loadNaps();
+                      } catch (err) {
+                        setErrors([err.message]);
+                      }
+                    },
+                    children: "Accept & Enact"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                    type: "button",
+                    className: "faction-btn danger sm",
+                    onClick: async () => {
+                      try {
+                        await requestJson(`/api/factions/naps/${nap.id}/reject`, {
+                          method: 'POST',
+                          body: '{}'
+                        });
+                        window.dispatchEvent(new Event('factionnapupdate'));
+                        loadNaps();
+                      } catch (err) {
+                        setErrors([err.message]);
+                      }
+                    },
+                    children: "Reject"
+                  })]
+                }), isOutgoing && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                  type: "button",
+                  className: "faction-btn danger sm",
+                  onClick: async () => {
+                    if (!window.confirm("Cancel this pending NAP proposal?")) return;
+                    try {
+                      await requestJson(`/api/factions/${myFactionDetails.id}/naps/${nap.id}`, {
+                        method: 'DELETE'
+                      });
+                      loadNaps();
+                    } catch (err) {
+                      setErrors([err.message]);
+                    }
+                  },
+                  children: "Cancel Proposal"
+                }), nap.status === 'active' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                  type: "button",
+                  className: "faction-btn danger sm",
+                  disabled: myBreakApproval,
+                  onClick: async () => {
+                    const message = otherBreakApproval ? `The other faction has approved ending the NAP with [${nap.otherFaction?.tag}]. Approve termination?` : `Request termination of the NAP with [${nap.otherFaction?.tag}]? The other faction must also approve.`;
+                    if (!window.confirm(message)) return;
+                    try {
+                      await requestJson(`/api/factions/${myFactionDetails.id}/naps/${nap.id}`, {
+                        method: 'DELETE'
+                      });
+                      loadNaps();
+                    } catch (err) {
+                      setErrors([err.message]);
+                    }
+                  },
+                  children: myBreakApproval ? "Awaiting Other Faction" : otherBreakApproval ? "Approve Termination" : "Request Termination"
+                })]
+              })]
+            }, nap.id);
+          })
+        }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          style: {
+            textAlign: 'center',
+            padding: '28px 12px'
+          },
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+            className: "faction-empty",
+            style: {
+              margin: '0 0 16px'
+            },
+            children: "No active or incoming non-aggression pacts."
+          }), canManageNaps && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+            type: "button",
+            className: "faction-btn primary",
+            onClick: openNewNapModal,
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("svg", {
+              viewBox: "0 0 24 24",
+              width: "16",
+              height: "16",
+              fill: "currentColor",
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("path", {
+                d: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"
+              })
+            }), "Propose New NAP"]
+          })]
+        })]
+      }), showUploadTemplateModal && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+        className: "faction-modal-overlay",
+        onClick: () => setShowUploadTemplateModal(false),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-modal-window",
+          onClick: e => e.stopPropagation(),
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            className: "faction-modal-close",
+            onClick: () => setShowUploadTemplateModal(false),
+            children: "\u2715"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+            children: "Upload Faction Template"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("form", {
+            onSubmit: handleTemplateUploadSubmit,
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                children: "Template Image (.png, .webp, .jpeg)"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                type: "file",
+                accept: "image/png,image/webp,image/jpeg",
+                required: true,
+                onChange: e => setTemplateFile(e.target.files?.[0] || null)
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                children: "Target Canvas"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("select", {
+                value: templateCanvasId,
+                onChange: e => setTemplateCanvasId(Number(e.target.value)),
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                  value: 0,
+                  children: "Canvas 0 (Earth)"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                  value: 1,
+                  children: "Canvas 1 (Moon)"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                  value: 2,
+                  children: "Canvas 2 (135M)"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                  value: 7,
+                  children: "Canvas 7 (3D)"
+                })]
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              style: {
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '10px'
+              },
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                className: "faction-modal-field",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                  children: "Origin X"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                  type: "number",
+                  value: templateX,
+                  required: true,
+                  onChange: e => setTemplateX(Number(e.target.value))
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                className: "faction-modal-field",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                  children: "Origin Y"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                  type: "number",
+                  value: templateY,
+                  required: true,
+                  onChange: e => setTemplateY(Number(e.target.value))
+                })]
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+              className: "faction-modal-field",
+              style: {
+                marginTop: '4px'
+              },
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: "faction-btn template-place-btn",
+                style: {
+                  width: '100%',
+                  justifyContent: 'center'
+                },
+                disabled: !templateFile && !activeTemplate?.templateUrl || Number(templateCanvasId) === 7,
+                title: (() => {
+                  if (Number(templateCanvasId) === 7) {
+                    return "\u0130mle\xE7le yerle\u015Ftirme 2D tuvallerde kullan\u0131labilir";
+                  }
+                  if (!templateFile && !activeTemplate?.templateUrl) {
+                    return "\u0130mle\xE7le yerle\u015Ftirmek i\xE7in \xF6nce bir g\xF6rsel dosyas\u0131 se\xE7in";
+                  }
+                  return "Bu \u015Fablonu do\u011Frudan haritada fare imlecinizle konumland\u0131r\u0131n";
+                })(),
+                onClick: async () => {
+                  const imageSource = templateFile || (activeTemplate?.templateUrl ? (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_7__.cdn)`${activeTemplate.templateUrl}` : null);
+                  if (!imageSource) return;
+                  const targetId = String(templateCanvasId ?? 0);
+                  const targetSize = Number(canvasesMap?.[targetId]?.size) || 65536;
+                  if (String(activeCanvasId) !== targetId) {
+                    dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_11__.selectCanvas)(targetId));
+                  }
+                  const hasCoords = Number.isFinite(Number(templateX)) && Number.isFinite(Number(templateY)) && (Number(templateX) !== 0 || Number(templateY) !== 0);
+                  const startX = hasCoords ? Number(templateX) : Math.floor(canvasView?.[0] || 0);
+                  const startY = hasCoords ? Number(templateY) : Math.floor(canvasView?.[1] || 0);
+                  if (hasCoords) {
+                    dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_11__.setViewCoordinates)([startX, startY]));
+                  }
+                  await (0,_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_23__.startTemplatePlacement)({
+                    imageSource,
+                    canvasId: targetId,
+                    initialX: startX,
+                    initialY: startY,
+                    startPinned: false,
+                    title: factionTemplateTitle,
+                    canvasSize: targetSize,
+                    onConfirm: ({
+                      x,
+                      y
+                    }) => {
+                      setTemplateX(x);
+                      setTemplateY(y);
+                    }
+                  });
+                },
+                children: "Haritada Yerle\u015Ftir"
+              })
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-actions",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: "faction-btn",
+                onClick: () => setShowUploadTemplateModal(false),
+                children: "Geri D\xF6n"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "submit",
+                className: "faction-btn primary",
+                disabled: uploadingTemplate || !templateFile,
+                children: uploadingTemplate ? "Uploading..." : "Upload Template"
+              })]
+            })]
+          })]
+        })
+      }), showNewNapModal && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+        className: "faction-modal-overlay",
+        onClick: () => setShowNewNapModal(false),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-modal-window",
+          onClick: e => e.stopPropagation(),
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            className: "faction-modal-close",
+            onClick: () => setShowNewNapModal(false),
+            children: "\u2715"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+            children: "Propose Non-Aggression Pact (NAP)"
+          }), napModalError && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+            className: "errormessage",
+            style: {
+              marginBottom: '14px'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              children: "Hata"
+            }), ":\xA0", napModalError]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("form", {
+            onSubmit: handleNewNapSubmit,
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                children: "Your Faction"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                type: "text",
+                readOnly: true,
+                value: `[${factionTag}] ${factionTitle}`
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field faction-target-picker",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+                children: ["Target Faction", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                  type: "search",
+                  placeholder: "Search by faction name or tag",
+                  value: napTargetQuery,
+                  onInput: e => {
+                    setNapTargetQuery(e.currentTarget.value);
+                    setNapTargetFaction(null);
+                    setNapTargetTag('');
+                    setTargetTemplate(null);
+                    setTargetBBox(null);
+                    setTargetTemplateError('');
+                  }
+                })]
+              }), napTargetMatches.length > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+                style: {
+                  marginTop: '8px'
+                },
+                children: ["Matching factions", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("select", {
+                  value: napTargetFaction ? String(napTargetFaction.id) : '',
+                  required: true,
+                  onChange: e => {
+                    const chosen = napTargetMatches.find(entry => String(entry.id) === e.currentTarget.value) || null;
+                    setNapTargetFaction(chosen);
+                    setNapTargetTag(chosen ? String(chosen.tag || '').toUpperCase() : '');
+                    setTargetTemplate(null);
+                    setTargetBBox(null);
+                    setTargetTemplateError('');
+                  },
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                    value: "",
+                    children: "Choose a faction"
+                  }), napTargetMatches.map(entry => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("option", {
+                    value: entry.id,
+                    children: ["[", entry.tag, "] ", entry.name]
+                  }, entry.id))]
+                })]
+              }), napTargetFaction && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("small", {
+                style: {
+                  color: 'var(--link-color, #2563eb)',
+                  fontWeight: 600
+                },
+                children: ["Selected", ": [", napTargetFaction.tag, "] ", napTargetFaction.name]
+              }), napTargetSearching && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+                "aria-live": "polite",
+                children: "Searching factions..."
+              }), napTargetQuery.trim().length >= 2 && !napTargetSearching && !napTargetMatches.length && !napTargetSearchError && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+                children: "No public factions match that search."
+              }), napTargetSearchError && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                className: "errormessage",
+                role: "alert",
+                children: napTargetSearchError
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              style: {
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '10px'
+              },
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                className: "faction-modal-field",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                  children: "Start Date"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                  type: "date",
+                  value: napStartDate,
+                  required: true,
+                  onChange: e => setNapStartDate(e.target.value)
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                className: "faction-modal-field",
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                  children: "End Date"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                  type: "date",
+                  value: napEndDate,
+                  min: napStartDate,
+                  required: true,
+                  onChange: e => setNapEndDate(e.target.value)
+                })]
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                children: "Territory Selection & Auto Template Protection"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_TerritorySelector_jsx__WEBPACK_IMPORTED_MODULE_20__["default"], {
+                value: advancedTerritory,
+                onChange: setAdvancedTerritory,
+                activeTemplate: activeTemplate,
+                targetTemplate: targetTemplate,
+                factionTag: factionTag,
+                targetTag: napTargetFaction?.tag || napTargetTag
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+              className: "faction-modal-field",
+              children: (() => {
+                const cleanTag = (napTargetFaction?.tag || napTargetTag).trim().toUpperCase();
+                const chosenId = Number(napTargetFaction?.id || 0) || null;
+                const matchedTargetPacts = chosenId || cleanTag.length >= 2 ? allAlliances.filter(pact => (pact.members || []).some(m => chosenId && Number(m.factionId || m.id) === chosenId || cleanTag && String(m.tag || '').toUpperCase() === cleanTag)) : [];
+                const matchedFactionId = chosenId || matchedTargetPacts.flatMap(pact => pact.members || []).find(m => String(m.tag || '').toUpperCase() === cleanTag)?.id || null;
+                return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_TreatyTermsBuilder_jsx__WEBPACK_IMPORTED_MODULE_19__["default"], {
+                  terms: napConditions,
+                  onChange: setNapConditions,
+                  targetFactionId: matchedFactionId,
+                  targetPacts: matchedTargetPacts
+                });
+              })()
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-actions",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: "faction-btn",
+                onClick: () => setShowNewNapModal(false),
+                children: "Geri D\xF6n"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "submit",
+                className: "faction-btn primary",
+                disabled: submittingNap || !napTargetFaction && napTargetTag.trim().length < 2,
+                children: submittingNap ? "Submitting..." : "Submit NAP / Treaty Proposal"
+              })]
+            })]
+          })]
+        })
+      }), showFullscreenTerritoryModal && activeTemplate && typeof document !== 'undefined' && (0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.createPortal)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "territory-fullscreen-overlay",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("header", {
+          className: "territory-fullscreen-header",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "territory-fullscreen-title",
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              children: "\u26F6"
+            }), " ", "NAP Territory Distribution & Protection"]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            className: "territory-switcher-tabs",
+            style: {
+              maxWidth: '600px',
+              margin: 0
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: `territory-tab-btn target ${activeTerritoryTab === 'target' ? 'active' : ''}`,
+              onClick: () => setActiveTerritoryTab('target'),
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                style: {
+                  display: 'inline-block',
+                  width: '10px',
+                  height: '10px',
+                  borderRadius: '50%',
+                  background: '#ef4444'
+                }
+              }), "1. ", "Target Faction", " [", napTargetTag.trim() || "TARGET", "]", targetBBox ? ' ✓' : '']
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: `territory-tab-btn my ${activeTerritoryTab === 'my' ? 'active' : ''}`,
+              onClick: () => setActiveTerritoryTab('my'),
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                style: {
+                  display: 'inline-block',
+                  width: '10px',
+                  height: '10px',
+                  borderRadius: '50%',
+                  background: '#3b82f6'
+                }
+              }), "2. ", "Your Faction", " [", myFactionDetails?.tag || "YOU", "]", myBBox ? ' ✓' : '']
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: "faction-btn primary",
+              onClick: () => setShowFullscreenTerritoryModal(false),
+              children: ["\u2713 ", "Apply & Return"]
+            })
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "territory-fullscreen-body",
+          children: [activeTerritoryTab === 'target' && !targetTemplate && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+            role: "status",
+            style: {
+              margin: '8px 16px 0',
+              padding: '8px 12px',
+              borderRadius: '6px',
+              background: 'rgba(245, 158, 11, 0.12)',
+              color: 'var(--main-color, #b45309)'
+            },
+            children: loadingTargetTemplate ? "Loading the target template. You can already select its territory using the displayed template." : targetTemplateError || "Target template preview is unavailable. The selected coordinates will be checked against the target faction template when you submit."
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+            className: "territory-top-controls",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "territory-floating-toolbar",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: `territory-tool-btn ${selectionTool === 'rect' ? 'active' : ''}`,
+                onClick: () => setSelectionTool('rect'),
+                title: "Rectangle Tool",
+                children: "\u25A1"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: `territory-tool-btn ${selectionTool === 'lasso' ? 'active' : ''}`,
+                onClick: () => setSelectionTool('lasso'),
+                title: "Lasso Tool",
+                children: "\u2B21"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                children: "Drag to select area"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                className: "territory-counter-badge",
+                children: getCounterBadgeText()
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+                className: "territory-help-text",
+                children: "Double-click to apply | Right-click to cancel"
+              })]
+            })
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+            className: "territory-fullscreen-canvas-box",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("canvas", {
+              ref: lassoCanvasRef,
+              className: "lasso-canvas",
+              style: {
+                maxHeight: '75vh',
+                maxWidth: '94vw',
+                cursor: 'crosshair',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                imageRendering: 'pixelated'
+              },
+              onMouseDown: handleCanvasMouseDown,
+              onMouseMove: handleCanvasMouseMove,
+              onMouseUp: handleCanvasMouseUp,
+              onTouchStart: handleCanvasMouseDown,
+              onTouchMove: handleCanvasMouseMove,
+              onTouchEnd: handleCanvasMouseUp,
+              onDoubleClick: handleSelectFullTemplateForCurrentTab,
+              onContextMenu: e => {
+                e.preventDefault();
+                handleClearCurrentTab();
+              }
+            })
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("footer", {
+          className: "territory-fullscreen-footer",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            style: {
+              display: 'flex',
+              gap: '8px',
+              flexWrap: 'wrap'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: "faction-btn",
+              onClick: handleSelectFullTemplateForCurrentTab,
+              children: ["Select Entire Template for", " ", activeTerritoryTab === 'target' ? "Target" : "Your Faction"]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: "faction-btn",
+              onClick: handleClearCurrentTab,
+              children: ["Temizle", " ", activeTerritoryTab === 'target' ? "Target" : "Your", " ", "Selection"]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+              type: "button",
+              className: "faction-btn",
+              onClick: handleClearBoth,
+              children: "Reset Both"
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            style: {
+              display: 'flex',
+              gap: '16px',
+              fontSize: '0.85rem'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+              style: {
+                color: '#f87171'
+              },
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+                children: ["Target", " [", napTargetTag.trim() || "TARGET", "]:"]
+              }), ' ', targetBBox ? `[${targetBBox.x1}, ${targetBBox.y1}] to [${targetBBox.x2}, ${targetBBox.y2}] (${targetBBox.x2 - targetBBox.x1 + 1}×${targetBBox.y2 - targetBBox.y1 + 1} px)` : "Full template"]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+              style: {
+                color: '#60a5fa'
+              },
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+                children: ["Your Faction", " [", myFactionDetails?.tag || "YOU", "]:"]
+              }), ' ', myBBox ? `[${myBBox.x1}, ${myBBox.y1}] to [${myBBox.x2}, ${myBBox.y2}] (${myBBox.x2 - myBBox.x1 + 1}×${myBBox.y2 - myBBox.y1 + 1} px)` : "Full template"]
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+              type: "button",
+              className: "faction-btn primary",
+              onClick: () => setShowFullscreenTerritoryModal(false),
+              children: ["\u2713 ", "Save & Return"]
+            })
+          })]
+        })]
+      }), document.body), showEditInfoModal && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+        className: "faction-modal-overlay",
+        onClick: () => setShowEditInfoModal(false),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-modal-window",
+          onClick: e => e.stopPropagation(),
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            className: "faction-modal-close",
+            onClick: () => setShowEditInfoModal(false),
+            children: "\u2715"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+            children: "Edit Faction Details"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("form", {
+            onSubmit: handleSaveDetails,
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                children: "Faction Title / Name"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                type: "text",
+                required: true,
+                value: editTitle,
+                onChange: e => setEditTitle(e.target.value)
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                children: "A\xE7\u0131klama"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("textarea", {
+                rows: 4,
+                value: editDescription,
+                onChange: e => setEditDescription(e.target.value)
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-actions",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: "faction-btn",
+                onClick: () => setShowEditInfoModal(false),
+                children: "Geri D\xF6n"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "submit",
+                className: "faction-btn primary",
+                disabled: savingDetails,
+                children: savingDetails ? "Saving..." : "Save Changes"
+              })]
+            })]
+          })]
+        })
+      }), showDisbandModal && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+        className: "faction-modal-overlay",
+        onClick: () => setShowDisbandModal(false),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-modal-window",
+          onClick: e => e.stopPropagation(),
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            className: "faction-modal-close",
+            onClick: () => setShowDisbandModal(false),
+            children: "\u2715"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+            style: {
+              color: '#dc2626'
+            },
+            children: "Disband Faction"
+          }), disbandError && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+            className: "errormessage",
+            style: {
+              marginBottom: '14px'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              children: "Hata"
+            }), ":\xA0", disbandError]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+            style: {
+              fontSize: '0.9rem',
+              lineHeight: '1.5',
+              margin: '0 0 14px'
+            },
+            children: ["This will", " ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+              children: "permanently delete"
+            }), " ", "the faction", ' ', (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+              style: {
+                color: '#dc2626',
+                fontWeight: 600
+              },
+              children: ["[", factionTag, "] ", factionTitle]
+            }), ",", "including all member associations, channel messages, uploaded templates, and non-aggression pacts."]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("form", {
+            onSubmit: handleDisbandFaction,
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+                children: ["To confirm, type your faction name", ": ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                  children: factionTitle
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                type: "text",
+                required: true,
+                placeholder: factionTitle,
+                value: disbandConfirmName,
+                onChange: e => setDisbandConfirmName(e.target.value)
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-actions",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "button",
+                className: "faction-btn",
+                onClick: () => setShowDisbandModal(false),
+                children: "Geri D\xF6n"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                type: "submit",
+                className: "faction-btn danger",
+                disabled: disbanding || disbandConfirmName.trim() !== factionTitle,
+                children: disbanding ? "Disbanding..." : "Permanently Delete Faction"
+              })]
+            })]
+          })]
+        })
+      }), showMemberModal && selectedMember && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+        className: "faction-modal-overlay",
+        onClick: () => setShowMemberModal(false),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "faction-modal-window",
+          onClick: e => e.stopPropagation(),
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+            type: "button",
+            className: "faction-modal-close",
+            onClick: () => setShowMemberModal(false),
+            children: "\u2715"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+            children: "Manage Member Permissions"
+          }), memberModalError && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("p", {
+            className: "errormessage",
+            style: {
+              marginBottom: '14px'
+            },
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+              children: "Hata"
+            }), ":\xA0", memberModalError]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+            style: {
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              marginBottom: '16px',
+              padding: '10px',
+              background: 'var(--control-bg, #f9fafb)',
+              borderRadius: '8px'
+            },
+            children: [resolveAvatarUrl(selectedMember.avatar) ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("img", {
+              src: resolveAvatarUrl(selectedMember.avatar),
+              className: "faction-member-avatar",
+              alt: "",
+              style: {
+                width: '40px',
+                height: '40px'
+              }
+            }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+              className: "faction-member-avatar faction-home-avatar-placeholder",
+              style: {
+                width: '40px',
+                height: '40px'
+              }
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                style: {
+                  fontSize: '1rem',
+                  display: 'block'
+                },
+                children: selectedMember.name || selectedMember.username
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+                style: {
+                  fontSize: '0.8rem',
+                  color: 'var(--caption-txt-color, #6b7280)'
+                },
+                children: ["Current Role", ": ", ROLE_NAMES[selectedMember.role] || selectedMember.role]
+              })]
+            })]
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("form", {
+            onSubmit: handleSaveMemberPermissions,
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                children: "Role / Rank"
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("select", {
+                value: memberRole,
+                onChange: e => handleRoleChange(e.target.value),
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                  value: "member",
+                  children: "Member (Regular)"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                  value: "officer",
+                  children: "Officer (Moderator)"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                  value: "deputy",
+                  children: "Deputy (Administrator)"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("option", {
+                  value: "leader",
+                  children: "Leader (Co-Leader)"
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("small", {
+                style: {
+                  color: 'var(--caption-txt-color, #6b7280)',
+                  fontSize: '0.78rem'
+                },
+                children: "Changing role automatically updates default permission presets below."
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-field",
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                style: {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: '4px'
+                },
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("label", {
+                  style: {
+                    margin: 0
+                  },
+                  children: "Custom Permissions"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                  style: {
+                    display: 'flex',
+                    gap: '6px'
+                  },
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                    type: "button",
+                    className: "faction-btn sm",
+                    onClick: () => {
+                      const allPerms = {};
+                      PERMISSION_CONFIG.forEach(p => {
+                        allPerms[p.key] = true;
+                      });
+                      setMemberPerms(allPerms);
+                    },
+                    children: "Allow All"
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                    type: "button",
+                    className: "faction-btn sm",
+                    onClick: () => setMemberPerms({}),
+                    children: "Deny All"
+                  })]
+                })]
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                className: "faction-perm-grid",
+                children: [PERMISSION_CONFIG.map(perm => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+                  className: "faction-perm-item",
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                    type: "checkbox",
+                    checked: !!memberPerms[perm.key],
+                    onChange: e => {
+                      const checked = e.target.checked;
+                      setMemberPerms(prev => ({
+                        ...prev,
+                        [perm.key]: checked
+                      }));
+                    }
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                    className: "faction-perm-text",
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                      children: perm.label
+                    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                      children: perm.desc
+                    })]
+                  })]
+                }, perm.key)), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("label", {
+                  className: "faction-perm-item",
+                  children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("input", {
+                    type: "checkbox",
+                    checked: memberTaxExempt,
+                    onChange: e => setMemberTaxExempt(e.currentTarget.checked)
+                  }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                    className: "faction-perm-text",
+                    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+                      children: "Vergiden Muaf \xDCye"
+                    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+                      children: "Exempt this player from daily faction coin taxes."
+                    })]
+                  })]
+                })]
+              })]
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+              className: "faction-modal-actions",
+              style: {
+                justifyContent: 'space-between'
+              },
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("div", {
+                children: canManageMembers && (0,_utils_factionKickRules_js__WEBPACK_IMPORTED_MODULE_26__.evaluateFactionKick)({
+                  actorUserId: currentUserId,
+                  targetUserId: selectedMember.id,
+                  factionOwnerId: myFactionDetails?.ownerId,
+                  actorRole: myFactionDetails?.role,
+                  actorPermissions: myFactionDetails?.permissions,
+                  targetRole: selectedMember.role
+                }).ok && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                  type: "button",
+                  className: "faction-btn danger",
+                  disabled: savingMemberPerms,
+                  onClick: () => handleKickMember(selectedMember),
+                  children: confirmKickUserId === Number(selectedMember.id) ? "Atmay\u0131 Onayla" : "Kick Member"
+                })
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+                style: {
+                  display: 'flex',
+                  gap: '10px'
+                },
+                children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                  type: "button",
+                  className: "faction-btn",
+                  onClick: () => {
+                    setConfirmKickUserId(null);
+                    setShowMemberModal(false);
+                  },
+                  children: "Geri D\xF6n"
+                }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+                  type: "submit",
+                  className: "faction-btn primary",
+                  disabled: savingMemberPerms,
+                  children: savingMemberPerms ? "Saving..." : "Save Permissions"
+                })]
+              })]
+            })]
+          })]
+        })
+      })]
+    }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+      className: "my-faction-container faction-empty-state",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+        children: isDedicatedDiplomacyPage ? "You need to be a member of a faction to manage NAPs, wars, treaties, and alliances." : "You are not a member of any faction yet."
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "faction-empty-actions",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: "faction-leave-btn",
+          onClick: changePage('directory'),
+          children: "Faction List"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: "faction-leave-btn",
+          disabled: !canCreateFaction,
+          title: !canCreateFaction ? "Need 50,000 pixels to create" : undefined,
+          onClick: changePage('create'),
+          children: "\xD6rg\xFCt Olu\u015Ftur"
+        })]
+      })]
+    })]
+  }, isDedicatedDiplomacyPage ? 'diplomacy' : 'list');
+};
+/* harmony default export */ __webpack_exports__["default"] = (MyFactions);
+
+/***/ }),
+
 /***/ "./src/components/windows/Templates.jsx":
 /*!**********************************************!*\
   !*** ./src/components/windows/Templates.jsx ***!
@@ -8640,6 +17179,482 @@ const User = () => {
 
 /***/ }),
 
+/***/ "./src/components/windows/UserArea.jsx":
+/*!*********************************************!*\
+  !*** ./src/components/windows/UserArea.jsx ***!
+  \*********************************************/
+/***/ (function(__unused_webpack_module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var preact_compat__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/compat */ "./node_modules/preact/compat/dist/compat.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _utils_flagMapping_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../utils/flagMapping.js */ "./src/utils/flagMapping.js");
+/* harmony import */ var _utils_utag_js__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../utils/utag.js */ "./src/utils/utag.js");
+/* harmony import */ var _utils_media_utils_js__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../utils/media/utils.js */ "./src/utils/media/utils.js");
+/* harmony import */ var _UserMessages_jsx__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../UserMessages.jsx */ "./src/components/UserMessages.jsx");
+/* harmony import */ var _UserNotifications_jsx__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../UserNotifications.jsx */ "./src/components/UserNotifications.jsx");
+/* harmony import */ var _BadgeList_jsx__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../BadgeList.jsx */ "./src/components/BadgeList.jsx");
+/* harmony import */ var _ChangePassword_jsx__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../ChangePassword.jsx */ "./src/components/ChangePassword.jsx");
+/* harmony import */ var _ChangeName_jsx__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../ChangeName.jsx */ "./src/components/ChangeName.jsx");
+/* harmony import */ var _ChangeMail_jsx__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../ChangeMail.jsx */ "./src/components/ChangeMail.jsx");
+/* harmony import */ var _DeleteAccount_jsx__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../DeleteAccount.jsx */ "./src/components/DeleteAccount.jsx");
+/* harmony import */ var _LogInForm_jsx__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../LogInForm.jsx */ "./src/components/LogInForm.jsx");
+/* harmony import */ var _SocialSettings_jsx__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../SocialSettings.jsx */ "./src/components/SocialSettings.jsx");
+/* harmony import */ var _MyFactions_jsx__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./MyFactions.jsx */ "./src/components/windows/MyFactions.jsx");
+/* harmony import */ var _store_actions_index_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ../../store/actions/index.js */ "./src/store/actions/index.js");
+/* harmony import */ var _store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ../../store/actions/fetch.js */ "./src/store/actions/fetch.js");
+/* harmony import */ var _hooks_useProfile_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ../hooks/useProfile.js */ "./src/components/hooks/useProfile.js");
+/* harmony import */ var _context_window_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ../context/window.js */ "./src/components/context/window.js");
+/* harmony import */ var _VipBanner_jsx__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../VipBanner.jsx */ "./src/components/VipBanner.jsx");
+/* harmony import */ var _VipPersonalization_jsx__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../VipPersonalization.jsx */ "./src/components/VipPersonalization.jsx");
+/* harmony import */ var _core_vipPersonalization_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ../../core/vipPersonalization.js */ "./src/core/vipPersonalization.js");
+/* harmony import */ var _core_pixelRanks_js__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! ../../core/pixelRanks.js */ "./src/core/pixelRanks.js");
+/* harmony import */ var _PixelRankBadge_jsx__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! ../PixelRankBadge.jsx */ "./src/components/PixelRankBadge.jsx");
+/* harmony import */ var _TimelapseMaker_jsx__WEBPACK_IMPORTED_MODULE_26__ = __webpack_require__(/*! ../TimelapseMaker.jsx */ "./src/components/TimelapseMaker.jsx");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/*
+ * Menu to change user credentials
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const Converter = (0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.lazy)(() => Promise.all(/*! import() | converter */[__webpack_require__.e("vendors-node_modules_image-q_dist_esm_image-q_mjs"), __webpack_require__.e("converter")]).then(__webpack_require__.bind(__webpack_require__, /*! ./Converter.jsx */ "./src/components/windows/Converter.jsx")));
+const RegionTemplateGenerator = (0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.lazy)(() => __webpack_require__.e(/*! import() | region-template-generator */ "region-template-generator").then(__webpack_require__.bind(__webpack_require__, /*! ./RegionTemplateGenerator.jsx */ "./src/components/windows/RegionTemplateGenerator.jsx")));
+const Statistics = (0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.lazy)(() => Promise.all(/*! import() | stats */[__webpack_require__.e("vendors-node_modules_chart_js_dist_chart_js"), __webpack_require__.e("stats")]).then(__webpack_require__.bind(__webpack_require__, /*! ./Statistics.jsx */ "./src/components/windows/Statistics.jsx")));
+const Modtools = (0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.lazy)(() => __webpack_require__.e(/*! import() | modtools */ "modtools").then(__webpack_require__.bind(__webpack_require__, /*! ./Modtools.jsx */ "./src/components/windows/Modtools.jsx")));
+const AREAS = {
+  CHANGE_NAME: _ChangeName_jsx__WEBPACK_IMPORTED_MODULE_11__["default"],
+  CHANGE_MAIL: _ChangeMail_jsx__WEBPACK_IMPORTED_MODULE_12__["default"],
+  CHANGE_PASSWORD: _ChangePassword_jsx__WEBPACK_IMPORTED_MODULE_10__["default"],
+  DELETE_ACCOUNT: _DeleteAccount_jsx__WEBPACK_IMPORTED_MODULE_13__["default"],
+  SOCIAL_SETTINGS: _SocialSettings_jsx__WEBPACK_IMPORTED_MODULE_15__["default"]
+};
+const UserArea = () => {
+  const [area, setArea] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('NONE');
+  const [showVipCustomization, setShowVipCustomization] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(false);
+  const [activeTab, setActiveTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('profile');
+  const [statisticsTab, setStatisticsTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('total');
+  const [workshopTab, setWorkshopTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)('converter');
+  const [modtoolsTab, setModtoolsTab] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  const [notificationCount, setNotificationCount] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
+  const userlvl = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.user.userlvl);
+  const discordLinked = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.user.discordLinked);
+  const vipTier = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => state.user.vipTier);
+  const setStatisticsArgs = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(({
+    activeTab: nextTab
+  }) => {
+    setStatisticsTab(nextTab);
+  }, []);
+  const ignoreStatisticsTitle = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(() => undefined, []);
+  const statisticsContext = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => ({
+    args: {
+      activeTab: statisticsTab
+    },
+    setArgs: setStatisticsArgs,
+    setTitle: ignoreStatisticsTitle
+  }), [statisticsTab, setStatisticsArgs, ignoreStatisticsTitle]);
+  const setModtoolsArgs = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(({
+    activeTab: nextTab
+  }) => {
+    setModtoolsTab(nextTab);
+  }, []);
+  const modtoolsContext = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useMemo)(() => ({
+    args: {
+      activeTab: modtoolsTab
+    },
+    setArgs: setModtoolsArgs,
+    setTitle: ignoreStatisticsTitle
+  }), [modtoolsTab, setModtoolsArgs, ignoreStatisticsTitle]);
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useDispatch)();
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    let mounted = true;
+    const onNotificationsUpdated = event => {
+      setNotificationCount(Number(event.detail) || 0);
+    };
+    (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_18__.requestNotifications)().then(response => {
+      if (!mounted) {
+        return;
+      }
+      if (response.errors) {
+        console.error(`Could not load notification count: ${response.errors[0]}`);
+        return;
+      }
+      const count = Array.isArray(response) ? response.length : 0;
+      setNotificationCount(count);
+    }).catch(error => {
+      console.error(`Could not load notification count: ${error.message}`);
+    });
+    window.addEventListener('user-notifications-updated', onNotificationsUpdated);
+    return () => {
+      mounted = false;
+      window.removeEventListener('user-notifications-updated', onNotificationsUpdated);
+    };
+  }, []);
+  const logout = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(async () => {
+    const ret = await (0,_store_actions_fetch_js__WEBPACK_IMPORTED_MODULE_18__.requestLogOut)();
+    if (ret) {
+      dispatch((0,_store_actions_index_js__WEBPACK_IMPORTED_MODULE_17__.logoutUser)());
+    }
+  }, [dispatch]);
+  const [name, havePassword, uid, storeCoinBalance] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => [state.user.name, state.user.havePassword, state.user.id, state.user.coinBalance], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.shallowEqual);
+  const [liveCoins, setLiveCoins] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!uid) {
+      setLiveCoins(null);
+      return undefined;
+    }
+    let mounted = true;
+    const loadCoins = async () => {
+      try {
+        const res = await fetch((0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_5__.api)`/api/factions/economy/me`, {
+          credentials: 'include'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (mounted && data && Number.isFinite(Number(data.balance))) {
+          setLiveCoins(Number(data.balance));
+        }
+      } catch {
+        // Ignore transient economy fetch failures
+      }
+    };
+    void loadCoins();
+    const onEconomyChange = () => {
+      void loadCoins();
+    };
+    window.addEventListener('economyupdate', onEconomyChange);
+    window.addEventListener('economyupdated', onEconomyChange);
+    return () => {
+      mounted = false;
+      window.removeEventListener('economyupdate', onEconomyChange);
+      window.removeEventListener('economyupdated', onEconomyChange);
+    };
+  }, [uid]);
+  const [totalPixels, dailyTotalPixels, ranking, dailyRanking] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.useSelector)(state => [state.ranks.totalPixels, state.ranks.dailyTotalPixels, state.ranks.ranking, state.ranks.dailyRanking], _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.shallowEqual);
+  const displayCoins = liveCoins !== null ? liveCoins : Number(storeCoinBalance || 0);
+  const pixelRank = (0,_core_pixelRanks_js__WEBPACK_IMPORTED_MODULE_24__.getPixelRank)(totalPixels);
+  const discordLinkSucceeded = new URLSearchParams(window.location.search).get('discordLink') === 'success';
+  const done = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useCallback)(() => setArea('NONE'), []);
+  const [badges, avatarId, flag, flagLegit, bannerId, bannerPreset, nicknameColor, avatarGlow, nicknameGradient] = (0,_hooks_useProfile_js__WEBPACK_IMPORTED_MODULE_19__["default"])(profile => [profile.badges, profile.avatarId, profile.flag, profile.flagLegit, profile.bannerId, profile.bannerPreset, profile.nicknameColor, profile.avatarGlow, profile.nicknameGradient]);
+  if (!name) {
+    return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_LogInForm_jsx__WEBPACK_IMPORTED_MODULE_14__["default"], {
+      title: "Daha fazla \xF6zellik ve istatistik i\xE7in giri\u015F yap\u0131n."
+    });
+  }
+  const Area = AREAS[area];
+  const effectiveAvatarGlow = (0,_core_vipPersonalization_js__WEBPACK_IMPORTED_MODULE_23__.getVipAvatarGlow)(vipTier, avatarGlow);
+  const [, thumbUrl] = (0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_6__.getUrlsFromMediaIdAndName)(avatarId, 'avatar');
+  const tabs = [['profile', "Profil"], ['notifications', "Notifications"], ['statistics', "\u0130statistikler"], ['converter', "\u015Eablon At\xF6lyesi"], ['factions', "\xD6rg\xFCtler"]];
+  if (totalPixels >= 300000) {
+    tabs.push(['timelapse', "Timelapse"]);
+  }
+  if (userlvl >= _core_constants_js__WEBPACK_IMPORTED_MODULE_3__.USERLVL.CHATMOD) {
+    tabs.push(['modtools', "ModTools"]);
+  }
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+    className: "content userarea",
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h2", {
+      children: "Kullan\u0131c\u0131 Alan\u0131"
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("nav", {
+      className: "userarea-tabs",
+      "aria-label": "User area sections",
+      children: tabs.map(([tab, label]) => (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("button", {
+        type: "button",
+        className: `userarea-tab${activeTab === tab ? ' active' : ''}`,
+        "aria-pressed": activeTab === tab,
+        onClick: () => {
+          setActiveTab(tab);
+          setArea('NONE');
+        },
+        children: [label, tab === 'notifications' && notificationCount > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+          className: "userarea-notification-count",
+          children: ["(", notificationCount, ")"]
+        })]
+      }, tab))
+    }), activeTab === 'profile' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("section", {
+      className: "userarea-panel",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: `userarea-hero${vipTier >= 3 ? ' vip-emperor' : vipTier > 1 ? ' vip-plus' : vipTier === 1 ? ' vip' : ''}${effectiveAvatarGlow ? ` glow-${effectiveAvatarGlow}` : ''}`,
+        children: [vipTier > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: "userarea-banner-edit",
+          "aria-label": "Click to customize your profile banner",
+          title: "Click to customize your profile banner",
+          onClick: () => setShowVipCustomization(true),
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_VipBanner_jsx__WEBPACK_IMPORTED_MODULE_21__["default"], {
+            preset: bannerPreset,
+            bannerId: bannerId,
+            vipTier: vipTier
+          })
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: `userarea-avatar${thumbUrl ? ' has-image' : ''}${vipTier > 1 ? ' vip-plus' : vipTier === 1 ? ' vip' : ''}${vipTier >= 3 ? ' vip-emperor' : ''}${effectiveAvatarGlow ? ` glow-${effectiveAvatarGlow}` : ''}`,
+          style: thumbUrl ? {
+            backgroundImage: `url(${(0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_5__.cdn)`${thumbUrl}`})`
+          } : undefined,
+          "aria-label": "Change or remove avatar",
+          title: "Change or remove avatar",
+          onClick: evt => {
+            evt.stopPropagation();
+            if (vipTier > 0) {
+              setShowVipCustomization(true);
+            } else {
+              setArea('SOCIAL_SETTINGS');
+            }
+          },
+          children: !thumbUrl && (name.trim().charAt(0).toUpperCase() || '?')
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-identity",
+          children: [flag && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("img", {
+            className: `userarea-flag${(0,_utils_flagMapping_js__WEBPACK_IMPORTED_MODULE_4__.getStaffIconName)(flag) ? ' staff-icon' : ''}`,
+            src: flagLegit ? (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_5__.cdn)`/cf/${(0,_utils_flagMapping_js__WEBPACK_IMPORTED_MODULE_4__.getStaffIconName)(flag) || flag}.${(0,_utils_flagMapping_js__WEBPACK_IMPORTED_MODULE_4__.getStaffIconName)(flag) ? 'png' : 'gif'}` : (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_5__.cdn)`${(0,_utils_media_utils_js__WEBPACK_IMPORTED_MODULE_6__.getUrlsFromMediaIdAndName)(flag)[0]}`,
+            alt: ""
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_PixelRankBadge_jsx__WEBPACK_IMPORTED_MODULE_25__["default"], {
+            rank: pixelRank,
+            size: 22
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+            className: "userarea-name",
+            style: nicknameGradient ? {
+              backgroundImage: `linear-gradient(90deg, ${nicknameGradient.split(',').join(', ')})`,
+              backgroundClip: 'text',
+              color: 'transparent',
+              WebkitTextFillColor: 'transparent'
+            } : nicknameColor ? {
+              color: nicknameColor
+            } : undefined,
+            children: name
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("span", {
+            className: "userarea-uid",
+            children: ["UID #", uid]
+          }), vipTier > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            className: `vip-profile-badge${vipTier > 1 ? ' premium' : ''}${vipTier >= 3 ? ' emperor' : ''}`,
+            children: vipTier >= 3 ? 'Emperor' : vipTier > 1 ? 'King' : 'Prince'
+          })]
+        })]
+      }), showVipCustomization && vipTier > 0 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_VipPersonalization_jsx__WEBPACK_IMPORTED_MODULE_22__["default"], {
+        vipTier: vipTier,
+        avatarGlow: effectiveAvatarGlow,
+        nicknameGradient: nicknameGradient,
+        onClose: () => setShowVipCustomization(false),
+        onEditAvatar: () => setArea('SOCIAL_SETTINGS')
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_UserMessages_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "userarea-stats",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Daily rating"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+            children: ["#", dailyRanking || 'N/A']
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Total rating"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+            children: ["#", ranking || 'N/A']
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Pixels today"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+            children: dailyTotalPixels.toLocaleString()
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Pixels placed"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+            children: totalPixels.toLocaleString()
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Oyun Paras\u0131"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+            children: displayCoins.toLocaleString()
+          })]
+        })]
+      }), discordLinkSucceeded && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+        className: "userarea-discord-success",
+        role: "status",
+        children: "Discord account linked successfully."
+      }), !discordLinked && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "userarea-discord-link",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+            children: "Connect your Discord account"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Discord is optional for gameplay, required for staff/VIP."
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("a", {
+          className: "userarea-discord-button",
+          href: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_5__.u)`/tp/link/discord?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}${window.location.hash}`)}`,
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("img", {
+            className: "userarea-discord-icon",
+            src: (0,_utils_utag_js__WEBPACK_IMPORTED_MODULE_5__.cdn)`/discordlogo.svg`,
+            alt: ""
+          }), "Link Discord!"]
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_BadgeList_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {
+        badges: badges
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "userarea-actions",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          onClick: logout,
+          children: "\xC7\u0131k\u0131\u015F Yap"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          onClick: () => setArea('CHANGE_NAME'),
+          children: "Change Nickname"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          onClick: () => setArea('CHANGE_MAIL'),
+          children: "Giri\u015F Y\xF6ntemleri"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          onClick: () => setArea('CHANGE_PASSWORD'),
+          className: !havePassword ? 'userarea-action-attention' : '',
+          children: havePassword ? "Parola De\u011Fi\u015Ftir" : "Parola Ayarla"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          onClick: () => setArea('SOCIAL_SETTINGS'),
+          children: "Sosyal Ayarlar"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          onClick: () => setArea('DELETE_ACCOUNT'),
+          children: "Hesab\u0131 Sil"
+        })]
+      }), Area && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(Area, {
+        done: done
+      }, "area")]
+    }), activeTab === 'statistics' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("section", {
+      className: "userarea-panel userarea-rating",
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("h3", {
+        children: "Your rating"
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+        className: "userarea-stats",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Daily rating"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+            children: ["#", dailyRanking || 'N/A']
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Total rating"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("strong", {
+            children: ["#", ranking || 'N/A']
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Pixels today"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+            children: dailyTotalPixels.toLocaleString()
+          })]
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("div", {
+          className: "userarea-stat",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("span", {
+            children: "Pixels placed"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("strong", {
+            children: totalPixels.toLocaleString()
+          })]
+        })]
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(preact_compat__WEBPACK_IMPORTED_MODULE_1__.Suspense, {
+        fallback: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+          children: "Loading statistics..."
+        }),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_context_window_js__WEBPACK_IMPORTED_MODULE_20__["default"].Provider, {
+          value: statisticsContext,
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(Statistics, {})
+        })
+      })]
+    }), activeTab === 'notifications' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("section", {
+      className: "userarea-panel",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_UserNotifications_jsx__WEBPACK_IMPORTED_MODULE_8__["default"], {})
+    }), activeTab === 'converter' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("section", {
+      className: `userarea-panel${workshopTab === 'generator' ? ' userarea-panel-wide' : ''}`,
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsxs)("nav", {
+        className: "faction-subtabs workshop-subtabs",
+        "aria-label": "\u015Eablon At\xF6lyesi ara\xE7lar\u0131",
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: workshopTab === 'converter' ? 'active' : '',
+          "aria-pressed": workshopTab === 'converter',
+          onClick: () => setWorkshopTab('converter'),
+          children: "D\xF6n\xFC\u015Ft\xFCr\xFCc\xFC"
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("button", {
+          type: "button",
+          className: workshopTab === 'generator' ? 'active' : '',
+          "aria-pressed": workshopTab === 'generator',
+          onClick: () => setWorkshopTab('generator'),
+          children: "\u015Eablon \xDCretici"
+        })]
+      }), workshopTab === 'converter' ? (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(preact_compat__WEBPACK_IMPORTED_MODULE_1__.Suspense, {
+        fallback: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+          children: "Loading Converter..."
+        }),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(Converter, {})
+      }) : (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(preact_compat__WEBPACK_IMPORTED_MODULE_1__.Suspense, {
+        fallback: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+          children: "\u015Eablon \xDCretici y\xFCkleniyor..."
+        }),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(RegionTemplateGenerator, {})
+      })]
+    }), activeTab === 'factions' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("section", {
+      className: "userarea-panel",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_MyFactions_jsx__WEBPACK_IMPORTED_MODULE_16__["default"], {})
+    }), activeTab === 'timelapse' && totalPixels >= 300000 && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_TimelapseMaker_jsx__WEBPACK_IMPORTED_MODULE_26__["default"], {}), activeTab === 'modtools' && userlvl >= _core_constants_js__WEBPACK_IMPORTED_MODULE_3__.USERLVL.CHATMOD && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("section", {
+      className: "userarea-panel userarea-modtools",
+      children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(preact_compat__WEBPACK_IMPORTED_MODULE_1__.Suspense, {
+        fallback: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)("p", {
+          children: "Loading ModTools..."
+        }),
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(_context_window_js__WEBPACK_IMPORTED_MODULE_20__["default"].Provider, {
+          value: modtoolsContext,
+          children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_27__.jsx)(Modtools, {})
+        })
+      })
+    })]
+  });
+};
+/* harmony default export */ __webpack_exports__["default"] = ((0,preact_compat__WEBPACK_IMPORTED_MODULE_1__.memo)(UserArea));
+
+/***/ }),
+
 /***/ "./src/store/react-redux/components/Provider.jsx":
 /*!*******************************************************!*\
   !*** ./src/store/react-redux/components/Provider.jsx ***!
@@ -8898,6 +17913,32 @@ var t=/["&<]/;function n(r){if(0===r.length||!1===t.test(r))return r;for(var e=0
 
 /***/ }),
 
+/***/ "./preview-tmp/mock-markdownParser.js":
+/*!********************************************!*\
+  !*** ./preview-tmp/mock-markdownParser.js ***!
+  \********************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   parseParagraph: function() { return /* binding */ parseParagraph; },
+/* harmony export */   parseText: function() { return /* binding */ parseText; }
+/* harmony export */ });
+/* Minimal preview-only stub for MarkdownParser when MString.js is absent */
+function parseText(text) {
+  return [[['t', String(text || '')]]];
+}
+function parseParagraph(text) {
+  return [[['t', String(text || '')]]];
+}
+/* harmony default export */ __webpack_exports__["default"] = ({
+  parseText,
+  parseParagraph
+});
+
+/***/ }),
+
 /***/ "./preview-tmp/mock-templateLoader.js":
 /*!********************************************!*\
   !*** ./preview-tmp/mock-templateLoader.js ***!
@@ -9050,6 +18091,57 @@ const templateLoader = {
 
 /***/ }),
 
+/***/ "./src/components/context/embed.js":
+/*!*****************************************!*\
+  !*** ./src/components/context/embed.js ***!
+  \*****************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/*
+ * context for Embeds to attach to parent elements
+ */
+
+const EmbedContext = (0,preact__WEBPACK_IMPORTED_MODULE_0__.createContext)();
+/*
+ * {
+ *   isEmbedOpen, // function returning if an embed is open
+ *   openEmbed, // function to open an embed args: desc, href
+ *   closeEmbed, // function to close an embed args: href
+ * }
+ */
+
+/* harmony default export */ __webpack_exports__["default"] = (EmbedContext);
+
+/***/ }),
+
+/***/ "./src/components/context/menu.js":
+/*!****************************************!*\
+  !*** ./src/components/context/menu.js ***!
+  \****************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
+/*
+ * context for context menus
+ */
+
+const MenuContext = (0,preact__WEBPACK_IMPORTED_MODULE_0__.createContext)();
+/*
+ * {
+ *   openMenuId,
+ *   openMenu(type, x, y, align, args, id),
+ * }
+ */
+
+/* harmony default export */ __webpack_exports__["default"] = (MenuContext);
+
+/***/ }),
+
 /***/ "./src/components/context/window.js":
 /*!******************************************!*\
   !*** ./src/components/context/window.js ***!
@@ -9082,6 +18174,79 @@ const WindowContext = (0,preact__WEBPACK_IMPORTED_MODULE_0__.createContext)();
  */
 
 /* harmony default export */ __webpack_exports__["default"] = (WindowContext);
+
+/***/ }),
+
+/***/ "./src/components/embeds/index.js":
+/*!****************************************!*\
+  !*** ./src/components/embeds/index.js ***!
+  \****************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _TikTok_jsx__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./TikTok.jsx */ "./src/components/embeds/TikTok.jsx");
+/* harmony import */ var _Telegram_jsx__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Telegram.jsx */ "./src/components/embeds/Telegram.jsx");
+/* harmony import */ var _Twitter_jsx__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./Twitter.jsx */ "./src/components/embeds/Twitter.jsx");
+/* harmony import */ var _YouTube_jsx__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./YouTube.jsx */ "./src/components/embeds/YouTube.jsx");
+/* harmony import */ var _Matrix_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./Matrix.jsx */ "./src/components/embeds/Matrix.jsx");
+/* harmony import */ var _Odysee_jsx__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ./Odysee.jsx */ "./src/components/embeds/Odysee.jsx");
+/* harmony import */ var _BitChute_jsx__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ./BitChute.jsx */ "./src/components/embeds/BitChute.jsx");
+/* harmony import */ var _AfreecaTv_jsx__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./AfreecaTv.jsx */ "./src/components/embeds/AfreecaTv.jsx");
+/* harmony import */ var _TwitchTv_jsx__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./TwitchTv.jsx */ "./src/components/embeds/TwitchTv.jsx");
+/* harmony import */ var _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ./DirectLinkMedia.jsx */ "./src/components/embeds/DirectLinkMedia.jsx");
+/* harmony import */ var _LocalMedia_jsx__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ./LocalMedia.jsx */ "./src/components/embeds/LocalMedia.jsx");
+/*
+ * Embeds for external content like youtube, etc.
+ * Usage for Markdown is in ../MdLink.js
+ *
+ */
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+ * key is the domain (with .com and www. stripped)
+ * value is an Array with
+ *  [
+ *    ReactElement: takes url as prop,
+ *    isEmbedAvailable: function that takes url as argument and returns boolean
+ *                      whether embed is available for this url of this domain
+ *    title: function that returns the title for a link, gets url as argument
+ *    icon: link to icon
+ *  ]
+ */
+/* harmony default export */ __webpack_exports__["default"] = ({
+  tiktok: _TikTok_jsx__WEBPACK_IMPORTED_MODULE_0__["default"],
+  youtube: _YouTube_jsx__WEBPACK_IMPORTED_MODULE_3__["default"],
+  'youtu.be': _YouTube_jsx__WEBPACK_IMPORTED_MODULE_3__["default"],
+  bitchute: _BitChute_jsx__WEBPACK_IMPORTED_MODULE_6__["default"],
+  'matrix.gs-os': _Matrix_jsx__WEBPACK_IMPORTED_MODULE_4__["default"],
+  'i.4cdn.org': _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__["default"],
+  'i.imgur': _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__["default"],
+  'litter.catbox.moe': _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__["default"],
+  'files.catbox.moe': _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__["default"],
+  'i.redd.it': _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__["default"],
+  'media.discordapp.net': _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__["default"],
+  'media.consumeproduct.win': _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__["default"],
+  'cdn.discord.com': _DirectLinkMedia_jsx__WEBPACK_IMPORTED_MODULE_9__["default"],
+  't.me': _Telegram_jsx__WEBPACK_IMPORTED_MODULE_1__["default"],
+  twitter: _Twitter_jsx__WEBPACK_IMPORTED_MODULE_2__["default"],
+  x: _Twitter_jsx__WEBPACK_IMPORTED_MODULE_2__["default"],
+  odysee: _Odysee_jsx__WEBPACK_IMPORTED_MODULE_5__["default"],
+  'vod.afreecatv': _AfreecaTv_jsx__WEBPACK_IMPORTED_MODULE_7__["default"],
+  'play.afreecatv': _AfreecaTv_jsx__WEBPACK_IMPORTED_MODULE_7__["default"],
+  'twitch.tv': _TwitchTv_jsx__WEBPACK_IMPORTED_MODULE_8__["default"],
+  '/': _LocalMedia_jsx__WEBPACK_IMPORTED_MODULE_10__["default"]
+});
 
 /***/ }),
 
@@ -9189,6 +18354,73 @@ function useLink() {
   }, [contextData, dispatch]);
 }
 /* harmony default export */ __webpack_exports__["default"] = (useLink);
+
+/***/ }),
+
+/***/ "./src/components/hooks/postMessage.js":
+/*!*********************************************!*\
+  !*** ./src/components/hooks/postMessage.js ***!
+  \*********************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+
+function usePostMessage(iFrameRef, callback) {
+  const savedCallback = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useRef)();
+
+  // Remember the latest callback.
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    savedCallback.current = callback;
+  }, [callback]);
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    function handleMessage(evt) {
+      if (evt.source !== iFrameRef.current.contentWindow) {
+        return;
+      }
+      savedCallback.current(evt.data);
+    }
+    window.addEventListener('message', handleMessage, false);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [iFrameRef]);
+}
+/* harmony default export */ __webpack_exports__["default"] = (usePostMessage);
+
+/***/ }),
+
+/***/ "./src/components/hooks/useProfile.js":
+/*!********************************************!*\
+  !*** ./src/components/hooks/useProfile.js ***!
+  \********************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
+/* harmony import */ var _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../store/react-redux/index.js */ "./src/store/react-redux/index.js");
+/* harmony import */ var _store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../store/actions/thunks.js */ "./src/store/actions/thunks.js");
+
+
+
+function useProfile(selector) {
+  const [fetched, ...value] = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useSelector)(state => {
+    const ret = selector(state.profile);
+    if (Array.isArray(ret)) {
+      return [state.profile.fetched, ...ret];
+    }
+    return [state.profile.fetched, ret];
+  }, _store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.shallowEqual);
+  const dispatch = (0,_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_1__.useDispatch)();
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
+    if (!fetched) {
+      dispatch((0,_store_actions_thunks_js__WEBPACK_IMPORTED_MODULE_2__.fetchProfile)());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetched]);
+  return [...value, fetched];
+}
+/* harmony default export */ __webpack_exports__["default"] = (useProfile);
 
 /***/ }),
 
@@ -14050,6 +23282,30 @@ function useSyncExternalStoreWithSelector(subscribe, getSnapshot, getServerSnaps
 
 /***/ }),
 
+/***/ "./src/store/selectors/gui.js":
+/*!************************************!*\
+  !*** ./src/store/selectors/gui.js ***!
+  \************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   selectIsDarkMode: function() { return /* binding */ selectIsDarkMode; },
+/* harmony export */   selectMovementControlProps: function() { return /* binding */ selectMovementControlProps; }
+/* harmony export */ });
+/* harmony import */ var reselect__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! reselect */ "./node_modules/reselect/dist/reselect.mjs");
+/* harmony import */ var _core_constants_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../core/constants.js */ "./src/core/constants.js");
+/*
+ * selectors related to gui
+ */
+
+
+const selectIsDarkMode = (0,reselect__WEBPACK_IMPORTED_MODULE_1__.createSelector)(state => state.gui.style, style => style.indexOf('dark') !== -1);
+const selectMovementControlProps = state => [state.canvas.rendererType === _core_constants_js__WEBPACK_IMPORTED_MODULE_0__.CANVAS_TYPES.THREED, state.canvas.rendererType !== _core_constants_js__WEBPACK_IMPORTED_MODULE_0__.CANVAS_TYPES.DUMMY && (state.gui.showMvmCtrls || state.user.isOnMobile && (state.canvas.rendererType === _core_constants_js__WEBPACK_IMPORTED_MODULE_0__.CANVAS_TYPES.THREED || state.gui.holdPaint > 0 && !state.canvas.isHistoricalView))];
+
+/***/ }),
+
 /***/ "./src/ui/TemplatePlacementOverlay.js":
 /*!********************************************!*\
   !*** ./src/ui/TemplatePlacementOverlay.js ***!
@@ -14999,6 +24255,70 @@ async function copyTextToClipboard(text) {
 
 /***/ }),
 
+/***/ "./src/utils/diplomacyMenu.js":
+/*!************************************!*\
+  !*** ./src/utils/diplomacyMenu.js ***!
+  \************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   MENU_MODES: function() { return /* binding */ MENU_MODES; },
+/* harmony export */   getEffectiveDiplomacyTab: function() { return /* binding */ getEffectiveDiplomacyTab; },
+/* harmony export */   getMenuConfig: function() { return /* binding */ getMenuConfig; },
+/* harmony export */   getMenuHeaderKey: function() { return /* binding */ getMenuHeaderKey; },
+/* harmony export */   resolveMenuPage: function() { return /* binding */ resolveMenuPage; }
+/* harmony export */ });
+/*
+ * Pure navigation configuration for Factions vs dedicated Diplomacy windows.
+ */
+
+const MENU_MODES = {
+  FACTIONS: 'factions',
+  DIPLOMACY: 'diplomacy'
+};
+const MODE_CONFIGS = {
+  [MENU_MODES.FACTIONS]: {
+    mode: MENU_MODES.FACTIONS,
+    defaultPage: 'list',
+    tabs: ['list', 'directory', 'news', 'stats'],
+    allowedPages: ['list', 'create', 'directory', 'news', 'stats'],
+    postDisbandPage: 'directory'
+  },
+  [MENU_MODES.DIPLOMACY]: {
+    mode: MENU_MODES.DIPLOMACY,
+    defaultPage: 'news',
+    tabs: ['news', 'diplomacy', 'list'],
+    allowedPages: ['news', 'diplomacy', 'list', 'create'],
+    postDisbandPage: 'news'
+  }
+};
+function getMenuConfig(mode) {
+  return MODE_CONFIGS[mode] || MODE_CONFIGS[MENU_MODES.FACTIONS];
+}
+function resolveMenuPage(mode, requestedPage) {
+  const config = getMenuConfig(mode);
+  if (requestedPage && config.allowedPages.includes(requestedPage)) {
+    return requestedPage;
+  }
+  return config.defaultPage;
+}
+function getEffectiveDiplomacyTab(isDedicatedDiplomacyPage, diplomacyTab) {
+  if (isDedicatedDiplomacyPage && diplomacyTab === 'news') {
+    return 'naps';
+  }
+  return diplomacyTab || 'naps';
+}
+function getMenuHeaderKey(mode, page) {
+  if (mode === MENU_MODES.DIPLOMACY) {
+    return 'diplomacy';
+  }
+  return page === 'create' ? 'create' : 'factions';
+}
+
+/***/ }),
+
 /***/ "./src/utils/economyRules.js":
 /*!***********************************!*\
   !*** ./src/utils/economyRules.js ***!
@@ -15387,6 +24707,155 @@ function evaluateVipShopPurchase({
     newExpiresAt: new Date(newExpiresMs),
     extended,
     requiresDiscord: false
+  };
+}
+
+/***/ }),
+
+/***/ "./src/utils/factionKickRules.js":
+/*!***************************************!*\
+  !*** ./src/utils/factionKickRules.js ***!
+  \***************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   FACTION_PERMISSIONS_BY_ROLE: function() { return /* binding */ FACTION_PERMISSIONS_BY_ROLE; },
+/* harmony export */   FACTION_PERMISSION_NAMES: function() { return /* binding */ FACTION_PERMISSION_NAMES; },
+/* harmony export */   FACTION_ROLE_LEVEL: function() { return /* binding */ FACTION_ROLE_LEVEL; },
+/* harmony export */   FACTION_ROLE_ORDER: function() { return /* binding */ FACTION_ROLE_ORDER; },
+/* harmony export */   evaluateFactionKick: function() { return /* binding */ evaluateFactionKick; },
+/* harmony export */   getFactionRoleLevel: function() { return /* binding */ getFactionRoleLevel; },
+/* harmony export */   normalizeFactionRole: function() { return /* binding */ normalizeFactionRole; },
+/* harmony export */   resolveFactionPermissions: function() { return /* binding */ resolveFactionPermissions; }
+/* harmony export */ });
+/*
+ * Pure faction role hierarchy, permission resolution, and kick authorization rules.
+ */
+
+const FACTION_ROLE_ORDER = ['member', 'officer', 'deputy', 'leader', 'owner'];
+const FACTION_ROLE_LEVEL = {
+  member: 0,
+  officer: 25,
+  deputy: 50,
+  leader: 80,
+  owner: 100
+};
+const FACTION_PERMISSIONS_BY_ROLE = {
+  member: [],
+  officer: ['manageApplications'],
+  deputy: ['manageApplications', 'manageInvites', 'manageMembers', 'manageTemplateAdds'],
+  leader: ['manageFaction', 'manageApplications', 'manageInvites', 'manageMembers', 'manageRanks', 'manageTemplates', 'manageTemplateAdds', 'manageConfigs', 'manageCoordination', 'manageNaps'],
+  owner: ['manageFaction', 'manageFactionAppearance', 'manageApplications', 'manageInvites', 'manageMembers', 'manageRanks', 'manageTemplates', 'manageTemplateAdds', 'manageConfigs', 'manageCoordination', 'manageNaps', 'drawCoordination']
+};
+const FACTION_PERMISSION_NAMES = ['manageFaction', 'manageFactionAppearance', 'manageApplications', 'manageInvites', 'manageMembers', 'manageRanks', 'manageTemplates', 'manageTemplateAdds', 'manageConfigs', 'manageCoordination', 'manageNaps', 'drawCoordination'];
+function normalizeFactionRole(role, isOwner = false) {
+  if (isOwner) return 'owner';
+  const normalized = String(role || 'member').trim().toLowerCase();
+  if (FACTION_ROLE_ORDER.includes(normalized)) {
+    return normalized;
+  }
+  return 'member';
+}
+function getFactionRoleLevel(role, isOwner = false) {
+  const normalized = normalizeFactionRole(role, isOwner);
+  return FACTION_ROLE_LEVEL[normalized] ?? 0;
+}
+function resolveFactionPermissions(role, customPermissions = null, isOwner = false) {
+  const effectiveRole = normalizeFactionRole(role, isOwner);
+  if (effectiveRole === 'owner') {
+    return Object.fromEntries(FACTION_PERMISSION_NAMES.map(name => [name, true]));
+  }
+  const allowed = new Set(FACTION_PERMISSIONS_BY_ROLE[effectiveRole] || []);
+  const base = Object.fromEntries(FACTION_PERMISSION_NAMES.map(name => [name, allowed.has(name)]));
+  if (customPermissions) {
+    let custom = customPermissions;
+    if (typeof customPermissions === 'string') {
+      try {
+        custom = JSON.parse(customPermissions);
+      } catch {
+        custom = null;
+      }
+    }
+    if (custom && typeof custom === 'object') {
+      for (const [perm, val] of Object.entries(custom)) {
+        if (FACTION_PERMISSION_NAMES.includes(perm)) {
+          base[perm] = Boolean(val);
+        }
+      }
+    }
+  }
+  return base;
+}
+
+/**
+ * Evaluates whether `actor` is authorized to kick `target` from a faction.
+ * Guarantees faction founders (`owner`) can always kick any non-owner member,
+ * prevents self-kick and owner-kick, and enforces strict role hierarchy.
+ */
+function evaluateFactionKick({
+  actorUserId,
+  targetUserId,
+  factionOwnerId = null,
+  actorRole = 'member',
+  actorPermissions = null,
+  targetRole = 'member'
+} = {}) {
+  const actorId = Number(actorUserId);
+  const targetId = Number(targetUserId);
+  const ownerId = factionOwnerId === null || factionOwnerId === undefined ? null : Number(factionOwnerId);
+  if (!Number.isSafeInteger(actorId) || actorId <= 0 || !Number.isSafeInteger(targetId) || targetId <= 0) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'Invalid user identifier.'
+    };
+  }
+  if (actorId === targetId) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'You cannot kick yourself.'
+    };
+  }
+  const actorIsOwner = ownerId !== null && ownerId === actorId || String(actorRole || '').trim().toLowerCase() === 'owner';
+  const targetIsOwner = ownerId !== null && ownerId === targetId || String(targetRole || '').trim().toLowerCase() === 'owner';
+  const perms = resolveFactionPermissions(actorRole, actorPermissions, actorIsOwner);
+  if (!perms.manageMembers) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Insufficient permissions for this action.'
+    };
+  }
+  if (targetIsOwner) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Cannot kick the owner or a member with an equal or higher role.'
+    };
+  }
+  if (actorIsOwner) {
+    return {
+      ok: true,
+      status: 200,
+      error: ''
+    };
+  }
+  const actorLevel = getFactionRoleLevel(actorRole, false);
+  const targetLevel = getFactionRoleLevel(targetRole, false);
+  if (actorLevel <= targetLevel) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Cannot kick the owner or a member with an equal or higher role.'
+    };
+  }
+  return {
+    ok: true,
+    status: 200,
+    error: ''
   };
 }
 
@@ -15890,7 +25359,7 @@ const RAW_CHEST_SPECS = [{
     rewardType: 'item',
     itemId: 'boost_cd_10_1h',
     quantity: 1,
-    baseChance: 0.1,
+    baseChance: 0.2,
     label: '1h 10% CD Reducer',
     labelTr: '1 Saatlik %10 CD Düşürücü'
   }, {
@@ -15962,7 +25431,7 @@ const RAW_CHEST_SPECS = [{
   }, {
     id: 'nothing',
     rewardType: 'nothing',
-    baseChance: 57.9,
+    baseChance: 57.8,
     label: 'Nothing',
     labelTr: 'Hiçbir Şey'
   }]
@@ -15975,7 +25444,7 @@ const RAW_CHEST_SPECS = [{
     rewardType: 'item',
     itemId: 'boost_cd_10_1h',
     quantity: 1,
-    baseChance: 0.2,
+    baseChance: 0.35,
     label: '1h 10% CD Reducer',
     labelTr: '1 Saatlik %10 CD Düşürücü'
   }, {
@@ -16027,7 +25496,7 @@ const RAW_CHEST_SPECS = [{
     id: 'coins_60',
     rewardType: 'coins',
     coins: 60,
-    baseChance: 20,
+    baseChance: 19.85,
     label: '60 Gold',
     labelTr: '60 Altın'
   }, {
@@ -16062,7 +25531,7 @@ const RAW_CHEST_SPECS = [{
     rewardType: 'item',
     itemId: 'vip_king_1h',
     quantity: 1,
-    baseChance: 15,
+    baseChance: 17,
     label: '1h KingVIP',
     labelTr: '1 Saatlik KingVIP'
   }, {
@@ -16070,7 +25539,7 @@ const RAW_CHEST_SPECS = [{
     rewardType: 'item',
     itemId: 'vip_prince_1h',
     quantity: 1,
-    baseChance: 10,
+    baseChance: 15,
     label: '1h PrinceVIP',
     labelTr: '1 Saatlik PrinceVIP'
   }, {
@@ -16086,7 +25555,7 @@ const RAW_CHEST_SPECS = [{
     rewardType: 'item',
     itemId: 'boost_cd_10_1h',
     quantity: 1,
-    baseChance: 5,
+    baseChance: 1.5,
     label: '1h 10% CD Reducer',
     labelTr: '1 Saatlik %10 CD Düşürücü'
   }, {
@@ -16094,7 +25563,7 @@ const RAW_CHEST_SPECS = [{
     rewardType: 'item',
     itemId: 'boost_brush_13_1h',
     quantity: 1,
-    baseChance: 5,
+    baseChance: 1.5,
     label: '1h 13x13 Brush',
     labelTr: '1 Saatlik 13x13 Kalem'
   }, {
@@ -16713,6 +26182,411 @@ function resolveActiveMusicSource({
 
 /***/ }),
 
+/***/ "./src/utils/regionTemplateEngine.js":
+/*!*******************************************!*\
+  !*** ./src/utils/regionTemplateEngine.js ***!
+  \*******************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   PIXEL_FONT_5X7: function() { return /* binding */ PIXEL_FONT_5X7; },
+/* harmony export */   REGION_GAME_PALETTE_HEX: function() { return /* binding */ REGION_GAME_PALETTE_HEX; },
+/* harmony export */   REGION_GAME_PALETTE_RGB: function() { return /* binding */ REGION_GAME_PALETTE_RGB; },
+/* harmony export */   REGION_MAP_SIZE: function() { return /* binding */ REGION_MAP_SIZE; },
+/* harmony export */   assembleOuterRings: function() { return /* binding */ assembleOuterRings; },
+/* harmony export */   buildOverpassSubRegionQuery: function() { return /* binding */ buildOverpassSubRegionQuery; },
+/* harmony export */   buildSafeTemplateFilename: function() { return /* binding */ buildSafeTemplateFilename; },
+/* harmony export */   computePolygonBounds: function() { return /* binding */ computePolygonBounds; },
+/* harmony export */   extractGeoJsonFeature: function() { return /* binding */ extractGeoJsonFeature; },
+/* harmony export */   extractPolygonsFromGeometry: function() { return /* binding */ extractPolygonsFromGeometry; },
+/* harmony export */   findNearestPaletteColor: function() { return /* binding */ findNearestPaletteColor; },
+/* harmony export */   getFeatureDisplayName: function() { return /* binding */ getFeatureDisplayName; },
+/* harmony export */   hexToRgb: function() { return /* binding */ hexToRgb; },
+/* harmony export */   latLonToXY: function() { return /* binding */ latLonToXY; },
+/* harmony export */   normalizePixelText: function() { return /* binding */ normalizePixelText; },
+/* harmony export */   parseOverpassSubRegions: function() { return /* binding */ parseOverpassSubRegions; },
+/* harmony export */   quantizeAndDitherBuffer: function() { return /* binding */ quantizeAndDitherBuffer; },
+/* harmony export */   quantizeAndDitherRow: function() { return /* binding */ quantizeAndDitherRow; }
+/* harmony export */ });
+/*
+ * Pure geographic projection, GeoJSON/Overpass boundary assembly,
+ * 5x7 pixel text normalization, and 30-color Floyd-Steinberg quantization
+ * engine for the Region Template Generator.
+ */
+
+const REGION_MAP_SIZE = 65536;
+const REGION_GAME_PALETTE_HEX = ['#cae3ff', '#ffffff', '#e4e4e4', '#c4c4c4', '#888888', '#4e4e4e', '#000000', '#f4b3ae', '#ffa7d1', '#ff54b2', '#ff6565', '#e50000', '#9a0000', '#fea460', '#e59500', '#a06a42', '#604028', '#f5dfb0', '#fff889', '#e5d900', '#94e044', '#02be01', '#688338', '#006513', '#00d3dd', '#0083c7', '#0000ea', '#191973', '#cf6ee4', '#820080'];
+function hexToRgb(hex) {
+  const clean = String(hex || '#000000').replace(/^#/, '');
+  const r = parseInt(clean.slice(0, 2), 16) || 0;
+  const g = parseInt(clean.slice(2, 4), 16) || 0;
+  const b = parseInt(clean.slice(4, 6), 16) || 0;
+  return [r, g, b];
+}
+const REGION_GAME_PALETTE_RGB = REGION_GAME_PALETTE_HEX.map(hexToRgb);
+const PIXEL_FONT_5X7 = {
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  C: ['01110', '10001', '10000', '10000', '10000', '10001', '01110'],
+  D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  G: ['01110', '10001', '10000', '10111', '10001', '10001', '01110'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  J: ['00111', '00010', '00010', '00010', '10010', '10010', '01100'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  Q: ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+  V: ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+  W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+  X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+  Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+  Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+  0: ['01110', '10011', '10101', '10101', '11001', '10001', '01110'],
+  1: ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  2: ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+  3: ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+  4: ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  5: ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  6: ['01110', '10000', '11110', '10001', '10001', '10001', '01110'],
+  7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  8: ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+  9: ['01110', '10001', '10001', '01111', '00001', '00001', '01110'],
+  '.': ['00000', '00000', '00000', '00000', '00000', '01100', '01100'],
+  '/': ['00001', '00010', '00010', '00100', '01000', '01000', '10000'],
+  '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
+  _: ['00000', '00000', '00000', '00000', '00000', '00000', '11111'],
+  '!': ['00100', '00100', '00100', '00100', '00100', '00000', '00100'],
+  ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000']
+};
+function normalizePixelText(str) {
+  return String(str || '').replace(/ğ/g, 'g').replace(/Ğ/g, 'G').replace(/ü/g, 'u').replace(/Ü/g, 'U').replace(/ş/g, 's').replace(/Ş/g, 'S').replace(/ı/g, 'i').replace(/İ/g, 'I').replace(/ö/g, 'o').replace(/Ö/g, 'O').replace(/ç/g, 'c').replace(/Ç/g, 'C').toUpperCase();
+}
+function latLonToXY(lat, lon, mapSize = REGION_MAP_SIZE) {
+  const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, Number(lat)));
+  const x = (Number(lon) + 180) / 360 * mapSize;
+  const latRad = clampedLat * Math.PI / 180;
+  const y = (1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * mapSize;
+  return [Math.round(x) + 0, Math.round(y) + 0];
+}
+function computePolygonBounds(polygons) {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let totalPoints = 0;
+  for (const poly of polygons || []) {
+    for (const [x, y] of poly.outer || []) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      totalPoints += 1;
+    }
+  }
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    width: Number.isFinite(minX) ? maxX - minX + 1 : 0,
+    height: Number.isFinite(minY) ? maxY - minY + 1 : 0,
+    totalPoints
+  };
+}
+function extractPolygonsFromGeometry(geom, mapSize = REGION_MAP_SIZE) {
+  if (!geom || geom.type !== 'Polygon' && geom.type !== 'MultiPolygon') {
+    throw new Error('No valid Polygon / MultiPolygon boundary was found.');
+  }
+  const rawPolys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+  const projectedPolys = [];
+  for (const poly of rawPolys) {
+    if (Array.isArray(poly) && poly.length > 0 && Array.isArray(poly[0])) {
+      const outer = poly[0].map(([lon, lat]) => latLonToXY(lat, lon, mapSize));
+      const holes = [];
+      for (let i = 1; i < poly.length; i += 1) {
+        if (Array.isArray(poly[i])) {
+          holes.push(poly[i].map(([lon, lat]) => latLonToXY(lat, lon, mapSize)));
+        }
+      }
+      projectedPolys.push({
+        outer,
+        holes
+      });
+    }
+  }
+  return projectedPolys;
+}
+function extractGeoJsonFeature(data) {
+  if (!data || typeof data !== 'object') {
+    throw new Error('No valid GeoJSON polygon was found.');
+  }
+  if (data.type === 'FeatureCollection' && Array.isArray(data.features)) {
+    const valid = data.features.find(f => f && f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon'));
+    if (valid) return valid;
+  }
+  if (data.type === 'Feature' && data.geometry) {
+    return data;
+  }
+  if (data.type === 'Polygon' || data.type === 'MultiPolygon') {
+    return {
+      type: 'Feature',
+      properties: {},
+      geometry: data
+    };
+  }
+  throw new Error('No valid GeoJSON polygon was found.');
+}
+function getFeatureDisplayName(feature, fallbackName = 'region') {
+  const props = feature && feature.properties || {};
+  const fromDisplay = typeof props.display_name === 'string' ? props.display_name.split(',')[0].trim() : '';
+  return fromDisplay || props.name || props.ADMIN || props.NAME || fallbackName;
+}
+function assembleOuterRings(ways, eps = 2) {
+  const remaining = (ways || []).map(w => w.slice());
+  const rings = [];
+  const ptsClose = (a, b) => Math.abs(a[0] - b[0]) <= eps && Math.abs(a[1] - b[1]) <= eps;
+  while (remaining.length > 0) {
+    let current = remaining.shift();
+    let merged = true;
+    while (merged && remaining.length > 0) {
+      merged = false;
+      const start = current[0];
+      const end = current[current.length - 1];
+      if (current.length > 3 && ptsClose(start, end)) {
+        break;
+      }
+      for (let i = 0; i < remaining.length; i += 1) {
+        const seg = remaining[i];
+        const sStart = seg[0];
+        const sEnd = seg[seg.length - 1];
+        if (ptsClose(end, sStart)) {
+          current = current.concat(seg.slice(1));
+          remaining.splice(i, 1);
+          merged = true;
+          break;
+        }
+        if (ptsClose(end, sEnd)) {
+          current = current.concat(seg.slice(0, -1).reverse());
+          remaining.splice(i, 1);
+          merged = true;
+          break;
+        }
+        if (ptsClose(start, sEnd)) {
+          current = seg.slice(0, -1).concat(current);
+          remaining.splice(i, 1);
+          merged = true;
+          break;
+        }
+        if (ptsClose(start, sStart)) {
+          current = seg.slice(1).reverse().concat(current);
+          remaining.splice(i, 1);
+          merged = true;
+          break;
+        }
+      }
+    }
+    if (current.length >= 3) {
+      rings.push(current);
+    }
+  }
+  return rings;
+}
+function buildOverpassSubRegionQuery(osmId, adminLevel) {
+  const numericId = Number(osmId);
+  const safeLevel = String(adminLevel || '4').replace(/[^0-9]/g, '') || '4';
+  const areaId = 3600000000 + numericId;
+  return `[out:json][timeout:45];area(${areaId})->.a;` + `(relation["boundary"="administrative"]["admin_level"="${safeLevel}"](area.a););` + 'out geom;';
+}
+function parseOverpassSubRegions(elements, mapSize = REGION_MAP_SIZE) {
+  const relations = (elements || []).filter(el => el && el.type === 'relation');
+  const parsedRegions = [];
+  for (const rel of relations) {
+    const tags = rel.tags || {};
+    const name = tags['name:tr'] || tags.name || tags['name:en'] || `#${rel.id}`;
+    const outerWays = [];
+    for (const member of rel.members || []) {
+      if (member.type === 'way' && (member.role === 'outer' || member.role === '') && Array.isArray(member.geometry)) {
+        const pts = member.geometry.map(g => latLonToXY(g.lat, g.lon, mapSize));
+        if (pts.length >= 2) outerWays.push(pts);
+      }
+    }
+    if (outerWays.length > 0) {
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const way of outerWays) {
+        for (const [x, y] of way) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+      parsedRegions.push({
+        id: rel.id,
+        name,
+        ways: outerWays,
+        rings: assembleOuterRings(outerWays),
+        center: [Math.round((minX + maxX) / 2), Math.round((minY + maxY) / 2)]
+      });
+    }
+  }
+  parsedRegions.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  return parsedRegions;
+}
+function findNearestPaletteColor(r, g, b, paletteRgb = REGION_GAME_PALETTE_RGB) {
+  let bestIdx = 0;
+  let bestDist = Infinity;
+  const len = paletteRgb.length;
+  for (let i = 0; i < len; i += 1) {
+    const dr = r - paletteRgb[i][0];
+    const dg = g - paletteRgb[i][1];
+    const db = b - paletteRgb[i][2];
+    const dist = dr * dr + dg * dg + db * db;
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIdx = i;
+    }
+  }
+  return paletteRgb[bestIdx];
+}
+function quantizeAndDitherRow({
+  data,
+  maskData,
+  width,
+  y,
+  useDither,
+  errCurrR,
+  errCurrG,
+  errCurrB,
+  errNextR,
+  errNextG,
+  errNextB,
+  paletteRgb = REGION_GAME_PALETTE_RGB
+}) {
+  const out = data;
+  const curR = errCurrR;
+  const curG = errCurrG;
+  const curB = errCurrB;
+  const nxtR = errNextR;
+  const nxtG = errNextG;
+  const nxtB = errNextB;
+  const rowOffset = y * width;
+  let opaqueCount = 0;
+  for (let x = 0; x < width; x += 1) {
+    const idx = (rowOffset + x) * 4;
+    if (maskData[idx + 3] < 128) {
+      out[idx] = 0;
+      out[idx + 1] = 0;
+      out[idx + 2] = 0;
+      out[idx + 3] = 0;
+    } else {
+      opaqueCount += 1;
+      let r = out[idx];
+      let g = out[idx + 1];
+      let b = out[idx + 2];
+      if (useDither) {
+        r = Math.max(0, Math.min(255, r + curR[x + 1]));
+        g = Math.max(0, Math.min(255, g + curG[x + 1]));
+        b = Math.max(0, Math.min(255, b + curB[x + 1]));
+      }
+      const nearest = findNearestPaletteColor(r, g, b, paletteRgb);
+      out[idx] = nearest[0];
+      out[idx + 1] = nearest[1];
+      out[idx + 2] = nearest[2];
+      out[idx + 3] = 255;
+      if (useDither) {
+        const er = r - nearest[0];
+        const eg = g - nearest[1];
+        const eb = b - nearest[2];
+        curR[x + 2] += er * 0.4375;
+        curG[x + 2] += eg * 0.4375;
+        curB[x + 2] += eb * 0.4375;
+        nxtR[x] += er * 0.1875;
+        nxtG[x] += eg * 0.1875;
+        nxtB[x] += eb * 0.1875;
+        nxtR[x + 1] += er * 0.3125;
+        nxtG[x + 1] += eg * 0.3125;
+        nxtB[x + 1] += eb * 0.3125;
+        nxtR[x + 2] += er * 0.0625;
+        nxtG[x + 2] += eg * 0.0625;
+        nxtB[x + 2] += eb * 0.0625;
+      }
+    }
+  }
+  return opaqueCount;
+}
+function quantizeAndDitherBuffer({
+  data,
+  maskData,
+  width,
+  height,
+  useDither = true,
+  paletteRgb = REGION_GAME_PALETTE_RGB
+}) {
+  let errCurrR = null;
+  let errCurrG = null;
+  let errCurrB = null;
+  let errNextR = null;
+  let errNextG = null;
+  let errNextB = null;
+  if (useDither) {
+    errCurrR = new Float32Array(width + 2);
+    errCurrG = new Float32Array(width + 2);
+    errCurrB = new Float32Array(width + 2);
+    errNextR = new Float32Array(width + 2);
+    errNextG = new Float32Array(width + 2);
+    errNextB = new Float32Array(width + 2);
+  }
+  let opaqueCount = 0;
+  for (let y = 0; y < height; y += 1) {
+    opaqueCount += quantizeAndDitherRow({
+      data,
+      maskData,
+      width,
+      y,
+      useDither,
+      errCurrR,
+      errCurrG,
+      errCurrB,
+      errNextR,
+      errNextG,
+      errNextB,
+      paletteRgb
+    });
+    if (useDither) {
+      [errCurrR, errNextR] = [errNextR, errCurrR];
+      [errCurrG, errNextG] = [errNextG, errCurrG];
+      [errCurrB, errNextB] = [errNextB, errCurrB];
+      errNextR.fill(0);
+      errNextG.fill(0);
+      errNextB.fill(0);
+    }
+  }
+  return {
+    opaqueCount
+  };
+}
+function buildSafeTemplateFilename(activeName, minX, minY) {
+  const safeName = normalizePixelText(activeName).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'template';
+  return `${safeName}_${minX}_${minY}.png`;
+}
+
+/***/ }),
+
 /***/ "./src/utils/templatePlacement.js":
 /*!****************************************!*\
   !*** ./src/utils/templatePlacement.js ***!
@@ -17020,6 +26894,174 @@ function api(strings, ...values) {
     }
   }
   return result;
+}
+
+/***/ }),
+
+/***/ "./src/utils/validation.js":
+/*!*********************************!*\
+  !*** ./src/utils/validation.js ***!
+  \*********************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   sanitizeName: function() { return /* binding */ sanitizeName; },
+/* harmony export */   validateCoorRange: function() { return /* binding */ validateCoorRange; },
+/* harmony export */   validateDescription: function() { return /* binding */ validateDescription; },
+/* harmony export */   validateEMail: function() { return /* binding */ validateEMail; },
+/* harmony export */   validateFactionName: function() { return /* binding */ validateFactionName; },
+/* harmony export */   validateFactionTag: function() { return /* binding */ validateFactionTag; },
+/* harmony export */   validateFactionTitle: function() { return /* binding */ validateFactionTitle; },
+/* harmony export */   validateName: function() { return /* binding */ validateName; },
+/* harmony export */   validatePassword: function() { return /* binding */ validatePassword; },
+/* harmony export */   validatePasswordCompareReturn: function() { return /* binding */ validatePasswordCompareReturn; },
+/* harmony export */   validateUsername: function() { return /* binding */ validateUsername; }
+/* harmony export */ });
+/*
+ * Input validation helpers for faction creation and editing
+ */
+
+// eslint-disable-next-line no-useless-escape, max-len
+const mailTester = /^[-!#$%&'*+\/0-9=?A-Z^_a-z{|}~](\.?[-!#$%&'*+\/0-9=?A-Z^_a-z`{|}~])*@[a-zA-Z0-9](-*\.?[a-zA-Z0-9])*\.[a-zA-Z](-?[a-zA-Z0-9])+$/;
+const azTester = /^[a-zA-Z][a-zA-Z0-9._-]+$/;
+function validateEMail(email) {
+  if (!email) return "E-posta adresi bo\u015F olamaz.";
+  if (email.length < 5) return "E-postan\u0131z en az 5 karakterden olu\u015Fmal\u0131d\u0131r.";
+  if (email.length > 40) return "E-postan\u0131z 40 karakterden uzun olamaz.";
+  if (email.indexOf('.') === -1) return "E-postan\u0131z en az bir nokta i\xE7ermelidir";
+  const posAt = email.indexOf('@');
+  if (posAt === -1 || posAt === 0 || posAt === email.length - 1) {
+    return "E-postan\u0131z @ i\xE7ermelidir";
+  }
+  if (!mailTester.test(email)) return 'Your Email looks shady';
+  return false;
+}
+function validateName(name) {
+  if (!name) return "Kullan\u0131c\u0131 ad\u0131n\u0131z bo\u015F olamaz.";
+  if (name.length < 2) return "Kullan\u0131c\u0131 ad\u0131n\u0131z en az 2 karakterden olu\u015Fmal\u0131d\u0131r";
+  if (name.length > 26) return "Kullan\u0131c\u0131 ad\u0131n\u0131z 26 karakterden az olmal\u0131d\u0131r";
+  if (name.indexOf('@') !== -1 || name.indexOf('/') !== -1 || name.indexOf('\\') !== -1 || name.indexOf('>') !== -1 || name.indexOf('<') !== -1 || name.indexOf('#') !== -1 || name.indexOf(String.fromCharCode(27)) !== -1) {
+    return "Kullan\u0131c\u0131 ad\u0131n\u0131z @, /, \\ veya # gibi ge\xE7ersiz karakterler bulunduruyor";
+  }
+  return false;
+}
+function validateUsername(username) {
+  if (!username) return "Kullan\u0131c\u0131 ad\u0131 bo\u015F b\u0131rak\u0131lamaz.";
+  if (username.length < 2) {
+    return "Kullan\u0131c\u0131 ad\u0131 en az 2 karakter uzunlu\u011Funda olmal\u0131d\u0131r";
+  }
+  if (username.length > 26) {
+    return "Kullan\u0131c\u0131 ad\u0131 26 karakterden k\u0131sa olmal\u0131d\u0131r";
+  }
+  if (!azTester.test(username)) {
+    return "Kullan\u0131c\u0131 ad\u0131 yaln\u0131zca a-z . _ ve - karakterleri bar\u0131nd\u0131rabilir";
+  }
+  return false;
+}
+function validatePasswordCompareReturn(returnCode) {
+  switch (returnCode) {
+    case 0:
+      return null;
+    case 1:
+      return "This user has not password set";
+    case 2:
+      // eslint-disable-next-line max-len
+      return "This email / password combination got hacked and leaked. To protect this account, the password has been reset. Please use the \"Forgot my password\" function on the LogIn page to set a new password. In the future, consider not installing malware, Thank You.";
+    case 3:
+      return "Incorrect password";
+    default:
+      return "Server Error";
+  }
+}
+function sanitizeName(name) {
+  return name.substring(0, 25).replace(/@/g, 'at');
+}
+function validatePassword(password) {
+  if (!password) return "Bir parola girilmedi.";
+  if (password.length < 6) {
+    return "Parolan\u0131z en az 6 karakterden olu\u015Fmal\u0131d\u0131r.";
+  }
+  if (password.length > 60) {
+    return "Parolan\u0131z 60 karakterden k\u0131sa olmal\u0131d\u0131r.";
+  }
+  return false;
+}
+function validateCoorRange(ulcoor, brcoor, canvasSize) {
+  if (!ulcoor || !brcoor) {
+    return 'Not all coordinates defined';
+  }
+  let splitCoords = ulcoor.trim().split('_');
+  if (splitCoords.length !== 2) {
+    return 'Invalid Coordinate Format for top-left corner';
+  }
+  const [x, y] = splitCoords.map(z => Math.floor(Number(z)));
+  splitCoords = brcoor.trim().split('_');
+  if (splitCoords.length !== 2) {
+    return 'Invalid Coordinate Format for bottom-right corner';
+  }
+  const [u, v] = splitCoords.map(z => Math.floor(Number(z)));
+  let error = null;
+  if (Number.isNaN(x)) {
+    error = 'x of top-left corner is not a valid number';
+  } else if (Number.isNaN(y)) {
+    error = 'y of top-left corner is not a valid number';
+  } else if (Number.isNaN(u)) {
+    error = 'x of bottom-right corner is not a valid number';
+  } else if (Number.isNaN(v)) {
+    error = 'y of bottom-right corner is not a valid number';
+  } else if (u < x || v < y) {
+    error = 'Corner coordinates are aligned wrong';
+  }
+  if (error !== null) {
+    return error;
+  }
+  const canvasMaxXY = canvasSize / 2;
+  const canvasMinXY = -canvasMaxXY;
+  if (x < canvasMinXY || y < canvasMinXY || x >= canvasMaxXY || y >= canvasMaxXY) {
+    return 'Coordinates of top-left corner are outside of canvas';
+  }
+  if (u < canvasMinXY || v < canvasMinXY || u >= canvasMaxXY || v >= canvasMaxXY) {
+    return 'Coordinates of bottom-right corner are outside of canvas';
+  }
+  return [x, y, u, v];
+}
+function validateFactionName(name) {
+  if (!name || typeof name !== 'string' || name.trim().length < 2) {
+    return "Name must be at least 2 characters long.";
+  }
+  if (name.trim().length > 32) {
+    return "Name cannot be longer than 32 characters.";
+  }
+  if (!/^[a-zA-Z0-9_\-\s]+$/.test(name.trim())) {
+    return "Name contains invalid characters.";
+  }
+  return null;
+}
+function validateFactionTag(tag) {
+  if (!tag || typeof tag !== 'string' || tag.trim().length < 2) {
+    return "Tag must be at least 2 characters long.";
+  }
+  if (tag.trim().length > 6) {
+    return "Tag cannot be longer than 6 characters.";
+  }
+  return null;
+}
+function validateFactionTitle(title) {
+  if (!title || typeof title !== 'string' || title.trim().length < 2) {
+    return "Title must be at least 2 characters long.";
+  }
+  if (title.trim().length > 48) {
+    return "Title cannot be longer than 48 characters.";
+  }
+  return null;
+}
+function validateDescription(description) {
+  if (description && String(description).length > 500) {
+    return "Description cannot be longer than 500 characters.";
+  }
+  return null;
 }
 
 /***/ }),
@@ -17431,6 +27473,761 @@ function isAction(action) {
 
 //# sourceMappingURL=redux.mjs.map
 
+/***/ }),
+
+/***/ "./node_modules/reselect/dist/reselect.mjs":
+/*!*************************************************!*\
+  !*** ./node_modules/reselect/dist/reselect.mjs ***!
+  \*************************************************/
+/***/ (function(__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   createSelector: function() { return /* binding */ createSelector; },
+/* harmony export */   createSelectorCreator: function() { return /* binding */ createSelectorCreator; },
+/* harmony export */   createStructuredSelector: function() { return /* binding */ createStructuredSelector; },
+/* harmony export */   lruMemoize: function() { return /* binding */ lruMemoize; },
+/* harmony export */   referenceEqualityCheck: function() { return /* binding */ referenceEqualityCheck; },
+/* harmony export */   setGlobalDevModeChecks: function() { return /* binding */ setGlobalDevModeChecks; },
+/* harmony export */   unstable_autotrackMemoize: function() { return /* binding */ autotrackMemoize; },
+/* harmony export */   weakMapMemoize: function() { return /* binding */ weakMapMemoize; }
+/* harmony export */ });
+// src/devModeChecks/identityFunctionCheck.ts
+var runIdentityFunctionCheck = (resultFunc, inputSelectorsResults, outputSelectorResult) => {
+  if (inputSelectorsResults.length === 1 && inputSelectorsResults[0] === outputSelectorResult) {
+    let isInputSameAsOutput = false;
+    try {
+      const emptyObject = {};
+      if (resultFunc(emptyObject) === emptyObject)
+        isInputSameAsOutput = true;
+    } catch {
+    }
+    if (isInputSameAsOutput) {
+      let stack = void 0;
+      try {
+        throw new Error();
+      } catch (e) {
+        ;
+        ({ stack } = e);
+      }
+      console.warn(
+        "The result function returned its own inputs without modification. e.g\n`createSelector([state => state.todos], todos => todos)`\nThis could lead to inefficient memoization and unnecessary re-renders.\nEnsure transformation logic is in the result function, and extraction logic is in the input selectors.",
+        { stack }
+      );
+    }
+  }
+};
+
+// src/devModeChecks/inputStabilityCheck.ts
+var runInputStabilityCheck = (inputSelectorResultsObject, options, inputSelectorArgs) => {
+  const { memoize, memoizeOptions } = options;
+  const { inputSelectorResults, inputSelectorResultsCopy } = inputSelectorResultsObject;
+  const createAnEmptyObject = memoize(() => ({}), ...memoizeOptions);
+  const areInputSelectorResultsEqual = createAnEmptyObject.apply(null, inputSelectorResults) === createAnEmptyObject.apply(null, inputSelectorResultsCopy);
+  if (!areInputSelectorResultsEqual) {
+    let stack = void 0;
+    try {
+      throw new Error();
+    } catch (e) {
+      ;
+      ({ stack } = e);
+    }
+    console.warn(
+      "An input selector returned a different result when passed same arguments.\nThis means your output selector will likely run more frequently than intended.\nAvoid returning a new reference inside your input selector, e.g.\n`createSelector([state => state.todos.map(todo => todo.id)], todoIds => todoIds.length)`",
+      {
+        arguments: inputSelectorArgs,
+        firstInputs: inputSelectorResults,
+        secondInputs: inputSelectorResultsCopy,
+        stack
+      }
+    );
+  }
+};
+
+// src/devModeChecks/setGlobalDevModeChecks.ts
+var globalDevModeChecks = {
+  inputStabilityCheck: "once",
+  identityFunctionCheck: "once"
+};
+var setGlobalDevModeChecks = (devModeChecks) => {
+  Object.assign(globalDevModeChecks, devModeChecks);
+};
+
+// src/utils.ts
+var NOT_FOUND = /* @__PURE__ */ Symbol("NOT_FOUND");
+function assertIsFunction(func, errorMessage = `expected a function, instead received ${typeof func}`) {
+  if (typeof func !== "function") {
+    throw new TypeError(errorMessage);
+  }
+}
+function assertIsObject(object, errorMessage = `expected an object, instead received ${typeof object}`) {
+  if (typeof object !== "object") {
+    throw new TypeError(errorMessage);
+  }
+}
+function assertIsArrayOfFunctions(array, errorMessage = `expected all items to be functions, instead received the following types: `) {
+  if (!array.every((item) => typeof item === "function")) {
+    const itemTypes = array.map(
+      (item) => typeof item === "function" ? `function ${item.name || "unnamed"}()` : typeof item
+    ).join(", ");
+    throw new TypeError(`${errorMessage}[${itemTypes}]`);
+  }
+}
+var ensureIsArray = (item) => {
+  return Array.isArray(item) ? item : [item];
+};
+function getDependencies(createSelectorArgs) {
+  const dependencies = Array.isArray(createSelectorArgs[0]) ? createSelectorArgs[0] : createSelectorArgs;
+  assertIsArrayOfFunctions(
+    dependencies,
+    `createSelector expects all input-selectors to be functions, but received the following types: `
+  );
+  return dependencies;
+}
+function collectInputSelectorResults(dependencies, inputSelectorArgs) {
+  const inputSelectorResults = [];
+  const { length } = dependencies;
+  for (let i = 0; i < length; i++) {
+    inputSelectorResults.push(dependencies[i].apply(null, inputSelectorArgs));
+  }
+  return inputSelectorResults;
+}
+var getDevModeChecksExecutionInfo = (firstRun, devModeChecks) => {
+  const { identityFunctionCheck, inputStabilityCheck } = {
+    ...globalDevModeChecks,
+    ...devModeChecks
+  };
+  return {
+    identityFunctionCheck: {
+      shouldRun: identityFunctionCheck === "always" || identityFunctionCheck === "once" && firstRun,
+      run: runIdentityFunctionCheck
+    },
+    inputStabilityCheck: {
+      shouldRun: inputStabilityCheck === "always" || inputStabilityCheck === "once" && firstRun,
+      run: runInputStabilityCheck
+    }
+  };
+};
+
+// src/autotrackMemoize/autotracking.ts
+var $REVISION = 0;
+var CURRENT_TRACKER = null;
+var Cell = class {
+  revision = $REVISION;
+  _value;
+  _lastValue;
+  _isEqual = tripleEq;
+  constructor(initialValue, isEqual = tripleEq) {
+    this._value = this._lastValue = initialValue;
+    this._isEqual = isEqual;
+  }
+  // Whenever a storage value is read, it'll add itself to the current tracker if
+  // one exists, entangling its state with that cache.
+  get value() {
+    CURRENT_TRACKER?.add(this);
+    return this._value;
+  }
+  // Whenever a storage value is updated, we bump the global revision clock,
+  // assign the revision for this storage to the new value, _and_ we schedule a
+  // rerender. This is important, and it's what makes autotracking  _pull_
+  // based. We don't actively tell the caches which depend on the storage that
+  // anything has happened. Instead, we recompute the caches when needed.
+  set value(newValue) {
+    if (this.value === newValue)
+      return;
+    this._value = newValue;
+    this.revision = ++$REVISION;
+  }
+};
+function tripleEq(a, b) {
+  return a === b;
+}
+var TrackingCache = class {
+  _cachedValue;
+  _cachedRevision = -1;
+  _deps = [];
+  hits = 0;
+  fn;
+  constructor(fn) {
+    this.fn = fn;
+  }
+  clear() {
+    this._cachedValue = void 0;
+    this._cachedRevision = -1;
+    this._deps = [];
+    this.hits = 0;
+  }
+  get value() {
+    if (this.revision > this._cachedRevision) {
+      const { fn } = this;
+      const currentTracker = /* @__PURE__ */ new Set();
+      const prevTracker = CURRENT_TRACKER;
+      CURRENT_TRACKER = currentTracker;
+      this._cachedValue = fn();
+      CURRENT_TRACKER = prevTracker;
+      this.hits++;
+      this._deps = Array.from(currentTracker);
+      this._cachedRevision = this.revision;
+    }
+    CURRENT_TRACKER?.add(this);
+    return this._cachedValue;
+  }
+  get revision() {
+    return Math.max(...this._deps.map((d) => d.revision), 0);
+  }
+};
+function getValue(cell) {
+  if (!(cell instanceof Cell)) {
+    console.warn("Not a valid cell! ", cell);
+  }
+  return cell.value;
+}
+function setValue(storage, value) {
+  if (!(storage instanceof Cell)) {
+    throw new TypeError(
+      "setValue must be passed a tracked store created with `createStorage`."
+    );
+  }
+  storage.value = storage._lastValue = value;
+}
+function createCell(initialValue, isEqual = tripleEq) {
+  return new Cell(initialValue, isEqual);
+}
+function createCache(fn) {
+  assertIsFunction(
+    fn,
+    "the first parameter to `createCache` must be a function"
+  );
+  return new TrackingCache(fn);
+}
+
+// src/autotrackMemoize/tracking.ts
+var neverEq = (a, b) => false;
+function createTag() {
+  return createCell(null, neverEq);
+}
+function dirtyTag(tag, value) {
+  setValue(tag, value);
+}
+var consumeCollection = (node) => {
+  let tag = node.collectionTag;
+  if (tag === null) {
+    tag = node.collectionTag = createTag();
+  }
+  getValue(tag);
+};
+var dirtyCollection = (node) => {
+  const tag = node.collectionTag;
+  if (tag !== null) {
+    dirtyTag(tag, null);
+  }
+};
+
+// src/autotrackMemoize/proxy.ts
+var REDUX_PROXY_LABEL = Symbol();
+var nextId = 0;
+var proto = Object.getPrototypeOf({});
+var ObjectTreeNode = class {
+  constructor(value) {
+    this.value = value;
+    this.value = value;
+    this.tag.value = value;
+  }
+  proxy = new Proxy(this, objectProxyHandler);
+  tag = createTag();
+  tags = {};
+  children = {};
+  collectionTag = null;
+  id = nextId++;
+};
+var objectProxyHandler = {
+  get(node, key) {
+    function calculateResult() {
+      const { value } = node;
+      const childValue = Reflect.get(value, key);
+      if (typeof key === "symbol") {
+        return childValue;
+      }
+      if (key in proto) {
+        return childValue;
+      }
+      if (typeof childValue === "object" && childValue !== null) {
+        let childNode = node.children[key];
+        if (childNode === void 0) {
+          childNode = node.children[key] = createNode(childValue);
+        }
+        if (childNode.tag) {
+          getValue(childNode.tag);
+        }
+        return childNode.proxy;
+      } else {
+        let tag = node.tags[key];
+        if (tag === void 0) {
+          tag = node.tags[key] = createTag();
+          tag.value = childValue;
+        }
+        getValue(tag);
+        return childValue;
+      }
+    }
+    const res = calculateResult();
+    return res;
+  },
+  ownKeys(node) {
+    consumeCollection(node);
+    return Reflect.ownKeys(node.value);
+  },
+  getOwnPropertyDescriptor(node, prop) {
+    return Reflect.getOwnPropertyDescriptor(node.value, prop);
+  },
+  has(node, prop) {
+    return Reflect.has(node.value, prop);
+  }
+};
+var ArrayTreeNode = class {
+  constructor(value) {
+    this.value = value;
+    this.value = value;
+    this.tag.value = value;
+  }
+  proxy = new Proxy([this], arrayProxyHandler);
+  tag = createTag();
+  tags = {};
+  children = {};
+  collectionTag = null;
+  id = nextId++;
+};
+var arrayProxyHandler = {
+  get([node], key) {
+    if (key === "length") {
+      consumeCollection(node);
+    }
+    return objectProxyHandler.get(node, key);
+  },
+  ownKeys([node]) {
+    return objectProxyHandler.ownKeys(node);
+  },
+  getOwnPropertyDescriptor([node], prop) {
+    return objectProxyHandler.getOwnPropertyDescriptor(node, prop);
+  },
+  has([node], prop) {
+    return objectProxyHandler.has(node, prop);
+  }
+};
+function createNode(value) {
+  if (Array.isArray(value)) {
+    return new ArrayTreeNode(value);
+  }
+  return new ObjectTreeNode(value);
+}
+function updateNode(node, newValue) {
+  const { value, tags, children } = node;
+  node.value = newValue;
+  if (Array.isArray(value) && Array.isArray(newValue) && value.length !== newValue.length) {
+    dirtyCollection(node);
+  } else {
+    if (value !== newValue) {
+      let oldKeysSize = 0;
+      let newKeysSize = 0;
+      let anyKeysAdded = false;
+      for (const _key in value) {
+        oldKeysSize++;
+      }
+      for (const key in newValue) {
+        newKeysSize++;
+        if (!(key in value)) {
+          anyKeysAdded = true;
+          break;
+        }
+      }
+      const isDifferent = anyKeysAdded || oldKeysSize !== newKeysSize;
+      if (isDifferent) {
+        dirtyCollection(node);
+      }
+    }
+  }
+  for (const key in tags) {
+    const childValue = value[key];
+    const newChildValue = newValue[key];
+    if (childValue !== newChildValue) {
+      dirtyCollection(node);
+      dirtyTag(tags[key], newChildValue);
+    }
+    if (typeof newChildValue === "object" && newChildValue !== null) {
+      delete tags[key];
+    }
+  }
+  for (const key in children) {
+    const childNode = children[key];
+    const newChildValue = newValue[key];
+    const childValue = childNode.value;
+    if (childValue === newChildValue) {
+      continue;
+    } else if (typeof newChildValue === "object" && newChildValue !== null) {
+      updateNode(childNode, newChildValue);
+    } else {
+      deleteNode(childNode);
+      delete children[key];
+    }
+  }
+}
+function deleteNode(node) {
+  if (node.tag) {
+    dirtyTag(node.tag, null);
+  }
+  dirtyCollection(node);
+  for (const key in node.tags) {
+    dirtyTag(node.tags[key], null);
+  }
+  for (const key in node.children) {
+    deleteNode(node.children[key]);
+  }
+}
+
+// src/lruMemoize.ts
+function createSingletonCache(equals) {
+  let entry;
+  return {
+    get(key) {
+      if (entry && equals(entry.key, key)) {
+        return entry.value;
+      }
+      return NOT_FOUND;
+    },
+    put(key, value) {
+      entry = { key, value };
+    },
+    getEntries() {
+      return entry ? [entry] : [];
+    },
+    clear() {
+      entry = void 0;
+    }
+  };
+}
+function createLruCache(maxSize, equals) {
+  let entries = [];
+  function get(key) {
+    const cacheIndex = entries.findIndex((entry) => equals(key, entry.key));
+    if (cacheIndex > -1) {
+      const entry = entries[cacheIndex];
+      if (cacheIndex > 0) {
+        entries.splice(cacheIndex, 1);
+        entries.unshift(entry);
+      }
+      return entry.value;
+    }
+    return NOT_FOUND;
+  }
+  function put(key, value) {
+    if (get(key) === NOT_FOUND) {
+      entries.unshift({ key, value });
+      if (entries.length > maxSize) {
+        entries.pop();
+      }
+    }
+  }
+  function getEntries() {
+    return entries;
+  }
+  function clear() {
+    entries = [];
+  }
+  return { get, put, getEntries, clear };
+}
+var referenceEqualityCheck = (a, b) => a === b;
+function createCacheKeyComparator(equalityCheck) {
+  return function areArgumentsShallowlyEqual(prev, next) {
+    if (prev === null || next === null || prev.length !== next.length) {
+      return false;
+    }
+    const { length } = prev;
+    for (let i = 0; i < length; i++) {
+      if (!equalityCheck(prev[i], next[i])) {
+        return false;
+      }
+    }
+    return true;
+  };
+}
+function lruMemoize(func, equalityCheckOrOptions) {
+  const providedOptions = typeof equalityCheckOrOptions === "object" ? equalityCheckOrOptions : { equalityCheck: equalityCheckOrOptions };
+  const {
+    equalityCheck = referenceEqualityCheck,
+    maxSize = 1,
+    resultEqualityCheck
+  } = providedOptions;
+  const comparator = createCacheKeyComparator(equalityCheck);
+  let resultsCount = 0;
+  const cache = maxSize <= 1 ? createSingletonCache(comparator) : createLruCache(maxSize, comparator);
+  function memoized() {
+    let value = cache.get(arguments);
+    if (value === NOT_FOUND) {
+      value = func.apply(null, arguments);
+      resultsCount++;
+      if (resultEqualityCheck) {
+        const entries = cache.getEntries();
+        const matchingEntry = entries.find(
+          (entry) => resultEqualityCheck(entry.value, value)
+        );
+        if (matchingEntry) {
+          value = matchingEntry.value;
+          resultsCount !== 0 && resultsCount--;
+        }
+      }
+      cache.put(arguments, value);
+    }
+    return value;
+  }
+  memoized.clearCache = () => {
+    cache.clear();
+    memoized.resetResultsCount();
+  };
+  memoized.resultsCount = () => resultsCount;
+  memoized.resetResultsCount = () => {
+    resultsCount = 0;
+  };
+  return memoized;
+}
+
+// src/autotrackMemoize/autotrackMemoize.ts
+function autotrackMemoize(func) {
+  const node = createNode(
+    []
+  );
+  let lastArgs = null;
+  const shallowEqual = createCacheKeyComparator(referenceEqualityCheck);
+  const cache = createCache(() => {
+    const res = func.apply(null, node.proxy);
+    return res;
+  });
+  function memoized() {
+    if (!shallowEqual(lastArgs, arguments)) {
+      updateNode(node, arguments);
+      lastArgs = arguments;
+    }
+    return cache.value;
+  }
+  memoized.clearCache = () => {
+    return cache.clear();
+  };
+  return memoized;
+}
+
+// src/weakMapMemoize.ts
+var StrongRef = class {
+  constructor(value) {
+    this.value = value;
+  }
+  deref() {
+    return this.value;
+  }
+};
+var Ref = typeof WeakRef !== "undefined" ? WeakRef : StrongRef;
+var UNTERMINATED = 0;
+var TERMINATED = 1;
+function createCacheNode() {
+  return {
+    s: UNTERMINATED,
+    v: void 0,
+    o: null,
+    p: null
+  };
+}
+function weakMapMemoize(func, options = {}) {
+  let fnNode = createCacheNode();
+  const { resultEqualityCheck } = options;
+  let lastResult;
+  let resultsCount = 0;
+  function memoized() {
+    let cacheNode = fnNode;
+    const { length } = arguments;
+    for (let i = 0, l = length; i < l; i++) {
+      const arg = arguments[i];
+      if (typeof arg === "function" || typeof arg === "object" && arg !== null) {
+        let objectCache = cacheNode.o;
+        if (objectCache === null) {
+          cacheNode.o = objectCache = /* @__PURE__ */ new WeakMap();
+        }
+        const objectNode = objectCache.get(arg);
+        if (objectNode === void 0) {
+          cacheNode = createCacheNode();
+          objectCache.set(arg, cacheNode);
+        } else {
+          cacheNode = objectNode;
+        }
+      } else {
+        let primitiveCache = cacheNode.p;
+        if (primitiveCache === null) {
+          cacheNode.p = primitiveCache = /* @__PURE__ */ new Map();
+        }
+        const primitiveNode = primitiveCache.get(arg);
+        if (primitiveNode === void 0) {
+          cacheNode = createCacheNode();
+          primitiveCache.set(arg, cacheNode);
+        } else {
+          cacheNode = primitiveNode;
+        }
+      }
+    }
+    const terminatedNode = cacheNode;
+    let result;
+    if (cacheNode.s === TERMINATED) {
+      result = cacheNode.v;
+    } else {
+      result = func.apply(null, arguments);
+      resultsCount++;
+      if (resultEqualityCheck) {
+        const lastResultValue = lastResult?.deref?.() ?? lastResult;
+        if (lastResultValue != null && resultEqualityCheck(lastResultValue, result)) {
+          result = lastResultValue;
+          resultsCount !== 0 && resultsCount--;
+        }
+        const needsWeakRef = typeof result === "object" && result !== null || typeof result === "function";
+        lastResult = needsWeakRef ? new Ref(result) : result;
+      }
+    }
+    terminatedNode.s = TERMINATED;
+    terminatedNode.v = result;
+    return result;
+  }
+  memoized.clearCache = () => {
+    fnNode = createCacheNode();
+    memoized.resetResultsCount();
+  };
+  memoized.resultsCount = () => resultsCount;
+  memoized.resetResultsCount = () => {
+    resultsCount = 0;
+  };
+  return memoized;
+}
+
+// src/createSelectorCreator.ts
+function createSelectorCreator(memoizeOrOptions, ...memoizeOptionsFromArgs) {
+  const createSelectorCreatorOptions = typeof memoizeOrOptions === "function" ? {
+    memoize: memoizeOrOptions,
+    memoizeOptions: memoizeOptionsFromArgs
+  } : memoizeOrOptions;
+  const createSelector2 = (...createSelectorArgs) => {
+    let recomputations = 0;
+    let dependencyRecomputations = 0;
+    let lastResult;
+    let directlyPassedOptions = {};
+    let resultFunc = createSelectorArgs.pop();
+    if (typeof resultFunc === "object") {
+      directlyPassedOptions = resultFunc;
+      resultFunc = createSelectorArgs.pop();
+    }
+    assertIsFunction(
+      resultFunc,
+      `createSelector expects an output function after the inputs, but received: [${typeof resultFunc}]`
+    );
+    const combinedOptions = {
+      ...createSelectorCreatorOptions,
+      ...directlyPassedOptions
+    };
+    const {
+      memoize,
+      memoizeOptions = [],
+      argsMemoize = weakMapMemoize,
+      argsMemoizeOptions = [],
+      devModeChecks = {}
+    } = combinedOptions;
+    const finalMemoizeOptions = ensureIsArray(memoizeOptions);
+    const finalArgsMemoizeOptions = ensureIsArray(argsMemoizeOptions);
+    const dependencies = getDependencies(createSelectorArgs);
+    const memoizedResultFunc = memoize(function recomputationWrapper() {
+      recomputations++;
+      return resultFunc.apply(
+        null,
+        arguments
+      );
+    }, ...finalMemoizeOptions);
+    let firstRun = true;
+    const selector = argsMemoize(function dependenciesChecker() {
+      dependencyRecomputations++;
+      const inputSelectorResults = collectInputSelectorResults(
+        dependencies,
+        arguments
+      );
+      lastResult = memoizedResultFunc.apply(null, inputSelectorResults);
+      if (true) {
+        const { identityFunctionCheck, inputStabilityCheck } = getDevModeChecksExecutionInfo(firstRun, devModeChecks);
+        if (identityFunctionCheck.shouldRun) {
+          identityFunctionCheck.run(
+            resultFunc,
+            inputSelectorResults,
+            lastResult
+          );
+        }
+        if (inputStabilityCheck.shouldRun) {
+          const inputSelectorResultsCopy = collectInputSelectorResults(
+            dependencies,
+            arguments
+          );
+          inputStabilityCheck.run(
+            { inputSelectorResults, inputSelectorResultsCopy },
+            { memoize, memoizeOptions: finalMemoizeOptions },
+            arguments
+          );
+        }
+        if (firstRun)
+          firstRun = false;
+      }
+      return lastResult;
+    }, ...finalArgsMemoizeOptions);
+    return Object.assign(selector, {
+      resultFunc,
+      memoizedResultFunc,
+      dependencies,
+      dependencyRecomputations: () => dependencyRecomputations,
+      resetDependencyRecomputations: () => {
+        dependencyRecomputations = 0;
+      },
+      lastResult: () => lastResult,
+      recomputations: () => recomputations,
+      resetRecomputations: () => {
+        recomputations = 0;
+      },
+      memoize,
+      argsMemoize
+    });
+  };
+  Object.assign(createSelector2, {
+    withTypes: () => createSelector2
+  });
+  return createSelector2;
+}
+var createSelector = /* @__PURE__ */ createSelectorCreator(weakMapMemoize);
+
+// src/createStructuredSelector.ts
+var createStructuredSelector = Object.assign(
+  (inputSelectorsObject, selectorCreator = createSelector) => {
+    assertIsObject(
+      inputSelectorsObject,
+      `createStructuredSelector expects first argument to be an object where each property is a selector, instead received a ${typeof inputSelectorsObject}`
+    );
+    const inputSelectorKeys = Object.keys(inputSelectorsObject);
+    const dependencies = inputSelectorKeys.map(
+      (key) => inputSelectorsObject[key]
+    );
+    const structuredSelector = selectorCreator(
+      dependencies,
+      (...inputSelectorResults) => {
+        return inputSelectorResults.reduce((composition, value, index) => {
+          composition[inputSelectorKeys[index]] = value;
+          return composition;
+        }, {});
+      }
+    );
+    return structuredSelector;
+  },
+  { withTypes: () => createStructuredSelector }
+);
+
+//# sourceMappingURL=reselect.mjs.map
+
 /***/ })
 
 /******/ 	});
@@ -17459,6 +28256,9 @@ function isAction(action) {
 /******/ 		return module.exports;
 /******/ 	}
 /******/ 	
+/******/ 	// expose the modules object (__webpack_modules__)
+/******/ 	__webpack_require__.m = __webpack_modules__;
+/******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/compat get default export */
 /******/ 	!function() {
@@ -17484,9 +28284,77 @@ function isAction(action) {
 /******/ 		};
 /******/ 	}();
 /******/ 	
+/******/ 	/* webpack/runtime/ensure chunk */
+/******/ 	!function() {
+/******/ 		__webpack_require__.f = {};
+/******/ 		// This file contains only the entry chunk.
+/******/ 		// The chunk loading function for additional chunks
+/******/ 		__webpack_require__.e = function(chunkId) {
+/******/ 			return Promise.all(Object.keys(__webpack_require__.f).reduce(function(promises, key) {
+/******/ 				__webpack_require__.f[key](chunkId, promises);
+/******/ 				return promises;
+/******/ 			}, []));
+/******/ 		};
+/******/ 	}();
+/******/ 	
+/******/ 	/* webpack/runtime/get javascript chunk filename */
+/******/ 	!function() {
+/******/ 		// This function allow to reference async chunks
+/******/ 		__webpack_require__.u = function(chunkId) {
+/******/ 			// return url for filenames based on template
+/******/ 			return "" + chunkId + ".chunk.js";
+/******/ 		};
+/******/ 	}();
+/******/ 	
 /******/ 	/* webpack/runtime/hasOwnProperty shorthand */
 /******/ 	!function() {
 /******/ 		__webpack_require__.o = function(obj, prop) { return Object.prototype.hasOwnProperty.call(obj, prop); }
+/******/ 	}();
+/******/ 	
+/******/ 	/* webpack/runtime/load script */
+/******/ 	!function() {
+/******/ 		var inProgress = {};
+/******/ 		var dataWebpackPrefix = "pixelstates:";
+/******/ 		// loadScript function to load a script via script tag
+/******/ 		__webpack_require__.l = function(url, done, key, chunkId) {
+/******/ 			if(inProgress[url]) { inProgress[url].push(done); return; }
+/******/ 			var script, needAttach;
+/******/ 			if(key !== undefined) {
+/******/ 				var scripts = document.getElementsByTagName("script");
+/******/ 				for(var i = 0; i < scripts.length; i++) {
+/******/ 					var s = scripts[i];
+/******/ 					if(s.getAttribute("src") == url || s.getAttribute("data-webpack") == dataWebpackPrefix + key) { script = s; break; }
+/******/ 				}
+/******/ 			}
+/******/ 			if(!script) {
+/******/ 				needAttach = true;
+/******/ 				script = document.createElement('script');
+/******/ 		
+/******/ 				script.charset = 'utf-8';
+/******/ 				script.timeout = 120;
+/******/ 				if (__webpack_require__.nc) {
+/******/ 					script.setAttribute("nonce", __webpack_require__.nc);
+/******/ 				}
+/******/ 				script.setAttribute("data-webpack", dataWebpackPrefix + key);
+/******/ 		
+/******/ 				script.src = url;
+/******/ 			}
+/******/ 			inProgress[url] = [done];
+/******/ 			var onScriptComplete = function(prev, event) {
+/******/ 				// avoid mem leaks in IE.
+/******/ 				script.onerror = script.onload = null;
+/******/ 				clearTimeout(timeout);
+/******/ 				var doneFns = inProgress[url];
+/******/ 				delete inProgress[url];
+/******/ 				script.parentNode && script.parentNode.removeChild(script);
+/******/ 				doneFns && doneFns.forEach(function(fn) { return fn(event); });
+/******/ 				if(prev) return prev(event);
+/******/ 			}
+/******/ 			var timeout = setTimeout(onScriptComplete.bind(null, undefined, { type: 'timeout', target: script }), 120000);
+/******/ 			script.onerror = onScriptComplete.bind(null, script.onerror);
+/******/ 			script.onload = onScriptComplete.bind(null, script.onload);
+/******/ 			needAttach && document.head.appendChild(script);
+/******/ 		};
 /******/ 	}();
 /******/ 	
 /******/ 	/* webpack/runtime/make namespace object */
@@ -17500,6 +28368,103 @@ function isAction(action) {
 /******/ 		};
 /******/ 	}();
 /******/ 	
+/******/ 	/* webpack/runtime/publicPath */
+/******/ 	!function() {
+/******/ 		__webpack_require__.p = "/preview/";
+/******/ 	}();
+/******/ 	
+/******/ 	/* webpack/runtime/jsonp chunk loading */
+/******/ 	!function() {
+/******/ 		// no baseURI
+/******/ 		
+/******/ 		// object to store loaded and loading chunks
+/******/ 		// undefined = chunk not loaded, null = chunk preloaded/prefetched
+/******/ 		// [resolve, reject, Promise] = chunk loading, 0 = chunk loaded
+/******/ 		var installedChunks = {
+/******/ 			"main": 0
+/******/ 		};
+/******/ 		
+/******/ 		__webpack_require__.f.j = function(chunkId, promises) {
+/******/ 				// JSONP chunk loading for javascript
+/******/ 				var installedChunkData = __webpack_require__.o(installedChunks, chunkId) ? installedChunks[chunkId] : undefined;
+/******/ 				if(installedChunkData !== 0) { // 0 means "already installed".
+/******/ 		
+/******/ 					// a Promise means "currently loading".
+/******/ 					if(installedChunkData) {
+/******/ 						promises.push(installedChunkData[2]);
+/******/ 					} else {
+/******/ 						if(true) { // all chunks have JS
+/******/ 							// setup Promise in chunk cache
+/******/ 							var promise = new Promise(function(resolve, reject) { installedChunkData = installedChunks[chunkId] = [resolve, reject]; });
+/******/ 							promises.push(installedChunkData[2] = promise);
+/******/ 		
+/******/ 							// start chunk loading
+/******/ 							var url = __webpack_require__.p + __webpack_require__.u(chunkId);
+/******/ 							// create error before stack unwound to get useful stacktrace later
+/******/ 							var error = new Error();
+/******/ 							var loadingEnded = function(event) {
+/******/ 								if(__webpack_require__.o(installedChunks, chunkId)) {
+/******/ 									installedChunkData = installedChunks[chunkId];
+/******/ 									if(installedChunkData !== 0) installedChunks[chunkId] = undefined;
+/******/ 									if(installedChunkData) {
+/******/ 										var errorType = event && (event.type === 'load' ? 'missing' : event.type);
+/******/ 										var realSrc = event && event.target && event.target.src;
+/******/ 										error.message = 'Loading chunk ' + chunkId + ' failed.\n(' + errorType + ': ' + realSrc + ')';
+/******/ 										error.name = 'ChunkLoadError';
+/******/ 										error.type = errorType;
+/******/ 										error.request = realSrc;
+/******/ 										installedChunkData[1](error);
+/******/ 									}
+/******/ 								}
+/******/ 							};
+/******/ 							__webpack_require__.l(url, loadingEnded, "chunk-" + chunkId, chunkId);
+/******/ 						}
+/******/ 					}
+/******/ 				}
+/******/ 		};
+/******/ 		
+/******/ 		// no prefetching
+/******/ 		
+/******/ 		// no preloaded
+/******/ 		
+/******/ 		// no HMR
+/******/ 		
+/******/ 		// no HMR manifest
+/******/ 		
+/******/ 		// no on chunks loaded
+/******/ 		
+/******/ 		// install a JSONP callback for chunk loading
+/******/ 		var webpackJsonpCallback = function(parentChunkLoadingFunction, data) {
+/******/ 			var chunkIds = data[0];
+/******/ 			var moreModules = data[1];
+/******/ 			var runtime = data[2];
+/******/ 			// add "moreModules" to the modules object,
+/******/ 			// then flag all "chunkIds" as loaded and fire callback
+/******/ 			var moduleId, chunkId, i = 0;
+/******/ 			if(chunkIds.some(function(id) { return installedChunks[id] !== 0; })) {
+/******/ 				for(moduleId in moreModules) {
+/******/ 					if(__webpack_require__.o(moreModules, moduleId)) {
+/******/ 						__webpack_require__.m[moduleId] = moreModules[moduleId];
+/******/ 					}
+/******/ 				}
+/******/ 				if(runtime) var result = runtime(__webpack_require__);
+/******/ 			}
+/******/ 			if(parentChunkLoadingFunction) parentChunkLoadingFunction(data);
+/******/ 			for(;i < chunkIds.length; i++) {
+/******/ 				chunkId = chunkIds[i];
+/******/ 				if(__webpack_require__.o(installedChunks, chunkId) && installedChunks[chunkId]) {
+/******/ 					installedChunks[chunkId][0]();
+/******/ 				}
+/******/ 				installedChunks[chunkId] = 0;
+/******/ 			}
+/******/ 		
+/******/ 		}
+/******/ 		
+/******/ 		var chunkLoadingGlobal = self["webpackChunkpixelstates"] = self["webpackChunkpixelstates"] || [];
+/******/ 		chunkLoadingGlobal.forEach(webpackJsonpCallback.bind(null, 0));
+/******/ 		chunkLoadingGlobal.push = webpackJsonpCallback.bind(null, chunkLoadingGlobal.push.bind(chunkLoadingGlobal));
+/******/ 	}();
+/******/ 	
 /************************************************************************/
 var __webpack_exports__ = {};
 // This entry need to be wrapped in an IIFE because it need to be in strict mode.
@@ -17511,7 +28476,7 @@ var __webpack_exports__ = {};
 __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var preact__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! preact */ "./node_modules/preact/dist/preact.module.js");
 /* harmony import */ var preact_hooks__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! preact/hooks */ "./node_modules/preact/hooks/dist/hooks.module.js");
-/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
+/* harmony import */ var redux__WEBPACK_IMPORTED_MODULE_25__ = __webpack_require__(/*! redux */ "./node_modules/redux/dist/redux.mjs");
 /* harmony import */ var _src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../src/store/react-redux/index.js */ "./src/store/react-redux/index.js");
 /* harmony import */ var _src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../src/components/context/window.js */ "./src/components/context/window.js");
 /* harmony import */ var _src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../src/components/CurrencyMenu.jsx */ "./src/components/CurrencyMenu.jsx");
@@ -17522,17 +28487,21 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../src/components/windows/FactionProfileView.jsx */ "./src/components/windows/FactionProfileView.jsx");
 /* harmony import */ var _src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../src/components/windows/FactionSystemTab.jsx */ "./src/components/windows/FactionSystemTab.jsx");
 /* harmony import */ var _src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../src/components/windows/User.jsx */ "./src/components/windows/User.jsx");
-/* harmony import */ var _src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../src/components/windows/Templates.jsx */ "./src/components/windows/Templates.jsx");
-/* harmony import */ var _src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../src/components/TemplatePlacementBar.jsx */ "./src/components/TemplatePlacementBar.jsx");
-/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
-/* harmony import */ var _src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../src/ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
-/* harmony import */ var _src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../src/utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
-/* harmony import */ var _src_core_utils_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ../src/core/utils.js */ "./src/core/utils.js");
-/* harmony import */ var _src_core_vip_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ../src/core/vip.js */ "./src/core/vip.js");
-/* harmony import */ var _src_core_constants_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ../src/core/constants.js */ "./src/core/constants.js");
-/* harmony import */ var _src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ../src/controls/keypress.js */ "./src/controls/keypress.js");
-/* harmony import */ var _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ./mock-templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
-/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+/* harmony import */ var _src_components_windows_UserArea_jsx__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../src/components/windows/UserArea.jsx */ "./src/components/windows/UserArea.jsx");
+/* harmony import */ var _src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../src/components/windows/Templates.jsx */ "./src/components/windows/Templates.jsx");
+/* harmony import */ var _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ../src/utils/regionTemplateEngine.js */ "./src/utils/regionTemplateEngine.js");
+/* harmony import */ var _src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ../src/components/TemplatePlacementBar.jsx */ "./src/components/TemplatePlacementBar.jsx");
+/* harmony import */ var _src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ../src/ui/WarTerritoryOverlay.js */ "./src/ui/WarTerritoryOverlay.js");
+/* harmony import */ var _src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ../src/ui/TemplatePlacementOverlay.js */ "./src/ui/TemplatePlacementOverlay.js");
+/* harmony import */ var _src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ../src/utils/templatePlacement.js */ "./src/utils/templatePlacement.js");
+/* harmony import */ var _src_core_utils_js__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ../src/core/utils.js */ "./src/core/utils.js");
+/* harmony import */ var _src_core_vip_js__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ../src/core/vip.js */ "./src/core/vip.js");
+/* harmony import */ var _src_core_constants_js__WEBPACK_IMPORTED_MODULE_21__ = __webpack_require__(/*! ../src/core/constants.js */ "./src/core/constants.js");
+/* harmony import */ var _src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_22__ = __webpack_require__(/*! ../src/controls/keypress.js */ "./src/controls/keypress.js");
+/* harmony import */ var _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__ = __webpack_require__(/*! ./mock-templateLoader.js */ "./preview-tmp/mock-templateLoader.js");
+/* harmony import */ var preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__ = __webpack_require__(/*! preact/jsx-runtime */ "./node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js");
+
+
 
 
 
@@ -17571,7 +28540,27 @@ const initialState = {
     cdBoostExpires: null,
     brush13Expires: null,
     userlvl: 0,
+    havePassword: true,
+    discordLinked: true,
     flag: 'tr'
+  },
+  ranks: {
+    totalPixels: 184200,
+    dailyTotalPixels: 3420,
+    ranking: 4,
+    dailyRanking: 2
+  },
+  profile: {
+    fetched: true,
+    badges: [],
+    avatarId: null,
+    flag: 'tr',
+    flagLegit: true,
+    bannerId: null,
+    bannerPreset: null,
+    nicknameColor: null,
+    avatarGlow: null,
+    nicknameGradient: null
   },
   windows: {
     windows: [],
@@ -17590,13 +28579,14 @@ const initialState = {
   },
   gui: {
     showPixelNotify: false,
+    easterEgg: false,
     keyBindings: {}
   },
   canvas: {
     canvasId: '0',
     canvasIdent: 'd',
     canvasSize: 65536,
-    rendererType: _src_core_constants_js__WEBPACK_IMPORTED_MODULE_19__.CANVAS_TYPES.TWOD,
+    rendererType: _src_core_constants_js__WEBPACK_IMPORTED_MODULE_21__.CANVAS_TYPES.TWOD,
     brushSize: 1,
     view: [110, -40],
     hover: [110, -40],
@@ -17604,12 +28594,18 @@ const initialState = {
       0: {
         ident: 'd',
         title: 'Earth',
-        size: 65536
+        desc: 'World Canvas',
+        size: 65536,
+        colors: _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_14__.REGION_GAME_PALETTE_RGB,
+        cli: 0
       },
       1: {
         ident: 'm',
         title: 'Moon',
-        size: 1024
+        desc: 'Moon Canvas',
+        size: 1024,
+        colors: _src_utils_regionTemplateEngine_js__WEBPACK_IMPORTED_MODULE_14__.REGION_GAME_PALETTE_RGB,
+        cli: 0
       }
     }
   },
@@ -17637,7 +28633,7 @@ function reducer(state = initialState, action) {
       };
     case 's/CYCLE_BRUSH_SIZE':
       {
-        const allowed = (0,_src_core_vip_js__WEBPACK_IMPORTED_MODULE_18__.getVipBrushSizes)(action.vipTier, {
+        const allowed = (0,_src_core_vip_js__WEBPACK_IMPORTED_MODULE_20__.getVipBrushSizes)(action.vipTier, {
           hasBrush13Boost: action.hasBrush13Boost
         });
         const idx = allowed.indexOf(state.canvas.brushSize);
@@ -17770,8 +28766,8 @@ function reducer(state = initialState, action) {
       return state;
   }
 }
-const store = (0,redux__WEBPACK_IMPORTED_MODULE_23__.createStore)(reducer);
-(0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__.bindPreviewTemplateStore)(store);
+const store = (0,redux__WEBPACK_IMPORTED_MODULE_25__.createStore)(reducer);
+(0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__.bindPreviewTemplateStore)(store);
 
 // Minimal thunk support so CurrencyMenu & InventoryMarket dispatch(fetchMe()) works cleanly
 const origDispatch = store.dispatch;
@@ -17786,7 +28782,7 @@ store.dispatch = action => {
   }
   return origDispatch(action);
 };
-window.addEventListener('keydown', (0,_src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_20__.createKeyDownHandler)(store));
+window.addEventListener('keydown', (0,_src_controls_keypress_js__WEBPACK_IMPORTED_MODULE_22__.createKeyDownHandler)(store));
 const SAMPLE_FACTION_PROFILES = {
   10: {
     id: 10,
@@ -17895,7 +28891,7 @@ function TemplatePlacementPlayground() {
   });
   const winBodyRef = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useRef)(null);
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
-    _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__["default"].seedDefaults().then(() => {
+    _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__["default"].seedDefaults().then(() => {
       window.setTimeout(() => {
         if (winBodyRef.current) {
           winBodyRef.current.scrollTop = winBodyRef.current.scrollHeight;
@@ -17903,7 +28899,7 @@ function TemplatePlacementPlayground() {
       }, 80);
     });
   }, []);
-  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.subscribeTemplatePlacement)(snap => {
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.subscribeTemplatePlacement)(snap => {
     setPlacementActive(Boolean(snap.active));
   }), []);
   const setView = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useCallback)(nextView => {
@@ -17916,7 +28912,7 @@ function TemplatePlacementPlayground() {
     const canvas = canvasRef.current;
     if (!canvas) return [0, 0];
     const rect = canvas.getBoundingClientRect();
-    return (0,_src_core_utils_js__WEBPACK_IMPORTED_MODULE_17__.screenToWorld)(viewRef.current, scaleRef.current, canvas, [clientX - rect.left, clientY - rect.top]);
+    return (0,_src_core_utils_js__WEBPACK_IMPORTED_MODULE_19__.screenToWorld)(viewRef.current, scaleRef.current, canvas, [clientX - rect.left, clientY - rect.top]);
   }, []);
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const canvas = canvasRef.current;
@@ -17995,14 +28991,14 @@ function TemplatePlacementPlayground() {
         ctx.globalAlpha = Math.max(0.15, Math.min(1, (ovOpacity || 75) / 100));
         templates.forEach(tpl => {
           if (!tpl.enabled || String(tpl.canvasId) !== String(canvasId)) return;
-          const img = (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__.getLoadedTemplateImage)(tpl.imageId);
+          const img = (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__.getLoadedTemplateImage)(tpl.imageId);
           if (!img) return;
           ctx.drawImage(img, toScreenX(tpl.x), toScreenY(tpl.y), tpl.width * curScale, tpl.height * curScale);
         });
         ctx.restore();
       }
-      if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
-        (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.renderTemplatePlacementOverlay)(ctx, canvasId, canvas, curView, curScale);
+      if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
+        (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.renderTemplatePlacementOverlay)(ctx, canvasId, canvas, curView, curScale);
       }
       raf = window.requestAnimationFrame(draw);
     };
@@ -18010,7 +29006,7 @@ function TemplatePlacementPlayground() {
     return () => window.cancelAnimationFrame(raf);
   }, [canvasId, templates, ovEnabled, ovOpacity, paintedPixels]);
   const handleQuickSample = async kind => {
-    const sampleFile = await (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__.makeSampleTemplateFile)(kind);
+    const sampleFile = await (0,_mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__.makeSampleTemplateFile)(kind);
     const title = kind === 'castle' ? 'Kale Şablonu' : 'Anadolu Bayrağı';
     const fileInput = document.querySelector('#wm input[type="file"]');
     if (fileInput) {
@@ -18025,27 +29021,27 @@ function TemplatePlacementPlayground() {
       return;
     }
     const uniqueTitle = templates.some(t => t.title === title) ? `${title} ${templates.length + 1}` : title;
-    await _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_21__["default"].addFile(sampleFile, uniqueTitle, canvasId, Math.round(viewRef.current[0] - 20), Math.round(viewRef.current[1] - 16));
+    await _mock_templateLoader_js__WEBPACK_IMPORTED_MODULE_23__["default"].addFile(sampleFile, uniqueTitle, canvasId, Math.round(viewRef.current[0] - 20), Math.round(viewRef.current[1] - 16));
     setStatusNote(`"${uniqueTitle}" eklendi — yanındaki "Taşı" butonuyla imleçle taşıyabilirsin!`);
     setTimeout(() => setStatusNote(null), 4000);
   };
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
     className: "tpl-preview-viewport",
-    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("canvas", {
+    children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("canvas", {
       ref: canvasRef,
       className: "tpl-preview-canvas",
       style: {
         cursor: placementActive ? 'crosshair' : 'grab'
       },
       onContextMenu: e => {
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) e.preventDefault();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) e.preventDefault();
       },
       onMouseDown: e => {
         const [wx, wy] = toWorld(e.clientX, e.clientY);
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
-          const p = (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.getTemplatePlacementState)();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
+          const p = (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.getTemplatePlacementState)();
           const isLeft = e.button === 0;
-          const inside = isLeft && p.pinned && (0,_src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_16__.hitTestPlacementBox)({
+          const inside = isLeft && p.pinned && (0,_src_utils_templatePlacement_js__WEBPACK_IMPORTED_MODULE_18__.hitTestPlacementBox)({
             worldX: wx,
             worldY: wy,
             x: p.x,
@@ -18075,9 +29071,9 @@ function TemplatePlacementPlayground() {
         const [wx, wy] = toWorld(e.clientX, e.clientY);
         setHoverWorld([Math.floor(wx), Math.floor(wy)]);
         const d = dragRef.current;
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
           if (d.mode === 'drag-tpl') {
-            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.setPlacementOrigin)(Math.round(wx - d.grabOffset[0]), Math.round(wy - d.grabOffset[1]), canvasSize);
+            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.setPlacementOrigin)(Math.round(wx - d.grabOffset[0]), Math.round(wy - d.grabOffset[1]), canvasSize);
             return;
           }
           if (d.mode === 'pan') {
@@ -18088,7 +29084,7 @@ function TemplatePlacementPlayground() {
             }
             return;
           }
-          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.updatePlacementFromCursor)(wx, wy, canvasSize);
+          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.updatePlacementFromCursor)(wx, wy, canvasSize);
           return;
         }
         if (d.mode === 'pan') {
@@ -18102,10 +29098,10 @@ function TemplatePlacementPlayground() {
       onMouseUp: e => {
         const d = dragRef.current;
         const moved = Math.abs(e.clientX - d.startPt[0]) >= 6 || Math.abs(e.clientY - d.startPt[1]) >= 6;
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
           if (d.mode === 'pan' && d.button === 0 && !moved) {
             const [wx, wy] = toWorld(e.clientX, e.clientY);
-            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.placeAtWorldPoint)(wx, wy, canvasSize, true);
+            (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.placeAtWorldPoint)(wx, wy, canvasSize, true);
           }
           dragRef.current.mode = null;
           return;
@@ -18121,8 +29117,8 @@ function TemplatePlacementPlayground() {
         dragRef.current.mode = null;
       },
       onDoubleClick: () => {
-        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.isTemplatePlacementActive)()) {
-          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_15__.confirmTemplatePlacement)();
+        if ((0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.isTemplatePlacementActive)()) {
+          (0,_src_ui_TemplatePlacementOverlay_js__WEBPACK_IMPORTED_MODULE_17__.confirmTemplatePlacement)();
         }
       },
       onWheel: e => {
@@ -18130,47 +29126,47 @@ function TemplatePlacementPlayground() {
         const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
         setScale(s => Math.max(1, Math.min(24, Number((s * factor).toFixed(2)))));
       }
-    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_13__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_TemplatePlacementBar_jsx__WEBPACK_IMPORTED_MODULE_15__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
       className: "tpl-preview-hud-bottom",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
         className: "tpl-coord-pill",
         children: ["(", hoverWorld[0], ", ", hoverWorld[1], ") \xB7 ", scale.toFixed(1), "x"]
-      }), !placementActive && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+      }), !placementActive && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
         type: "button",
         className: "tpl-open-win-btn",
         onClick: () => setWindowOpen(o => !o),
         children: windowOpen ? 'Şablon Penceresini Gizle' : 'Şablonlar Penceresini Aç'
       })]
-    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+    }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
       id: "wm",
       className: "tpl-preview-wm",
       style: {
         display: placementActive || !windowOpen ? 'none' : 'flex'
       },
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
         className: "tpl-preview-win-header",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
           children: "\u015Eablonlar (Canl\u0131 Test)"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
           className: "tpl-preview-quick-btns",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
             type: "button",
             onClick: () => handleQuickSample('castle'),
             children: "+ \xD6rnek Kale Ekle"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
             type: "button",
             onClick: () => setWindowOpen(false),
             "aria-label": "Kapat",
             children: "\u2715"
           })]
         })]
-      }), statusNote && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+      }), statusNote && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
         className: "tpl-preview-note",
         children: statusNote
-      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+      }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
         className: "tpl-preview-win-body",
         ref: winBodyRef,
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {})
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_Templates_jsx__WEBPACK_IMPORTED_MODULE_13__["default"], {})
       })]
     })]
   });
@@ -18180,7 +29176,7 @@ function WarHaloDemoCanvas() {
     const canvas = document.getElementById('war-halo-demo-canvas');
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_14__.setWarTerritoryState)(0, {
+    (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_16__.setWarTerritoryState)(0, {
       isAtWar: true,
       ownTemplates: [],
       enemyTemplates: [],
@@ -18213,7 +29209,7 @@ function WarHaloDemoCanvas() {
       ctx.fillRect(180, 120, 140, 160);
       ctx.fillStyle = '#991b1b';
       ctx.fillRect(320, 120, 140, 160);
-      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_14__.renderWarTerritoryOverlay)(ctx, 0, {
+      (0,_src_ui_WarTerritoryOverlay_js__WEBPACK_IMPORTED_MODULE_16__.renderWarTerritoryOverlay)(ctx, 0, {
         width: canvas.width,
         height: canvas.height
       }, [0, 0], 1);
@@ -18222,7 +29218,7 @@ function WarHaloDemoCanvas() {
     rafId = window.requestAnimationFrame(draw);
     return () => window.cancelAnimationFrame(rafId);
   }, []);
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("canvas", {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("canvas", {
     id: "war-halo-demo-canvas",
     width: "640",
     height: "400",
@@ -18237,10 +29233,17 @@ function WarHaloDemoCanvas() {
   });
 }
 function PreviewApp() {
-  const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('content');
+  const [activeView, setActiveView] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('userarea');
+  const [themeFile, setThemeFile] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('theme-dark-round.css');
   const [invWindowOpen, setInvWindowOpen] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(true);
   const [selectedFactionId, setSelectedFactionId] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)(10);
   const [selectedUser, setSelectedUser] = (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useState)('MustafaTR');
+  (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
+    const link = document.getElementById('preview-theme-css');
+    if (link) {
+      link.href = themeFile ? `/styles/${themeFile}` : '';
+    }
+  }, [themeFile]);
   (0,preact_hooks__WEBPACK_IMPORTED_MODULE_1__.useEffect)(() => {
     const syncMe = async () => {
       try {
@@ -18311,56 +29314,82 @@ function PreviewApp() {
     }));
   };
   const currentFactionProfile = SAMPLE_FACTION_PROFILES[selectedFactionId] || SAMPLE_FACTION_PROFILES[10];
-  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
+  return (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_store_react_redux_index_js__WEBPACK_IMPORTED_MODULE_2__.Provider, {
     store: store,
-    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+    children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
       className: "preview-shell",
-      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("header", {
+      children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("header", {
         className: "preview-toolbar",
         role: "navigation",
         "aria-label": "\xD6nizleme G\xF6r\xFCn\xFCmleri",
-        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+        children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
           className: "preview-brand",
           children: "PixelStates Canl\u0131 Test Modu"
-        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+        }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
           className: "preview-tabs",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
+            type: "button",
+            className: activeView === 'userarea' ? 'active' : '',
+            onClick: () => setActiveView('userarea'),
+            children: "\u015Eablon At\xF6lyesi (UserArea)"
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
             type: "button",
             className: activeView === 'content' ? 'active' : '',
             onClick: () => setActiveView('content'),
             children: "Ma\u011Faza, Envanter & Pazar"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
             type: "button",
             className: activeView === 'templates' ? 'active' : '',
             onClick: () => setActiveView('templates'),
             children: "\u015Eablon Yerle\u015Ftirme"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
             type: "button",
             className: activeView === 'faction' ? 'active' : '',
             onClick: () => setActiveView('faction'),
             children: "Klan Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
             type: "button",
             className: activeView === 'user' ? 'active' : '',
             onClick: () => setActiveView('user'),
             children: "Oyuncu Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
             type: "button",
             className: activeView === 'union' ? 'active' : '',
             onClick: () => setActiveView('union'),
             children: "Union Profili"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
             type: "button",
             className: activeView === 'halo' ? 'active' : '',
             onClick: () => setActiveView('halo'),
             children: "\xC7at\u0131\u015Fma Halosu"
-          }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.Fragment, {
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("select", {
+            className: "preview-theme-select",
+            "aria-label": "Tema Se\xE7",
+            value: themeFile,
+            onChange: e => setThemeFile(e.target.value),
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+              value: "theme-dark-round.css",
+              children: "Tema: Koyu Yuvarlak"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+              value: "theme-dark.css",
+              children: "Tema: Koyu"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+              value: "theme-arkeros.css",
+              children: "Tema: Arkeros"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+              value: "theme-light-round.css",
+              children: "Tema: A\xE7\u0131k Krem"
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("option", {
+              value: "",
+              children: "Tema: Varsay\u0131lan A\xE7\u0131k"
+            })]
+          }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)(preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.Fragment, {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
               type: "button",
               className: "helper-btn",
               onClick: handleAddGold,
               children: "+1.000 Alt\u0131n"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
               type: "button",
               className: "helper-btn",
               onClick: handleDemoRareBanner,
@@ -18368,85 +29397,99 @@ function PreviewApp() {
             })]
           })]
         })]
-      }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
+      }), activeView === 'userarea' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
+        className: "preview-stage",
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+          className: "preview-userarea-window",
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+            className: "preview-window-header",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
+              children: "Kullan\u0131c\u0131 Alan\u0131 \u2014 \u015Eablon At\xF6lyesi (D\xF6n\xFC\u015Ft\xFCr\xFCc\xFC & \u015Eablon \xDCretici)"
+            })
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+            className: "preview-userarea-body",
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_UserArea_jsx__WEBPACK_IMPORTED_MODULE_12__["default"], {})
+          })]
+        })
+      }), activeView === 'content' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
         className: "preview-stage preview-content-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
           className: "preview-hud-mock",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_RareDropBanner_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_RareDropBanner_jsx__WEBPACK_IMPORTED_MODULE_7__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
             id: "menubutton",
             className: "actionbuttons",
             title: "Men\xFC",
             children: "\u2630"
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_buttons_QuickAccessButtons_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_buttons_BrushButton_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {}), invWindowOpen && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_CurrencyMenu_jsx__WEBPACK_IMPORTED_MODULE_4__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_buttons_QuickAccessButtons_jsx__WEBPACK_IMPORTED_MODULE_5__["default"], {}), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_buttons_BrushButton_jsx__WEBPACK_IMPORTED_MODULE_6__["default"], {}), invWindowOpen && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
             className: "preview-inv-window",
             role: "dialog",
             "aria-label": "Envanter ve Pazar",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
               className: "preview-inv-topbar",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
                 children: "Envanter ve Pazar"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
                 type: "button",
                 className: "preview-inv-close",
                 "aria-label": "Kapat",
                 onClick: () => setInvWindowOpen(false),
                 children: "\u2715"
               })]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
               className: "preview-inv-body",
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_InventoryMarket_jsx__WEBPACK_IMPORTED_MODULE_8__["default"], {})
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_InventoryMarket_jsx__WEBPACK_IMPORTED_MODULE_8__["default"], {})
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
             className: "preview-test-status",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
                 children: "Test \u0130pu\xE7lar\u0131:"
               })
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
-              children: ["\u2022 Sol \xFCstteki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+              children: ["\u2022 Sol \xFCstteki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
                 children: "alt\u0131n butonundan \u2192 Ma\u011Faza"
               }), " ile sand\u0131k ve VIP alabilir, oranlar\u0131 inceleyebilirsin."]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
-              children: ["\u2022 Soldaki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+              children: ["\u2022 Soldaki ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
                 children: "\xE7anta butonundan"
               }), " Envanter ve Pazar penceresini a\xE7\u0131p kapatabilirsin."]
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
-              children: ["\u2022 ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
+              children: ["\u2022 ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
                 children: "13x13 Kalem"
-              }), " kullan\u0131nca sol alttaki kalem butonundan ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
+              }), " kullan\u0131nca sol alttaki kalem butonundan ", (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("strong", {
                 children: "13x13"
               }), " boyutunu test edebilirsin."]
             })]
           })]
         })
-      }), activeView === 'templates' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
+      }), activeView === 'templates' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
         className: "preview-stage preview-templates-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(TemplatePlacementPlayground, {})
-      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(TemplatePlacementPlayground, {})
+      }), activeView === 'faction' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
               children: "Klan Profili (Faction List)"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 10 ? 'active' : '',
                 onClick: () => setSelectedFactionId(10),
                 children: "[AND] %3 Varsay\u0131lan"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
                 type: "button",
                 className: selectedFactionId === 11 ? 'active' : '',
                 onClick: () => setSelectedFactionId(11),
                 children: "[AKD] %5 Vergi"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_FactionProfileView_jsx__WEBPACK_IMPORTED_MODULE_9__["default"], {
               profile: currentFactionProfile,
               userId: 101,
               myFaction: {
@@ -18456,31 +29499,31 @@ function PreviewApp() {
             })
           })]
         })
-      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
+      }), activeView === 'user' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
             className: "preview-window-header",
-            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
+            children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
               children: "Oyuncu Profili"
-            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+            }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
               className: "preview-mini-switch",
-              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+              children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'MustafaTR' ? 'active' : '',
                 onClick: () => setSelectedUser('MustafaTR'),
                 children: "MustafaTR"
-              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
+              }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("button", {
                 type: "button",
                 className: selectedUser === 'KaanPasha' ? 'active' : '',
                 onClick: () => setSelectedUser('KaanPasha'),
                 children: "KaanPasha"
               })]
             })]
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_context_window_js__WEBPACK_IMPORTED_MODULE_3__["default"].Provider, {
               value: {
                 args: {
                   username: selectedUser
@@ -18489,39 +29532,39 @@ function PreviewApp() {
                 setTitle: () => {},
                 close: () => {}
               },
-              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_11__["default"], {})
+              children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_User_jsx__WEBPACK_IMPORTED_MODULE_11__["default"], {})
             }, selectedUser)
           })]
         })
-      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
+      }), activeView === 'union' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
               children: "Unionlar & Union Profili"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_10__["default"], {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(_src_components_windows_FactionSystemTab_jsx__WEBPACK_IMPORTED_MODULE_10__["default"], {
               tab: "alliances",
               profile: true
             })
           })]
         })
-      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("main", {
+      }), activeView === 'halo' && (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("main", {
         className: "preview-stage",
-        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+        children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsxs)("div", {
           className: "preview-window-card",
-          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+          children: [(0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
             className: "preview-window-header",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("span", {
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("span", {
               children: "Aktif \xC7at\u0131\u015Fma B\xF6lgesi Halosu (Sar\u0131 \xB7 %45 G\xF6r\xFCn\xFCrl\xFCk)"
             })
-          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("div", {
+          }), (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)("div", {
             className: "preview-window-body",
-            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(WarHaloDemoCanvas, {})
+            children: (0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(WarHaloDemoCanvas, {})
           })]
         })
       })]
@@ -18529,7 +29572,7 @@ function PreviewApp() {
   });
 }
 document.documentElement.lang = 'tr';
-(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(PreviewApp, {}), document.getElementById('app'));
+(0,preact__WEBPACK_IMPORTED_MODULE_0__.render)((0,preact_jsx_runtime__WEBPACK_IMPORTED_MODULE_24__.jsx)(PreviewApp, {}), document.getElementById('app'));
 }();
 /******/ })()
 ;

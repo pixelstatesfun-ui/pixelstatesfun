@@ -33,7 +33,7 @@ test('Kırık Sandık (30 coins) distributes 5% missing weight solely to loss-ma
   const byId = Object.fromEntries(chest.drops.map((d) => [d.id, d]));
 
   // Profitable & break-even drops retain exact base probabilities
-  assert.equal(byId.cd_10.chance, 0.1);
+  assert.equal(byId.cd_10.chance, 0.2);
   assert.equal(byId.vip_emperor.chance, 1);
   assert.equal(byId.vip_king.chance, 5);
   assert.equal(byId.vip_prince.chance, 5);
@@ -45,7 +45,7 @@ test('Kırık Sandık (30 coins) distributes 5% missing weight solely to loss-ma
   assert.equal(byId.coins_30.chance, 10);
 
   // Only loss-making drop ("nothing", value 0 < 30) receives the 5% remainder
-  assert.equal(byId.nothing.chance, 62.9);
+  assert.equal(byId.nothing.chance, 62.8);
   assert.equal(byId.nothing.isLoss, true);
   assert.equal(byId.coins_30.isLoss, false);
 });
@@ -56,18 +56,18 @@ test('Eski Bohça Sandığı (70 coins) distributes 17.6% missing weight proport
   const byId = Object.fromEntries(chest.drops.map((d) => [d.id, d]));
 
   // Profitable drops unchanged
-  assert.equal(byId.cd_10.chance, 0.2);
+  assert.equal(byId.cd_10.chance, 0.35);
   assert.equal(byId.vip_emperor.chance, 2.2);
   assert.equal(byId.vip_king.chance, 15);
   assert.equal(byId.coins_300.chance, 2);
   assert.equal(byId.coins_150.chance, 3);
   assert.equal(byId.coins_90.chance, 5);
 
-  // Loss-making drops (< 70 coins: PrinceVIP=40, 60g, 50g, 30g; base sum=55 -> +32% each)
-  assert.equal(byId.vip_prince.chance, 13.2);
-  assert.equal(byId.coins_60.chance, 26.4);
-  assert.equal(byId.coins_50.chance, 19.8);
-  assert.equal(byId.coins_30.chance, 13.2);
+  // Loss-making drops (< 70 coins: PrinceVIP=40, 60g, 50g, 30g; base weights 10:19.85:15:10)
+  assert.equal(byId.vip_prince.chance, 13.21);
+  assert.equal(byId.coins_60.chance, 26.22);
+  assert.equal(byId.coins_50.chance, 19.81);
+  assert.equal(byId.coins_30.chance, 13.21);
 });
 
 test('Define Sandığı (230 coins) treats VIP passes (<230) as loss-making and distributes 14.5% proportionally', () => {
@@ -77,8 +77,8 @@ test('Define Sandığı (230 coins) treats VIP passes (<230) as loss-making and 
 
   // Non-loss drops unchanged
   assert.equal(byId.chest_treasure_1.chance, 5); // 230 == 230 break-even
-  assert.equal(byId.cd_10.chance, 5);
-  assert.equal(byId.brush_13.chance, 5);
+  assert.equal(byId.cd_10.chance, 1.5);
+  assert.equal(byId.brush_13.chance, 1.5);
   assert.equal(byId.chest_broken_10.chance, 5);
   assert.equal(byId.chest_old_bundle_5.chance, 5);
   assert.equal(byId.chest_treasure_2.chance, 1);
@@ -86,20 +86,20 @@ test('Define Sandığı (230 coins) treats VIP passes (<230) as loss-making and 
   assert.equal(byId.coins_400.chance, 4);
   assert.equal(byId.coins_800.chance, 1.5);
 
-  // Loss-making drops: EmperorVIP (140), KingVIP (80), PrinceVIP (40); base weights 20:15:10
+  // Loss-making drops: EmperorVIP (140), KingVIP (80), PrinceVIP (40); base weights 20:17:15
   assert.equal(byId.vip_emperor.isLoss, true);
   assert.equal(byId.vip_king.isLoss, true);
   assert.equal(byId.vip_prince.isLoss, true);
-  assert.equal(byId.vip_emperor.chance, 26.45);
-  assert.equal(byId.vip_king.chance, 19.83);
-  assert.equal(byId.vip_prince.chance, 13.22);
+  assert.equal(byId.vip_emperor.chance, 25.58);
+  assert.equal(byId.vip_king.chance, 21.74);
+  assert.equal(byId.vip_prince.chance, 19.18);
 });
 
 test('rollChestDrop selects deterministic boundaries accurately', () => {
   const first = rollChestDrop('chest_broken', () => 0);
   assert.equal(first.id, 'cd_10');
 
-  const second = rollChestDrop('chest_broken', () => 10); // right after 0.1% (10 bps)
+  const second = rollChestDrop('chest_broken', () => 20); // right after 0.2% (20 bps)
   assert.equal(second.id, 'vip_emperor');
 
   const last = rollChestDrop('chest_broken', () => 9999);

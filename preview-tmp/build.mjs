@@ -10,6 +10,8 @@ const config = {
   output: {
     path: path.join(rootDir, 'preview-tmp'),
     filename: 'bundle.js',
+    chunkFilename: '[name].chunk.js',
+    publicPath: '/preview/',
   },
   resolve: {
     extensions: ['.js', '.jsx', '.json'],
@@ -18,6 +20,7 @@ const config = {
       'react-dom': 'preact/compat',
       [path.join(rootDir, 'src', 'ui', 'templateLoader.js')]: path.join(rootDir, 'preview-tmp', 'mock-templateLoader.js'),
       [path.join(rootDir, 'src', 'ui', 'templateLoader')]: path.join(rootDir, 'preview-tmp', 'mock-templateLoader.js'),
+      [path.join(rootDir, 'src', 'utils', 'markdown', 'MarkdownParser.js')]: path.join(rootDir, 'preview-tmp', 'mock-markdownParser.js'),
     },
   },
   plugins: [

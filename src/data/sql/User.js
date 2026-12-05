@@ -7,7 +7,12 @@ import {
   USERLVL, THREEPID_PROVIDERS, USER_FLAGS, USER_FACTION_FLAGS,
 } from '../../core/constants.js';
 import { ADMIN_IDS, VIP_ENABLED } from '../../core/config.js';
-import { ensureEconomyAndWarSchema } from '../../core/economy.js';
+import {
+  ensureEconomyAndWarSchema,
+  reconcileExpiredUserVipInTransaction,
+  reconcileUserVipIfExpired,
+  setExplicitUserVipInTransaction,
+} from '../../core/economy.js';
 import {
   reconcileUserVipCooldownAllCanvases,
 } from '../../core/CooldownManager.js';
@@ -214,7 +219,7 @@ export async function getUserInfo(uidOrUsername) {
   }
   try {
     await ensureEconomyAndWarSchema();
-    let model = await pool.query(
+    const runProfileQuery = () => pool.query(
       /* eslint-disable max-len */
       `SELECT u.id AS uid, u.name, u.flags, u.userlvl,
 COALESCE(ue.balance, 0) AS coinBalance,
@@ -265,7 +270,13 @@ WHERE ${Number(uidOrUsername) ? 'u.id = ?' : 'u.username = ?'}`,
       ],
     );
 
-    model = nestQuery(model);
+    let model = nestQuery(await runProfileQuery());
+    if (model && Number(model.vipTier || 0) === 0 && model.uid) {
+      const reconciled = await reconcileUserVipIfExpired(model.uid);
+      if (reconciled.restored) {
+        model = nestQuery(await runProfileQuery());
+      }
+    }
     if (model) {
       model.coinBalance = Number(model.coinBalance || 0);
       model.isPrivate = (model.flags & (0x01 << USER_FLAGS.PRIV)) !== 0;
@@ -658,41 +669,52 @@ export async function setUserVipTier(id, vipTier, expires = null) {
   ) {
     return false;
   }
+  let conn;
   try {
-    const [user] = await pool.query(
-      'SELECT id FROM Users WHERE id = ?', [id],
-    );
-    if (!user) {
+    await ensureEconomyAndWarSchema();
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+    const resolved = await setExplicitUserVipInTransaction(conn, {
+      userId: id,
+      vipTier,
+      expires: (vipTier > 0) ? expires : null,
+      nowMs: Date.now(),
+    });
+    if (!resolved.found) {
+      await conn.rollback();
       return false;
     }
-    await pool.query(
-      `UPDATE Users SET vipTier = ?, vipExpires = ?
-WHERE id = ?`,
-      [vipTier, (vipTier > 0) ? expires : null, id],
-    );
-    await reconcileUserVipCooldownAllCanvases(id, vipTier, null);
+    await conn.commit();
+    await reconcileUserVipCooldownAllCanvases(id, resolved.activeVipTier, null);
     return true;
   } catch (error) {
+    if (conn) {
+      try {
+        await conn.rollback();
+      } catch {
+        // ignore rollback error
+      }
+    }
     console.error(`SQL Error on setUserVipTier: ${error.message}`);
+  } finally {
+    if (conn) conn.release();
   }
   return false;
 }
 
 /**
  * Get the user's currently active VIP tier, considering the feature toggle
- * and any expiration date.
+ * and any expiration date (automatically restoring underlying paid VIPs).
  * @param uid user id
  * @return active tier, or zero when unavailable
  */
 export async function getActiveVipTier(uid) {
+  if (!VIP_ENABLED) {
+    return 0;
+  }
   try {
-    const [model] = await pool.query(
-      `SELECT IF(? AND (vipExpires IS NULL OR vipExpires > NOW()),
-  vipTier, 0) AS vipTier
-FROM Users WHERE id = ?`,
-      [VIP_ENABLED, uid],
-    );
-    return model?.vipTier || 0;
+    const resolved = await reconcileUserVipIfExpired(uid);
+    return resolved?.vipTier || 0;
   } catch (error) {
     console.error(`SQL Error on getActiveVipTier: ${error.message}`);
   }
@@ -700,20 +722,59 @@ FROM Users WHERE id = ?`,
 }
 
 export async function expireVipTiers() {
+  await ensureEconomyAndWarSchema();
   const expired = await pool.query(
     `SELECT id, vipTier FROM Users
 WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= NOW()`,
   );
-  if (expired.length) {
-    await pool.query(
-      `UPDATE Users SET vipTier = 0, vipExpires = NULL
-WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= NOW()`,
-    );
-    await Promise.all(
-      expired.map((row) => reconcileUserVipCooldownAllCanvases(row.id, 0, null)),
-    );
+  if (!expired.length) {
+    return [];
   }
-  return expired;
+  const processed = [];
+  for (let i = 0; i < expired.length; i += 1) {
+    const row = expired[i];
+    let conn;
+    let restoredTier = 0;
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      conn = await pool.getConnection();
+      // eslint-disable-next-line no-await-in-loop
+      await conn.beginTransaction();
+      // eslint-disable-next-line no-await-in-loop
+      const resolved = await reconcileExpiredUserVipInTransaction(
+        conn,
+        row.id,
+        Date.now(),
+      );
+      // eslint-disable-next-line no-await-in-loop
+      await conn.commit();
+      restoredTier = resolved.vipTier;
+      processed.push({
+        id: row.id,
+        vipTier: row.vipTier,
+        restoredVipTier: restoredTier,
+      });
+    } catch (error) {
+      if (conn) {
+        try {
+          // eslint-disable-next-line no-await-in-loop
+          await conn.rollback();
+        } catch {
+          // ignore rollback error
+        }
+      }
+      console.error(`SQL Error on expireVipTiers for user ${row.id}: ${error.message}`);
+    } finally {
+      if (conn) conn.release();
+    }
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await reconcileUserVipCooldownAllCanvases(row.id, restoredTier, null);
+    } catch {
+      // Non-fatal cooldown reconciliation failure
+    }
+  }
+  return processed;
 }
 
 /**

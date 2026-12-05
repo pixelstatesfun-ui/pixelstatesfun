@@ -52,6 +52,7 @@ import {
   getEffectiveDiplomacyTab,
   getMenuHeaderKey,
 } from '../../utils/diplomacyMenu.js';
+import { evaluateFactionKick } from '../../utils/factionKickRules.js';
 
 function formatPixels(num) {
   if (!num || Number.isNaN(Number(num))) return '0';
@@ -199,6 +200,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
   const [memberPerms, setMemberPerms] = useState({});
   const [savingMemberPerms, setSavingMemberPerms] = useState(false);
   const [memberModalError, setMemberModalError] = useState('');
+  const [confirmKickUserId, setConfirmKickUserId] = useState(null);
 
   const [showDisbandModal, setShowDisbandModal] = useState(false);
   const [disbandConfirmName, setDisbandConfirmName] = useState('');
@@ -1131,6 +1133,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
     setMemberPerms(member.permissions || DEFAULT_ROLE_PERMS[member.role] || {});
     setMemberTaxExempt(Boolean(member.taxExempt));
     setMemberModalError('');
+    setConfirmKickUserId(null);
     setShowMemberModal(true);
   };
 
@@ -1257,19 +1260,34 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
     setSavingMemberPerms(false);
   };
 
-  const handleKickMember = async () => {
-    if (!selectedMember || !myFactionDetails?.id) return;
-    const memberName = selectedMember.name || selectedMember.username;
-    if (!window.confirm(t`Are you sure you want to kick ${memberName} from the faction?`)) return;
+  const handleKickMember = async (targetMember = selectedMember) => {
+    if (!targetMember || !myFactionDetails?.id) return;
+    const targetId = Number(targetMember.id);
+    if (confirmKickUserId !== targetId) {
+      setConfirmKickUserId(targetId);
+      return;
+    }
     setSavingMemberPerms(true);
+    setMemberModalError('');
+    setErrors([]);
     try {
-      await requestJson(`/api/factions/${myFactionDetails.id}/members/${selectedMember.id}`, {
-        method: 'DELETE',
+      await requestJson('/api/factions/kick', {
+        method: 'POST',
+        body: JSON.stringify({
+          factionId: myFactionDetails.id,
+          userId: targetId,
+        }),
       });
+      setConfirmKickUserId(null);
       setShowMemberModal(false);
-      await loadMembers();
+      await Promise.all([loadMembers(), loadMyFaction()]);
     } catch (err) {
-      setMemberModalError(err.message);
+      setConfirmKickUserId(null);
+      if (showMemberModal) {
+        setMemberModalError(err.message);
+      } else {
+        setErrors([err.message]);
+      }
     }
     setSavingMemberPerms(false);
   };
@@ -2065,16 +2083,27 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                       <th>{t`Total Pixels`}</th>
                       <th>{t`Today`}</th>
                       <th>{t`Tax`}</th>
-                      {canManageRanks && <th>{t`Action`}</th>}
+                      {(canManageRanks || canManageMembers) && <th>{t`Action`}</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {membersList.map((member) => {
                       const memberAvatar = resolveAvatarUrl(member.avatar);
-                      const isOwnerRole = member.role === 'owner';
-                      const canEditThisMember = canManageRanks && !isOwnerRole;
+                      const isOwnerRole = member.role === 'owner'
+                        || Number(member.id) === Number(myFactionDetails?.ownerId);
+                      const isSelf = Number(member.id) === Number(currentUserId);
+                      const canEditThisMember = canManageRanks && !isOwnerRole && !isSelf;
+                      const canKickThisMember = canManageMembers && evaluateFactionKick({
+                        actorUserId: currentUserId,
+                        targetUserId: member.id,
+                        factionOwnerId: myFactionDetails?.ownerId,
+                        actorRole: myFactionDetails?.role,
+                        actorPermissions: myFactionDetails?.permissions,
+                        targetRole: member.role,
+                      }).ok;
                       const isExempt = Boolean(member.taxExempt);
                       const canToggleTax = isOwner || myFactionDetails?.role === 'leader' || canManageMembers;
+                      const isConfirmingKick = confirmKickUserId === Number(member.id);
                       return (
                         <tr
                           key={member.id}
@@ -2121,19 +2150,36 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                               <span>{isExempt ? t`Exempt` : t`Taxed`}</span>
                             )}
                           </td>
-                          {canManageRanks && (
+                          {(canManageRanks || canManageMembers) && (
                             <td>
-                              {canEditThisMember ? (
-                                <button
-                                  type="button"
-                                  className="faction-btn sm"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    openMemberPermissionsModal(member);
-                                  }}
-                                >
-                                  {t`Manage`}
-                                </button>
+                              {canEditThisMember || canKickThisMember ? (
+                                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                                  {canEditThisMember && (
+                                    <button
+                                      type="button"
+                                      className="faction-btn sm"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        openMemberPermissionsModal(member);
+                                      }}
+                                    >
+                                      {t`Manage`}
+                                    </button>
+                                  )}
+                                  {canKickThisMember && (
+                                    <button
+                                      type="button"
+                                      className="faction-btn sm danger"
+                                      disabled={savingMemberPerms}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleKickMember(member);
+                                      }}
+                                    >
+                                      {isConfirmingKick ? t`Confirm Kick` : t`Kick`}
+                                    </button>
+                                  )}
+                                </div>
                               ) : (
                                 <span style={{ fontSize: '0.75rem', color: '#9ca3af' }}>—</span>
                               )}
@@ -3475,19 +3521,33 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
 
                   <div className="faction-modal-actions" style={{ justifyContent: 'space-between' }}>
                     <div>
-                      {canManageMembers && selectedMember.role !== 'owner' && (
+                      {canManageMembers && evaluateFactionKick({
+                        actorUserId: currentUserId,
+                        targetUserId: selectedMember.id,
+                        factionOwnerId: myFactionDetails?.ownerId,
+                        actorRole: myFactionDetails?.role,
+                        actorPermissions: myFactionDetails?.permissions,
+                        targetRole: selectedMember.role,
+                      }).ok && (
                         <button
                           type="button"
                           className="faction-btn danger"
                           disabled={savingMemberPerms}
-                          onClick={handleKickMember}
+                          onClick={() => handleKickMember(selectedMember)}
                         >
-                          {t`Kick Member`}
+                          {confirmKickUserId === Number(selectedMember.id) ? t`Confirm Kick` : t`Kick Member`}
                         </button>
                       )}
                     </div>
                     <div style={{ display: 'flex', gap: '10px' }}>
-                      <button type="button" className="faction-btn" onClick={() => setShowMemberModal(false)}>
+                      <button
+                        type="button"
+                        className="faction-btn"
+                        onClick={() => {
+                          setConfirmKickUserId(null);
+                          setShowMemberModal(false);
+                        }}
+                      >
                         {t`Cancel`}
                       </button>
                       <button type="submit" className="faction-btn primary" disabled={savingMemberPerms}>

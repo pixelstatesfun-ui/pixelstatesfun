@@ -1,6 +1,7 @@
 import pool from './mariadb.js';
 import { generateToken, generateTokenHash } from '../../utils/hash.js';
 import { USER_FLAGS, HOUR } from '../../core/constants.js';
+import { reconcileUserVipIfExpired } from '../../core/economy.js';
 
 /**
  * create session for a user
@@ -240,6 +241,21 @@ export async function resolveSession(token) {
       userModel.flags & (0x01 << USER_FLAGS.COUNTRY_FLAG_UNLOCKED)
     ) !== 0;
     delete userModel.flags;
+    if (
+      userModel.id
+      && (
+        !userModel.vipTier
+        || (userModel.vipExpires && new Date(userModel.vipExpires).getTime() <= Date.now())
+      )
+    ) {
+      const reconciled = await reconcileUserVipIfExpired(userModel.id);
+      if (reconciled.updated || reconciled.restored) {
+        userModel.vipTier = reconciled.vipTier;
+        if ('vipExpires' in userModel) {
+          userModel.vipExpires = reconciled.vipExpires;
+        }
+      }
+    }
     return userModel;
   } catch (error) {
     console.error(`SQL Error on resolveSession: ${error.message}`);

@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pixelstates.fun — Ülke & Bölge Şablon Üretici</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Şeffaflık dama tahtası arka planı */
+    .checkerboard {
+      background-color: #0b1120;
+      background-image:
+        linear-gradient(45deg, #172033 25%, transparent 25%),
+        linear-gradient(-45deg, #172033 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #172033 75%),
+        linear-gradient(-45deg, transparent 75%, #172033 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    canvas.pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Üst Başlık ve Koordinat Bilgi Çubuğu -->
+  <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 font-mono font-bold text-slate-950 text-sm shrink-0">
+        PS
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+          pixelstates.fun <span class="text-cyan-400 font-medium">— Ülke & Bölge Şablon Üretici</span>
+        </h1>
+        <p class="text-xs text-slate-400">65536×65536 Web Mercator • 1:1 Piksel • Overpass İç Sınırlar • 30 Renk Paleti</p>
+      </div>
+    </div>
+
+    <!-- Koordinat, Boyut, Opak Piksel ve Alt Bölge Bilgisi -->
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono">
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Anchor:</span>
+        <span id="anchorDisplay" class="text-cyan-400 font-semibold">—</span>
+      </div>
+      <span class="text-slate-700 hidden sm:inline">|</span>
+      <div class="flex items-center gap-1.5">
+        <span class="text-slate-400">Boyut:</span>
+        <span id="sizeDisplay" class="text-emerald-400 font-semibold">—</span>
+      </div>
+      <span class="text-slate-700 hidden md:inline">|</span>
+      <div class="hidden md:flex items-center gap-1.5">
+        <span class="text-slate-400">Opak Piksel:</span>
+        <span id="opaqueDisplay" class="text-amber-400 font-semibold">—</span>
+      </div>
+      <span class="text-slate-700 hidden md:inline">|</span>
+      <div class="hidden md:flex items-center gap-1.5">
+        <span class="text-slate-400">Alt Bölge:</span>
+        <span id="subRegionCountDisplay" class="text-purple-400 font-semibold">0</span>
+      </div>
+      <button
+        id="copyCoordsBtn"
+        type="button"
+        disabled
+        class="ml-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 transition flex items-center gap-1.5 font-sans font-medium"
+        title="Anchor X, Y koordinatını kopyala"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span id="copyCoordsText">Koordinatı Kopyala</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bildirim / Toast Alanı (alert() yerine) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Ana Düzen: Sol Panel + Sağ Önizleme -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- SOL KONTROL PANELİ -->
+    <aside class="w-full lg:w-[400px] xl:w-[430px] bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 overflow-y-auto p-4 space-y-4 shrink-0">
+
+      <!-- 1. ÜLKE / BÖLGE ARAMA (NOMINATIM) -->
+      <section class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-mono">1</span>
+            Ülke / Bölge Ara (OpenStreetMap)
+          </h2>
+          <span id="polyInfoBadge" class="text-[11px] font-mono text-slate-400">Seçilmedi</span>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            id="searchInput"
+            type="text"
+            value="Uzbekistan"
+            placeholder="Örn: Uzbekistan, Türkiye, Samarkand, Sakarya..."
+            class="flex-1 bg-slate-900 border border-slate-700 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 outline-none"
+          />
+          <button
+            id="searchBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition shrink-0"
+          >
+            Ara
+          </button>
+        </div>
+
+        <!-- Hızlı Örnekler -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-q="Uzbekistan" class="quick-search px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Özbekistan</button>
+          <button type="button" data-q="Türkiye" class="quick-search px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Türkiye</button>
+          <button type="button" data-q="Samarkand" class="quick-search px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Semerkant</button>
+          <button type="button" data-q="Sakarya" class="quick-search px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Sakarya</button>
+          <button type="button" data-q="Azerbaijan" class="quick-search px-2 py-1 text-[11px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Azerbaycan</button>
+        </div>
+
+        <!-- Nominatim Sonuçları -->
+        <div id="searchResultsWrap" class="hidden space-y-1.5 pt-1">
+          <div class="text-[11px] text-slate-400 font-medium">Eşleşen Sınırlar (seçmek için tıklayın):</div>
+          <div id="searchResultsList" class="space-y-1 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Sürükle-Bırak / Yerel GeoJSON Yükleme -->
+        <div id="geojsonDropZone" class="pt-2 border-t border-slate-800/80">
+          <label class="block text-xs text-slate-400 mb-1.5">Yedek: Yerel GeoJSON Sürükle-Bırak veya Seç</label>
+          <input
+            id="geojsonFileInput"
+            type="file"
+            accept=".geojson,.json,application/geo+json,application/json"
+            class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer"
+          />
+        </div>
+      </section>
+
+      <!-- 2. İÇ BÖLGE SINIRLARI (OVERPASS API) -->
+      <section class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-purple-500/20 text-purple-400 flex items-center justify-center text-xs font-mono">2</span>
+            İç Bölge Sınırları
+          </h2>
+          <button id="resetIsolationBtn" type="button" class="hidden text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 transition">
+            Ana Ülkeye Dön
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select
+            id="adminLevelSelect"
+            class="bg-slate-900 border border-slate-700 focus:border-purple-500 rounded-lg px-2.5 py-2 text-xs text-white outline-none"
+          >
+            <option value="4" selected>Seviye 4 (İl / Eyalet / Vilayet)</option>
+            <option value="5">Seviye 5 (Bölge / Alt Eyalet)</option>
+            <option value="6">Seviye 6 (İlçe / Alt Bölge)</option>
+          </select>
+
+          <button
+            id="fetchSubRegionsBtn"
+            type="button"
+            disabled
+            class="px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition"
+          >
+            İç Sınırları Getir (Overpass)
+          </button>
+        </div>
+
+        <!-- İç Sınır Görünüm Kontrolleri -->
+        <div class="space-y-2.5 pt-1 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="showInternalBordersCheck" type="checkbox" checked class="rounded bg-slate-800 border-slate-700 text-purple-500 focus:ring-purple-500" />
+              <span>İç Sınırları Göster</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="showInternalNamesCheck" type="checkbox" class="rounded bg-slate-800 border-slate-700 text-purple-500 focus:ring-purple-500" />
+              <span>Bölge İsimlerini Yaz (5×7)</span>
+            </label>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">İç Sınır Kalınlığı</span>
+              <span id="internalBorderWidthVal" class="font-mono text-purple-400">2 px</span>
+            </div>
+            <input id="internalBorderWidthInput" type="range" min="1" max="6" step="1" value="2" class="w-full accent-purple-500 cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs text-slate-400">İç Sınır Rengi</span>
+              <span id="internalBorderColorHex" class="text-[11px] font-mono text-slate-300">#ffffff</span>
+            </div>
+            <div id="internalBorderColorPalette" class="grid grid-cols-10 gap-1"></div>
+          </div>
+        </div>
+
+        <!-- Gelen Alt Bölgeler Listesi -->
+        <div id="subRegionsListWrap" class="hidden pt-2 border-t border-slate-800/80 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-300">Alt Bölgeler (<span id="subRegionsCountLabel">0</span>)</span>
+            <button id="clearHighlightBtn" type="button" class="hidden text-[11px] text-slate-400 hover:text-white">Vurguyu Temizle</button>
+          </div>
+          <div id="subRegionsList" class="max-h-44 overflow-y-auto space-y-1 pr-1"></div>
+        </div>
+      </section>
+
+      <!-- 3. DESEN YÜKLEME VE DOLGU -->
+      <section class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-mono">3</span>
+            Desen & Dolgu Ayarları
+          </h2>
+          <button id="clearPatternBtn" type="button" class="hidden text-xs text-rose-400 hover:text-rose-300 transition">Deseni Kaldır</button>
+        </div>
+
+        <div id="patternDropZone" class="border border-dashed border-slate-700 hover:border-cyan-500/70 rounded-lg p-2.5 transition bg-slate-900/50">
+          <label class="block text-xs text-slate-400 mb-1.5">Kendi Desen Görselini Yükle veya Sürükle (PNG/JPG/WebP)</label>
+          <input
+            id="patternFileInput"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-600/20 file:text-cyan-300 hover:file:bg-cyan-600/30 cursor-pointer"
+          />
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Desen Ölçeği (Nearest-Neighbor)</span>
+              <span id="patternScaleVal" class="font-mono text-cyan-400">1.00x</span>
+            </div>
+            <input id="patternScaleInput" type="range" min="0.25" max="4.0" step="0.25" value="1.0" class="w-full accent-cyan-500 cursor-pointer" />
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="mirrorTileCheck" type="checkbox" class="rounded bg-slate-800 border-slate-700 text-cyan-500 focus:ring-cyan-500" />
+            <span>Kesintisiz 2×2 Aynalı Döşeme (Seamless Mirror)</span>
+          </label>
+        </div>
+
+        <!-- Düz Dolgu Rengi (Desen yoksa) -->
+        <div class="pt-2 border-t border-slate-800/80">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-slate-400">Düz Dolgu Rengi (desen yoksa)</span>
+            <span id="solidColorHex" class="text-[11px] font-mono text-slate-300">#0083c7</span>
+          </div>
+          <div id="solidColorPalette" class="grid grid-cols-10 gap-1"></div>
+        </div>
+
+        <!-- Dış Sınır Çizgisi -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Dış Sınır Kalınlığı</span>
+              <span id="outerBorderWidthVal" class="font-mono text-cyan-400">3 px</span>
+            </div>
+            <input id="outerBorderWidthInput" type="range" min="0" max="8" step="1" value="3" class="w-full accent-cyan-500 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs text-slate-400">Dış Sınır Rengi</span>
+              <span id="outerBorderColorHex" class="text-[11px] font-mono text-slate-300">#000000</span>
+            </div>
+            <div id="outerBorderColorPalette" class="grid grid-cols-10 gap-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 30 RENKLİ OYUN PALETİ & DITHERING -->
+      <section class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-mono">4</span>
+            30 Renkli Oyun Paleti
+          </h2>
+          <span class="text-[11px] font-mono text-emerald-400">%100 Kilitli</span>
+        </div>
+
+        <div id="paletteDisplay" class="grid grid-cols-10 gap-1 p-2 bg-slate-900 rounded-lg border border-slate-800"></div>
+
+        <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer select-none">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Floyd-Steinberg Dithering</div>
+            <div class="text-[11px] text-slate-400">Renk geçişlerini noktalı dokuyla yumuşatır</div>
+          </div>
+          <input id="ditherCheck" type="checkbox" checked class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500" />
+        </label>
+      </section>
+
+      <!-- 5. 5x7 PİKSEL METİN KATMANI -->
+      <section class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+          <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-xs font-mono">5</span>
+          5×7 Piksel Metin Katmanı
+        </h2>
+
+        <input
+          id="customTextInput"
+          type="text"
+          value="discord.gg/pixelstates"
+          placeholder="Metin yazın (boş bırakılabilir)"
+          class="w-full bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-lg px-3 py-1.5 text-xs font-mono text-white outline-none"
+        />
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">Ölçek</span>
+              <span id="textScaleVal" class="font-mono text-cyan-400">5</span>
+            </div>
+            <input id="textScaleInput" type="range" min="1" max="14" step="1" value="5" class="w-full accent-cyan-500 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">X (%)</span>
+              <span id="textXVal" class="font-mono text-cyan-400">50%</span>
+            </div>
+            <input id="textXInput" type="range" min="0" max="100" step="1" value="50" class="w-full accent-cyan-500 cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] mb-1">
+              <span class="text-slate-400">Y (%)</span>
+              <span id="textYVal" class="font-mono text-cyan-400">50%</span>
+            </div>
+            <input id="textYInput" type="range" min="0" max="100" step="1" value="50" class="w-full accent-cyan-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs text-slate-400">Metin Rengi</span>
+            <span id="textColorHex" class="text-[11px] font-mono text-slate-300">#fff889</span>
+          </div>
+          <div id="textColorPalette" class="grid grid-cols-10 gap-1"></div>
+        </div>
+      </section>
+
+      <!-- OLUŞTUR & İNDİR -->
+      <div class="space-y-2.5 pb-4">
+        <div id="progressWrap" class="hidden space-y-1">
+          <div class="flex justify-between text-xs">
+            <span id="progressLabel" class="text-cyan-400 font-medium">İşleniyor...</span>
+            <span id="progressPercent" class="font-mono text-slate-300">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-100" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <button
+          id="generateBtn"
+          type="button"
+          disabled
+          class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-cyan-900/30 transition"
+        >
+          Şablonu Oluştur / Güncelle
+        </button>
+
+        <button
+          id="downloadBtn"
+          type="button"
+          disabled
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-emerald-900/30 transition flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>PNG İndir (1:1 Şeffaf)</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- SAĞ CANLI ÖNİZLEME ALANI -->
+    <section class="flex-1 flex flex-col min-h-[440px] lg:min-h-0 bg-slate-950 relative">
+      <div class="bg-slate-900/80 border-b border-slate-800 px-4 py-2 flex items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-2 text-xs text-slate-300 truncate">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="statusText" class="truncate">Başlamak için bir ülke veya bölge arayın.</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="zoomOutBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono transition" title="Uzaklaştır">−</button>
+          <span id="zoomDisplay" class="text-xs font-mono text-slate-300 w-12 text-center">100%</span>
+          <button id="zoomInBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono transition" title="Yakınlaştır">+</button>
+          <button id="zoomFitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition ml-1">Sığdır</button>
+        </div>
+      </div>
+
+      <div id="viewport" class="flex-1 checkerboard relative overflow-hidden cursor-grab active:cursor-grabbing flex items-center justify-center select-none">
+        <div id="emptyState" class="text-center p-8 max-w-md bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl backdrop-blur mx-4">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-white mb-1">Henüz Şablon Oluşturulmadı</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Sol panelden herhangi bir ülke veya bölge arayın. Ardından <strong class="text-purple-400">İç Sınırları Getir</strong> ile il/eyalet sınırlarını ekleyebilir, tek bir bölgeyi izole edebilir veya kendi desen görselinizi yükleyip 1:1 şeffaf PNG indirebilirsiniz.
+          </p>
+        </div>
+
+        <div id="canvasWrapper" class="hidden origin-center will-change-transform">
+          <canvas id="previewCanvas" class="pixelated shadow-2xl ring-1 ring-white/10"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. SABİTLER: 65536x65536 HARİTA, 30 RENK PALETİ VE 5x7 PİKSEL FONT
+    // =========================================================================
+    const MAP_SIZE = 65536;
+
+    const GAME_PALETTE_HEX = [
+      '#cae3ff', '#ffffff', '#e4e4e4', '#c4c4c4', '#888888', '#4e4e4e', '#000000', '#f4b3ae', '#ffa7d1', '#ff54b2',
+      '#ff6565', '#e50000', '#9a0000', '#fea460', '#e59500', '#a06a42', '#604028', '#f5dfb0', '#fff889', '#e5d900',
+      '#94e044', '#02be01', '#688338', '#006513', '#00d3dd', '#0083c7', '#0000ea', '#191973', '#cf6ee4', '#820080'
+    ];
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    const GAME_PALETTE_RGB = GAME_PALETTE_HEX.map(hexToRgb);
+
+    const PIXEL_FONT_5X7 = {
+      'A': ['01110','10001','10001','11111','10001','10001','10001'],
+      'B': ['11110','10001','10001','11110','10001','10001','11110'],
+      'C': ['01110','10001','10000','10000','10000','10001','01110'],
+      'D': ['11110','10001','10001','10001','10001','10001','11110'],
+      'E': ['11111','10000','10000','11110','10000','10000','11111'],
+      'F': ['11111','10000','10000','11110','10000','10000','10000'],
+      'G': ['01110','10001','10000','10111','10001','10001','01110'],
+      'H': ['10001','10001','10001','11111','10001','10001','10001'],
+      'I': ['11111','00100','00100','00100','00100','00100','11111'],
+      'J': ['00111','00010','00010','00010','10010','10010','01100'],
+      'K': ['10001','10010','10100','11000','10100','10010','10001'],
+      'L': ['10000','10000','10000','10000','10000','10000','11111'],
+      'M': ['10001','11011','10101','10101','10001','10001','10001'],
+      'N': ['10001','11001','10101','10011','10001','10001','10001'],
+      'O': ['01110','10001','10001','10001','10001','10001','01110'],
+      'P': ['11110','10001','10001','11110','10000','10000','10000'],
+      'Q': ['01110','10001','10001','10001','10101','10010','01101'],
+      'R': ['11110','10001','10001','11110','10100','10010','10001'],
+      'S': ['01111','10000','10000','01110','00001','00001','11110'],
+      'T': ['11111','00100','00100','00100','00100','00100','00100'],
+      'U': ['10001','10001','10001','10001','10001','10001','01110'],
+      'V': ['10001','10001','10001','10001','10001','01010','00100'],
+      'W': ['10001','10001','10001','10101','10101','11011','10001'],
+      'X': ['10001','10001','01010','00100','01010','10001','10001'],
+      'Y': ['10001','10001','01010','00100','00100','00100','00100'],
+      'Z': ['11111','00001','00010','00100','01000','10000','11111'],
+      '0': ['01110','10011','10101','10101','11001','10001','01110'],
+      '1': ['00100','01100','00100','00100','00100','00100','01110'],
+      '2': ['01110','10001','00001','00110','01000','10000','11111'],
+      '3': ['11110','00001','00001','01110','00001','00001','11110'],
+      '4': ['00010','00110','01010','10010','11111','00010','00010'],
+      '5': ['11111','10000','11110','00001','00001','10001','01110'],
+      '6': ['01110','10000','11110','10001','10001','10001','01110'],
+      '7': ['11111','00001','00010','00100','01000','01000','01000'],
+      '8': ['01110','10001','10001','01110','10001','10001','01110'],
+      '9': ['01110','10001','10001','01111','00001','00001','01110'],
+      '.': ['00000','00000','00000','00000','00000','01100','01100'],
+      '/': ['00001','00010','00010','00100','01000','01000','10000'],
+      '-': ['00000','00000','00000','11111','00000','00000','00000'],
+      '_': ['00000','00000','00000','00000','00000','00000','11111'],
+      '!': ['00100','00100','00100','00100','00100','00000','00100'],
+      ' ': ['00000','00000','00000','00000','00000','00000','00000'],
+    };
+
+    function normalizePixelText(str) {
+      return String(str || '')
+        .replace(/ğ/g, 'g').replace(/Ğ/g, 'G')
+        .replace(/ü/g, 'u').replace(/Ü/g, 'U')
+        .replace(/ş/g, 's').replace(/Ş/g, 'S')
+        .replace(/ı/g, 'i').replace(/İ/g, 'I')
+        .replace(/ö/g, 'o').replace(/Ö/g, 'O')
+        .replace(/ç/g, 'c').replace(/Ç/g, 'C')
+        .toUpperCase();
+    }
+
+    // =========================================================================
+    // 2. UYGULAMA DURUMU (STATE)
+    // =========================================================================
+    const state = {
+      searchResults: [],
+      selectedOsmType: null,
+      selectedOsmId: null,
+
+      // Ana ülke verisi (izolasyondan geri dönmek için saklanır)
+      mainCountryName: '',
+      mainPolygons: [],
+      mainBounds: null,
+
+      // Aktif çizilen sınır (ana ülke veya izole edilen tek bir alt bölge)
+      activeName: '',
+      activePolygons: [],
+      activeBounds: null,
+      isIsolated: false,
+
+      // Overpass alt bölgeleri: [{ id, name, ways: [[[x,y],...]], rings: [[[x,y],...]], center: [x,y] }]
+      subRegions: [],
+      highlightedSubRegionId: null,
+
+      // Görsel ayarlar
+      patternImage: null,
+      solidColor: '#0083c7',
+      outerBorderColor: '#000000',
+      internalBorderColor: '#ffffff',
+      textColor: '#fff889',
+
+      isProcessing: false,
+      hasRendered: false,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+    };
+
+    // DOM Referansları
+    const els = {
+      searchInput: document.getElementById('searchInput'),
+      searchBtn: document.getElementById('searchBtn'),
+      searchResultsWrap: document.getElementById('searchResultsWrap'),
+      searchResultsList: document.getElementById('searchResultsList'),
+      geojsonDropZone: document.getElementById('geojsonDropZone'),
+      geojsonFileInput: document.getElementById('geojsonFileInput'),
+      polyInfoBadge: document.getElementById('polyInfoBadge'),
+
+      anchorDisplay: document.getElementById('anchorDisplay'),
+      sizeDisplay: document.getElementById('sizeDisplay'),
+      opaqueDisplay: document.getElementById('opaqueDisplay'),
+      subRegionCountDisplay: document.getElementById('subRegionCountDisplay'),
+      copyCoordsBtn: document.getElementById('copyCoordsBtn'),
+      copyCoordsText: document.getElementById('copyCoordsText'),
+
+      adminLevelSelect: document.getElementById('adminLevelSelect'),
+      fetchSubRegionsBtn: document.getElementById('fetchSubRegionsBtn'),
+      resetIsolationBtn: document.getElementById('resetIsolationBtn'),
+      showInternalBordersCheck: document.getElementById('showInternalBordersCheck'),
+      showInternalNamesCheck: document.getElementById('showInternalNamesCheck'),
+      internalBorderWidthInput: document.getElementById('internalBorderWidthInput'),
+      internalBorderWidthVal: document.getElementById('internalBorderWidthVal'),
+      internalBorderColorHex: document.getElementById('internalBorderColorHex'),
+      internalBorderColorPalette: document.getElementById('internalBorderColorPalette'),
+      subRegionsListWrap: document.getElementById('subRegionsListWrap'),
+      subRegionsCountLabel: document.getElementById('subRegionsCountLabel'),
+      subRegionsList: document.getElementById('subRegionsList'),
+      clearHighlightBtn: document.getElementById('clearHighlightBtn'),
+
+      patternDropZone: document.getElementById('patternDropZone'),
+      patternFileInput: document.getElementById('patternFileInput'),
+      clearPatternBtn: document.getElementById('clearPatternBtn'),
+      patternScaleInput: document.getElementById('patternScaleInput'),
+      patternScaleVal: document.getElementById('patternScaleVal'),
+      mirrorTileCheck: document.getElementById('mirrorTileCheck'),
+      solidColorHex: document.getElementById('solidColorHex'),
+      solidColorPalette: document.getElementById('solidColorPalette'),
+      outerBorderWidthInput: document.getElementById('outerBorderWidthInput'),
+      outerBorderWidthVal: document.getElementById('outerBorderWidthVal'),
+      outerBorderColorHex: document.getElementById('outerBorderColorHex'),
+      outerBorderColorPalette: document.getElementById('outerBorderColorPalette'),
+
+      paletteDisplay: document.getElementById('paletteDisplay'),
+      ditherCheck: document.getElementById('ditherCheck'),
+
+      customTextInput: document.getElementById('customTextInput'),
+      textScaleInput: document.getElementById('textScaleInput'),
+      textScaleVal: document.getElementById('textScaleVal'),
+      textXInput: document.getElementById('textXInput'),
+      textXVal: document.getElementById('textXVal'),
+      textYInput: document.getElementById('textYInput'),
+      textYVal: document.getElementById('textYVal'),
+      textColorHex: document.getElementById('textColorHex'),
+      textColorPalette: document.getElementById('textColorPalette'),
+
+      progressWrap: document.getElementById('progressWrap'),
+      progressLabel: document.getElementById('progressLabel'),
+      progressPercent: document.getElementById('progressPercent'),
+      progressBar: document.getElementById('progressBar'),
+      generateBtn: document.getElementById('generateBtn'),
+      downloadBtn: document.getElementById('downloadBtn'),
+
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      viewport: document.getElementById('viewport'),
+      emptyState: document.getElementById('emptyState'),
+      canvasWrapper: document.getElementById('canvasWrapper'),
+      previewCanvas: document.getElementById('previewCanvas'),
+      zoomInBtn: document.getElementById('zoomInBtn'),
+      zoomOutBtn: document.getElementById('zoomOutBtn'),
+      zoomFitBtn: document.getElementById('zoomFitBtn'),
+      zoomDisplay: document.getElementById('zoomDisplay'),
+      toastContainer: document.getElementById('toastContainer'),
+    };
+
+    // =========================================================================
+    // 3. BİLDİRİM & PALET SEÇİCİ YARDIMCILARI
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-slate-900 border-cyan-500/50 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-100',
+        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-100',
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs shadow-xl backdrop-blur transition-all duration-300 ${colors[type] || colors.info}`;
+      div.textContent = message;
+      els.toastContainer.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 300);
+      }, 4500);
+    }
+
+    function buildColorPicker(container, selectedHex, onSelect) {
+      container.innerHTML = '';
+      GAME_PALETTE_HEX.forEach((hex) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = hex;
+        btn.style.backgroundColor = hex;
+        btn.className = `w-full aspect-square rounded border transition ${
+          hex.toLowerCase() === selectedHex.toLowerCase()
+            ? 'ring-2 ring-cyan-400 border-white scale-110 z-10'
+            : 'border-slate-700/80 hover:scale-110'
+        }`;
+        btn.addEventListener('click', () => {
+          onSelect(hex);
+          buildColorPicker(container, hex, onSelect);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function initPalettes() {
+      els.paletteDisplay.innerHTML = '';
+      GAME_PALETTE_HEX.forEach((hex) => {
+        const div = document.createElement('div');
+        div.title = hex;
+        div.style.backgroundColor = hex;
+        div.className = 'w-full aspect-square rounded border border-slate-700/70';
+        els.paletteDisplay.appendChild(div);
+      });
+
+      buildColorPicker(els.solidColorPalette, state.solidColor, (hex) => {
+        state.solidColor = hex;
+        els.solidColorHex.textContent = hex;
+      });
+      buildColorPicker(els.outerBorderColorPalette, state.outerBorderColor, (hex) => {
+        state.outerBorderColor = hex;
+        els.outerBorderColorHex.textContent = hex;
+      });
+      buildColorPicker(els.internalBorderColorPalette, state.internalBorderColor, (hex) => {
+        state.internalBorderColor = hex;
+        els.internalBorderColorHex.textContent = hex;
+      });
+      buildColorPicker(els.textColorPalette, state.textColor, (hex) => {
+        state.textColor = hex;
+        els.textColorHex.textContent = hex;
+      });
+    }
+
+    // =========================================================================
+    // 4. WEB MERCATOR (65536x65536) & GEOJSON İŞLEME
+    // =========================================================================
+    function latLonToXY(lat, lon) {
+      const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
+      const x = ((lon + 180) / 360) * MAP_SIZE;
+      const latRad = (clampedLat * Math.PI) / 180;
+      const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * MAP_SIZE;
+      return [Math.round(x), Math.round(y)];
+    }
+
+    function computeBounds(polygons) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      let totalPoints = 0;
+      for (const poly of polygons) {
+        for (const [x, y] of poly.outer) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          totalPoints++;
+        }
+      }
+      return {
+        minX, minY, maxX, maxY,
+        width: maxX - minX + 1,
+        height: maxY - minY + 1,
+        totalPoints,
+      };
+    }
+
+    function extractPolygonsFromGeometry(geom) {
+      if (!geom || (geom.type !== 'Polygon' && geom.type !== 'MultiPolygon')) {
+        throw new Error('Seçilen öğede geçerli Polygon / MultiPolygon sınırı bulunamadı.');
+      }
+      const rawPolys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+      const projectedPolys = [];
+      for (const poly of rawPolys) {
+        if (!poly || !poly.length) continue;
+        const outer = poly[0].map(([lon, lat]) => latLonToXY(lat, lon));
+        const holes = [];
+        for (let i = 1; i < poly.length; i++) {
+          holes.push(poly[i].map(([lon, lat]) => latLonToXY(lat, lon)));
+        }
+        projectedPolys.push({ outer, holes });
+      }
+      return projectedPolys;
+    }
+
+    function setActiveBoundary(name, polygons, isIsolated = false) {
+      const bounds = computeBounds(polygons);
+      if (bounds.width <= 0 || bounds.height <= 0 || !Number.isFinite(bounds.width)) {
+        throw new Error('Sınır koordinatları hesaplanamadı.');
+      }
+
+      state.activeName = name;
+      state.activePolygons = polygons;
+      state.activeBounds = bounds;
+      state.isIsolated = isIsolated;
+
+      els.anchorDisplay.textContent = `X: ${bounds.minX}, Y: ${bounds.minY}`;
+      els.sizeDisplay.textContent = `${bounds.width} × ${bounds.height} px`;
+      els.polyInfoBadge.textContent = `${polygons.length} poligon • ${bounds.totalPoints.toLocaleString('tr-TR')} nokta`;
+      els.copyCoordsBtn.disabled = false;
+      els.generateBtn.disabled = false;
+      els.resetIsolationBtn.classList.toggle('hidden', !isIsolated);
+
+      if (bounds.width * bounds.height > 45_000_000) {
+        showToast(
+          `Uyarı: Seçilen alan çok geniş (${bounds.width}×${bounds.height} px). İşlem birkaç saniye sürebilir.`,
+          'warn'
+        );
+      }
+    }
+
+    function loadFeatureAsMain(feature, fallbackName = 'bolge') {
+      const polygons = extractPolygonsFromGeometry(feature.geometry);
+      const props = feature.properties || {};
+      const name =
+        props.display_name?.split(',')[0] ||
+        props.name ||
+        props.ADMIN ||
+        props.NAME ||
+        fallbackName;
+
+      state.mainCountryName = name;
+      state.mainPolygons = polygons;
+      state.mainBounds = computeBounds(polygons);
+      state.selectedOsmType = props.osm_type || null;
+      state.selectedOsmId = props.osm_id ? Number(props.osm_id) : null;
+
+      // Yeni ülke seçilince eski alt bölgeleri temizle
+      state.subRegions = [];
+      state.highlightedSubRegionId = null;
+      els.subRegionCountDisplay.textContent = '0';
+      els.subRegionsListWrap.classList.add('hidden');
+      els.subRegionsList.innerHTML = '';
+      els.clearHighlightBtn.classList.add('hidden');
+
+      // Overpass yalnızca OSM relation ID'si varsa aktif
+      const canFetchSub = state.selectedOsmType === 'relation' && Number.isFinite(state.selectedOsmId);
+      els.fetchSubRegionsBtn.disabled = !canFetchSub;
+      if (!canFetchSub) {
+        els.fetchSubRegionsBtn.title = 'İç sınırlar için OpenStreetMap aramasından bir relation seçin.';
+      } else {
+        els.fetchSubRegionsBtn.title = `OSM Relation ID: ${state.selectedOsmId}`;
+      }
+
+      setActiveBoundary(name, polygons, false);
+    }
+
+    // =========================================================================
+    // 5. NOMINATIM ARAMA (ÜLKE / İL / EYALET / BÖLGE)
+    // =========================================================================
+    async function searchNominatim(query) {
+      const clean = query.trim();
+      if (!clean) {
+        showToast('Lütfen bir ülke veya bölge adı yazın.', 'warn');
+        return;
+      }
+
+      els.searchBtn.disabled = true;
+      els.searchBtn.textContent = 'Aranıyor...';
+      els.statusText.textContent = `OpenStreetMap üzerinde "${clean}" aranıyor...`;
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(clean)}&polygon_geojson=1&format=geojson&limit=5`;
+        const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (resp.status === 429) {
+          throw new Error('OpenStreetMap istek limiti aşıldı. Lütfen birkaç saniye bekleyip tekrar deneyin.');
+        }
+        if (!resp.ok) {
+          throw new Error(`Nominatim sunucu hatası (${resp.status}).`);
+        }
+
+        const data = await resp.json();
+        const validFeatures = (data.features || []).filter(
+          (f) => f.geometry && (f.geometry.type === 'Polygon' || f.geometry.type === 'MultiPolygon')
+        );
+
+        if (!validFeatures.length) {
+          throw new Error(`"${clean}" için poligon sınırı bulunamadı. Farklı bir yazım deneyin.`);
+        }
+
+        state.searchResults = validFeatures;
+        renderSearchResults(validFeatures);
+
+        // İlk sonucu otomatik seç ve çiz
+        selectSearchResult(0);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Arama sırasında hata oluştu.', 'error');
+        els.statusText.textContent = 'Arama başarısız oldu.';
+      } finally {
+        els.searchBtn.disabled = false;
+        els.searchBtn.textContent = 'Ara';
+      }
+    }
+
+    function renderSearchResults(features) {
+      els.searchResultsWrap.classList.remove('hidden');
+      els.searchResultsList.innerHTML = '';
+
+      features.forEach((feat, idx) => {
+        const p = feat.properties || {};
+        const displayName = p.display_name || p.name || `Sonuç #${idx + 1}`;
+        const osmBadge = p.osm_type && p.osm_id ? `${p.osm_type}/${p.osm_id}` : 'geojson';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.idx = idx;
+        btn.className = 'search-result-chip w-full text-left px-2.5 py-2 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 transition flex items-start justify-between gap-2';
+        btn.innerHTML = `
+          <span class="text-xs text-slate-200 leading-snug line-clamp-2">${displayName}</span>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-cyan-400 shrink-0">${osmBadge}</span>
+        `;
+        btn.addEventListener('click', () => selectSearchResult(idx));
+        els.searchResultsList.appendChild(btn);
+      });
+    }
+
+    async function selectSearchResult(idx) {
+      const feat = state.searchResults[idx];
+      if (!feat) return;
+
+      document.querySelectorAll('.search-result-chip').forEach((el, i) => {
+        if (i === idx) {
+          el.classList.add('border-cyan-500', 'bg-cyan-950/40');
+          el.classList.remove('border-slate-800', 'bg-slate-900');
+        } else {
+          el.classList.remove('border-cyan-500', 'bg-cyan-950/40');
+          el.classList.add('border-slate-800', 'bg-slate-900');
+        }
+      });
+
+      try {
+        loadFeatureAsMain(feat);
+        showToast(`${state.mainCountryName} sınırı seçildi.`, 'success');
+        await generateTemplate();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // 6. OVERPASS API — ÜLKE İÇİ BÖLGE / İL / EYALET SINIRLARI
+    // =========================================================================
+
+    // Birbirine bağlı Overpass "outer" yollarını kapalı halkalara (rings) birleştirir
+    function assembleOuterRings(ways) {
+      const remaining = ways.map((w) => w.slice());
+      const rings = [];
+      const eps = 2; // 2 piksel tolerans
+
+      const ptsClose = (a, b) => Math.abs(a[0] - b[0]) <= eps && Math.abs(a[1] - b[1]) <= eps;
+
+      while (remaining.length > 0) {
+        let current = remaining.shift();
+        let merged = true;
+
+        while (merged && remaining.length > 0) {
+          merged = false;
+          const start = current[0];
+          const end = current[current.length - 1];
+          if (current.length > 3 && ptsClose(start, end)) break;
+
+          for (let i = 0; i < remaining.length; i++) {
+            const seg = remaining[i];
+            const sStart = seg[0];
+            const sEnd = seg[seg.length - 1];
+
+            if (ptsClose(end, sStart)) {
+              current = current.concat(seg.slice(1));
+              remaining.splice(i, 1);
+              merged = true;
+              break;
+            } else if (ptsClose(end, sEnd)) {
+              current = current.concat(seg.slice(0, -1).reverse());
+              remaining.splice(i, 1);
+              merged = true;
+              break;
+            } else if (ptsClose(start, sEnd)) {
+              current = seg.slice(0, -1).concat(current);
+              remaining.splice(i, 1);
+              merged = true;
+              break;
+            } else if (ptsClose(start, sStart)) {
+              current = seg.slice(1).reverse().concat(current);
+              remaining.splice(i, 1);
+              merged = true;
+              break;
+            }
+          }
+        }
+        if (current.length >= 3) {
+          rings.push(current);
+        }
+      }
+      return rings;
+    }
+
+    async function fetchInternalSubRegions() {
+      if (state.selectedOsmType !== 'relation' || !state.selectedOsmId) {
+        showToast('İç sınırları çekmek için önce OpenStreetMap aramasından bir ülke/bölge seçin.', 'warn');
+        return;
+      }
+
+      const level = els.adminLevelSelect.value;
+      const areaId = 3600000000 + state.selectedOsmId;
+      const query = `[out:json][timeout:45];area(${areaId})->.a;(relation["boundary"="administrative"]["admin_level"="${level}"](area.a););out geom;`;
+
+      els.fetchSubRegionsBtn.disabled = true;
+      els.fetchSubRegionsBtn.textContent = 'Overpass Bekleniyor...';
+      els.statusText.textContent = `Overpass API'den seviye ${level} iç bölge sınırları çekiliyor...`;
+
+      try {
+        const resp = await fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+          body: 'data=' + encodeURIComponent(query),
+        });
+
+        if (resp.status === 429) {
+          throw new Error('Overpass API şu an yoğun (429). 10-15 saniye bekleyip tekrar deneyin.');
+        }
+        if (resp.status === 504) {
+          throw new Error('Overpass API zaman aşımına uğradı (504). Daha küçük bir seviye veya tekrar deneyin.');
+        }
+        if (!resp.ok) {
+          throw new Error(`Overpass API hatası (${resp.status}).`);
+        }
+
+        const data = await resp.json();
+        const relations = (data.elements || []).filter((el) => el.type === 'relation');
+
+        if (!relations.length) {
+          showToast(`Seviye ${level} için alt bölge bulunamadı. Farklı bir yönetim seviyesi (4, 5 veya 6) deneyin.`, 'warn');
+          els.statusText.textContent = `Seviye ${level} alt bölge bulunamadı.`;
+          return;
+        }
+
+        const parsedRegions = [];
+        for (const rel of relations) {
+          const tags = rel.tags || {};
+          const name = tags['name:tr'] || tags.name || tags['name:en'] || `Bölge #${rel.id}`;
+          const outerWays = [];
+
+          for (const member of rel.members || []) {
+            if (member.type === 'way' && (member.role === 'outer' || member.role === '') && Array.isArray(member.geometry)) {
+              const pts = member.geometry.map((g) => latLonToXY(g.lat, g.lon));
+              if (pts.length >= 2) outerWays.push(pts);
+            }
+          }
+
+          if (!outerWays.length) continue;
+
+          // Ağırlık merkezi (bölge ismi yerleştirme için)
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          for (const w of outerWays) {
+            for (const [x, y] of w) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+
+          const rings = assembleOuterRings(outerWays);
+          parsedRegions.push({
+            id: rel.id,
+            name,
+            ways: outerWays,
+            rings,
+            center: [Math.round((minX + maxX) / 2), Math.round((minY + maxY) / 2)],
+          });
+        }
+
+        parsedRegions.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+        state.subRegions = parsedRegions;
+        state.highlightedSubRegionId = null;
+
+        els.subRegionCountDisplay.textContent = String(parsedRegions.length);
+        els.subRegionsCountLabel.textContent = String(parsedRegions.length);
+        renderSubRegionsList();
+
+        showToast(`${parsedRegions.length} adet iç bölge sınırı yüklendi!`, 'success');
+        await generateTemplate();
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Overpass isteği başarısız oldu.', 'error');
+        els.statusText.textContent = 'İç sınırlar alınamadı.';
+      } finally {
+        els.fetchSubRegionsBtn.disabled = false;
+        els.fetchSubRegionsBtn.textContent = 'İç Sınırları Getir (Overpass)';
+      }
+    }
+
+    function renderSubRegionsList() {
+      if (!state.subRegions.length) {
+        els.subRegionsListWrap.classList.add('hidden');
+        return;
+      }
+
+      els.subRegionsListWrap.classList.remove('hidden');
+      els.subRegionsList.innerHTML = '';
+
+      state.subRegions.forEach((reg) => {
+        const isHighlighted = state.highlightedSubRegionId === reg.id;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-xs transition ${
+          isHighlighted
+            ? 'bg-purple-950/60 border-purple-500 text-white'
+            : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+        }`;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'truncate font-medium';
+        nameSpan.textContent = reg.name;
+        nameSpan.title = reg.name;
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1 shrink-0';
+
+        const hlBtn = document.createElement('button');
+        hlBtn.type = 'button';
+        hlBtn.textContent = isHighlighted ? 'Vurgulu' : 'Vurgula';
+        hlBtn.className = `px-2 py-0.5 rounded text-[11px] font-medium transition ${
+          isHighlighted ? 'bg-purple-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+        }`;
+        hlBtn.addEventListener('click', () => {
+          state.highlightedSubRegionId = isHighlighted ? null : reg.id;
+          els.clearHighlightBtn.classList.toggle('hidden', state.highlightedSubRegionId === null);
+          renderSubRegionsList();
+          generateTemplate();
+        });
+
+        const isoBtn = document.createElement('button');
+        isoBtn.type = 'button';
+        isoBtn.textContent = 'İzole Et';
+        isoBtn.className = 'px-2 py-0.5 rounded text-[11px] font-medium bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-300 transition';
+        isoBtn.addEventListener('click', () => {
+          const polys = reg.rings.map((r) => ({ outer: r, holes: [] }));
+          if (!polys.length) {
+            showToast('Bu bölge için kapalı poligon oluşturulamadı.', 'warn');
+            return;
+          }
+          state.highlightedSubRegionId = null;
+          setActiveBoundary(reg.name, polys, true);
+          showToast(`"${reg.name}" tek başına şablon olarak izole edildi.`, 'info');
+          generateTemplate();
+        });
+
+        actions.appendChild(hlBtn);
+        actions.appendChild(isoBtn);
+        row.appendChild(nameSpan);
+        row.appendChild(actions);
+        els.subRegionsList.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // 7. 5x7 PİKSEL METİN, AYNALI DESEN & 30 RENK KUANTİZASYONU
+    // =========================================================================
+    function drawPixelTextOnCtx(ctx, text, centerX, centerY, scale, fgHex) {
+      const normalized = normalizePixelText(text);
+      if (!normalized) return;
+
+      const charW = 5 * scale;
+      const charH = 7 * scale;
+      const spacing = 1 * scale;
+      const totalW = normalized.length * (charW + spacing) - spacing;
+      const startX = Math.round(centerX - totalW / 2);
+      const startY = Math.round(centerY - charH / 2);
+      const outlinePx = Math.max(1, Math.round(scale * 0.5));
+
+      ctx.fillStyle = '#000000';
+      for (let dx = -outlinePx; dx <= outlinePx; dx++) {
+        for (let dy = -outlinePx; dy <= outlinePx; dy++) {
+          if (dx === 0 && dy === 0) continue;
+          let cx = startX + dx;
+          for (const ch of normalized) {
+            const glyph = PIXEL_FONT_5X7[ch] || PIXEL_FONT_5X7[' '];
+            for (let r = 0; r < 7; r++) {
+              for (let c = 0; c < 5; c++) {
+                if (glyph[r][c] === '1') {
+                  ctx.fillRect(cx + c * scale, startY + dy + r * scale, scale, scale);
+                }
+              }
+            }
+            cx += charW + spacing;
+          }
+        }
+      }
+
+      ctx.fillStyle = fgHex;
+      let cx = startX;
+      for (const ch of normalized) {
+        const glyph = PIXEL_FONT_5X7[ch] || PIXEL_FONT_5X7[' '];
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (glyph[r][c] === '1') {
+              ctx.fillRect(cx + c * scale, startY + r * scale, scale, scale);
+            }
+          }
+        }
+        cx += charW + spacing;
+      }
+    }
+
+    function findNearestPaletteColor(r, g, b) {
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < 30; i++) {
+        const pr = GAME_PALETTE_RGB[i][0];
+        const pg = GAME_PALETTE_RGB[i][1];
+        const pb = GAME_PALETTE_RGB[i][2];
+        const dr = r - pr;
+        const dg = g - pg;
+        const db = b - pb;
+        const dist = dr * dr + dg * dg + db * db;
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      }
+      return GAME_PALETTE_RGB[bestIdx];
+    }
+
+    function tracePolygonsPath(ctx, polygons, minX, minY) {
+      ctx.beginPath();
+      for (const poly of polygons) {
+        if (poly.outer.length >= 3) {
+          ctx.moveTo(poly.outer[0][0] - minX, poly.outer[0][1] - minY);
+          for (let i = 1; i < poly.outer.length; i++) {
+            ctx.lineTo(poly.outer[i][0] - minX, poly.outer[i][1] - minY);
+          }
+          ctx.closePath();
+        }
+        for (const hole of poly.holes || []) {
+          if (hole.length >= 3) {
+            ctx.moveTo(hole[0][0] - minX, hole[0][1] - minY);
+            for (let i = 1; i < hole.length; i++) {
+              ctx.lineTo(hole[i][0] - minX, hole[i][1] - minY);
+            }
+            ctx.closePath();
+          }
+        }
+      }
+    }
+
+    function createPatternCanvas(img, scale, mirror) {
+      const tileW = Math.max(1, Math.round(img.width * scale));
+      const tileH = Math.max(1, Math.round(img.height * scale));
+      const c = document.createElement('canvas');
+      c.width = mirror ? tileW * 2 : tileW;
+      c.height = mirror ? tileH * 2 : tileH;
+      const tCtx = c.getContext('2d');
+      tCtx.imageSmoothingEnabled = false; // Nearest-neighbor
+
+      if (!mirror) {
+        tCtx.drawImage(img, 0, 0, tileW, tileH);
+      } else {
+        // 2x2 Aynalı (Seamless Mirror) döşeme
+        tCtx.drawImage(img, 0, 0, tileW, tileH);
+        tCtx.save();
+        tCtx.translate(tileW * 2, 0);
+        tCtx.scale(-1, 1);
+        tCtx.drawImage(img, 0, 0, tileW, tileH);
+        tCtx.restore();
+
+        tCtx.save();
+        tCtx.translate(0, tileH * 2);
+        tCtx.scale(1, -1);
+        tCtx.drawImage(img, 0, 0, tileW, tileH);
+        tCtx.restore();
+
+        tCtx.save();
+        tCtx.translate(tileW * 2, tileH * 2);
+        tCtx.scale(-1, -1);
+        tCtx.drawImage(img, 0, 0, tileW, tileH);
+        tCtx.restore();
+      }
+      return c;
+    }
+
+    function setProgress(percent, label) {
+      els.progressWrap.classList.remove('hidden');
+      els.progressBar.style.width = `${percent}%`;
+      els.progressPercent.textContent = `${Math.round(percent)}%`;
+      if (label) els.progressLabel.textContent = label;
+    }
+
+    async function generateTemplate() {
+      if (!state.activeBounds || state.isProcessing) return;
+      state.isProcessing = true;
+      els.generateBtn.disabled = true;
+      els.downloadBtn.disabled = true;
+
+      try {
+        const { minX, minY, width, height } = state.activeBounds;
+        setProgress(5, 'Maske ve desen hazırlanıyor...');
+        await new Promise((r) => setTimeout(r, 10));
+
+        // 1. Maske Canvas'ı
+        const maskCanvas = document.createElement('canvas');
+        maskCanvas.width = width;
+        maskCanvas.height = height;
+        const mCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+        mCtx.clearRect(0, 0, width, height);
+        tracePolygonsPath(mCtx, state.activePolygons, minX, minY);
+        mCtx.fillStyle = '#ffffff';
+        mCtx.fill('evenodd');
+        const maskData = mCtx.getImageData(0, 0, width, height).data;
+
+        // 2. Ana Çizim Canvas'ı
+        const canvas = els.previewCanvas;
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.clearRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = false;
+
+        ctx.save();
+        tracePolygonsPath(ctx, state.activePolygons, minX, minY);
+        ctx.clip('evenodd');
+
+        // Desen veya düz dolgu
+        if (state.patternImage) {
+          const scale = parseFloat(els.patternScaleInput.value) || 1.0;
+          const mirror = els.mirrorTileCheck.checked;
+          const tileCanvas = createPatternCanvas(state.patternImage, scale, mirror);
+          ctx.fillStyle = ctx.createPattern(tileCanvas, 'repeat');
+          ctx.fillRect(0, 0, width, height);
+        } else {
+          ctx.fillStyle = state.solidColor;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        // Vurgulanan alt bölge varsa hafif sarı/turkuaz dolgu vurgusu ekle
+        if (!state.isIsolated && state.highlightedSubRegionId !== null) {
+          const hlReg = state.subRegions.find((r) => r.id === state.highlightedSubRegionId);
+          if (hlReg && hlReg.rings.length) {
+            ctx.save();
+            const hlPolys = hlReg.rings.map((r) => ({ outer: r, holes: [] }));
+            tracePolygonsPath(ctx, hlPolys, minX, minY);
+            ctx.fillStyle = 'rgba(255, 248, 137, 0.45)';
+            ctx.fill('evenodd');
+            ctx.restore();
+          }
+        }
+
+        // İç Bölge Sınırları (Overpass)
+        if (!state.isIsolated && state.subRegions.length && els.showInternalBordersCheck.checked) {
+          const intWidth = parseInt(els.internalBorderWidthInput.value, 10) || 2;
+          ctx.strokeStyle = state.internalBorderColor;
+          ctx.lineWidth = intWidth;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+
+          ctx.beginPath();
+          for (const reg of state.subRegions) {
+            for (const way of reg.ways) {
+              if (way.length < 2) continue;
+              ctx.moveTo(way[0][0] - minX, way[0][1] - minY);
+              for (let i = 1; i < way.length; i++) {
+                ctx.lineTo(way[i][0] - minX, way[i][1] - minY);
+              }
+            }
+          }
+          ctx.stroke();
+
+          // Vurgulu bölgenin sınırını kalınlaştır
+          if (state.highlightedSubRegionId !== null) {
+            const hlReg = state.subRegions.find((r) => r.id === state.highlightedSubRegionId);
+            if (hlReg) {
+              ctx.strokeStyle = '#fff889';
+              ctx.lineWidth = intWidth + 2;
+              ctx.beginPath();
+              for (const way of hlReg.ways) {
+                if (way.length < 2) continue;
+                ctx.moveTo(way[0][0] - minX, way[0][1] - minY);
+                for (let i = 1; i < way.length; i++) {
+                  ctx.lineTo(way[i][0] - minX, way[i][1] - minY);
+                }
+              }
+              ctx.stroke();
+            }
+          }
+        }
+
+        // İç Bölge İsimleri (5x7 Piksel Font)
+        if (!state.isIsolated && state.subRegions.length && els.showInternalNamesCheck.checked) {
+          const labelScale = Math.max(1, Math.min(3, Math.round(width / 1200)));
+          for (const reg of state.subRegions) {
+            const cx = reg.center[0] - minX;
+            const cy = reg.center[1] - minY;
+            drawPixelTextOnCtx(ctx, reg.name, cx, cy, labelScale, '#ffffff');
+          }
+        }
+
+        // Özel Metin Katmanı
+        const textVal = els.customTextInput.value;
+        if (textVal.trim()) {
+          const tScale = parseInt(els.textScaleInput.value, 10) || 5;
+          const tx = Math.round((parseInt(els.textXInput.value, 10) / 100) * width);
+          const ty = Math.round((parseInt(els.textYInput.value, 10) / 100) * height);
+          drawPixelTextOnCtx(ctx, textVal, tx, ty, tScale, state.textColor);
+        }
+
+        // Dış Sınır Çizgisi
+        const outerW = parseInt(els.outerBorderWidthInput.value, 10) || 0;
+        if (outerW > 0) {
+          tracePolygonsPath(ctx, state.activePolygons, minX, minY);
+          ctx.strokeStyle = state.outerBorderColor;
+          ctx.lineWidth = outerW * 2;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. 30 Renkli Palete Kilitleme + Floyd-Steinberg Dithering
+        setProgress(20, '30 renkli oyun paletine kilitleniyor...');
+        const imgData = ctx.getImageData(0, 0, width, height);
+        const data = imgData.data;
+        const useDither = els.ditherCheck.checked;
+        let opaqueCount = 0;
+
+        let errCurrR, errCurrG, errCurrB, errNextR, errNextG, errNextB;
+        if (useDither) {
+          errCurrR = new Float32Array(width + 2);
+          errCurrG = new Float32Array(width + 2);
+          errCurrB = new Float32Array(width + 2);
+          errNextR = new Float32Array(width + 2);
+          errNextG = new Float32Array(width + 2);
+          errNextB = new Float32Array(width + 2);
+        }
+
+        const CHUNK_ROWS = 80;
+        for (let y = 0; y < height; y++) {
+          const rowOffset = y * width;
+
+          for (let x = 0; x < width; x++) {
+            const idx = (rowOffset + x) * 4;
+
+            if (maskData[idx + 3] < 128) {
+              data[idx] = 0;
+              data[idx + 1] = 0;
+              data[idx + 2] = 0;
+              data[idx + 3] = 0;
+              continue;
+            }
+
+            opaqueCount++;
+            let r = data[idx];
+            let g = data[idx + 1];
+            let b = data[idx + 2];
+
+            if (useDither) {
+              r = Math.max(0, Math.min(255, r + errCurrR[x + 1]));
+              g = Math.max(0, Math.min(255, g + errCurrG[x + 1]));
+              b = Math.max(0, Math.min(255, b + errCurrB[x + 1]));
+            }
+
+            const nearest = findNearestPaletteColor(r, g, b);
+            data[idx] = nearest[0];
+            data[idx + 1] = nearest[1];
+            data[idx + 2] = nearest[2];
+            data[idx + 3] = 255;
+
+            if (useDither) {
+              const er = r - nearest[0];
+              const eg = g - nearest[1];
+              const eb = b - nearest[2];
+
+              errCurrR[x + 2] += er * 0.4375;
+              errCurrG[x + 2] += eg * 0.4375;
+              errCurrB[x + 2] += eb * 0.4375;
+
+              errNextR[x]     += er * 0.1875;
+              errNextG[x]     += eg * 0.1875;
+              errNextB[x]     += eb * 0.1875;
+
+              errNextR[x + 1] += er * 0.3125;
+              errNextG[x + 1] += eg * 0.3125;
+              errNextB[x + 1] += eb * 0.3125;
+
+              errNextR[x + 2] += er * 0.0625;
+              errNextG[x + 2] += eg * 0.0625;
+              errNextB[x + 2] += eb * 0.0625;
+            }
+          }
+
+          if (useDither) {
+            [errCurrR, errNextR] = [errNextR, errCurrR];
+            [errCurrG, errNextG] = [errNextG, errCurrG];
+            [errCurrB, errNextB] = [errNextB, errCurrB];
+            errNextR.fill(0);
+            errNextG.fill(0);
+            errNextB.fill(0);
+          }
+
+          if (y % CHUNK_ROWS === 0) {
+            setProgress(20 + (y / height) * 78, '30 renkli oyun paletine kilitleniyor...');
+            await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        setProgress(100, 'Tamamlandı!');
+
+        els.opaqueDisplay.textContent = opaqueCount.toLocaleString('tr-TR');
+        els.emptyState.classList.add('hidden');
+        els.canvasWrapper.classList.remove('hidden');
+        state.hasRendered = true;
+        els.downloadBtn.disabled = false;
+        els.statusText.textContent = `${state.activeName} hazır • ${width}×${height} px • Anchor: X=${minX}, Y=${minY}`;
+        fitCanvasToViewport();
+
+        setTimeout(() => els.progressWrap.classList.add('hidden'), 1200);
+      } catch (err) {
+        console.error(err);
+        showToast('Şablon oluşturulurken hata oluştu: ' + err.message, 'error');
+        els.progressWrap.classList.add('hidden');
+      } finally {
+        state.isProcessing = false;
+        els.generateBtn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 8. ÖNİZLEME ZOOM & PAN KONTROLLERİ
+    // =========================================================================
+    function applyTransform() {
+      els.canvasWrapper.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+      els.zoomDisplay.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function fitCanvasToViewport() {
+      if (!state.activeBounds) return;
+      const vw = els.viewport.clientWidth - 48;
+      const vh = els.viewport.clientHeight - 48;
+      const scale = Math.min(vw / state.activeBounds.width, vh / state.activeBounds.height, 1);
+      state.zoom = Math.max(0.05, scale);
+      state.panX = 0;
+      state.panY = 0;
+      applyTransform();
+    }
+
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0;
+
+    els.viewport.addEventListener('mousedown', (e) => {
+      if (!state.hasRendered) return;
+      isDragging = true;
+      dragStartX = e.clientX - state.panX;
+      dragStartY = e.clientY - state.panY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      state.panX = e.clientX - dragStartX;
+      state.panY = e.clientY - dragStartY;
+      applyTransform();
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    els.viewport.addEventListener('wheel', (e) => {
+      if (!state.hasRendered) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      state.zoom = Math.max(0.05, Math.min(16, state.zoom * factor));
+      applyTransform();
+    }, { passive: false });
+
+    els.zoomInBtn.addEventListener('click', () => { state.zoom = Math.min(16, state.zoom * 1.25); applyTransform(); });
+    els.zoomOutBtn.addEventListener('click', () => { state.zoom = Math.max(0.05, state.zoom * 0.8); applyTransform(); });
+    els.zoomFitBtn.addEventListener('click', fitCanvasToViewport);
+
+    // =========================================================================
+    // 9. OLAY DİNLEYİCİLERİ VE SÜRÜKLE-BIRAK
+    // =========================================================================
+    els.searchBtn.addEventListener('click', () => searchNominatim(els.searchInput.value));
+    els.searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') searchNominatim(els.searchInput.value);
+    });
+
+    document.querySelectorAll('.quick-search').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        els.searchInput.value = btn.dataset.q;
+        searchNominatim(btn.dataset.q);
+      });
+    });
+
+    els.fetchSubRegionsBtn.addEventListener('click', fetchInternalSubRegions);
+
+    els.resetIsolationBtn.addEventListener('click', () => {
+      if (!state.mainPolygons.length) return;
+      setActiveBoundary(state.mainCountryName, state.mainPolygons, false);
+      showToast(`Ana sınıra dönüldü: ${state.mainCountryName}`, 'info');
+      generateTemplate();
+    });
+
+    els.clearHighlightBtn.addEventListener('click', () => {
+      state.highlightedSubRegionId = null;
+      els.clearHighlightBtn.classList.add('hidden');
+      renderSubRegionsList();
+      generateTemplate();
+    });
+
+    function handleGeoJSONFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          let feat = null;
+          if (data.type === 'FeatureCollection' && data.features?.length) feat = data.features[0];
+          else if (data.type === 'Feature') feat = data;
+          else if (data.type === 'Polygon' || data.type === 'MultiPolygon') feat = { type: 'Feature', properties: {}, geometry: data };
+          if (!feat) throw new Error('Geçerli GeoJSON poligonu bulunamadı.');
+
+          const baseName = file.name.replace(/\.(geo)?json$/i, '');
+          loadFeatureAsMain(feat, baseName);
+          els.searchResultsWrap.classList.add('hidden');
+          showToast(`Yerel GeoJSON yüklendi: ${state.mainCountryName}`, 'success');
+          await generateTemplate();
+        } catch (err) {
+          showToast('GeoJSON okunamadı: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handlePatternFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.patternImage = img;
+          els.clearPatternBtn.classList.remove('hidden');
+          showToast(`Desen yüklendi (${img.width}×${img.height} px).`, 'success');
+          if (state.activeBounds) generateTemplate();
+        };
+        img.onerror = () => showToast('Görsel yüklenemedi.', 'error');
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    els.geojsonFileInput.addEventListener('change', (e) => handleGeoJSONFile(e.target.files[0]));
+    els.patternFileInput.addEventListener('change', (e) => handlePatternFile(e.target.files[0]));
+
+    // Sürükle-Bırak Desteği
+    [
+      [els.geojsonDropZone, handleGeoJSONFile],
+      [els.patternDropZone, handlePatternFile],
+    ].forEach(([zone, handler]) => {
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('ring-2', 'ring-cyan-500'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('ring-2', 'ring-cyan-500'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('ring-2', 'ring-cyan-500');
+        if (e.dataTransfer.files?.length) handler(e.dataTransfer.files[0]);
+      });
+    });
+
+    els.clearPatternBtn.addEventListener('click', () => {
+      state.patternImage = null;
+      els.patternFileInput.value = '';
+      els.clearPatternBtn.classList.add('hidden');
+      showToast('Desen kaldırıldı, düz dolgu rengine geçildi.', 'info');
+      if (state.activeBounds) generateTemplate();
+    });
+
+    // Slider etiketleri
+    els.internalBorderWidthInput.addEventListener('input', (e) => { els.internalBorderWidthVal.textContent = `${e.target.value} px`; });
+    els.patternScaleInput.addEventListener('input', (e) => { els.patternScaleVal.textContent = `${parseFloat(e.target.value).toFixed(2)}x`; });
+    els.outerBorderWidthInput.addEventListener('input', (e) => { els.outerBorderWidthVal.textContent = `${e.target.value} px`; });
+    els.textScaleInput.addEventListener('input', (e) => { els.textScaleVal.textContent = e.target.value; });
+    els.textXInput.addEventListener('input', (e) => { els.textXVal.textContent = `${e.target.value}%`; });
+    els.textYInput.addEventListener('input', (e) => { els.textYVal.textContent = `${e.target.value}%`; });
+
+    // Koordinat Kopyalama (iFrame uyumlu)
+    els.copyCoordsBtn.addEventListener('click', () => {
+      if (!state.activeBounds) return;
+      const text = `${state.activeBounds.minX}, ${state.activeBounds.minY}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        els.copyCoordsText.textContent = 'Kopyalandı!';
+        showToast(`Koordinat kopyalandı: X=${state.activeBounds.minX}, Y=${state.activeBounds.minY}`, 'success');
+        setTimeout(() => { els.copyCoordsText.textContent = 'Koordinatı Kopyala'; }, 1800);
+      } catch {
+        showToast('Kopyalama başarısız oldu.', 'error');
+      } finally {
+        ta.remove();
+      }
+    });
+
+    els.generateBtn.addEventListener('click', generateTemplate);
+
+    // 1:1 Şeffaf PNG İndir
+    els.downloadBtn.addEventListener('click', () => {
+      if (!state.hasRendered || !state.activeBounds) return;
+      const safeName = normalizePixelText(state.activeName)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '') || 'sablon';
+      const filename = `${safeName}_${state.activeBounds.minX}_${state.activeBounds.minY}.png`;
+
+      els.previewCanvas.toBlob((blob) => {
+        if (!blob) {
+          showToast('PNG oluşturulamadı.', 'error');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`İndirildi: ${filename}`, 'success');
+      }, 'image/png');
+    });
+
+    initPalettes();
+  </script>
+</body>
+</html>

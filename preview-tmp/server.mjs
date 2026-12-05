@@ -310,6 +310,7 @@ const INDEX_HTML = `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PixelStates — Canlı Test Modu</title>
   <link rel="stylesheet" href="/styles/default.css" />
+  <link id="preview-theme-css" rel="stylesheet" href="/styles/theme-dark-round.css" />
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; background: #141a26; color: #e2e8f0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; min-height: 100vh; }
@@ -413,6 +414,18 @@ const INDEX_HTML = `<!doctype html>
     }
     .preview-mini-switch button.active { background: #0ea5e9; border-color: #38bdf8; color: #082f49; }
     .preview-window-body { padding: 14px; background: #f3f6fa; }
+    .preview-userarea-window {
+      max-width: 1240px; margin: 0 auto; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--pixelstates-border, var(--border-seperator-color, #cbd5e1));
+      background: var(--pixelstates-surface, var(--control-bg, #ffffff));
+      color: var(--pixelstates-text, var(--control-txt-color, #111827));
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .preview-userarea-body { padding: 16px; }
+    .preview-theme-select {
+      border: 1px solid #334155; background: #1e293b; color: #e2e8f0;
+      border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
     .preview-templates-stage { padding: 0; position: relative; flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden; }
     .tpl-preview-viewport { position: relative; flex: 1 1 auto; width: 100%; min-height: calc(100vh - 50px); overflow: hidden; }
     .tpl-preview-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
@@ -482,17 +495,28 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (pathname === '/preview/bundle.js') {
-    const file = path.join(rootDir, 'preview-tmp', 'bundle.js');
-    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
-    fs.createReadStream(file).pipe(res);
-    return;
+  if (pathname.startsWith('/preview/') && pathname.endsWith('.js')) {
+    const safeFile = path.basename(pathname);
+    const file = path.join(rootDir, 'preview-tmp', safeFile);
+    if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
   }
 
-  if (pathname === '/styles/default.css') {
-    const file = path.join(rootDir, 'src', 'styles', 'default.css');
-    res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
-    fs.createReadStream(file).pipe(res);
+  if (pathname.startsWith('/styles/') && pathname.endsWith('.css')) {
+    const safeFile = path.basename(pathname);
+    const file = path.join(rootDir, 'src', 'styles', safeFile);
+    if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      fs.createReadStream(file).pipe(res);
+      return;
+    }
+  }
+
+  if (pathname === '/api/notifications') {
+    sendJson(res, 200, []);
     return;
   }
 

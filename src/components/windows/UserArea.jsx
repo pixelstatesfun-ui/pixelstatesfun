@@ -43,6 +43,12 @@ import TimelapseMaker from '../TimelapseMaker.jsx';
 const Converter = preactLazy(
   () => import(/* webpackChunkName: "converter" */ './Converter.jsx'),
 );
+const RegionTemplateGenerator = preactLazy(
+  () => import(
+    /* webpackChunkName: "region-template-generator" */
+    './RegionTemplateGenerator.jsx',
+  ),
+);
 const Statistics = preactLazy(
   () => import(/* webpackChunkName: "stats" */ './Statistics.jsx'),
 );
@@ -63,6 +69,7 @@ const UserArea = () => {
   const [showVipCustomization, setShowVipCustomization] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
   const [statisticsTab, setStatisticsTab] = useState('total');
+  const [workshopTab, setWorkshopTab] = useState('converter');
   const [modtoolsTab, setModtoolsTab] = useState(null);
   const [notificationCount, setNotificationCount] = useState(0);
   const userlvl = useSelector((state) => state.user.userlvl);
@@ -203,7 +210,7 @@ const UserArea = () => {
     ['profile', t`Profile`],
     ['notifications', t`Notifications`],
     ['statistics', t`Statistics`],
-    ['converter', t`Converter`],
+    ['converter', t`Template Workshop`],
     ['factions', t`Factions`],
   ];
   if (totalPixels >= 300000) {
@@ -448,10 +455,42 @@ const UserArea = () => {
       )}
 
       {activeTab === 'converter' && (
-        <section className="userarea-panel">
-          <Suspense fallback={<p>{t`Loading Converter...`}</p>}>
-            <Converter />
-          </Suspense>
+        <section
+          className={`userarea-panel${
+            workshopTab === 'generator' ? ' userarea-panel-wide' : ''
+          }`}
+        >
+          <nav
+            className="faction-subtabs workshop-subtabs"
+            aria-label={t`Template Workshop tools`}
+          >
+            <button
+              type="button"
+              className={workshopTab === 'converter' ? 'active' : ''}
+              aria-pressed={workshopTab === 'converter'}
+              onClick={() => setWorkshopTab('converter')}
+            >
+              {t`Converter`}
+            </button>
+            <button
+              type="button"
+              className={workshopTab === 'generator' ? 'active' : ''}
+              aria-pressed={workshopTab === 'generator'}
+              onClick={() => setWorkshopTab('generator')}
+            >
+              {t`Template Generator`}
+            </button>
+          </nav>
+
+          {workshopTab === 'converter' ? (
+            <Suspense fallback={<p>{t`Loading Converter...`}</p>}>
+              <Converter />
+            </Suspense>
+          ) : (
+            <Suspense fallback={<p>{t`Loading Template Generator...`}</p>}>
+              <RegionTemplateGenerator />
+            </Suspense>
+          )}
         </section>
       )}
 

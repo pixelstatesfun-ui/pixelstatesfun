@@ -20,6 +20,7 @@ import { getPixelRank } from './pixelRanks.js';
 import {
   ensureEconomyAndWarSchema,
   getUserActiveBoosts,
+  reconcileUserVipIfExpired,
 } from './economy.js';
 
 export default async function getMe(user, ip, lang) {
@@ -61,7 +62,7 @@ export default async function getMe(user, ip, lang) {
    * make sure ip.getAllowance() if fetched here to make a user.touch() possible
    * later
    */
-  const [ranks, chatData,, discordTpid, coinBalance, activeBoosts] = await Promise.all([
+  const [ranks, chatData,, discordTpid, coinBalance, activeBoosts, reconciledVip] = await Promise.all([
     (user) ? getUserRanks(id) : null,
     (user) ? getUserChatData(id) : null,
     user && ip.getAllowance(),
@@ -73,7 +74,13 @@ export default async function getMe(user, ip, lang) {
           .catch(() => 0)
       : 0,
     (user) ? getUserActiveBoosts(id) : null,
+    (user && id > 0) ? reconcileUserVipIfExpired(id) : null,
   ]);
+
+  if (user && reconciledVip && (reconciledVip.updated || reconciledVip.restored)) {
+    vipTier = reconciledVip.vipTier;
+    user.vipTier = reconciledVip.vipTier;
+  }
 
   user?.touch(ip.ipString);
   ip.touch();

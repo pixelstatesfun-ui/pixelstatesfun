@@ -22,6 +22,11 @@ import {
   buildWarSideSets,
   countQualifiedWarPixelsForBatch,
 } from '../utils/warCombatRules.js';
+import {
+  applyExplicitVipGrant,
+  applyTemporaryVipGrant,
+  resolvePostExpiryVip,
+} from '../utils/vipLayeredExpiry.js';
 
 let economySchemaPromise = null;
 
@@ -248,11 +253,322 @@ export function ensureEconomyAndWarSchema() {
       + 'KEY RareDropAnnouncements_created (createdAt)'
       + ')',
     );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS UserVipEntitlements ('
+      + 'userId int unsigned NOT NULL,'
+      + 'tier tinyint unsigned NOT NULL,'
+      + 'expiresAt datetime DEFAULT NULL,'
+      + 'isPermanent tinyint(1) NOT NULL DEFAULT 0,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (userId, tier),'
+      + 'KEY UserVipEntitlements_expires (isPermanent, expiresAt)'
+      + ')',
+    );
   })().catch((err) => {
     economySchemaPromise = null;
     throw err;
   });
   return economySchemaPromise;
+}
+
+async function persistUserVipEntitlements(conn, userId, entitlements = [], clearAll = false) {
+  const uid = Number(userId) || 0;
+  if (uid <= 0) return;
+  if (clearAll || !entitlements.length) {
+    await conn.query('DELETE FROM UserVipEntitlements WHERE userId = ?', [uid]);
+    return;
+  }
+  const activeTiers = entitlements.map((entry) => Number(entry.tier));
+  const placeholders = activeTiers.map(() => '?').join(',');
+  await conn.query(
+    `DELETE FROM UserVipEntitlements WHERE userId = ? AND tier NOT IN (${placeholders})`,
+    [uid, ...activeTiers],
+  );
+  for (let i = 0; i < entitlements.length; i += 1) {
+    const entry = entitlements[i];
+    // eslint-disable-next-line no-await-in-loop
+    await conn.query(
+      'INSERT INTO UserVipEntitlements (userId, tier, expiresAt, isPermanent) VALUES (?, ?, ?, ?) '
+      + 'ON DUPLICATE KEY UPDATE expiresAt = VALUES(expiresAt), isPermanent = VALUES(isPermanent)',
+      [
+        uid,
+        Number(entry.tier),
+        entry.isPermanent ? null : entry.expiresAt,
+        entry.isPermanent ? 1 : 0,
+      ],
+    );
+  }
+}
+
+/**
+ * Grants a temporary VIP pass inside an existing DB transaction while preserving
+ * any active underlying paid/monthly/permanent VIP memberships.
+ */
+export async function grantTemporaryVipInTransaction(
+  conn,
+  {
+    userId,
+    currentVipTier = 0,
+    currentVipExpires = null,
+    grantTier = 0,
+    durationMinutes = 60,
+    nowMs = Date.now(),
+  },
+) {
+  const uid = Number(userId) || 0;
+  const existingRows = await conn.query(
+    'SELECT tier, expiresAt, isPermanent FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
+    [uid],
+  );
+  const result = applyTemporaryVipGrant({
+    existingEntitlements: existingRows,
+    currentVipTier,
+    currentVipExpires,
+    grantTier,
+    durationMinutes,
+    nowMs,
+  });
+  if (!result.ok) {
+    return result;
+  }
+  await persistUserVipEntitlements(conn, uid, result.entitlementsToSave, false);
+  await conn.query(
+    'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
+    [result.newVipTier, result.isPermanent ? null : result.newExpiresAt, uid],
+  );
+  return result;
+}
+
+/**
+ * Records an explicit/paid VIP grant (or clears all entitlements when vipTier === 0)
+ * inside an existing DB transaction and updates Users to the highest active tier.
+ */
+export async function setExplicitUserVipInTransaction(
+  conn,
+  {
+    userId,
+    vipTier = 0,
+    expires = null,
+    nowMs = Date.now(),
+  },
+) {
+  const uid = Number(userId) || 0;
+  const [uRow] = await conn.query(
+    'SELECT id, vipTier, vipExpires FROM Users WHERE id = ? FOR UPDATE',
+    [uid],
+  );
+  if (!uRow) {
+    return { found: false, activeVipTier: 0, activeVipExpires: null, isPermanent: false };
+  }
+  const existingRows = await conn.query(
+    'SELECT tier, expiresAt, isPermanent FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
+    [uid],
+  );
+  const resolved = applyExplicitVipGrant({
+    existingEntitlements: existingRows,
+    currentVipTier: Number(uRow.vipTier || 0),
+    currentVipExpires: uRow.vipExpires || null,
+    grantTier: vipTier,
+    grantExpires: expires,
+    nowMs,
+  });
+  await persistUserVipEntitlements(conn, uid, resolved.entitlementsToSave, resolved.clearAll);
+  await conn.query(
+    'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
+    [resolved.activeVipTier, resolved.isPermanent ? null : resolved.activeVipExpires, uid],
+  );
+  return { found: true, ...resolved };
+}
+
+/**
+ * Reconciles a single user's VIP inside an existing transaction: removes expired
+ * temporary VIPs and restores any preserved underlying monthly/permanent VIP.
+ */
+export async function reconcileExpiredUserVipInTransaction(conn, userId, nowMs = Date.now()) {
+  const uid = Number(userId) || 0;
+  const [uRow] = await conn.query(
+    'SELECT id, vipTier, vipExpires FROM Users WHERE id = ? FOR UPDATE',
+    [uid],
+  );
+  if (!uRow) {
+    return {
+      vipTier: 0,
+      vipExpires: null,
+      isPermanent: false,
+      fallbackVip: null,
+      needsUpdate: false,
+      wasExpired: false,
+      restoredUnderlyingVip: false,
+    };
+  }
+  const existingRows = await conn.query(
+    'SELECT tier, expiresAt, isPermanent FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
+    [uid],
+  );
+  const resolved = resolvePostExpiryVip({
+    existingEntitlements: existingRows,
+    currentVipTier: Number(uRow.vipTier || 0),
+    currentVipExpires: uRow.vipExpires || null,
+    nowMs,
+  });
+  if (resolved.needsUpdate || existingRows.length !== resolved.activeEntitlements.length) {
+    await persistUserVipEntitlements(
+      conn,
+      uid,
+      resolved.activeEntitlements,
+      resolved.activeEntitlements.length === 0,
+    );
+  }
+  if (resolved.needsUpdate) {
+    await conn.query(
+      'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
+      [resolved.vipTier, resolved.isPermanent ? null : resolved.vipExpires, uid],
+    );
+  }
+  return resolved;
+}
+
+/**
+ * Fast, lazy reconciliation check for a single user. Avoids opening a write
+ * transaction in the common case when the user's current VIP has not expired.
+ */
+export async function reconcileUserVipIfExpired(userId) {
+  const uid = Number(userId) || 0;
+  if (uid <= 0) {
+    return {
+      vipTier: 0,
+      vipExpires: null,
+      isPermanent: false,
+      fallbackVip: null,
+      updated: false,
+      restored: false,
+    };
+  }
+  try {
+    await ensureEconomyAndWarSchema();
+    const nowMs = Date.now();
+    const rows = await pool.query(
+      'SELECT u.vipTier, u.vipExpires, '
+      + '(SELECT COUNT(*) FROM UserVipEntitlements e '
+      + ' WHERE e.userId = u.id AND (e.isPermanent = 1 OR e.expiresAt > NOW())) AS activeEntCount '
+      + 'FROM Users u WHERE u.id = ? LIMIT 1',
+      [uid],
+    );
+    if (!rows.length) {
+      return {
+        vipTier: 0,
+        vipExpires: null,
+        isPermanent: false,
+        fallbackVip: null,
+        updated: false,
+        restored: false,
+      };
+    }
+    const rawTier = Number(rows[0].vipTier || 0);
+    const rawExp = rows[0].vipExpires ? new Date(rows[0].vipExpires) : null;
+    const rawExpMs = rawExp && Number.isFinite(rawExp.getTime()) ? rawExp.getTime() : null;
+    const activeEntCount = Number(rows[0].activeEntCount || 0);
+
+    const rawExpired = rawTier > 0 && rawExpMs !== null && rawExpMs <= nowMs;
+    const needsHeal = rawTier === 0 && activeEntCount > 0;
+
+    if (!rawExpired && !needsHeal) {
+      const isActive = rawTier > 0 && (rawExpMs === null || rawExpMs > nowMs);
+      return {
+        vipTier: isActive ? rawTier : 0,
+        vipExpires: isActive && rawExpMs !== null ? rawExp : null,
+        isPermanent: isActive && rawExpMs === null,
+        fallbackVip: null,
+        updated: false,
+        restored: false,
+      };
+    }
+
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      const resolved = await reconcileExpiredUserVipInTransaction(conn, uid, Date.now());
+      await conn.commit();
+      return {
+        vipTier: resolved.vipTier,
+        vipExpires: resolved.vipExpires,
+        isPermanent: resolved.isPermanent,
+        fallbackVip: resolved.fallbackVip,
+        updated: resolved.needsUpdate,
+        restored: resolved.restoredUnderlyingVip || (needsHeal && resolved.vipTier > 0),
+      };
+    } catch {
+      await conn.rollback();
+      return {
+        vipTier: 0,
+        vipExpires: null,
+        isPermanent: false,
+        fallbackVip: null,
+        updated: false,
+        restored: false,
+      };
+    } finally {
+      conn.release();
+    }
+  } catch {
+    return {
+      vipTier: 0,
+      vipExpires: null,
+      isPermanent: false,
+      fallbackVip: null,
+      updated: false,
+      restored: false,
+    };
+  }
+}
+
+/**
+ * Returns the user's current active VIP status (reconciling any expired temporary
+ * VIP first) plus any preserved lower-tier fallback VIP waiting underneath.
+ */
+export async function getUserVipStatusSnapshot(userId) {
+  const uid = Number(userId) || 0;
+  if (uid <= 0) {
+    return {
+      tier: 0,
+      expiresAt: null,
+      isPermanent: false,
+      fallbackVip: null,
+    };
+  }
+  const current = await reconcileUserVipIfExpired(uid);
+  let fallbackVip = current.fallbackVip;
+  if (current.vipTier > 0 && !fallbackVip) {
+    try {
+      const entRows = await pool.query(
+        'SELECT tier, expiresAt, isPermanent FROM UserVipEntitlements '
+        + 'WHERE userId = ? AND tier < ? AND (isPermanent = 1 OR expiresAt > NOW()) '
+        + 'ORDER BY tier DESC LIMIT 1',
+        [uid, current.vipTier],
+      );
+      if (entRows.length) {
+        const fb = entRows[0];
+        fallbackVip = {
+          tier: Number(fb.tier),
+          expiresAt: Number(fb.isPermanent) ? null : (fb.expiresAt ? new Date(fb.expiresAt).toISOString() : null),
+          isPermanent: Boolean(Number(fb.isPermanent)),
+        };
+      }
+    } catch {
+      // Optional metadata
+    }
+  } else if (fallbackVip && fallbackVip.expiresAt instanceof Date) {
+    fallbackVip = {
+      ...fallbackVip,
+      expiresAt: fallbackVip.expiresAt.toISOString(),
+    };
+  }
+  return {
+    tier: current.vipTier,
+    expiresAt: current.vipExpires ? current.vipExpires.toISOString() : null,
+    isPermanent: Boolean(current.isPermanent),
+    fallbackVip: fallbackVip || null,
+  };
 }
 
 const userBoostCache = new Map();

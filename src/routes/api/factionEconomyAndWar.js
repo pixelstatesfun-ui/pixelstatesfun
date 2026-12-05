@@ -24,6 +24,8 @@ import {
   recordLedgerEntry,
   invalidateWarGraphCache,
   getActiveCombatZonesForFaction,
+  getUserVipStatusSnapshot,
+  grantTemporaryVipInTransaction,
 } from '../../core/economy.js';
 import {
   USER_FACTION_FLAGS,
@@ -38,7 +40,7 @@ import {
   calculateFactionLeaderSeizure,
   calculateUnionLeaderSeizure,
   calculateWarProgress,
-  evaluateVipShopPurchase,
+  getVipShopItem,
   resolveEffectiveFactionTaxRate,
 } from '../../utils/economyRules.js';
 import {
@@ -160,15 +162,12 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
   const uid = Number(req.user.id);
   const today = getUtcDateString();
 
-  const [uRows, vipRows, myFactionRows, ledgerRows] = await Promise.all([
+  const [uRows, vipStatus, myFactionRows, ledgerRows] = await Promise.all([
     pool.query(
       'SELECT balance, dailyEarned, pixelProgress, lastEarnedDate FROM UserEconomy WHERE userId = ?',
       [uid],
     ),
-    pool.query(
-      'SELECT vipTier, vipExpires FROM Users WHERE id = ? LIMIT 1',
-      [uid],
-    ),
+    getUserVipStatusSnapshot(uid),
     pool.query(
       'SELECT f.id, f.tag, f.title AS name, f.ownerId, uf.`role` '
       + 'FROM UserFactions uf INNER JOIN Factions f ON f.id = uf.fid '
@@ -187,16 +186,6 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
   const pixelProgress = Math.max(0, Number(uRows[0]?.pixelProgress || 0));
   const lastDate = uRows[0]?.lastEarnedDate ? String(uRows[0].lastEarnedDate).slice(0, 10) : null;
   const dailyEarned = lastDate === today ? Number(uRows[0]?.dailyEarned || 0) : 0;
-
-  const rawVipTier = Number(vipRows[0]?.vipTier || 0);
-  const rawVipExpires = vipRows[0]?.vipExpires || null;
-  const vipExpMs = rawVipExpires ? new Date(rawVipExpires).getTime() : null;
-  const vipIsActive = rawVipTier > 0 && (rawVipExpires === null || (Number.isFinite(vipExpMs) && vipExpMs > Date.now()));
-  const vipStatus = {
-    tier: vipIsActive ? rawVipTier : 0,
-    expiresAt: vipIsActive && rawVipExpires ? new Date(rawVipExpires).toISOString() : null,
-    isPermanent: vipIsActive && rawVipExpires === null,
-  };
 
   let factionEconomy = null;
   let unionEconomy = null;
@@ -415,6 +404,9 @@ router.post('/economy/shop/buy-vip', ensureAuth, async (req, res) => {
   const itemId = String(req.body?.itemId || '').trim();
   const uid = Number(req.user.id);
 
+  const item = getVipShopItem(itemId);
+  failIf(!item, 400, 'Invalid shop item selected.');
+
   const out = await runTx(async (conn) => {
     const [uRow] = await conn.query(
       'SELECT id, vipTier, vipExpires FROM Users WHERE id = ? FOR UPDATE',
@@ -431,30 +423,31 @@ router.post('/economy/shop/buy-vip', ensureAuth, async (req, res) => {
       [uid],
     );
     const currentBalance = Number(balRow?.balance || 0);
+    failIf(
+      currentBalance < item.cost,
+      400,
+      `Insufficient coins. You need ${item.cost} coins for ${item.name}.`,
+    );
 
-    const evaluation = evaluateVipShopPurchase({
+    // Grant temporary VIP while preserving any active underlying paid/monthly/permanent VIP
+    const grantResult = await grantTemporaryVipInTransaction(conn, {
+      userId: uid,
       currentVipTier: Number(uRow.vipTier || 0),
       currentVipExpires: uRow.vipExpires || null,
-      itemId,
-      userBalance: currentBalance,
+      grantTier: item.tier,
+      durationMinutes: item.durationMinutes,
       nowMs: Date.now(),
     });
-    failIf(!evaluation.ok, 400, evaluation.error);
+    failIf(!grantResult.ok, 400, grantResult.error);
 
     const debited = await debitUserCoins(
       conn,
       uid,
-      evaluation.cost,
+      item.cost,
       'vip_shop_purchase',
-      `Purchased ${evaluation.item.durationMinutes}m ${evaluation.item.name}`,
+      `Purchased ${item.durationMinutes}m ${item.name}`,
     );
     failIf(!debited, 400, 'Insufficient coin balance.');
-
-    // Grant temporary VIP without requiring Discord verification
-    await conn.query(
-      'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
-      [evaluation.newVipTier, evaluation.newExpiresAt, uid],
-    );
 
     const [updatedBal] = await conn.query(
       'SELECT balance FROM UserEconomy WHERE userId = ?',
@@ -462,10 +455,10 @@ router.post('/economy/shop/buy-vip', ensureAuth, async (req, res) => {
     );
     return {
       balance: Number(updatedBal?.balance || 0),
-      vipTier: evaluation.newVipTier,
-      vipExpires: evaluation.newExpiresAt.toISOString(),
-      extended: evaluation.extended,
-      item: evaluation.item,
+      vipTier: grantResult.newVipTier,
+      vipExpires: grantResult.newExpiresAt ? grantResult.newExpiresAt.toISOString() : null,
+      extended: grantResult.extended,
+      item,
     };
   });
 

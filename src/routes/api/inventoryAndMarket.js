@@ -20,8 +20,10 @@ import {
   consumeUserInventoryItem,
   getUserActiveBoosts,
   invalidateUserBoostCache,
+  getUserVipStatusSnapshot,
+  grantTemporaryVipInTransaction,
 } from '../../core/economy.js';
-import { evaluateVipShopPurchase } from '../../utils/economyRules.js';
+import { getVipShopItem } from '../../utils/economyRules.js';
 import {
   CHEST_DEFINITIONS,
   CHEST_LIST,
@@ -81,20 +83,15 @@ async function runTx(fn) {
 }
 
 async function loadInventorySnapshot(uid) {
-  const [balRows, invRows, vipRows, boosts] = await Promise.all([
+  const [balRows, invRows, vipStatus, boosts] = await Promise.all([
     pool.query('SELECT balance FROM UserEconomy WHERE userId = ? LIMIT 1', [uid]),
     pool.query(
       'SELECT itemId, quantity, updatedAt FROM UserInventory WHERE userId = ? AND quantity > 0 ORDER BY itemId ASC',
       [uid],
     ),
-    pool.query('SELECT vipTier, vipExpires FROM Users WHERE id = ? LIMIT 1', [uid]),
+    getUserVipStatusSnapshot(uid),
     getUserActiveBoosts(uid),
   ]);
-
-  const rawVipTier = Number(vipRows[0]?.vipTier || 0);
-  const rawVipExpires = vipRows[0]?.vipExpires || null;
-  const vipExpMs = rawVipExpires ? new Date(rawVipExpires).getTime() : null;
-  const vipIsActive = rawVipTier > 0 && (rawVipExpires === null || (Number.isFinite(vipExpMs) && vipExpMs > Date.now()));
 
   const items = invRows
     .map((row) => {
@@ -111,11 +108,7 @@ async function loadInventorySnapshot(uid) {
   return {
     balance: Number(balRows[0]?.balance || 0),
     items,
-    vip: {
-      tier: vipIsActive ? rawVipTier : 0,
-      expiresAt: vipIsActive && rawVipExpires ? new Date(rawVipExpires).toISOString() : null,
-      isPermanent: vipIsActive && rawVipExpires === null,
-    },
+    vip: vipStatus,
     activeBoosts: {
       cdBoostActive: boosts.cdBoostActive,
       cdBoostExpires: boosts.cdBoostExpires ? boosts.cdBoostExpires.toISOString() : null,
@@ -281,36 +274,36 @@ router.post('/inventory/use-item', ensureAuth, async (req, res) => {
 
   const out = await runTx(async (conn) => {
     if (item.category === ITEM_CATEGORIES.VIP) {
+      const vipShopItem = getVipShopItem(item.vipShopId);
+      failIf(!vipShopItem, 400, 'Invalid VIP item selected.');
+
       const [uRow] = await conn.query(
         'SELECT id, vipTier, vipExpires FROM Users WHERE id = ? FOR UPDATE',
         [uid],
       );
       failIf(!uRow, 404, 'User account not found.');
 
-      const evaluation = evaluateVipShopPurchase({
-        currentVipTier: Number(uRow.vipTier || 0),
-        currentVipExpires: uRow.vipExpires || null,
-        itemId: item.vipShopId,
-        userBalance: 1_000_000, // Item already owned in inventory; no coin cost
-        nowMs: Date.now(),
-      });
-      failIf(!evaluation.ok, 400, evaluation.error);
-
       const consumed = await consumeUserInventoryItem(conn, uid, item.id, 1);
       failIf(!consumed, 400, 'You do not have this item in your inventory.');
 
-      await conn.query(
-        'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
-        [evaluation.newVipTier, evaluation.newExpiresAt, uid],
-      );
-      shouldReconcileVipTier = evaluation.newVipTier;
+      const grantResult = await grantTemporaryVipInTransaction(conn, {
+        userId: uid,
+        currentVipTier: Number(uRow.vipTier || 0),
+        currentVipExpires: uRow.vipExpires || null,
+        grantTier: vipShopItem.tier,
+        durationMinutes: vipShopItem.durationMinutes,
+        nowMs: Date.now(),
+      });
+      failIf(!grantResult.ok, 400, grantResult.error);
+
+      shouldReconcileVipTier = grantResult.newVipTier;
       shouldReloadUser = true;
       return {
         usedItemId: item.id,
         effect: 'vip',
-        vipTier: evaluation.newVipTier,
-        vipExpires: evaluation.newExpiresAt.toISOString(),
-        extended: evaluation.extended,
+        vipTier: grantResult.newVipTier,
+        vipExpires: grantResult.newExpiresAt ? grantResult.newExpiresAt.toISOString() : null,
+        extended: grantResult.extended,
       };
     }
 

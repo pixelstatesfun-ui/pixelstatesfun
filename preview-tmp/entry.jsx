@@ -11,7 +11,9 @@ import InventoryMarket from '../src/components/windows/InventoryMarket.jsx';
 import FactionProfileView from '../src/components/windows/FactionProfileView.jsx';
 import FactionSystemTab from '../src/components/windows/FactionSystemTab.jsx';
 import User from '../src/components/windows/User.jsx';
+import UserArea from '../src/components/windows/UserArea.jsx';
 import Templates from '../src/components/windows/Templates.jsx';
+import { REGION_GAME_PALETTE_RGB } from '../src/utils/regionTemplateEngine.js';
 import TemplatePlacementBar from '../src/components/TemplatePlacementBar.jsx';
 import { setWarTerritoryState, renderWarTerritoryOverlay } from '../src/ui/WarTerritoryOverlay.js';
 import {
@@ -49,7 +51,27 @@ const initialState = {
     cdBoostExpires: null,
     brush13Expires: null,
     userlvl: 0,
+    havePassword: true,
+    discordLinked: true,
     flag: 'tr',
+  },
+  ranks: {
+    totalPixels: 184200,
+    dailyTotalPixels: 3420,
+    ranking: 4,
+    dailyRanking: 2,
+  },
+  profile: {
+    fetched: true,
+    badges: [],
+    avatarId: null,
+    flag: 'tr',
+    flagLegit: true,
+    bannerId: null,
+    bannerPreset: null,
+    nicknameColor: null,
+    avatarGlow: null,
+    nicknameGradient: null,
   },
   windows: {
     windows: [],
@@ -68,6 +90,7 @@ const initialState = {
   },
   gui: {
     showPixelNotify: false,
+    easterEgg: false,
     keyBindings: {},
   },
   canvas: {
@@ -79,8 +102,22 @@ const initialState = {
     view: [110, -40],
     hover: [110, -40],
     canvases: {
-      0: { ident: 'd', title: 'Earth', size: 65536 },
-      1: { ident: 'm', title: 'Moon', size: 1024 },
+      0: {
+        ident: 'd',
+        title: 'Earth',
+        desc: 'World Canvas',
+        size: 65536,
+        colors: REGION_GAME_PALETTE_RGB,
+        cli: 0,
+      },
+      1: {
+        ident: 'm',
+        title: 'Moon',
+        desc: 'Moon Canvas',
+        size: 1024,
+        colors: REGION_GAME_PALETTE_RGB,
+        cli: 0,
+      },
     },
   },
   templates: {
@@ -675,10 +712,18 @@ function WarHaloDemoCanvas() {
 }
 
 function PreviewApp() {
-  const [activeView, setActiveView] = useState('content');
+  const [activeView, setActiveView] = useState('userarea');
+  const [themeFile, setThemeFile] = useState('theme-dark-round.css');
   const [invWindowOpen, setInvWindowOpen] = useState(true);
   const [selectedFactionId, setSelectedFactionId] = useState(10);
   const [selectedUser, setSelectedUser] = useState('MustafaTR');
+
+  useEffect(() => {
+    const link = document.getElementById('preview-theme-css');
+    if (link) {
+      link.href = themeFile ? `/styles/${themeFile}` : '';
+    }
+  }, [themeFile]);
 
   useEffect(() => {
     const syncMe = async () => {
@@ -751,6 +796,13 @@ function PreviewApp() {
           <div className="preview-tabs">
             <button
               type="button"
+              className={activeView === 'userarea' ? 'active' : ''}
+              onClick={() => setActiveView('userarea')}
+            >
+              Şablon Atölyesi (UserArea)
+            </button>
+            <button
+              type="button"
               className={activeView === 'content' ? 'active' : ''}
               onClick={() => setActiveView('content')}
             >
@@ -791,6 +843,18 @@ function PreviewApp() {
             >
               Çatışma Halosu
             </button>
+            <select
+              className="preview-theme-select"
+              aria-label="Tema Seç"
+              value={themeFile}
+              onChange={(e) => setThemeFile(e.target.value)}
+            >
+              <option value="theme-dark-round.css">Tema: Koyu Yuvarlak</option>
+              <option value="theme-dark.css">Tema: Koyu</option>
+              <option value="theme-arkeros.css">Tema: Arkeros</option>
+              <option value="theme-light-round.css">Tema: Açık Krem</option>
+              <option value="">Tema: Varsayılan Açık</option>
+            </select>
             {activeView === 'content' && (
               <>
                 <button type="button" className="helper-btn" onClick={handleAddGold}>
@@ -803,6 +867,19 @@ function PreviewApp() {
             )}
           </div>
         </header>
+
+        {activeView === 'userarea' && (
+          <main className="preview-stage">
+            <div className="preview-userarea-window">
+              <div className="preview-window-header">
+                <span>Kullanıcı Alanı — Şablon Atölyesi (Dönüştürücü &amp; Şablon Üretici)</span>
+              </div>
+              <div className="preview-userarea-body">
+                <UserArea />
+              </div>
+            </div>
+          </main>
+        )}
 
         {activeView === 'content' && (
           <main className="preview-stage preview-content-stage">

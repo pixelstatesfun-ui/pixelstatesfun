@@ -44,6 +44,10 @@ import {
   normalizeTreatyTerms,
 } from '../../utils/diplomacyRules.js';
 import {
+  evaluateFactionKick,
+  resolveFactionPermissions,
+} from '../../utils/factionKickRules.js';
+import {
   COST_CREATE_FACTION,
   COST_CREATE_UNION,
   COST_DECLARE_WAR,
@@ -154,21 +158,6 @@ const getFactionRankingEntities = async () => (
 );
 const ROLE_ORDER = ['member', 'officer', 'deputy', 'leader', 'owner'];
 const ROLE_LEVEL = { member: 0, officer: 25, deputy: 50, leader: 80, owner: 100 };
-const PERMISSIONS = {
-  member: [],
-  officer: ['manageApplications'],
-  deputy: ['manageApplications', 'manageInvites', 'manageMembers', 'manageTemplateAdds'],
-  leader: [
-    'manageFaction', 'manageApplications', 'manageInvites', 'manageMembers',
-    'manageRanks', 'manageTemplates', 'manageTemplateAdds', 'manageConfigs',
-    'manageCoordination', 'manageNaps',
-  ],
-  owner: [
-    'manageFaction', 'manageApplications', 'manageInvites', 'manageMembers',
-    'manageRanks', 'manageTemplates', 'manageTemplateAdds', 'manageConfigs',
-    'manageCoordination', 'manageNaps', 'drawCoordination',
-  ],
-};
 const PERMISSION_NAMES = [
   'manageFaction', 'manageFactionAppearance', 'manageApplications', 'manageInvites', 'manageMembers',
   'manageRanks', 'manageTemplates', 'manageTemplateAdds', 'manageConfigs',
@@ -305,23 +294,7 @@ function requireWarsEnabled() {
 }
 
 function getPermissions(role, customPermissions = null) {
-  const allowed = new Set(PERMISSIONS[role] || []);
-  const base = Object.fromEntries(PERMISSION_NAMES.map((name) => [name, allowed.has(name)]));
-  if (customPermissions) {
-    const custom = typeof customPermissions === 'string' ? parseJson(customPermissions, {}) : customPermissions;
-    if (custom && typeof custom === 'object') {
-      for (const [perm, val] of Object.entries(custom)) {
-        if (PERMISSION_NAMES.includes(perm)) {
-          base[perm] = Boolean(val);
-        }
-      }
-    }
-  }
-  if (role === 'owner') {
-    base.drawCoordination = true;
-    base.manageFactionAppearance = true;
-  }
-  return base;
+  return resolveFactionPermissions(role, customPermissions);
 }
 
 function requirePermission(membership, permission) {
@@ -3223,15 +3196,16 @@ async function getFactionMembers(factionId, includeStats = false) {
     if (includeStats) {
       [total, today] = await getUserRanks(member.id);
     }
+    const effectiveRole = Number(member.id) === Number(member.ownerId)
+      ? 'owner' : member.role;
     return {
       id: member.id,
       name: member.name,
       username: member.username,
       flag: member.flag,
       avatar: member.avatar,
-      role: Number(member.id) === Number(member.ownerId)
-        ? 'owner' : member.role,
-      permissions: getPermissions(member.role, member.permissions),
+      role: effectiveRole,
+      permissions: getPermissions(effectiveRole, member.permissions),
       taxExempt: Boolean(Number(member.taxExempt)),
       total,
       today,
@@ -3623,25 +3597,41 @@ router.post('/leave', async (req, res) => {
   res.json({ success: true });
 });
 
-router.post('/kick', async (req, res) => {
+async function executeKickMember(req, res, factionId, userId) {
   req.tickRateLimiter?.(2000);
-  const factionId = parseId(req.body?.factionId, 'factionId');
-  const userId = parseId(req.body?.userId, 'userId');
+  const actorUserId = Number(req.user.id);
   const channelChange = await transaction(async (connection) => {
-    const actor = await requireMembership(req.user.id, factionId, connection);
-    requirePermission(actor, 'manageMembers');
-    failIf(userId === req.user.id, 400, 'You cannot kick yourself.');
+    const actor = await requireMembership(actorUserId, factionId, connection);
+    failIf(Number(userId) === actorUserId, 400, 'You cannot kick yourself.');
     const target = await requireMembership(userId, factionId, connection);
-    const actorLevel = ROLE_ORDER.indexOf(actor.role);
-    const targetLevel = ROLE_ORDER.indexOf(target.role);
-    failIf(target.role === 'owner' || target.ownerId === userId || actorLevel <= targetLevel, 403, 'Cannot kick the owner or a member with an equal or higher role.');
+    const decision = evaluateFactionKick({
+      actorUserId,
+      targetUserId: userId,
+      factionOwnerId: actor.ownerId,
+      actorRole: actor.role,
+      actorPermissions: actor.permissions,
+      targetRole: target.role,
+    });
+    failIf(!decision.ok, decision.status, decision.error);
     const channel = await removeMember(connection, factionId, userId);
-    await writeAudit(connection, factionId, req.user.id, 'member.kick', userId);
+    await writeAudit(connection, factionId, actorUserId, 'member.kick', userId);
     return channel;
   });
   await invalidateUserFactionCache(userId);
   patchChannelLeave([userId], channelChange.channelId);
   res.json({ success: true });
+}
+
+router.post('/kick', async (req, res) => {
+  const factionId = parseId(req.body?.factionId, 'factionId');
+  const userId = parseId(req.body?.userId, 'userId');
+  await executeKickMember(req, res, factionId, userId);
+});
+
+router.delete('/:factionId/members/:userId', async (req, res) => {
+  const factionId = parseId(req.params?.factionId, 'factionId');
+  const userId = parseId(req.params?.userId, 'userId');
+  await executeKickMember(req, res, factionId, userId);
 });
 
 router.post('/set-rank', async (req, res) => {
@@ -3653,11 +3643,11 @@ router.post('/set-rank', async (req, res) => {
   await transaction(async (connection) => {
     const actor = await requireMembership(req.user.id, factionId, connection);
     requirePermission(actor, 'manageRanks');
-    failIf(userId === req.user.id, 400, 'You cannot change your own role this way.');
+    failIf(Number(userId) === Number(req.user.id), 400, 'You cannot change your own role this way.');
     const target = await requireMembership(userId, factionId, connection);
     const actorLevel = ROLE_ORDER.indexOf(actor.role);
     const targetLevel = ROLE_ORDER.indexOf(target.role);
-    failIf(target.ownerId === userId || target.role === 'owner', 403, 'Owner role can only be changed during ownership transfer.');
+    failIf(Number(target.ownerId) === Number(userId) || target.role === 'owner', 403, 'Owner role can only be changed during ownership transfer.');
     failIf(targetLevel >= actorLevel || ROLE_ORDER.indexOf(role) !== actorLevel - 1, 403, 'You can only assign a role one level below your own.');
     await connection.query('UPDATE UserFactions SET `role` = ? WHERE uid = ? AND fid = ?', [role, userId, factionId]);
     await setLegacyFactionRole(connection, factionId, userId, role);
@@ -3678,9 +3668,9 @@ router.post('/members/permissions', async (req, res) => {
   await transaction(async (connection) => {
     const actor = await requireMembership(req.user.id, factionId, connection);
     requirePermission(actor, 'manageRanks');
-    failIf(userId === req.user.id, 400, 'You cannot change your own role or permissions this way.');
+    failIf(Number(userId) === Number(req.user.id), 400, 'You cannot change your own role or permissions this way.');
     const target = await requireMembership(userId, factionId, connection);
-    failIf(target.ownerId === userId || target.role === 'owner', 403, 'Owner cannot be modified.');
+    failIf(Number(target.ownerId) === Number(userId) || target.role === 'owner', 403, 'Owner cannot be modified.');
     const actorLevel = ROLE_LEVEL[actor.role] ?? 0;
     const targetLevel = ROLE_LEVEL[target.role] ?? 0;
     if (actor.role !== 'owner' && actorLevel <= targetLevel) {
@@ -3699,8 +3689,14 @@ router.post('/members/permissions', async (req, res) => {
       await setLegacyFactionRole(connection, factionId, userId, role);
     }
     if (permissions !== null) {
+      const sanitized = {};
+      for (const [perm, val] of Object.entries(permissions)) {
+        if (PERMISSION_NAMES.includes(perm)) {
+          sanitized[perm] = Boolean(val);
+        }
+      }
       assignments.push('permissions = ?');
-      values.push(JSON.stringify(permissions));
+      values.push(JSON.stringify(sanitized));
     }
     if (assignments.length) {
       values.push(userId, factionId);
@@ -3717,10 +3713,10 @@ router.post('/transfer-ownership', async (req, res) => {
   const userId = parseId(req.body?.userId, 'userId');
   await transaction(async (connection) => {
     const actor = await requireMembership(req.user.id, factionId, connection);
-    failIf(actor.role !== 'owner' || actor.ownerId !== req.user.id, 403, 'Only the owner can transfer ownership.');
-    failIf(userId === req.user.id, 400, 'You are already the owner.');
+    failIf(actor.role !== 'owner' || Number(actor.ownerId) !== Number(req.user.id), 403, 'Only the owner can transfer ownership.');
+    failIf(Number(userId) === Number(req.user.id), 400, 'You are already the owner.');
     const target = await requireMembership(userId, factionId, connection);
-    failIf(target.role === 'owner' || target.ownerId === userId, 409, 'This player is already the owner.');
+    failIf(target.role === 'owner' || Number(target.ownerId) === Number(userId), 409, 'This player is already the owner.');
     await connection.query('UPDATE Factions SET ownerId = ? WHERE id = ?', [userId, factionId]);
     await connection.query('UPDATE UserFactions SET `role` = ? WHERE uid = ? AND fid = ?', ['member', req.user.id, factionId]);
     await connection.query('UPDATE UserFactions SET `role` = ? WHERE uid = ? AND fid = ?', ['owner', userId, factionId]);

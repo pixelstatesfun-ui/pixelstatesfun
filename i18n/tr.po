@@ -3058,3 +3058,289 @@ msgstr "Şu anda aktif ilan yok. İlk ilanı oluşturmak için Envanter sekmesin
 msgid "Request failed."
 msgstr "İşlem başarısız oldu."
 
+msgid "Template Workshop"
+msgstr "Şablon Atölyesi"
+
+msgid "Template Workshop tools"
+msgstr "Şablon Atölyesi araçları"
+
+msgid "Template Generator"
+msgstr "Şablon Üretici"
+
+msgid "Loading Template Generator..."
+msgstr "Şablon Üretici yükleniyor..."
+
+msgid "Country & Region Template Generator"
+msgstr "Ülke & Bölge Şablon Üretici"
+
+msgid "65536×65536 Web Mercator • 1:1 Pixel • Overpass Borders • 30-Color Palette"
+msgstr "65536×65536 Web Mercator • 1:1 Piksel • Overpass İç Sınırlar • 30 Renk Paleti"
+
+msgid "Anchor"
+msgstr "Anchor"
+
+msgid "Opaque Pixels"
+msgstr "Opak Piksel"
+
+msgid "Sub-regions"
+msgstr "Alt Bölge"
+
+msgid "Copy Coordinates"
+msgstr "Koordinatı Kopyala"
+
+msgid "Copied!"
+msgstr "Kopyalandı!"
+
+msgid "Copy Anchor X, Y coordinates"
+msgstr "Anchor X, Y koordinatını kopyala"
+
+msgid "Search for a country or region to get started."
+msgstr "Başlamak için bir ülke veya bölge arayın."
+
+msgid "Preparing mask and pattern..."
+msgstr "Maske ve desen hazırlanıyor..."
+
+msgid "Locking to 30-color game palette..."
+msgstr "30 renkli oyun paletine kilitleniyor..."
+
+msgid "Done!"
+msgstr "Tamamlandı!"
+
+msgid "Template generation failed:"
+msgstr "Şablon oluşturulurken hata oluştu:"
+
+msgid "Could not compute boundary coordinates."
+msgstr "Sınır koordinatları hesaplanamadı."
+
+msgid "Warning: Selected area is very large (${ areaW }×${ areaH } px). Processing may take a few seconds."
+msgstr "Uyarı: Seçilen alan çok geniş (${ areaW }×${ areaH } px). İşlem birkaç saniye sürebilir."
+
+msgid "Selected boundary: ${ name }"
+msgstr "${ name } sınırı seçildi."
+
+msgid "Failed to load boundary."
+msgstr "Sınır yüklenemedi."
+
+msgid "Please enter a country or region name."
+msgstr "Lütfen bir ülke veya bölge adı yazın."
+
+msgid "Searching OpenStreetMap for \"${ clean }\"..."
+msgstr "OpenStreetMap üzerinde \"${ clean }\" aranıyor..."
+
+msgid "OpenStreetMap rate limit exceeded. Please wait a few seconds and try again."
+msgstr "OpenStreetMap istek limiti aşıldı. Lütfen birkaç saniye bekleyip tekrar deneyin."
+
+msgid "Nominatim server error (${ statusCode })."
+msgstr "Nominatim sunucu hatası (${ statusCode })."
+
+msgid "No polygon boundary found for \"${ clean }\". Try a different spelling."
+msgstr "\"${ clean }\" için poligon sınırı bulunamadı. Farklı bir yazım deneyin."
+
+msgid "Search failed."
+msgstr "Arama başarısız oldu."
+
+msgid "Select a country/region from OpenStreetMap search first to load internal borders."
+msgstr "İç sınırları çekmek için önce OpenStreetMap aramasından bir ülke/bölge seçin."
+
+msgid "Fetching admin level ${ adminLevel } internal borders from Overpass API..."
+msgstr "Overpass API'den seviye ${ adminLevel } iç bölge sınırları çekiliyor..."
+
+msgid "Overpass API is busy (429). Wait 10–15 seconds and try again."
+msgstr "Overpass API şu an yoğun (429). 10-15 saniye bekleyip tekrar deneyin."
+
+msgid "Overpass API timed out (504). Try a different level or retry."
+msgstr "Overpass API zaman aşımına uğradı (504). Daha küçük bir seviye veya tekrar deneyin."
+
+msgid "Overpass API error (${ statusCode })."
+msgstr "Overpass API hatası (${ statusCode })."
+
+msgid "No sub-regions found for level ${ adminLevel }. Try another admin level (4, 5, or 6)."
+msgstr "Seviye ${ adminLevel } için alt bölge bulunamadı. Farklı bir yönetim seviyesi (4, 5 veya 6) deneyin."
+
+msgid "No level ${ adminLevel } sub-regions found."
+msgstr "Seviye ${ adminLevel } alt bölge bulunamadı."
+
+msgid "Loaded ${ regionCount } internal region borders!"
+msgstr "${ regionCount } adet iç bölge sınırı yüklendi!"
+
+msgid "Overpass request failed."
+msgstr "Overpass isteği başarısız oldu."
+
+msgid "Could not fetch internal borders."
+msgstr "İç sınırlar alınamadı."
+
+msgid "Loaded local GeoJSON: ${ name }"
+msgstr "Yerel GeoJSON yüklendi: ${ name }"
+
+msgid "Could not read GeoJSON:"
+msgstr "GeoJSON okunamadı:"
+
+msgid "Pattern loaded (${ imgW }×${ imgH } px)."
+msgstr "Desen yüklendi (${ imgW }×${ imgH } px)."
+
+msgid "Could not load image."
+msgstr "Görsel yüklenemedi."
+
+msgid "Copied coordinates: X=${ anchorX }, Y=${ anchorY }"
+msgstr "Koordinat kopyalandı: X=${ anchorX }, Y=${ anchorY }"
+
+msgid "Copy failed."
+msgstr "Kopyalama başarısız oldu."
+
+msgid "Could not generate PNG."
+msgstr "PNG oluşturulamadı."
+
+msgid "Downloaded: ${ filename }"
+msgstr "İndirildi: ${ filename }"
+
+msgid "Search Country / Region (OpenStreetMap)"
+msgstr "Ülke / Bölge Ara (OpenStreetMap)"
+
+msgid "poly"
+msgstr "poligon"
+
+msgid "pts"
+msgstr "nokta"
+
+msgid "Not selected"
+msgstr "Seçilmedi"
+
+msgid "e.g. Uzbekistan, Türkiye, Samarkand, Sakarya..."
+msgstr "Örn: Uzbekistan, Türkiye, Samarkand, Sakarya..."
+
+msgid "Searching..."
+msgstr "Aranıyor..."
+
+msgid "Matching Boundaries (click to select):"
+msgstr "Eşleşen Sınırlar (seçmek için tıklayın):"
+
+msgid "Backup: Drag & Drop or Choose Local GeoJSON"
+msgstr "Yedek: Yerel GeoJSON Sürükle-Bırak veya Seç"
+
+msgid "Internal Region Borders"
+msgstr "İç Bölge Sınırları"
+
+msgid "Back to Main Country"
+msgstr "Ana Ülkeye Dön"
+
+msgid "Returned to main boundary: ${ mainName }"
+msgstr "Ana sınıra dönüldü: ${ mainName }"
+
+msgid "Level 4 (Province / State)"
+msgstr "Seviye 4 (İl / Eyalet / Vilayet)"
+
+msgid "Level 5 (Region / Sub-state)"
+msgstr "Seviye 5 (Bölge / Alt Eyalet)"
+
+msgid "Level 6 (District / Sub-region)"
+msgstr "Seviye 6 (İlçe / Alt Bölge)"
+
+msgid "Select a relation from OpenStreetMap search for internal borders."
+msgstr "İç sınırlar için OpenStreetMap aramasından bir relation seçin."
+
+msgid "Waiting for Overpass..."
+msgstr "Overpass Bekleniyor..."
+
+msgid "Fetch Borders (Overpass)"
+msgstr "İç Sınırları Getir (Overpass)"
+
+msgid "Show Internal Borders"
+msgstr "İç Sınırları Göster"
+
+msgid "Draw Region Names (5×7)"
+msgstr "Bölge İsimlerini Yaz (5×7)"
+
+msgid "Internal Border Width"
+msgstr "İç Sınır Kalınlığı"
+
+msgid "Internal Border Color"
+msgstr "İç Sınır Rengi"
+
+msgid "Clear Highlight"
+msgstr "Vurguyu Temizle"
+
+msgid "Highlighted"
+msgstr "Vurgulu"
+
+msgid "Highlight"
+msgstr "Vurgula"
+
+msgid "Could not assemble a closed polygon for this region."
+msgstr "Bu bölge için kapalı poligon oluşturulamadı."
+
+msgid "Isolated \"${ regName }\" as a standalone template."
+msgstr "\"${ regName }\" tek başına şablon olarak izole edildi."
+
+msgid "Isolate"
+msgstr "İzole Et"
+
+msgid "Pattern & Fill Settings"
+msgstr "Desen & Dolgu Ayarları"
+
+msgid "Pattern cleared; switched to solid fill color."
+msgstr "Desen kaldırıldı, düz dolgu rengine geçildi."
+
+msgid "Remove Pattern"
+msgstr "Deseni Kaldır"
+
+msgid "Upload or Drag Custom Pattern Image (PNG/JPG/WebP)"
+msgstr "Kendi Desen Görselini Yükle veya Sürükle (PNG/JPG/WebP)"
+
+msgid "Pattern Scale (Nearest-Neighbor)"
+msgstr "Desen Ölçeği (Nearest-Neighbor)"
+
+msgid "Seamless 2×2 Mirror Tiling"
+msgstr "Kesintisiz 2×2 Aynalı Döşeme (Seamless Mirror)"
+
+msgid "Solid Fill Color (if no pattern)"
+msgstr "Düz Dolgu Rengi (desen yoksa)"
+
+msgid "Outer Border Width"
+msgstr "Dış Sınır Kalınlığı"
+
+msgid "Outer Border Color"
+msgstr "Dış Sınır Rengi"
+
+msgid "30-Color Game Palette"
+msgstr "30 Renkli Oyun Paleti"
+
+msgid "100% Locked"
+msgstr "%100 Kilitli"
+
+msgid "Floyd-Steinberg Dithering"
+msgstr "Floyd-Steinberg Dithering"
+
+msgid "Smooths color transitions with dithered pixel texture"
+msgstr "Renk geçişlerini noktalı dokuyla yumuşatır"
+
+msgid "5×7 Pixel Text Overlay"
+msgstr "5×7 Piksel Metin Katmanı"
+
+msgid "Enter text (optional)"
+msgstr "Metin yazın (boş bırakılabilir)"
+
+msgid "Scale"
+msgstr "Ölçek"
+
+msgid "Text Color"
+msgstr "Metin Rengi"
+
+msgid "Generating..."
+msgstr "Oluşturuluyor..."
+
+msgid "Generate / Update Template"
+msgstr "Şablonu Oluştur / Güncelle"
+
+msgid "Download PNG (1:1 Transparent)"
+msgstr "PNG İndir (1:1 Şeffaf)"
+
+msgid "Fit"
+msgstr "Sığdır"
+
+msgid "No Template Generated Yet"
+msgstr "Henüz Şablon Oluşturulmadı"
+
+msgid "Search for any country or region on the left panel. You can load province/state borders with Overpass, isolate a single sub-region, or upload your own pattern image and download a 1:1 transparent PNG."
+msgstr "Sol panelden herhangi bir ülke veya bölge arayın. Ardından İç Sınırları Getir ile il/eyalet sınırlarını ekleyebilir, tek bir bölgeyi izole edebilir veya kendi desen görselinizi yükleyip 1:1 şeffaf PNG indirebilirsiniz."
+
+
