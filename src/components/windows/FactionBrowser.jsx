@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { useSelector } from '../../store/react-redux/index.js';
 import { t } from 'ttag';
 import { api, cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
+import {
+  normalizeFactionListItem,
+  resolveFactionDirectoryAction,
+} from '../../utils/factionDirectory.js';
 import FactionProfilePanel from './FactionProfilePanel.jsx';
 
 const PAGE_SIZE = 50;
@@ -35,18 +39,28 @@ function FactionAvatar({ value, large = false }) {
       className={`faction-profile-avatar${large ? ' large' : ''}`}
       src={url}
       alt=""
+      loading="lazy"
     />
   ) : (
-    <div className={`faction-profile-avatar faction-profile-avatar-empty${large ? ' large' : ''}`}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+    <div
+      className={`faction-profile-avatar faction-profile-avatar-empty${
+        large ? ' large' : ''
+      }`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 24 24">
         <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Zm0 2.3L6 8.7v6.6l6 3.4 6-3.4V8.7l-6-3.4Z" />
       </svg>
     </div>
   );
 }
 
-const FactionBrowser = ({ initialFactionId = null, onClearInitialFaction = null }) => {
+const FactionBrowser = ({
+  initialFactionId = null,
+  onClearInitialFaction = null,
+}) => {
   const [factions, setFactions] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [openOnly, setOpenOnly] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -64,13 +78,17 @@ const FactionBrowser = ({ initialFactionId = null, onClearInitialFaction = null 
   }, [initialFactionId]);
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId) {
+      setMyFaction(null);
+      return;
+    }
     requestJson('/api/factions/mine')
       .then((result) => setMyFaction(result.factions?.[0] || null))
       .catch(() => setMyFaction(null));
   }, [userId]);
 
   const loadList = useCallback(async () => {
+    setLoading(true);
     try {
       const params = new URLSearchParams({
         limit: String(PAGE_SIZE),
@@ -79,17 +97,24 @@ const FactionBrowser = ({ initialFactionId = null, onClearInitialFaction = null 
         open: openOnly ? 'true' : 'false',
       });
       const result = await requestJson(`/api/factions/list?${params}`);
-      setFactions(result.factions || []);
+      setFactions(Array.isArray(result.factions) ? result.factions : []);
       setError('');
     } catch (requestError) {
       setError(requestError.message);
+    } finally {
+      setLoading(false);
     }
   }, [offset, search, openOnly]);
 
   useEffect(() => {
-    const timeout = setTimeout(loadList, 200);
+    const timeout = setTimeout(loadList, 180);
     return () => clearTimeout(timeout);
   }, [loadList]);
+
+  const normalizedFactions = useMemo(
+    () => factions.map(normalizeFactionListItem).filter(Boolean),
+    [factions],
+  );
 
   const submitApplication = useCallback(async (faction) => {
     setBusy(true);
@@ -112,7 +137,9 @@ const FactionBrowser = ({ initialFactionId = null, onClearInitialFaction = null 
           ...current,
           [faction.id]: true,
         }));
-        setError(t`Application submitted. The faction admins have been notified.`);
+        setError(
+          t`Application submitted. The faction admins have been notified.`,
+        );
       }
     } catch (requestError) {
       setError(requestError.message);
@@ -133,8 +160,10 @@ const FactionBrowser = ({ initialFactionId = null, onClearInitialFaction = null 
     );
   }
 
+  const pageNumber = Math.floor(offset / PAGE_SIZE) + 1;
+
   return (
-    <section className="faction-browser">
+    <section className="faction-browser faction-directory-panel">
       <div className="faction-directory-controls">
         <input
           type="search"
@@ -146,7 +175,7 @@ const FactionBrowser = ({ initialFactionId = null, onClearInitialFaction = null 
           placeholder={t`Search by name or tag`}
           aria-label={t`Search factions`}
         />
-        <label>
+        <label className="faction-directory-filter">
           <input
             type="checkbox"
             checked={openOnly}
@@ -155,51 +184,131 @@ const FactionBrowser = ({ initialFactionId = null, onClearInitialFaction = null 
               setOpenOnly(event.currentTarget.checked);
             }}
           />
-          {t`Open only`}
+          <span>{t`Open only`}</span>
         </label>
       </div>
-      {error && <p className="faction-browser-message" role="alert">{error}</p>}
+
+      {error ? (
+        <p className="faction-browser-message" role="alert">{error}</p>
+      ) : null}
+
       <div className="faction-directory-list">
-        {factions.map((faction) => (
-          <article className="faction-directory-card" key={faction.id}>
-            <FactionAvatar value={faction.flag} />
-            <div className="faction-directory-copy">
+        {normalizedFactions.map((faction) => {
+          const action = resolveFactionDirectoryAction(faction, {
+            userId,
+            myFaction,
+            submittedApplications,
+          });
+          return (
+            <article className="faction-directory-card" key={faction.id}>
               <button
                 type="button"
-                className="faction-directory-name"
+                className="faction-directory-main"
                 onClick={() => setSelectedFactionId(faction.id)}
-              >{faction.name}</button>
-              {faction.rankTitle && (
-                <> <span className="faction-badge">{faction.rankTitle}</span></>
-              )}
-              <span className="faction-directory-tag">[{faction.tag}]</span>
-              <p>{faction.isPrivate ? t`Private faction` : (faction.description || t`No description yet.`)}</p>
-              <small>{t`Members`}: {faction.members}</small>
-            </div>
-            <div className="faction-directory-action">
-              {!faction.isPrivate && userId && !myFaction && (
-                <button
-                  type="button"
-                  disabled={busy || submittedApplications[faction.id]}
-                  onClick={() => submitApplication(faction)}
-                >
-                  {submittedApplications[faction.id]
-                    ? t`Application sent`
-                    : faction.openJoin ? t`Join` : t`Apply`}
-                </button>
-              )}
-              {faction.isPrivate && <span>{t`Private`}</span>}
-            </div>
-          </article>
-        ))}
-        {!factions.length && <p className="faction-empty">{t`No factions found.`}</p>}
+              >
+                <FactionAvatar value={faction.flag} />
+                <div className="faction-directory-copy">
+                  <div className="faction-directory-headline">
+                    <span className="faction-directory-name">
+                      {faction.name}
+                    </span>
+                    {faction.tag ? (
+                      <span className="faction-directory-tag">
+                        [{faction.tag}]
+                      </span>
+                    ) : null}
+                    {faction.rankTitle ? (
+                      <span className="faction-badge">{faction.rankTitle}</span>
+                    ) : null}
+                    {faction.openJoin ? (
+                      <span className="faction-directory-status is-open">
+                        {t`Open`}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="faction-directory-desc">
+                    {faction.isPrivate
+                      ? t`Private faction`
+                      : (faction.description || t`No description yet.`)}
+                  </p>
+                </div>
+              </button>
+
+              <div className="faction-directory-action">
+                <div className="faction-directory-members">
+                  <strong>{faction.members.toLocaleString()}</strong>
+                  <span>{t`Members`}</span>
+                </div>
+
+                {(action.kind === 'join' || action.kind === 'apply'
+                  || action.kind === 'applied') && (
+                  <button
+                    type="button"
+                    className={`faction-directory-cta${
+                      action.kind === 'join' ? ' is-primary' : ''
+                    }`}
+                    disabled={busy || action.disabled}
+                    onClick={() => submitApplication(faction)}
+                  >
+                    {action.kind === 'applied'
+                      ? t`Application sent`
+                      : action.kind === 'join' ? t`Join` : t`Apply`}
+                  </button>
+                )}
+
+                {action.kind === 'member' ? (
+                  <button
+                    type="button"
+                    className="faction-directory-cta is-member"
+                    onClick={() => setSelectedFactionId(faction.id)}
+                  >
+                    {t`Your Faction`}
+                  </button>
+                ) : null}
+
+                {action.kind === 'view' ? (
+                  <button
+                    type="button"
+                    className="faction-directory-cta is-view"
+                    onClick={() => setSelectedFactionId(faction.id)}
+                  >
+                    {t`View`}
+                  </button>
+                ) : null}
+
+                {action.kind === 'private' ? (
+                  <span className="faction-directory-private-label">
+                    {t`Private`}
+                  </span>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+
+        {loading && !normalizedFactions.length ? (
+          <p className="faction-empty" role="status">{t`Loading factions...`}</p>
+        ) : null}
+
+        {!loading && !normalizedFactions.length ? (
+          <p className="faction-empty">{t`No factions found.`}</p>
+        ) : null}
       </div>
+
       <div className="faction-directory-pagination">
-        <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>
+        <button
+          type="button"
+          disabled={offset === 0}
+          onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+        >
           {t`Prev`}
         </button>
-        <span>{Math.floor(offset / PAGE_SIZE) + 1}</span>
-        <button type="button" disabled={factions.length < PAGE_SIZE} onClick={() => setOffset(offset + PAGE_SIZE)}>
+        <span className="faction-directory-page">{pageNumber}</span>
+        <button
+          type="button"
+          disabled={factions.length < PAGE_SIZE}
+          onClick={() => setOffset(offset + PAGE_SIZE)}
+        >
           {t`Next`}
         </button>
       </div>

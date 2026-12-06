@@ -220,16 +220,6 @@ const Window = ({ id }) => {
         className="win-topbar"
         key="topbar"
       >
-        {(!fullscreen && cloneable) && (
-          <span
-            className="win-topbtn"
-            key="clonebtn"
-            onClick={clone}
-            title={t`Clone`}
-          >
-            +
-          </span>
-        )}
         <span
           className="win-title"
           key="title"
@@ -238,16 +228,49 @@ const Window = ({ id }) => {
         >
           {windowTitle}
         </span>
+        {(!fullscreen && cloneable) && (
+          <span
+            className="win-topbtn"
+            key="clonebtn"
+            role="button"
+            tabIndex={0}
+            aria-label={t`Clone`}
+            onClick={clone}
+            onKeyDown={(evt) => {
+              if (evt.key === 'Enter' || evt.key === ' ') {
+                evt.preventDefault();
+                clone(evt);
+              }
+            }}
+            title={t`Clone`}
+          >
+            +
+          </span>
+        )}
         {popUpTypes.includes(windowType) && (
           <span
             className="win-topbtn"
             key="pobtnm"
+            role="button"
+            tabIndex={0}
+            aria-label={t`Open in new window`}
+            title={t`Open in new window`}
             onClick={(evt) => {
               openWindowPopUp(
                 windowType, args,
                 xPos, yPos, width, height,
               );
               close(evt);
+            }}
+            onKeyDown={(evt) => {
+              if (evt.key === 'Enter' || evt.key === ' ') {
+                evt.preventDefault();
+                openWindowPopUp(
+                  windowType, args,
+                  xPos, yPos, width, height,
+                );
+                close(evt);
+              }
             }}
           >
             <BiChalkboard />
@@ -257,7 +280,16 @@ const Window = ({ id }) => {
           <span
             className="win-topbtn"
             key="maxbtn"
+            role="button"
+            tabIndex={0}
+            aria-label={(fullscreen) ? t`Restore` : t`Maximize`}
             onClick={toggleMaximize}
+            onKeyDown={(evt) => {
+              if (evt.key === 'Enter' || evt.key === ' ') {
+                evt.preventDefault();
+                toggleMaximize();
+              }
+            }}
             title={(fullscreen) ? t`Restore` : t`Maximize`}
           >
             {(fullscreen) ? '↓' : '↑'}
@@ -266,10 +298,19 @@ const Window = ({ id }) => {
         <span
           className="win-topbtn close"
           key="closebtn"
+          role="button"
+          tabIndex={0}
+          aria-label={t`Close`}
           onClick={close}
+          onKeyDown={(evt) => {
+            if (evt.key === 'Enter' || evt.key === ' ') {
+              evt.preventDefault();
+              close(evt);
+            }
+          }}
           title={t`Close`}
         >
-          X
+          ×
         </span>
       </div>
       {(!fullscreen) && (

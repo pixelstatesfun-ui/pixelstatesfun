@@ -64,6 +64,8 @@
   --pixelstates-text: #fdf6e7;
   --pixelstates-muted: #e2c79d;
   --pixelstates-accent: #ffc44d;
+  --pixelstates-cta-bg: #32ab7d;
+  --pixelstates-cta-ink: #072217;
 
   --ps-navy-abyss: #360306;
   --ps-turq: #32ab7d;
@@ -252,6 +254,8 @@ body .preview-userarea-window {
 
 /* Signature Kocboynuzu Frieze Strip on Window & Preview Headers */
 .win-topbar,
+.window > .win-topbar,
+.window.USERAREA > .win-topbar,
 body .preview-inv-topbar,
 body .preview-window-header {
   background-color: var(--otag-crimson-abyss);
@@ -259,9 +263,21 @@ body .preview-window-header {
   background-repeat: repeat-x;
   background-position: bottom center;
   background-size: 56px 11px;
-  padding-bottom: 16px;
+  min-height: 54px;
+  padding: 10px 12px 20px 16px;
   border-bottom: 1px solid var(--otag-gold);
   color: var(--otag-gold-bright);
+}
+
+.window > .win-topbar > .win-title,
+.window.USERAREA > .win-topbar > .win-title {
+  color: var(--otag-gold-bright);
+  letter-spacing: 0.01em;
+}
+
+.window > .win-topbar > .win-title::before,
+.window.USERAREA > .win-topbar > .win-title::before {
+  background: var(--otag-gold);
 }
 
 body .preview-toolbar {
@@ -473,7 +489,7 @@ button:active:not(:disabled),
 
 .quickaccess-buttons .quickaccess-button.actionbuttons {
   opacity: 1;
-  background-color: rgba(46, 158, 117, 0.4);
+  background-color: rgba(46, 158, 117, 0.55);
   border: 1.5px solid var(--otag-gold);
   color: #fff8ea;
   box-shadow:
@@ -659,6 +675,8 @@ button:disabled {
 
 /* Subtle / Utility / Accordion Buttons inside Crimson Menus */
 .win-topbtn,
+.window > .win-topbar > .win-topbtn,
+.window.USERAREA > .win-topbar > .win-topbtn,
 .preview-inv-close {
   background-color: transparent;
   background-image: none;
@@ -668,11 +686,20 @@ button:disabled {
 }
 
 .win-topbtn:hover,
+.window > .win-topbar > .win-topbtn:hover,
+.window.USERAREA > .win-topbar > .win-topbtn:hover,
 .preview-inv-close:hover {
   background-color: rgba(46, 158, 117, 0.28);
   border-color: var(--otag-gold);
   color: #ffffff;
   box-shadow: none;
+}
+
+.window > .win-topbar > .win-topbtn.close:hover,
+.window.USERAREA > .win-topbar > .win-topbtn.close:hover {
+  background-color: rgba(201, 36, 46, 0.34);
+  border-color: var(--otag-gold-bright);
+  color: #ffffff;
 }
 
 .rtg-root .rtg-accordion-trigger {

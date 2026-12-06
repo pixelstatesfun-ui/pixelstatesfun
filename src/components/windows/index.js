@@ -51,7 +51,7 @@ export default {
   /* t: This if for moderation tools, it's not important to translate this */
   MODTOOLS: [Modtools, t`ModTools`, false],
   STATISTICS: [Statistics, t`Statistics`, false],
-  MYFACTIONS: [MyFactions, t`My Factions`, false],
+  MYFACTIONS: [MyFactions, t`Factions`, false],
   DIPLOMACY: [Diplomacy, t`Diplomacy`, false],
   FACTION: [Faction, t`Faction`, true],
   USER: [User, t`User`, true],

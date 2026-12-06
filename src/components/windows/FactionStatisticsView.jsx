@@ -39,12 +39,30 @@ function getKindCaption(entry) {
   return entry.rankTitle || t`Faction`;
 }
 
+const EMBLEM_PIXEL_SIZES = {
+  lg: 40,
+  md: 36,
+  sm: 34,
+};
+
 const Emblem = ({ entry, size = 'md' }) => {
   const src = resolveEmblemUrl(entry.avatarId);
+  const [failedSrc, setFailedSrc] = useState(null);
   const monogram = getFallbackMonogram(entry);
+  const pixelSize = EMBLEM_PIXEL_SIZES[size] || 36;
   const cls = `fstats-emblem fstats-emblem-${size}${entry.type === 'alliance' ? ' fstats-emblem-alliance' : ''}`;
-  if (src) {
-    return <img className={cls} src={src} alt="" loading="lazy" />;
+  if (src && failedSrc !== src) {
+    return (
+      <img
+        className={cls}
+        src={src}
+        width={pixelSize}
+        height={pixelSize}
+        alt=""
+        loading="lazy"
+        onError={() => setFailedSrc(src)}
+      />
+    );
   }
   return (
     <span className={`${cls} fstats-emblem-fallback`} aria-hidden="true">
@@ -289,7 +307,10 @@ const FactionStatisticsView = ({
                   <div className="fstats-podium-identity">
                     <Emblem entry={entry} size="lg" />
                     <div className="fstats-podium-names">
-                      <span className="fstats-entry-name">
+                      <span
+                        className="fstats-entry-name"
+                        title={`${entry.tag ? `[${entry.tag}] ` : ''}${entry.displayName}`}
+                      >
                         {entry.tag ? `[${entry.tag}] ` : ''}{entry.displayName}
                       </span>
                       <span className="fstats-entry-sub">
@@ -351,7 +372,10 @@ const FactionStatisticsView = ({
 
                   <div className="fstats-row-main">
                     <div className="fstats-row-headline">
-                      <span className="fstats-entry-name">
+                      <span
+                        className="fstats-entry-name"
+                        title={`${entry.tag ? `[${entry.tag}] ` : ''}${entry.displayName}`}
+                      >
                         {entry.tag ? `[${entry.tag}] ` : ''}{entry.displayName}
                       </span>
                       <span className="fstats-row-meta">

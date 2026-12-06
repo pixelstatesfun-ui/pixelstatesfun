@@ -126,3 +126,33 @@ test('buildLeaderboardView sorts by mode, computes podium/bars, and filters by s
   assert.equal(onlyFactions.items.every((item) => item.type === 'faction'), true);
   assert.equal(onlyFactions.items.length, 3);
 });
+
+test('normalizeFactionLeaderboard trims blank or whitespace-only tags to null/empty', () => {
+  const entries = normalizeFactionLeaderboard([
+    {
+      id: 10,
+      type: 'alliance',
+      allianceType: 'union',
+      name: 'Crusaders',
+      displayName: 'Crusaders',
+      tag: '   ',
+      totalPixels: 6868718,
+      todayPixels: 512556,
+      members: [{ id: 45, tag: '  ', name: 'pixelarmenia', displayName: 'Pixel Armenia' }],
+    },
+    {
+      id: 79,
+      type: 'faction',
+      name: 'zivon',
+      displayName: 'Zivon',
+      tag: ' ZVN ',
+      totalPixels: 3727702,
+      todayPixels: 89196,
+    },
+  ]);
+
+  assert.equal(entries[0].tag, null);
+  assert.equal(entries[0].members[0].tag, '');
+  assert.equal(entries[1].tag, 'ZVN');
+});
+

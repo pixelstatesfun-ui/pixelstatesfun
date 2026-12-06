@@ -21,6 +21,8 @@ const FOLDER = path.resolve(__dirname, '..', 'src', 'styles');
 async function minifyCss() {
   const ts = Date.now();
   process.stdout.write(`\x1b[33mMinifying CSS assets\x1b[0m\n`);
+  fs.mkdirSync(assetdir, { recursive: true });
+  const generatedFiles = new Set();
   fs.readdirSync(FOLDER).filter((e) => e.endsWith('.css')).forEach((file) => {
     const input = fs.readFileSync(path.resolve(FOLDER, file), 'utf8');
     const options = {};
@@ -40,8 +42,14 @@ async function minifyCss() {
     const hash = crypto.createHash('md5').update(output.styles).digest('hex');
     let key = file.substr(0, file.indexOf('.'));
     const filename = `${key}.${hash.substr(0, 8)}.css`;
+    generatedFiles.add(filename);
     fs.writeFileSync(path.resolve(assetdir, filename), output.styles, 'utf8');
   });
+  fs.readdirSync(assetdir)
+    .filter((file) => file.endsWith('.css') && !generatedFiles.has(file))
+    .forEach((staleFile) => {
+      fs.rmSync(path.resolve(assetdir, staleFile), { force: true });
+    });
   process.stdout.write(`\x1b[33mMinifying took ${Math.round((Date.now() - ts) / 1000)}s\x1b[0m\n`);
 }
 

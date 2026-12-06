@@ -3759,3 +3759,42 @@ msgstr "Otağ"
 
 msgid "VIP stack limits: Prince 6 min, King 9 min, Emperor 15 min."
 msgstr "VIP biriktirme limitleri: Prince 6 dk, King 9 dk, Emperor 15 dk."
+
+msgid "Search by name or tag"
+msgstr "Ad veya etiket ile ara"
+
+msgid "Open only"
+msgstr "Sadece açıklar"
+
+msgid "No description yet."
+msgstr "Henüz açıklama yok."
+
+msgid "Private faction"
+msgstr "Özel örgüt"
+
+msgid "No factions found."
+msgstr "Örgüt bulunamadı."
+
+msgid "Loading factions..."
+msgstr "Örgütler yükleniyor..."
+
+msgid "View"
+msgstr "İncele"
+
+msgid "Apply"
+msgstr "Başvur"
+
+msgid "Application sent"
+msgstr "Başvuru gönderildi"
+
+msgid "Your Faction"
+msgstr "Örgütün"
+
+msgid "Back to list"
+msgstr "Listeye dön"
+
+msgid "Prev"
+msgstr "Önceki"
+
+msgid "Next"
+msgstr "Sonraki"

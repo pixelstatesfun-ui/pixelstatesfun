@@ -33,6 +33,12 @@ export function resolveFactionProfileTarget(entity) {
   };
 }
 
+function normalizeTag(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 /**
  * Normalize entries from `/api/factions/rankings` (preferred) or fall back
  * to the legacy Redux `factionRanking` table structure `{ rows, columnIds }`.
@@ -46,7 +52,7 @@ export function normalizeFactionLeaderboard(apiEntities, reduxRankingTable) {
       const members = isAlliance && Array.isArray(entity.members)
         ? entity.members.map((member) => ({
             id: toPositiveId(member.id),
-            tag: member.tag || '',
+            tag: normalizeTag(member.tag) || '',
             name: member.name || member.displayName || '',
             displayName: member.displayName || member.name || '',
           }))
@@ -58,7 +64,7 @@ export function normalizeFactionLeaderboard(apiEntities, reduxRankingTable) {
         allianceType,
         name: entity.name || entity.displayName || '',
         displayName: entity.displayName || entity.name || '',
-        tag: entity.tag || null,
+        tag: normalizeTag(entity.tag),
         rankTitle: entity.title || entity.rankTitle || null,
         avatarId: entity.avatarId || entity.flag || null,
         memberCount: toSafeNumber(entity.memberCount),
@@ -108,7 +114,7 @@ export function normalizeFactionLeaderboard(apiEntities, reduxRankingTable) {
     const members = isAlliance && Array.isArray(label?.members)
       ? label.members.map((member) => ({
           id: toPositiveId(member.id),
-          tag: member.tag || '',
+          tag: normalizeTag(member.tag) || '',
           name: member.name || member.displayName || '',
           displayName: member.displayName || member.name || '',
         }))
@@ -121,7 +127,7 @@ export function normalizeFactionLeaderboard(apiEntities, reduxRankingTable) {
       allianceType: isAlliance ? (label?.allianceType || 'coalition') : null,
       name: parsedName || displayName,
       displayName,
-      tag: label?.tag || null,
+      tag: normalizeTag(label?.tag),
       rankTitle: label?.title || parsedTitle || null,
       avatarId: avatarIdx >= 0 ? (row[avatarIdx] || null) : null,
       memberCount: toSafeNumber(label?.memberCount),

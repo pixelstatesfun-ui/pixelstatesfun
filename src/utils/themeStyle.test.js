@@ -84,3 +84,37 @@ test('normalizeStyleName migrates removed arkeros/arkerite styles to pixelstates
   assert.equal(normalizeStyleName('', styles), 'default');
   assert.equal(normalizeStyleName('nonexistent', styles), 'pixelstates');
 });
+
+test('all 8 stylesheets minify cleanly and enforce 55% quickaccess opacity and modern window header parity', () => {
+  const allSheets = [
+    'default.css',
+    'theme-light-round.css',
+    'theme-dark.css',
+    'theme-dark-round.css',
+    'theme-dark-sstraight.css',
+    'theme-dark-spooky.css',
+    'theme-oriental.css',
+    'theme-pixelstates.css',
+  ];
+
+  for (const sheet of allSheets) {
+    const css = fs.readFileSync(path.join(stylesDir, sheet), 'utf8');
+    const output = new CleanCSS({}).minify(css);
+    assert.deepEqual(output.errors, [], `${sheet} should minify with 0 errors`);
+    assert.match(
+      css,
+      /\.quickaccess-buttons\s+\.quickaccess-button\.actionbuttons\s*\{[^}]*(?:0?\.55|55%)/,
+      `${sheet} should set quickaccess button background opacity to 55%`,
+    );
+    assert.doesNotMatch(
+      css,
+      /\.quickaccess-buttons\s+\.quickaccess-button\.actionbuttons\s*\{[^}]*(?:0?\.4\)|40%)/,
+      `${sheet} should not retain 40% quickaccess opacity`,
+    );
+    assert.match(
+      css,
+      /\.window\s*>\s*\.win-topbar/,
+      `${sheet} should include modern .window > .win-topbar header rules`,
+    );
+  }
+});
