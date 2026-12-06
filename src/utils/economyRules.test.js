@@ -20,6 +20,7 @@ import {
   calculateUnionDailyDues,
   calculateUnionLeaderSeizure,
   calculateWarProgress,
+  normalizeUtcDateKey,
   selectSoundtrackMood,
   isPointInWarZone,
 } from './economyRules.js';
@@ -137,7 +138,7 @@ test('faction leader daily 1% seizure enforces once-per-day and minimum threshol
 
   const already = calculateFactionLeaderSeizure({
     treasuryBalance: 1050,
-    lastSeizeDate: '2026-11-30',
+    lastSeizeDate: new Date('2026-11-30T00:00:00.000Z'),
     todayDate: '2026-11-30',
   });
   assert.equal(already.allowed, false);
@@ -149,6 +150,16 @@ test('faction leader daily 1% seizure enforces once-per-day and minimum threshol
     todayDate: '2026-11-30',
   });
   assert.equal(tooSmall.allowed, false);
+});
+
+test('normalizeUtcDateKey handles MariaDB Date objects, local-midnight Date objects, and YYYY-MM-DD strings', () => {
+  assert.equal(normalizeUtcDateKey('2026-12-06'), '2026-12-06');
+  assert.equal(normalizeUtcDateKey('2026-12-06T14:22:10.000Z'), '2026-12-06');
+  assert.equal(normalizeUtcDateKey(new Date('2026-12-06T00:00:00.000Z')), '2026-12-06');
+  // Local midnight Date constructed by mariadb driver for SQL DATE column
+  assert.equal(normalizeUtcDateKey(new Date(2026, 11, 6)), '2026-12-06');
+  assert.equal(normalizeUtcDateKey(null), null);
+  assert.equal(normalizeUtcDateKey(''), null);
 });
 
 test('union daily dues (1%) and seizure never allow seizing donated funds', () => {

@@ -291,13 +291,15 @@ export class Ranks {
       .slice(0, 100)
       .map(({
         todayPixels, dr, totalPixels, r, name, title, avatarId,
-        id, displayName, type, allianceType, members,
+        id, displayName, tag, memberCount, type, allianceType, members,
       }) => [
         r, avatarId, `${title},${name}`, totalPixels, dr, todayPixels,
         {
           displayName,
           title,
           type,
+          ...(type !== 'alliance' && { factionId: id, tag }),
+          memberCount: memberCount || 0,
           ...(allianceType && { allianceType }),
           ...(members && { allianceId: id, members }),
         },
@@ -310,13 +312,15 @@ export class Ranks {
       .slice(0, 100)
       .map(({
         todayPixels, dr, totalPixels, r, name, title, avatarId,
-        id, displayName, type, allianceType, members,
+        id, displayName, tag, memberCount, type, allianceType, members,
       }) => [
         dr, avatarId, `${title},${name}`, todayPixels, r, totalPixels,
         {
           displayName,
           title,
           type,
+          ...(type !== 'alliance' && { factionId: id, tag }),
+          memberCount: memberCount || 0,
           ...(allianceType && { allianceType }),
           ...(members && { allianceId: id, members }),
         },

@@ -14,6 +14,7 @@ import {
   calculateIncrementalMemberTax,
   calculateUnionDailyDues,
   clampTributeAmount,
+  normalizeUtcDateKey,
   resolveEffectiveFactionTaxRate,
 } from '../utils/economyRules.js';
 import { getEnemyTerritoryHitMasks } from './warTerritoryMaskServer.js';
@@ -27,6 +28,10 @@ import {
   applyTemporaryVipGrant,
   resolvePostExpiryVip,
 } from '../utils/vipLayeredExpiry.js';
+import {
+  createCoalescedCounterFlusher,
+  createSingleFlight,
+} from '../utils/pixelDrawReliability.js';
 
 let economySchemaPromise = null;
 
@@ -867,11 +872,13 @@ async function settleSingleTribute(tributeId, today) {
   try {
     await connection.beginTransaction();
     const rows = await connection.query(
-      'SELECT id, payerFactionId, receiverFactionId, dailyAmount, lastCollectedDate '
+      'SELECT id, payerFactionId, receiverFactionId, dailyAmount, '
+      + 'DATE_FORMAT(lastCollectedDate, \'%Y-%m-%d\') AS lastCollectedDate '
       + 'FROM FactionTributes WHERE id = ? AND active = 1 FOR UPDATE',
       [tributeId],
     );
-    if (!rows.length || (rows[0].lastCollectedDate && String(rows[0].lastCollectedDate).slice(0, 10) >= today)) {
+    const lastCollected = normalizeUtcDateKey(rows[0]?.lastCollectedDate);
+    if (!rows.length || (lastCollected && lastCollected >= today)) {
       await connection.commit();
       return;
     }
@@ -955,10 +962,12 @@ async function settleSingleUnionDues(unionId, today) {
       [unionId],
     );
     const uRows = await connection.query(
-      'SELECT allianceId, lastDuesDate FROM UnionEconomy WHERE allianceId = ? FOR UPDATE',
+      'SELECT allianceId, DATE_FORMAT(lastDuesDate, \'%Y-%m-%d\') AS lastDuesDate '
+      + 'FROM UnionEconomy WHERE allianceId = ? FOR UPDATE',
       [unionId],
     );
-    if (uRows[0]?.lastDuesDate && String(uRows[0].lastDuesDate).slice(0, 10) >= today) {
+    const lastDues = normalizeUtcDateKey(uRows[0]?.lastDuesDate);
+    if (lastDues && lastDues >= today) {
       await connection.commit();
       return;
     }
@@ -1042,6 +1051,7 @@ export async function settleDailyEconomyDues(force = false) {
 
 // Short-lived in-memory cache of active wars & ally graph for low-latency pixel war-progress tracking
 let warGraphCache = { expiresAt: 0, wars: [], allyMap: new Map() };
+const warGraphFlight = createSingleFlight();
 
 export function invalidateWarGraphCache() {
   warGraphCache = { expiresAt: 0, wars: [], allyMap: new Map() };
@@ -1052,50 +1062,56 @@ async function getActiveWarGraph() {
   if (warGraphCache.expiresAt > now) {
     return warGraphCache;
   }
-  await ensureEconomyAndWarSchema();
-  const wars = await pool.query(
-    'SELECT l.id, l.factionA, l.factionB '
-    + 'FROM FactionDiplomacyLogs l '
-    + 'WHERE l.eventType = \'war_declared\' '
-    + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
-    + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
-    + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
-    + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
-    + 'AND newer.id > l.id)',
-  );
-  const allianceRows = await pool.query(
-    'SELECT am.allianceId, am.factionId FROM FactionAllianceMembers am '
-    + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
-    + 'WHERE a.status = \'active\'',
-  );
-  const byAlliance = new Map();
-  for (const row of allianceRows) {
-    const aid = Number(row.allianceId);
-    const fid = Number(row.factionId);
-    if (!byAlliance.has(aid)) byAlliance.set(aid, []);
-    byAlliance.get(aid).push(fid);
-  }
-  // allyMap: factionId -> Set of allied factionIds (Union + Bilateral + Coalition members)
-  const allyMap = new Map();
-  for (const members of byAlliance.values()) {
-    for (const fid of members) {
-      if (!allyMap.has(fid)) allyMap.set(fid, new Set());
-      const set = allyMap.get(fid);
-      for (const other of members) {
-        if (other !== fid) set.add(other);
+  return warGraphFlight.run('warGraph', async () => {
+    const freshNow = Date.now();
+    if (warGraphCache.expiresAt > freshNow) {
+      return warGraphCache;
+    }
+    await ensureEconomyAndWarSchema();
+    const wars = await pool.query(
+      'SELECT l.id, l.factionA, l.factionB '
+      + 'FROM FactionDiplomacyLogs l '
+      + 'WHERE l.eventType = \'war_declared\' '
+      + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+      + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+      + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+      + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+      + 'AND newer.id > l.id)',
+    );
+    const allianceRows = await pool.query(
+      'SELECT am.allianceId, am.factionId FROM FactionAllianceMembers am '
+      + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+      + 'WHERE a.status = \'active\'',
+    );
+    const byAlliance = new Map();
+    for (const row of allianceRows) {
+      const aid = Number(row.allianceId);
+      const fid = Number(row.factionId);
+      if (!byAlliance.has(aid)) byAlliance.set(aid, []);
+      byAlliance.get(aid).push(fid);
+    }
+    // allyMap: factionId -> Set of allied factionIds (Union + Bilateral + Coalition members)
+    const allyMap = new Map();
+    for (const members of byAlliance.values()) {
+      for (const fid of members) {
+        if (!allyMap.has(fid)) allyMap.set(fid, new Set());
+        const set = allyMap.get(fid);
+        for (const other of members) {
+          if (other !== fid) set.add(other);
+        }
       }
     }
-  }
-  warGraphCache = {
-    expiresAt: now + 5000,
-    wars: wars.map((w) => ({
-      id: Number(w.id),
-      factionA: Number(w.factionA),
-      factionB: Number(w.factionB),
-    })),
-    allyMap,
-  };
-  return warGraphCache;
+    warGraphCache = {
+      expiresAt: freshNow + 5000,
+      wars: wars.map((w) => ({
+        id: Number(w.id),
+        factionA: Number(w.factionA),
+        factionB: Number(w.factionB),
+      })),
+      allyMap,
+    };
+    return warGraphCache;
+  });
 }
 
 const COMBAT_BUCKET_MS = 60_000;
@@ -1177,30 +1193,10 @@ export async function getActiveCombatZonesForFaction(canvasId, factionId, canvas
   };
 }
 
-/**
- * Called asynchronously after successful pixel placement in draw.js:
- * 1) Accumulates placed pixels and awards 1 coin per 1,000 pixels to the user
- *    (withholding faction tax % if applicable).
- * 2) Tracks combat region activity in Redis and increments WarZoneProgress for active wars
- *    (counting the warring faction's members + Union, Bilateral, and Coalition allies).
- */
-export async function recordPixelCoinsAndWarProgress({
-  userId,
-  factionId = 0,
-  canvasId = 0,
-  pixels = [],
-  pixelCount = 0,
-  canvasSize = 65536,
-}) {
-  const uid = Number(userId);
-  const fid = Number(factionId) || 0;
-  const count = Math.max(0, Math.floor(Number(pixelCount) || 0));
-  if (!uid || count <= 0) return;
-
+async function flushUserPixelCoinAccrual(uid, fid, count) {
   await ensureEconomyAndWarSchema();
   const today = getUtcDateString();
 
-  // 1. Accumulate placed pixels (1,000 pixels = 1 coin) & collect member tax for faction
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -1210,7 +1206,9 @@ export async function recordPixelCoinsAndWarProgress({
       [uid, today],
     );
     const uRows = await connection.query(
-      'SELECT balance, dailyEarned, pixelProgress, lastEarnedDate FROM UserEconomy WHERE userId = ? FOR UPDATE',
+      'SELECT balance, dailyEarned, pixelProgress, '
+      + 'DATE_FORMAT(lastEarnedDate, \'%Y-%m-%d\') AS lastEarnedDate '
+      + 'FROM UserEconomy WHERE userId = ? FOR UPDATE',
       [uid],
     );
     const prevProgress = Number(uRows[0]?.pixelProgress || 0);
@@ -1223,7 +1221,7 @@ export async function recordPixelCoinsAndWarProgress({
     const nextPixelProgress = accrual.newPixelProgress;
 
     if (grossCoins > 0) {
-      const prevEarnedDate = uRows[0]?.lastEarnedDate ? String(uRows[0].lastEarnedDate).slice(0, 10) : null;
+      const prevEarnedDate = normalizeUtcDateKey(uRows[0]?.lastEarnedDate);
       const prevDailyEarned = prevEarnedDate === today ? Number(uRows[0]?.dailyEarned || 0) : 0;
 
       let playerNet = grossCoins;
@@ -1247,12 +1245,12 @@ export async function recordPixelCoinsAndWarProgress({
             [fid, uid, today],
           );
           const mRows = await connection.query(
-            'SELECT taxExempt, dailyTaxPaid, lastTaxDate FROM FactionMemberEconomy '
-            + 'WHERE factionId = ? AND userId = ? FOR UPDATE',
+            'SELECT taxExempt, dailyTaxPaid, DATE_FORMAT(lastTaxDate, \'%Y-%m-%d\') AS lastTaxDate '
+            + 'FROM FactionMemberEconomy WHERE factionId = ? AND userId = ? FOR UPDATE',
             [fid, uid],
           );
           const taxExempt = Boolean(Number(mRows[0]?.taxExempt));
-          const prevTaxDate = mRows[0]?.lastTaxDate ? String(mRows[0].lastTaxDate).slice(0, 10) : null;
+          const prevTaxDate = normalizeUtcDateKey(mRows[0]?.lastTaxDate);
           const prevDailyTaxPaid = prevTaxDate === today ? Number(mRows[0]?.dailyTaxPaid || 0) : 0;
 
           const split = calculateIncrementalMemberTax({
@@ -1292,11 +1290,74 @@ export async function recordPixelCoinsAndWarProgress({
       );
     }
     await connection.commit();
-  } catch {
-    await connection.rollback();
+  } catch (error) {
+    await connection.rollback().catch(() => {});
+    throw error;
   } finally {
     connection.release();
   }
+}
+
+const pixelCoinFlusher = createCoalescedCounterFlusher({
+  flushIntervalMs: 1000,
+  maxConcurrency: 2,
+  maxRetries: 2,
+  mergePayload: (existing, incoming) => ({
+    uid: incoming.uid,
+    fid: incoming.fid || existing.fid,
+    count: existing.count + incoming.count,
+  }),
+  onFlush: async (_key, { uid, fid, count }) => {
+    await flushUserPixelCoinAccrual(uid, fid, count);
+  },
+  onError: (error) => {
+    console.error(`Failed to flush pixel coin accrual: ${error.message}`);
+  },
+});
+
+const warProgressFlusher = createCoalescedCounterFlusher({
+  flushIntervalMs: 1500,
+  maxConcurrency: 2,
+  maxRetries: 2,
+  mergePayload: (existing, incoming) => ({
+    warLogId: incoming.warLogId,
+    side: incoming.side,
+    pixels: existing.pixels + incoming.pixels,
+  }),
+  onFlush: async (_key, { warLogId, side, pixels }) => {
+    await pool.query(
+      'INSERT INTO WarZoneProgress (warLogId, side, pixels) VALUES (?, ?, ?) '
+      + 'ON DUPLICATE KEY UPDATE pixels = pixels + VALUES(pixels)',
+      [warLogId, side, pixels],
+    );
+  },
+  onError: (error) => {
+    console.error(`Failed to flush war zone progress: ${error.message}`);
+  },
+});
+
+/**
+ * Called asynchronously after successful pixel placement in draw.js:
+ * 1) Coalesces placed pixels per user and flushes 1 coin per 1,000 pixels in
+ *    bounded-concurrency batches (preventing MariaDB pool/lock saturation).
+ * 2) Tracks combat region activity in Redis and coalesces WarZoneProgress
+ *    updates for active wars.
+ */
+export async function recordPixelCoinsAndWarProgress({
+  userId,
+  factionId = 0,
+  canvasId = 0,
+  pixels = [],
+  pixelCount = 0,
+  canvasSize = 65536,
+}) {
+  const uid = Number(userId);
+  const fid = Number(factionId) || 0;
+  const count = Math.max(0, Math.floor(Number(pixelCount) || 0));
+  if (!uid || count <= 0) return;
+
+  // 1. Batch per-user coin & pixel progress DB writes (1s coalesce window)
+  pixelCoinFlusher.enqueue(String(uid), { uid, fid, count });
 
   // 2. Track War Zone combat presence & War Progress (including Union, Bilateral, and Coalition allies)
   if (!fid || !pixels.length) return;
@@ -1405,12 +1466,11 @@ export async function recordPixelCoinsAndWarProgress({
       });
 
       if (qualified.totalQualified > 0) {
-        // eslint-disable-next-line no-await-in-loop
-        await pool.query(
-          'INSERT INTO WarZoneProgress (warLogId, side, pixels) VALUES (?, ?, ?) '
-          + 'ON DUPLICATE KEY UPDATE pixels = pixels + VALUES(pixels)',
-          [match.warLogId, match.side, qualified.totalQualified],
-        );
+        warProgressFlusher.enqueue(`${match.warLogId}:${match.side}`, {
+          warLogId: match.warLogId,
+          side: match.side,
+          pixels: qualified.totalQualified,
+        });
       }
     }
   } catch {

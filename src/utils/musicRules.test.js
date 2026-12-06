@@ -14,15 +14,15 @@ test('VIP shop items match exact coin costs, 60m (1h) duration, and no Discord r
   const byId = Object.fromEntries(VIP_SHOP_ITEMS.map((it) => [it.id, it]));
   assert.deepEqual(
     { tier: byId.prince_60m.tier, cost: byId.prince_60m.cost, min: byId.prince_60m.durationMinutes, discord: byId.prince_60m.requiresDiscord },
-    { tier: 1, cost: 40, min: 60, discord: false },
+    { tier: 1, cost: 65, min: 60, discord: false },
   );
   assert.deepEqual(
     { tier: byId.king_60m.tier, cost: byId.king_60m.cost, min: byId.king_60m.durationMinutes, discord: byId.king_60m.requiresDiscord },
-    { tier: 2, cost: 80, min: 60, discord: false },
+    { tier: 2, cost: 100, min: 60, discord: false },
   );
   assert.deepEqual(
     { tier: byId.emperor_60m.tier, cost: byId.emperor_60m.cost, min: byId.emperor_60m.durationMinutes, discord: byId.emperor_60m.requiresDiscord },
-    { tier: 3, cost: 140, min: 60, discord: false },
+    { tier: 3, cost: 190, min: 60, discord: false },
   );
 });
 
@@ -30,19 +30,19 @@ test('evaluateVipShopPurchase handles balance checks, 1h grants, upgrades, stack
   const now = 1_700_000_000_000;
 
   // Insufficient balance
-  const low = evaluateVipShopPurchase({ itemId: 'prince_60m', userBalance: 39, nowMs: now });
+  const low = evaluateVipShopPurchase({ itemId: 'prince_60m', userBalance: 64, nowMs: now });
   assert.equal(low.ok, false);
 
   // Fresh purchase without Discord grants 60 minutes (1 hour)
-  const fresh = evaluateVipShopPurchase({ itemId: 'king_60m', userBalance: 100, nowMs: now });
+  const fresh = evaluateVipShopPurchase({ itemId: 'king_60m', userBalance: 120, nowMs: now });
   assert.equal(fresh.ok, true);
   assert.equal(fresh.newVipTier, 2);
-  assert.equal(fresh.cost, 80);
+  assert.equal(fresh.cost, 100);
   assert.equal(fresh.requiresDiscord, false);
   assert.equal(fresh.newExpiresAt.getTime(), now + 60 * 60_000);
 
   // Legacy item IDs from cached tabs map cleanly to 60-minute passes
-  const legacy = evaluateVipShopPurchase({ itemId: 'prince_30m', userBalance: 40, nowMs: now });
+  const legacy = evaluateVipShopPurchase({ itemId: 'prince_30m', userBalance: 65, nowMs: now });
   assert.equal(legacy.ok, true);
   assert.equal(legacy.newVipTier, 1);
   assert.equal(legacy.newExpiresAt.getTime(), now + 60 * 60_000);
@@ -53,7 +53,7 @@ test('evaluateVipShopPurchase handles balance checks, 1h grants, upgrades, stack
     currentVipTier: 2,
     currentVipExpires: existingExp,
     itemId: 'king_60m',
-    userBalance: 80,
+    userBalance: 100,
     nowMs: now,
   });
   assert.equal(ext.ok, true);
@@ -65,7 +65,7 @@ test('evaluateVipShopPurchase handles balance checks, 1h grants, upgrades, stack
     currentVipTier: 1,
     currentVipExpires: existingExp,
     itemId: 'emperor_60m',
-    userBalance: 140,
+    userBalance: 190,
     nowMs: now,
   });
   assert.equal(upg.ok, true);
@@ -76,7 +76,7 @@ test('evaluateVipShopPurchase handles balance checks, 1h grants, upgrades, stack
     currentVipTier: 3,
     currentVipExpires: existingExp,
     itemId: 'prince_60m',
-    userBalance: 40,
+    userBalance: 65,
     nowMs: now,
   });
   assert.equal(down.ok, false);

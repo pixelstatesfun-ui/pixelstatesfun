@@ -3,7 +3,7 @@ import { useSelector } from '../../store/react-redux/index.js';
 import { t } from 'ttag';
 import { api, cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
-import FactionProfileView from './FactionProfileView.jsx';
+import FactionProfilePanel from './FactionProfilePanel.jsx';
 
 const PAGE_SIZE = 50;
 
@@ -45,28 +45,23 @@ function FactionAvatar({ value, large = false }) {
   );
 }
 
-const FactionBrowser = () => {
+const FactionBrowser = ({ initialFactionId = null, onClearInitialFaction = null }) => {
   const [factions, setFactions] = useState([]);
   const [search, setSearch] = useState('');
   const [openOnly, setOpenOnly] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [profile, setProfile] = useState(null);
+  const [selectedFactionId, setSelectedFactionId] = useState(initialFactionId);
   const [myFaction, setMyFaction] = useState(null);
-  const [myPermissions, setMyPermissions] = useState(null);
-  const [myTerritory, setMyTerritory] = useState(null);
-  const [targetTerritory, setTargetTerritory] = useState(null);
-  const [naps, setNaps] = useState([]);
   const [submittedApplications, setSubmittedApplications] = useState({});
-  const [napsEnabled, setNapsEnabled] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const userId = useSelector((state) => state.user.id);
 
   useEffect(() => {
-    requestJson('/api/factions/naps/status')
-      .then((result) => setNapsEnabled(Boolean(result.enabled)))
-      .catch(() => setNapsEnabled(false));
-  }, []);
+    if (initialFactionId) {
+      setSelectedFactionId(initialFactionId);
+    }
+  }, [initialFactionId]);
 
   useEffect(() => {
     if (!userId) return;
@@ -95,74 +90,6 @@ const FactionBrowser = () => {
     const timeout = setTimeout(loadList, 200);
     return () => clearTimeout(timeout);
   }, [loadList]);
-
-  const loadProfile = useCallback(async (factionId) => {
-    setProfile(null);
-    setMyFaction(null);
-    setMyPermissions(null);
-    setMyTerritory(null);
-    setTargetTerritory(null);
-    setNaps([]);
-    setError('');
-    try {
-      const result = await requestJson(`/api/factions/${factionId}/profile`);
-      setProfile(result.faction);
-      const allyTerritory = await requestJson(`/api/factions/${factionId}/territory`)
-        .catch(() => null);
-      setTargetTerritory(allyTerritory);
-
-      if (!userId) return;
-      const mineResult = await requestJson('/api/factions/mine');
-      const own = mineResult.factions?.[0];
-      if (!own) return;
-      setMyFaction(own);
-      const [ownResult, ownTerritoryResult, napResult] = await Promise.all([
-        requestJson(`/api/factions/my?factionId=${own.id}`),
-        requestJson(`/api/factions/${own.id}/territory`),
-        napsEnabled
-          ? requestJson(`/api/factions/${own.id}/naps/mine`)
-          : Promise.resolve({ naps: [] }),
-      ]);
-      setMyPermissions(ownResult.faction.permissions);
-      setMyTerritory(ownTerritoryResult);
-      setNaps(napResult.naps || []);
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  }, [userId, napsEnabled]);
-
-  const performNapAction = useCallback(async (nap) => {
-    if (!napsEnabled || !myPermissions?.manageNaps || !myFaction || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      await requestJson(`/api/factions/${myFaction.id}/naps/${nap.id}`, {
-        method: 'DELETE',
-      });
-      window.dispatchEvent(new Event('factionnapupdate'));
-      await loadProfile(profile.id);
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-    setBusy(false);
-  }, [busy, loadProfile, myFaction, myPermissions, napsEnabled, profile]);
-
-  const proposeNap = useCallback(async () => {
-    if (!napsEnabled || !myFaction || !profile || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      await requestJson(`/api/factions/${myFaction.id}/naps/request`, {
-        method: 'POST',
-        body: JSON.stringify({ otherFactionId: profile.id }),
-      });
-      window.dispatchEvent(new Event('factionnapupdate'));
-      await loadProfile(profile.id);
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-    setBusy(false);
-  }, [busy, loadProfile, myFaction, napsEnabled, profile]);
 
   const submitApplication = useCallback(async (faction) => {
     setBusy(true);
@@ -193,31 +120,15 @@ const FactionBrowser = () => {
     setBusy(false);
   }, []);
 
-  if (profile) {
-    const canManageNaps = !!myPermissions?.manageNaps;
-    const sameFaction = myFaction?.id === profile.id;
-    const canProposeNap = napsEnabled && canManageNaps && !sameFaction
-      && !!myTerritory && !!targetTerritory;
-    const profileNaps = myFaction && !sameFaction
-      ? naps.filter((nap) => nap.otherFaction?.id === profile.id)
-      : (profile.naps || []);
+  if (selectedFactionId) {
     return (
-      <FactionProfileView
-        profile={profile}
-        onBack={() => setProfile(null)}
+      <FactionProfilePanel
+        factionId={selectedFactionId}
         backLabel={t`Back to list`}
-        userId={userId}
-        myFaction={myFaction}
-        busy={busy}
-        applicationSent={Boolean(submittedApplications[profile.id])}
-        onJoinOrApply={submitApplication}
-        canProposeNap={canProposeNap}
-        onProposeNap={proposeNap}
-        napsEnabled={napsEnabled}
-        profileNaps={profileNaps}
-        canManageNaps={canManageNaps}
-        onNapAction={performNapAction}
-        error={error}
+        onBack={() => {
+          setSelectedFactionId(null);
+          if (onClearInitialFaction) onClearInitialFaction();
+        }}
       />
     );
   }
@@ -256,7 +167,7 @@ const FactionBrowser = () => {
               <button
                 type="button"
                 className="faction-directory-name"
-                onClick={() => loadProfile(faction.id)}
+                onClick={() => setSelectedFactionId(faction.id)}
               >{faction.name}</button>
               {faction.rankTitle && (
                 <> <span className="faction-badge">{faction.rankTitle}</span></>

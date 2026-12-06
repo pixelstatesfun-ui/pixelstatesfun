@@ -26,6 +26,7 @@ import {
   prepareSmoothedHaloMask,
 } from '../utils/warTerritoryMask.js';
 import { boxesOverlap } from '../utils/warCombatRules.js';
+import { createSingleFlight } from '../utils/pixelDrawReliability.js';
 
 const NORMAL_CACHE_TTL_MS = 90_000;
 const COMBAT_CACHE_TTL_MS = 180_000;
@@ -39,6 +40,7 @@ const paletteCache = new Map();
 const templateIndexCache = new Map();
 const territoryResultCache = new Map();
 const factionTemplatesCache = new Map();
+const territoryComputeFlight = createSingleFlight();
 
 function getCanvasPalette(canvasId) {
   const id = Number(canvasId);
@@ -118,16 +120,16 @@ async function getTemplatePaletteMap(canvasId, templateId, fileName) {
   }
 }
 
-async function computeTerritoryCacheEntry(tpl, canvasId, combatZones = []) {
-  const canvas = canvases[canvasId];
-  if (!canvas || !tpl?.fileName) return null;
-
+async function computeTerritoryCacheEntryUncached(
+  tpl,
+  canvasId,
+  combatZones,
+  cacheKey,
+) {
   const tplId = Number(tpl.id);
   const fid = Number(tpl.factionId);
   const tx = Number(tpl.x) || 0;
   const ty = Number(tpl.y) || 0;
-  const cacheKey = `${canvasId}:${fid}:${tplId}:${tx}:${ty}:${path.basename(tpl.fileName)}`;
-
   const now = Date.now();
   const cached = territoryResultCache.get(cacheKey);
   if (cached && cached.expiresAt > now) {
@@ -145,6 +147,7 @@ async function computeTerritoryCacheEntry(tpl, canvasId, combatZones = []) {
     return null;
   }
 
+  const canvas = canvases[canvasId];
   const { width, height, indices } = tplMap;
   const size = canvas.size || 65536;
   const canvasMinXY = -(size / 2);
@@ -321,6 +324,28 @@ async function computeTerritoryCacheEntry(tpl, canvasId, combatZones = []) {
     MAX_RESULT_CACHE,
   );
   return entry;
+}
+
+async function computeTerritoryCacheEntry(tpl, canvasId, combatZones = []) {
+  const canvas = canvases[canvasId];
+  if (!canvas || !tpl?.fileName) return null;
+
+  const tplId = Number(tpl.id);
+  const fid = Number(tpl.factionId);
+  const tx = Number(tpl.x) || 0;
+  const ty = Number(tpl.y) || 0;
+  const cacheKey = `${canvasId}:${fid}:${tplId}:${tx}:${ty}:${path.basename(tpl.fileName)}`;
+
+  const now = Date.now();
+  const cached = territoryResultCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.entry;
+  }
+
+  return territoryComputeFlight.run(
+    cacheKey,
+    () => computeTerritoryCacheEntryUncached(tpl, canvasId, combatZones, cacheKey),
+  );
 }
 
 /**

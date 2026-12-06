@@ -1769,3 +1769,24 @@ export function buildSafeTemplateFilename(activeName, minX, minY) {
     .replace(/^_|_$/g, '') || 'template';
   return `${safeName}_${minX}_${minY}.png`;
 }
+
+export const DEFAULT_OPEN_SECTIONS = Object.freeze({
+  search: true,
+  subregions: false,
+  fill: false,
+  art: false,
+  palette: false,
+  text: false,
+});
+
+export function toggleCollapsibleSection(currentState, sectionKey) {
+  const base = { ...DEFAULT_OPEN_SECTIONS, ...(currentState || {}) };
+  if (!Object.prototype.hasOwnProperty.call(base, sectionKey)) {
+    return base;
+  }
+  return {
+    ...base,
+    [sectionKey]: !base[sectionKey],
+  };
+}
+

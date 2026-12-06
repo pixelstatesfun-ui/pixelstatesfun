@@ -27,12 +27,16 @@ test('All treasure chests normalize to EXACTLY 100.00% (10,000 bps)', () => {
   }
 });
 
-test('Kırık Sandık (30 coins) distributes 5% missing weight solely to loss-making Nothing drop', () => {
+test('Kırık Sandık (40 coins) distributes 5% missing weight across loss-making drops (< 40 coins)', () => {
   const chest = CHEST_DEFINITIONS.chest_broken;
-  assert.equal(chest.price, 30);
+  assert.equal(chest.price, 40);
+  assert.equal(ITEM_CATALOG.chest_broken.shopPrice, 40);
+  assert.equal(ITEM_CATALOG.vip_prince_1h.shopPrice, 65);
+  assert.equal(ITEM_CATALOG.vip_king_1h.shopPrice, 100);
+  assert.equal(ITEM_CATALOG.vip_emperor_1h.shopPrice, 190);
   const byId = Object.fromEntries(chest.drops.map((d) => [d.id, d]));
 
-  // Profitable & break-even drops retain exact base probabilities
+  // Profitable drops retain exact base probabilities
   assert.equal(byId.cd_10.chance, 0.2);
   assert.equal(byId.vip_emperor.chance, 1);
   assert.equal(byId.vip_king.chance, 5);
@@ -42,20 +46,21 @@ test('Kırık Sandık (30 coins) distributes 5% missing weight solely to loss-ma
   assert.equal(byId.coins_90.chance, 3);
   assert.equal(byId.coins_60.chance, 5);
   assert.equal(byId.coins_50.chance, 5);
-  assert.equal(byId.coins_30.chance, 10);
 
-  // Only loss-making drop ("nothing", value 0 < 30) receives the 5% remainder
-  assert.equal(byId.nothing.chance, 62.8);
+  // Loss-making drops (< 40 coins: 30 Gold and Nothing) receive the 5% remainder proportionally
+  assert.equal(byId.coins_30.isLoss, true);
   assert.equal(byId.nothing.isLoss, true);
-  assert.equal(byId.coins_30.isLoss, false);
+  assert.equal(byId.coins_30.chance, 10.74);
+  assert.equal(byId.nothing.chance, 62.06);
 });
 
-test('Eski Bohça Sandığı (70 coins) distributes 17.6% missing weight proportionally across loss-making drops', () => {
+test('Eski Bohça Sandığı (90 coins) distributes 17.6% missing weight proportionally across loss-making drops', () => {
   const chest = CHEST_DEFINITIONS.chest_old_bundle;
-  assert.equal(chest.price, 70);
+  assert.equal(chest.price, 90);
+  assert.equal(ITEM_CATALOG.chest_old_bundle.shopPrice, 90);
   const byId = Object.fromEntries(chest.drops.map((d) => [d.id, d]));
 
-  // Profitable drops unchanged
+  // Profitable & break-even drops unchanged
   assert.equal(byId.cd_10.chance, 0.35);
   assert.equal(byId.vip_emperor.chance, 2.2);
   assert.equal(byId.vip_king.chance, 15);
@@ -63,20 +68,21 @@ test('Eski Bohça Sandığı (70 coins) distributes 17.6% missing weight proport
   assert.equal(byId.coins_150.chance, 3);
   assert.equal(byId.coins_90.chance, 5);
 
-  // Loss-making drops (< 70 coins: PrinceVIP=40, 60g, 50g, 30g; base weights 10:19.85:15:10)
+  // Loss-making drops (< 90 coins: PrinceVIP=65, 60g, 50g, 30g; base weights 10:19.85:15:10)
   assert.equal(byId.vip_prince.chance, 13.21);
   assert.equal(byId.coins_60.chance, 26.22);
   assert.equal(byId.coins_50.chance, 19.81);
   assert.equal(byId.coins_30.chance, 13.21);
 });
 
-test('Define Sandığı (230 coins) treats VIP passes (<230) as loss-making and distributes 14.5% proportionally', () => {
+test('Define Sandığı (270 coins) treats VIP passes (<270) as loss-making and distributes 14.5% proportionally', () => {
   const chest = CHEST_DEFINITIONS.chest_treasure;
-  assert.equal(chest.price, 230);
+  assert.equal(chest.price, 270);
+  assert.equal(ITEM_CATALOG.chest_treasure.shopPrice, 270);
   const byId = Object.fromEntries(chest.drops.map((d) => [d.id, d]));
 
   // Non-loss drops unchanged
-  assert.equal(byId.chest_treasure_1.chance, 5); // 230 == 230 break-even
+  assert.equal(byId.chest_treasure_1.chance, 5); // 270 == 270 break-even
   assert.equal(byId.cd_10.chance, 1.5);
   assert.equal(byId.brush_13.chance, 1.5);
   assert.equal(byId.chest_broken_10.chance, 5);
@@ -86,7 +92,7 @@ test('Define Sandığı (230 coins) treats VIP passes (<230) as loss-making and 
   assert.equal(byId.coins_400.chance, 4);
   assert.equal(byId.coins_800.chance, 1.5);
 
-  // Loss-making drops: EmperorVIP (140), KingVIP (80), PrinceVIP (40); base weights 20:17:15
+  // Loss-making drops: EmperorVIP (190), KingVIP (100), PrinceVIP (65); base weights 20:17:15
   assert.equal(byId.vip_emperor.isLoss, true);
   assert.equal(byId.vip_king.isLoss, true);
   assert.equal(byId.vip_prince.isLoss, true);

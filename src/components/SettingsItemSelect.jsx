@@ -5,7 +5,7 @@
 import { cdn } from '../utils/utag.js';
 
 const SettingsItemSelect = ({
-  title, keyBind, values, selected, onSelect, icon, children,
+  title, keyBind, values, selected, onSelect, icon, children, formatLabel,
 }) => (
   <div className="setitem">
     <div className="setrow">
@@ -24,7 +24,7 @@ const SettingsItemSelect = ({
               key={value}
               value={value}
             >
-              {value}
+              {formatLabel ? formatLabel(value) : value}
             </option>
           ))
         }

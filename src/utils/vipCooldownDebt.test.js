@@ -39,11 +39,11 @@ test('clampBrushSizeForVip keeps allowed sizes and downgrades expired VIP brushe
 });
 
 test('VIP expiration parks excess cooldown above normal stack into background debt', () => {
-  // Emperor filled 20m stack -> VIP expires -> normal stack is 5m
+  // Emperor filled 15m stack -> VIP expires -> normal stack is 5m
   const res = reconcileVipCooldownState({
     vipTier: 0,
-    idCdMs: 20 * MIN,
-    ipCdMs: 20 * MIN,
+    idCdMs: 15 * MIN,
+    ipCdMs: 15 * MIN,
     existingDebtMs: 0,
     targetCdsMs: 5 * MIN,
   });
@@ -53,42 +53,42 @@ test('VIP expiration parks excess cooldown above normal stack into background de
   assert.equal(res.updateId, true);
   assert.equal(res.updateIp, true);
   assert.equal(res.nextCdMs, 5 * MIN);
-  assert.equal(res.nextDebtMs, 15 * MIN);
+  assert.equal(res.nextDebtMs, 10 * MIN);
 });
 
 test('parking is idempotent when idCd was trimmed during sweep and ipCd is trimmed on next draw', () => {
   // Step 1: expireVipTiers sweep trims idCd without knowing ipCd
   const sweep = reconcileVipCooldownState({
     vipTier: 0,
-    idCdMs: 20 * MIN,
+    idCdMs: 15 * MIN,
     ipCdMs: 0,
     existingDebtMs: 0,
     targetCdsMs: 5 * MIN,
   });
   assert.equal(sweep.action, 'park');
   assert.equal(sweep.nextCdMs, 5 * MIN);
-  assert.equal(sweep.nextDebtMs, 15 * MIN);
+  assert.equal(sweep.nextDebtMs, 10 * MIN);
 
-  // Step 2: 2 seconds later user clicks on canvas where ipCd was still 19m58s
+  // Step 2: 2 seconds later user clicks on canvas where ipCd was still 14m58s
   const draw = reconcileVipCooldownState({
     vipTier: 0,
     idCdMs: 5 * MIN - 2000,
-    ipCdMs: 20 * MIN - 2000,
-    existingDebtMs: 15 * MIN - 2000,
+    ipCdMs: 15 * MIN - 2000,
+    existingDebtMs: 10 * MIN - 2000,
     targetCdsMs: 5 * MIN,
   });
   assert.equal(draw.action, 'park');
   assert.equal(draw.updateIp, true);
   assert.equal(draw.nextCdMs, 5 * MIN);
-  // Must NOT double-count debt (should be 15m - 2s, not 30m!)
-  assert.equal(draw.nextDebtMs, 15 * MIN - 2000);
+  // Must NOT double-count debt (should be 10m - 2s, not 20m!)
+  assert.equal(draw.nextDebtMs, 10 * MIN - 2000);
 });
 
 test('non-VIP user sharing an IP with an active VIP user cannot wipe the VIP IP cooldown', () => {
-  // Non-VIP Account B has idCd = 0 and debt = 0, while shared IP has 18m from VIP Account A
+  // Non-VIP Account B has idCd = 0 and debt = 0, while shared IP has 14m from VIP Account A
   const res = computeCooldownParking({
     idCdMs: 0,
-    ipCdMs: 18 * MIN,
+    ipCdMs: 14 * MIN,
     existingDebtMs: 0,
     targetCdsMs: 5 * MIN,
   });
@@ -98,47 +98,47 @@ test('non-VIP user sharing an IP with an active VIP user cannot wipe the VIP IP 
 });
 
 test('re-buying VIP before parked debt expires restores remaining debt onto active cooldown', () => {
-  // 10 seconds after Emperor expired: active cd = 4m50s, parked debt = 14m50s
-  // Player buys Emperor (20m cap) again -> restores full 14m50s (total 19m40s, debt cleared)
+  // 10 seconds after Emperor expired: active cd = 4m50s, parked debt = 9m50s
+  // Player buys Emperor (15m cap) again -> restores full 9m50s (total 14m40s, debt cleared)
   const res = reconcileVipCooldownState({
     vipTier: 3,
     idCdMs: 5 * MIN - 10_000,
     ipCdMs: 5 * MIN - 10_000,
-    existingDebtMs: 15 * MIN - 10_000,
-    targetCdsMs: 20 * MIN,
+    existingDebtMs: 10 * MIN - 10_000,
+    targetCdsMs: 15 * MIN,
   });
 
   assert.equal(res.action, 'restore');
   assert.equal(res.changed, true);
-  assert.equal(res.nextCdMs, 20 * MIN - 20_000);
+  assert.equal(res.nextCdMs, 15 * MIN - 20_000);
   assert.equal(res.nextDebtMs, 0);
-  assert.equal(res.deltaMs, 15 * MIN - 10_000);
+  assert.equal(res.deltaMs, 10 * MIN - 10_000);
 });
 
 test('buying a lower VIP tier restores up to new cap and keeps overflow debt parked for later upgrade', () => {
-  // Emperor expired (5m active cd, 14m parked debt). Player buys Prince (10m cap).
+  // Emperor expired (5m active cd, 9m parked debt). Player buys Prince (6m cap).
   const princeRestore = reconcileVipCooldownState({
     vipTier: 1,
     idCdMs: 5 * MIN,
     ipCdMs: 5 * MIN,
-    existingDebtMs: 14 * MIN,
-    targetCdsMs: 10 * MIN,
+    existingDebtMs: 9 * MIN,
+    targetCdsMs: 6 * MIN,
   });
 
   assert.equal(princeRestore.action, 'restore');
-  assert.equal(princeRestore.nextCdMs, 10 * MIN);
-  assert.equal(princeRestore.nextDebtMs, 9 * MIN);
+  assert.equal(princeRestore.nextCdMs, 6 * MIN);
+  assert.equal(princeRestore.nextDebtMs, 8 * MIN);
 
-  // 1 minute later player upgrades to Emperor (20m cap): active cd = 9m, debt = 8m -> restores 8m (17m)
+  // 1 minute later player upgrades to Emperor (15m cap): active cd = 5m, debt = 7m -> restores 7m (12m)
   const emperorUpgrade = computeCooldownDebtRestore({
-    idCdMs: 9 * MIN,
-    ipCdMs: 9 * MIN,
-    existingDebtMs: 8 * MIN,
-    targetCdsMs: 20 * MIN,
+    idCdMs: 5 * MIN,
+    ipCdMs: 5 * MIN,
+    existingDebtMs: 7 * MIN,
+    targetCdsMs: 15 * MIN,
   });
 
   assert.equal(emperorUpgrade.changed, true);
-  assert.equal(emperorUpgrade.nextCdMs, 17 * MIN);
+  assert.equal(emperorUpgrade.nextCdMs, 12 * MIN);
   assert.equal(emperorUpgrade.nextDebtMs, 0);
 });
 

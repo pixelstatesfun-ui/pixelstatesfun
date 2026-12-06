@@ -35,7 +35,7 @@ import {
 import FileUpload from '../FileUpload.jsx';
 import useProfile from '../hooks/useProfile.js';
 import useLink from '../hooks/link.js';
-import Table from '../Table.jsx';
+import FactionStatisticsView from './FactionStatisticsView.jsx';
 import FactionBrowser from './FactionBrowser.jsx';
 import FactionSystemTab from './FactionSystemTab.jsx';
 import DiplomaticNews from './DiplomaticNews.jsx';
@@ -285,6 +285,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
   const [
     totalPixels,
     factionRanking,
+    dailyFactionRanking,
     currentUserId,
     userTemplatesList,
     ovEnabled,
@@ -294,6 +295,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
   ] = useSelector((state) => [
     state.ranks.totalPixels,
     state.ranks.factionRanking,
+    state.ranks.dailyFactionRanking,
     state.user.id,
     state.templates?.list || [],
     state.templates?.ovEnabled || false,
@@ -1621,16 +1623,10 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
       <div className="content userarea faction-userarea" key="stats">
         <h2 className="faction-header-title">{headerTitle}</h2>
         {factionTabs}
-        <div className="faction-stats">
-          <h3>{t`Top Factions by Total Pixels`}</h3>
-          <Table
-            rows={factionRanking.rows}
-            columnIds={factionRanking.columnIds}
-            types={factionRanking.types}
-            uniqueColumnKey={factionRanking.uniqueColumnKey}
-            sortColumnKey={0}
-          />
-        </div>
+        <FactionStatisticsView
+          factionRanking={factionRanking}
+          dailyFactionRanking={dailyFactionRanking}
+        />
       </div>
     );
   }

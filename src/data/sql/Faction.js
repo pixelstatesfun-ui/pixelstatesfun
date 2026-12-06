@@ -14,6 +14,9 @@ import {
 } from '../../core/constants.js';
 import { ensureEconomyAndWarSchema } from '../../core/economy.js';
 import { resolveEffectiveFactionTaxRate } from '../../utils/economyRules.js';
+import {
+  createCoalescedCounterFlusher,
+} from '../../utils/pixelDrawReliability.js';
 
 export async function recordFactionPixelPlacement(factionId, userId, pixelCount) {
   const faction = Number(factionId);
@@ -59,6 +62,40 @@ export async function recordFactionPixelPlacement(factionId, userId, pixelCount)
   } finally {
     connection.release();
   }
+}
+
+const factionPixelFlusher = createCoalescedCounterFlusher({
+  flushIntervalMs: 1000,
+  maxConcurrency: 2,
+  maxRetries: 2,
+  mergePayload: (existing, incoming) => ({
+    factionId: incoming.factionId,
+    userId: incoming.userId,
+    pixelCount: existing.pixelCount + incoming.pixelCount,
+  }),
+  onFlush: async (_key, { factionId, userId, pixelCount }) => {
+    await recordFactionPixelPlacement(factionId, userId, pixelCount);
+  },
+  onError: (error) => {
+    console.error(`Failed to flush faction pixel totals: ${error.message}`);
+  },
+});
+
+export function enqueueFactionPixelPlacement(factionId, userId, pixelCount) {
+  const faction = Number(factionId);
+  const user = Number(userId);
+  const pixels = Number(pixelCount);
+  if (!Number.isSafeInteger(faction) || faction < 1
+    || !Number.isSafeInteger(user) || user < 1
+    || !Number.isSafeInteger(pixels) || pixels < 1
+  ) {
+    return;
+  }
+  factionPixelFlusher.enqueue(`${faction}:${user}`, {
+    factionId: faction,
+    userId: user,
+    pixelCount: pixels,
+  });
 }
 
 export async function getFactionPixelContributors(factionId) {

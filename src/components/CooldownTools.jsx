@@ -5,6 +5,7 @@ import { t } from 'ttag';
 import { api } from '../utils/utag.js';
 import { useSelector } from '../store/react-redux/index.js';
 import { USERLVL } from '../core/constants.js';
+import { DEFAULT_STACK_CAPACITY_MS } from '../core/vip.js';
 
 function formatCooldown(milliseconds) {
   const value = Number(milliseconds);
@@ -27,7 +28,7 @@ function CooldownTools() {
     isCustom: false,
     userCooldown: 1000,
     vipCooldown: 500,
-    cds: 60000,
+    cds: DEFAULT_STACK_CAPACITY_MS,
     baseCooldown: 500,
     vipBaseCooldown: 250,
     vipPlusCooldown: 450,
@@ -40,7 +41,9 @@ function CooldownTools() {
   const [vipCd, setVipCd] = useState(500);
   const [baseCd, setBaseCd] = useState(500);
   const [vipBaseCd, setVipBaseCd] = useState(250);
-  const [cooldownReserve, setCooldownReserve] = useState(60);
+  const [cooldownReserve, setCooldownReserve] = useState(
+    DEFAULT_STACK_CAPACITY_MS / 1000,
+  );
 
   // Advanced options
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -70,7 +73,9 @@ function CooldownTools() {
           setVipBaseCd(
             selectedState.vipBaseCooldown ?? Math.round(nextVipCd * 0.5),
           );
-          setCooldownReserve((selectedState.cds ?? 60000) / 1000);
+          setCooldownReserve(
+            (selectedState.cds ?? DEFAULT_STACK_CAPACITY_MS) / 1000,
+          );
           setVipPlusCd(selectedState.vipPlusCooldown
             ?? Math.round(nextVipCd * 0.9));
           setVipPlusPlusCd(selectedState.vipPlusPlusCooldown
@@ -361,7 +366,7 @@ function CooldownTools() {
           </span>
         </label>
         <p style={{ margin: '4px 0', color: '#aaa' }}>
-          {t`VIP stack limits: Prince 10 min, King 14 min, Emperor 20 min.`}
+          {t`VIP stack limits: Prince 6 min, King 9 min, Emperor 15 min.`}
         </p>
       </div>
 

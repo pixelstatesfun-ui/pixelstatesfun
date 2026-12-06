@@ -1,3 +1,5 @@
+import { normalizeStyleName } from '../../utils/themeStyle.js';
+
 const initialState = {
   showGrid: false,
   showPixelNotify: false,
@@ -327,7 +329,7 @@ export default function gui(
     }
 
     case 's/SELECT_STYLE': {
-      const { style } = action;
+      const style = normalizeStyleName(action.style);
       return {
         ...state,
         style,
@@ -415,6 +417,7 @@ export default function gui(
       const persisted = action.payload || state;
       return {
         ...state,
+        style: normalizeStyleName(persisted.style ?? state.style),
         showActiveZones: state.showActiveZones ?? true,
         showWarHalos: state.showWarHalos ?? true,
         warPopupEnabled: state.warPopupEnabled ?? true,

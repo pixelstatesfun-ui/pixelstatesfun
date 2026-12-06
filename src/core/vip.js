@@ -7,13 +7,15 @@ export const VIP_TIER = {
   EMPEROR: 3,
 };
 
+export const DEFAULT_STACK_CAPACITY_MS = 5 * 60 * 1000;
+
 export function getVipStackCapacity(vipTier, vipEnabled = true) {
   if (!vipEnabled || vipTier < VIP_TIER.PRINCE) {
     return null;
   }
-  if (vipTier >= VIP_TIER.EMPEROR) return 20 * 60 * 1000;
-  if (vipTier >= VIP_TIER.KING) return 14 * 60 * 1000;
-  return 10 * 60 * 1000;
+  if (vipTier >= VIP_TIER.EMPEROR) return 15 * 60 * 1000;
+  if (vipTier >= VIP_TIER.KING) return 9 * 60 * 1000;
+  return 6 * 60 * 1000;
 }
 
 export function getVipCooldownMultiplier(

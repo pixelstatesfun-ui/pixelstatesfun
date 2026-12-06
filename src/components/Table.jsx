@@ -177,7 +177,10 @@ const Table = ({
                                 evt.stopPropagation();
                                 link('FACTION', {
                                   target: 'blank',
-                                  args: { name },
+                                  args: {
+                                    name,
+                                    id: label?.factionId || undefined,
+                                  },
                                 });
                               }}
                             >
@@ -315,7 +318,10 @@ const Table = ({
                                 type="button"
                                 onClick={() => link('FACTION', {
                                   target: 'blank',
-                                  args: { name: member.name },
+                                  args: {
+                                    name: member.name,
+                                    id: member.id || undefined,
+                                  },
                                 })}
                               >
                                 {member.tag && `[${member.tag}] `}{member.displayName}

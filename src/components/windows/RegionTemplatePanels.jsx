@@ -457,6 +457,59 @@ export function CityFontControls({
   );
 }
 
+export function CollapsibleCard({
+  sectionId,
+  step,
+  title,
+  meta = null,
+  headerAction = null,
+  isOpen,
+  onToggle,
+  testId = null,
+  children,
+}) {
+  const panelId = `rtg-section-panel-${sectionId}`;
+  return (
+    <section
+      className={`rtg-card rtg-collapsible-card${isOpen ? ' is-open' : ' is-collapsed'}`}
+      data-testid={testId || `rtg-section-${sectionId}`}
+    >
+      <div className="rtg-card-head rtg-collapsible-head">
+        <button
+          type="button"
+          className="rtg-accordion-trigger"
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          onClick={onToggle}
+        >
+          <span className="rtg-accordion-left">
+            <span className="rtg-step-badge">{step}</span>
+            <span className="rtg-accordion-title">{title}</span>
+          </span>
+          <span className="rtg-accordion-right">
+            {meta && <span className="rtg-meta-tag rtg-accordion-meta">{meta}</span>}
+            <span
+              className={`rtg-accordion-chevron${isOpen ? ' is-open' : ''}`}
+              aria-hidden="true"
+            >
+              ▸
+            </span>
+          </span>
+        </button>
+        {headerAction && (
+          <div className="rtg-accordion-action">{headerAction}</div>
+        )}
+      </div>
+
+      {isOpen && (
+        <div id={panelId} className="rtg-collapsible-body">
+          {children}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function CustomArtManager({
   artLayers,
   selectedArtId,
@@ -469,22 +522,24 @@ export function CustomArtManager({
   showArtFrames,
   onToggleArtFrames,
   hasBounds,
+  isOpen = true,
+  onToggleOpen = null,
 }) {
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef(null);
   const selectedLayer = artLayers.find((l) => l.id === selectedArtId) || null;
+  const layerMeta = `${artLayers.length} ${t`layer`}`;
 
   return (
-    <section className="rtg-card" data-testid="rtg-custom-art-card">
-      <div className="rtg-card-head">
-        <h4>
-          <span className="rtg-step-badge">4</span>
-          {t`Custom Art & Manual Placement`}
-        </h4>
-        <span className="rtg-meta-tag">
-          {artLayers.length} {t`layer`}
-        </span>
-      </div>
+    <CollapsibleCard
+      sectionId="art"
+      step="4"
+      title={t`Custom Art & Manual Placement`}
+      meta={layerMeta}
+      isOpen={isOpen}
+      onToggle={onToggleOpen || (() => {})}
+      testId="rtg-custom-art-card"
+    >
 
       <div
         className={`rtg-dropzone${dragActive ? ' drag-active' : ''}`}
@@ -740,7 +795,7 @@ export function CustomArtManager({
           )}
         </>
       )}
-    </section>
+    </CollapsibleCard>
   );
 }
 

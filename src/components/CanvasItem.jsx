@@ -7,7 +7,10 @@ import { t } from 'ttag';
 
 import { cdn } from '../utils/utag.js';
 import { THREE_CANVAS_HEIGHT } from '../core/constants.js';
-import { getVipCooldownMultiplier } from '../core/vip.js';
+import {
+  DEFAULT_STACK_CAPACITY_MS,
+  getVipCooldownMultiplier,
+} from '../core/vip.js';
 
 
 function formatCooldown(ms) {
@@ -89,7 +92,9 @@ const CanvasItem = ({
         </span><br />
         {t`Stacking till`}:&nbsp;
         <span className="modalinfo">
-          {formatCooldown(canvas.cds ?? 60000)}
+          {formatCooldown(
+            currentCooldowns?.cds ?? canvas.cds ?? DEFAULT_STACK_CAPACITY_MS,
+          )}
         </span><br />
         {t`Ranked`}:&nbsp;
         <span className="modalinfo">{

@@ -1,0 +1,994 @@
+/*
+ * PixelStates Oriental (Otağ) Theme — Steppe & Silk Road Heritage Edition
+ * Deep Velvet Crimson menus, Jade-Emerald buttons, Warm Amber-Gold borders,
+ * enriched with curated multi-layer ornamental motifs:
+ * - Signature Kocboynuzu Jade-and-Crimson header frieze
+ * - Steppe / Slavic geometric diamond faction frieze
+ * - Kocboynuzu & Tatar beaded-diamond window lattice
+ * - Royal Turkic Kocboynuzu & Tatar beaded-arch profile tapestry
+ * - Persian / Seljuk 8-Point Star & Slavic sun-star faction heraldry
+ * - Arab / Silk Road radial fan-arch mosaic for Inventory & Market Bazaar
+ */
+
+:root {
+  --otag-crimson-abyss: #360306;
+  --otag-crimson-base: #54060a;
+  --otag-crimson-raised: #6b0b10;
+  --otag-crimson-hover: #851218;
+
+  --otag-jade-bright: #45c896;
+  --otag-jade: #32ab7d;
+  --otag-jade-deep: #258762;
+  --otag-jade-tab: #1e6e52;
+  --otag-jade-tab-hover: #278a68;
+  --otag-jade-ink: #072217;
+
+  --otag-gold: #f0a424;
+  --otag-gold-bright: #ffc44d;
+  --otag-gold-soft: rgba(240, 164, 36, 0.54);
+  --otag-gold-glow: rgba(255, 196, 77, 0.34);
+
+  /* 1. Signature Kocboynuzu Frieze Strip (Jade ribbon, Crimson scrollwork, Gold hairlines) */
+  --otag-frieze-kocboynuzu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='11' viewBox='0 0 56 11'%3E%3Crect width='56' height='11' fill='%232c9b72'/%3E%3Crect y='0' width='56' height='1.4' fill='%23f5a623'/%3E%3Crect y='9.6' width='56' height='1.4' fill='%23f5a623'/%3E%3Cpath d='M0 8.5 C6 8.5 7 3.2 13 3.2 C17 3.2 18 6.4 15 7.4 C13 8 12 6.5 13.5 5.4 M28 2.2 L25.4 6.8 L28 8.6 L30.6 6.8 Z M28 8.5 C23 8.5 22 3.2 17 3.2 M28 8.5 C33 8.5 34 3.2 39 3.2 M56 8.5 C50 8.5 49 3.2 43 3.2 C39 3.2 38 6.4 41 7.4 C43 8 44 6.5 42.5 5.4' fill='none' stroke='%235a070b' stroke-width='1.55' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* 2. Steppe / Slavic / Russian Geometric Diamond Frieze for Faction Heraldry */
+  --otag-frieze-steppe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='11' viewBox='0 0 48 11'%3E%3Crect width='48' height='11' fill='%23360306'/%3E%3Crect y='0' width='48' height='1.2' fill='%23f5a623'/%3E%3Crect y='9.8' width='48' height='1.2' fill='%23f5a623'/%3E%3Cpath d='M0 5.5 L6 2.3 L12 5.5 L6 8.7 Z M24 5.5 L30 2.3 L36 5.5 L30 8.7 Z' fill='none' stroke='%23ffc44d' stroke-width='1.25'/%3E%3Cpath d='M12 5.5 L18 2.3 L24 5.5 L18 8.7 Z M36 5.5 L42 2.3 L48 5.5 L42 8.7 Z' fill='none' stroke='%2345c896' stroke-width='1.25'/%3E%3Ccircle cx='6' cy='5.5' r='1.35' fill='%2345c896'/%3E%3Ccircle cx='18' cy='5.5' r='1.35' fill='%23ffc44d'/%3E%3Ccircle cx='30' cy='5.5' r='1.35' fill='%2345c896'/%3E%3Ccircle cx='42' cy='5.5' r='1.35' fill='%23ffc44d'/%3E%3C/svg%3E");
+
+  /* 3. Kocboynuzu & Tatar Beaded-Diamond Window Lattice */
+  --otag-tile-kilim: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='92' viewBox='0 0 124 92'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M62 14 C54 14 50 20 54 26 C57 30 62 28 62 34 C62 28 67 30 70 26 C74 20 70 14 62 14 Z M62 78 C54 78 50 72 54 66 C57 62 62 64 62 58 C62 64 67 62 70 66 C74 72 70 78 62 78 Z M62 34 C48 34 40 20 26 20 C16 20 12 27 18 32 C23 36 30 31 26 26 M62 34 C76 34 84 20 98 20 C108 20 112 27 106 32 C101 36 94 31 98 26 M62 58 C48 58 40 72 26 72 C16 72 12 65 18 60 C23 56 30 61 26 66 M62 58 C76 58 84 72 98 72 C108 72 112 65 106 60 C101 56 94 61 98 66' stroke='%23f5a623' stroke-width='2.2' stroke-opacity='0.12'/%3E%3Cpath d='M48 46 L62 38 L76 46 L62 54 Z' stroke='%2345c896' stroke-width='1.5' stroke-opacity='0.14'/%3E%3Ccircle cx='62' cy='46' r='2.5' fill='%23ffc44d' fill-opacity='0.16'/%3E%3Cpath d='M0 0 L10 6 L0 12 M124 0 L114 6 L124 12 M0 92 L10 86 L0 80 M124 92 L114 86 L124 80' stroke='%2345c896' stroke-width='1.3' stroke-opacity='0.13'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 4. Royal Turkic Kocboynuzu + Tatar Beaded Arch Profile Hero Tapestry */
+  --otag-hero-tatar-iznik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='116' viewBox='0 0 144 116'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 58 C24 10 48 10 72 58 C96 106 120 106 144 58 M0 58 C24 106 48 106 72 58 C96 10 120 10 144 58' stroke='%23ffc44d' stroke-width='1.6' stroke-dasharray='2.5 4' stroke-opacity='0.22'/%3E%3Cpath d='M72 16 C62 16 58 23 62 30 C65 35 72 32 72 40 C72 32 79 35 82 30 C86 23 82 16 72 16 Z M72 100 C62 100 58 93 62 86 C65 81 72 84 72 76 C72 84 79 81 82 86 C86 93 82 100 72 100 Z M72 40 C56 40 48 24 32 24 C20 24 16 33 23 39 C29 44 37 38 32 32 M72 40 C88 40 96 24 112 24 C124 24 128 33 121 39 C115 44 107 38 112 32 M72 76 C56 76 48 92 32 92 C20 92 16 83 23 77 C29 72 37 78 32 84 M72 76 C88 76 96 92 112 92 C124 92 128 83 121 77 C115 72 107 78 112 84' stroke='%23f5a623' stroke-width='2.6' stroke-opacity='0.24'/%3E%3Cpath d='M54 58 L72 46 L90 58 L72 70 Z' stroke='%2345c896' stroke-width='1.7' stroke-opacity='0.26' fill='%2332ab7d' fill-opacity='0.06'/%3E%3Ccircle cx='72' cy='58' r='3.5' fill='%23ffc44d' fill-opacity='0.3'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 5. Persian / Seljuk 8-Point Star Medallion + Slavic Geometric Faction Heraldry */
+  --otag-tile-persian-seljuk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='116' viewBox='0 0 136 116'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='68,12 80,28 100,26 94,46 112,58 94,70 100,90 80,88 68,104 56,88 36,90 42,70 24,58 42,46 36,26 56,28' stroke='%23ffc44d' stroke-width='1.8' stroke-opacity='0.24' fill='%23f0a424' fill-opacity='0.05'/%3E%3Cpolygon points='68,26 78,42 96,42 84,58 96,74 78,74 68,90 58,74 40,74 52,58 40,42 58,42' stroke='%2345c896' stroke-width='1.7' stroke-opacity='0.26'/%3E%3Cpath d='M68 42 L74 52 L84 58 L74 64 L68 74 L62 64 L52 58 L62 52 Z' stroke='%23ffc44d' stroke-width='1.5' stroke-opacity='0.28'/%3E%3Ccircle cx='68' cy='58' r='3.5' fill='%2345c896' fill-opacity='0.32'/%3E%3Cpath d='M0 58 L14 48 L14 68 Z M136 58 L122 48 L122 68 Z M68 0 L62 8 L74 8 Z M68 116 L62 108 L74 108 Z' stroke='%2345c896' stroke-width='1.35' stroke-opacity='0.2'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 6. Arab / Silk Road Radial Fan-Arch & Star Mosaic for Inventory & Bazaar */
+  --otag-tile-silkroad-bazaar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='100' viewBox='0 0 120 100'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 100 A60 60 0 0 1 120 100' stroke='%23f5a623' stroke-width='1.7' stroke-opacity='0.16'/%3E%3Cpath d='M0 50 A60 60 0 0 1 60 100 M120 50 A60 60 0 0 0 60 100' stroke='%2345c896' stroke-width='1.5' stroke-opacity='0.15'/%3E%3Cpath d='M60 44 L65 53 L75 55 L67 62 L69 72 L60 67 L51 72 L53 62 L45 55 L55 53 Z' stroke='%23ffc44d' stroke-width='1.4' stroke-opacity='0.18'/%3E%3Cpath d='M42 100 A18 18 0 0 1 78 100 M60 100 L48 86 M60 100 L60 82 M60 100 L72 86' stroke='%2345c896' stroke-width='1.4' stroke-opacity='0.16'/%3E%3Ccircle cx='60' cy='58' r='3' fill='%2345c896' fill-opacity='0.2'/%3E%3C/g%3E%3C/svg%3E");
+
+  --control-bg: #6b0b10;
+  --control-bg-highlight: #851218;
+  --control-bg-selected: #32ab7d;
+  --control-txt-color: #fdf6e7;
+  --caption-txt-color: #e2c79d;
+  --error-txt-color: #ff8c82;
+  --border-seperator-color: #f0a424;
+  --menu-bg: rgba(84, 6, 10, 0.97);
+  --button-bg-pressed: #1f7a58;
+  --link-color: #63e2b0;
+
+  --pixelstates-surface: #54060a;
+  --pixelstates-raised: #6b0b10;
+  --pixelstates-hover: #851218;
+  --pixelstates-border: #f0a424;
+  --pixelstates-text: #fdf6e7;
+  --pixelstates-muted: #e2c79d;
+  --pixelstates-accent: #ffc44d;
+
+  --ps-navy-abyss: #360306;
+  --ps-turq: #32ab7d;
+  --ps-turq-bright: #45c896;
+  --ps-turq-ink: #072217;
+
+  --settings-tab-bg: #1e6e52;
+  --settings-tab-hover: #278a68;
+  --settings-tab-active: #32ab7d;
+  --settings-tab-indicator: #ffc44d;
+}
+
+/* Links & Typography */
+a:link,
+.modallink {
+  color: #68e5b4;
+}
+
+a:visited {
+  color: #9de8c9;
+}
+
+a:hover,
+.modallink:hover {
+  color: var(--otag-gold-bright);
+}
+
+h2,
+h3,
+h4,
+.win-title {
+  color: var(--otag-gold-bright);
+}
+
+.userarea-identity .userarea-name,
+.templates-area > h2 {
+  color: #fffaf0;
+}
+
+.modaldesc,
+.modalcvtext,
+.modalinfo,
+.tmpitm-desc,
+.tmpitm-desc span,
+.faction-economy-hint,
+.faction-cost-hint,
+.inv-wallet-label {
+  color: var(--pixelstates-muted);
+}
+
+.modaldivider {
+  background-color: var(--otag-gold-soft);
+}
+
+.statvalue,
+.inv-wallet-coins,
+.inv-card-qty,
+.faction-unified-stat-treasury .statvalue {
+  color: var(--otag-gold-bright);
+}
+
+/* Radii */
+.att-button,
+.att-redbutton,
+.channeldd,
+.channeldd-button,
+.chatinput,
+.menu,
+.menuelement,
+.modal-content,
+.popup,
+.popup-content,
+.setitem,
+.window,
+button,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 9px;
+}
+
+.faction-requirement,
+.userarea-panel,
+.userarea-stat,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.inv-card,
+.market-row,
+.rtg-card {
+  border-radius: 11px;
+}
+
+/* Deep Crimson Tapestry Menus, Windows, Modals & Cards */
+.window,
+.win-content,
+.modal,
+.modal-content,
+.popup,
+.popup-content,
+.popup-modal,
+.Alert,
+.menu,
+.menu.MAIN,
+.channeldd,
+.setitem,
+.userarea-panel,
+.userarea-stat,
+.faction-requirement,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.currency-hud-popover,
+.inv-market-window,
+.inv-card,
+.inv-active-boost-chip,
+.market-row,
+.rtg-card,
+.rtg-border-box,
+.rtg-font-box,
+.rtg-flag-box,
+.rtg-band-row,
+.rtg-art-row,
+.rtg-flag-loaded-row,
+.preview-inv-window,
+.preview-inv-body,
+.preview-window-card,
+.preview-window-body,
+.preview-userarea-window {
+  background-color: var(--otag-crimson-base);
+  border-color: var(--otag-gold);
+  color: var(--pixelstates-text);
+}
+
+/* Kocboynuzu & Tatar Beaded-Diamond Window Tapestry */
+.window,
+.modal,
+.popup-modal,
+.menu.MAIN,
+.currency-hud-popover,
+body .preview-inv-body,
+body .preview-window-body,
+body .preview-userarea-window {
+  background-color: var(--otag-crimson-base);
+  background-image: var(--otag-tile-kilim);
+  background-repeat: repeat;
+  background-size: 124px 92px;
+}
+
+/* Arab / Silk Road Radial Fan-Arch Mosaic for Inventory, Shop & Market Bazaar */
+.inv-market-window {
+  background-color: var(--otag-crimson-base);
+  background-image: var(--otag-tile-silkroad-bazaar);
+  background-repeat: repeat;
+  background-size: 120px 100px;
+}
+
+/* Iconic Double-Framed Heritage Border (Gold + Jade outer band + Deep Shadow) */
+.window,
+.modal,
+.popup-modal,
+.Alert,
+.menu.MAIN,
+.currency-hud-popover,
+body .preview-inv-window,
+body .preview-window-card,
+body .preview-userarea-window {
+  border: 2px solid var(--otag-gold);
+  box-shadow:
+    0 0 0 2px var(--otag-jade),
+    0 0 0 3.5px var(--otag-crimson-abyss),
+    0 16px 40px rgba(20, 2, 4, 0.72);
+}
+
+.userarea-panel,
+.userarea-stat,
+.faction-requirement,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.inv-card,
+.market-row,
+.rtg-card,
+.setitem {
+  background-color: rgba(107, 11, 16, 0.92);
+  border: 1px solid var(--otag-gold-soft);
+  box-shadow: 0 6px 18px rgba(24, 2, 5, 0.42);
+}
+
+/* Signature Kocboynuzu Frieze Strip on Window & Preview Headers */
+.win-topbar,
+body .preview-inv-topbar,
+body .preview-window-header {
+  background-color: var(--otag-crimson-abyss);
+  background-image: var(--otag-frieze-kocboynuzu);
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  background-size: 56px 11px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--otag-gold);
+  color: var(--otag-gold-bright);
+}
+
+body .preview-toolbar {
+  background-color: var(--otag-crimson-abyss);
+  background-image: var(--otag-frieze-kocboynuzu);
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  background-size: 56px 11px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--otag-gold);
+}
+
+/* Player Profile Hero: Royal Kocboynuzu + Tatar Beaded Arch + Kocboynuzu Frieze */
+.userarea-hero,
+.userarea-hero.vip,
+.userarea-hero.vip-plus,
+.userarea-hero.glow-gold,
+.userarea-hero.glow-silver,
+.userarea-hero.glow-aurora {
+  background-color: #5b070c;
+  background-image:
+    var(--otag-frieze-kocboynuzu),
+    var(--otag-frieze-kocboynuzu),
+    var(--otag-hero-tatar-iznik),
+    radial-gradient(ellipse at 50% 45%, rgba(245, 166, 35, 0.16), rgba(54, 3, 6, 0.45) 75%);
+  background-repeat: repeat-x, repeat-x, repeat, no-repeat;
+  background-position: top center, bottom center, center, center;
+  background-size: 56px 11px, 56px 11px, 144px 116px, cover;
+  border: 2px solid var(--otag-gold);
+  color: var(--pixelstates-text);
+  box-shadow:
+    0 0 0 2px var(--otag-jade),
+    0 14px 32px rgba(22, 2, 4, 0.65);
+}
+
+.userarea-hero.glow-gold {
+  border-color: var(--otag-gold-bright);
+  box-shadow:
+    0 0 0 2px var(--otag-jade),
+    0 0 24px rgba(255, 196, 77, 0.32),
+    0 14px 32px rgba(22, 2, 4, 0.65);
+}
+
+.userarea-hero.glow-aurora {
+  border-color: var(--otag-jade-bright);
+  box-shadow:
+    0 0 0 2px var(--otag-gold),
+    0 0 24px rgba(69, 200, 150, 0.3),
+    0 14px 32px rgba(22, 2, 4, 0.65);
+}
+
+.userarea-banner-edit,
+.userarea-banner-edit:hover {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.userarea-avatar {
+  border: 2.5px solid var(--otag-gold-bright);
+  background-color: var(--otag-crimson-abyss);
+  color: var(--otag-gold-bright);
+  box-shadow: 0 0 0 3px var(--otag-jade);
+}
+
+/* Faction Profile Card: Persian / Seljuk 8-Point Star + Steppe Geometric Frieze */
+.faction-profile-card {
+  background-color: #5b070c;
+  background-image:
+    var(--otag-frieze-steppe),
+    var(--otag-frieze-steppe),
+    var(--otag-tile-persian-seljuk);
+  background-repeat: repeat-x, repeat-x, repeat;
+  background-position: top center, bottom center, center;
+  background-size: 48px 11px, 48px 11px, 136px 116px;
+  border: 2px solid var(--otag-gold);
+  box-shadow:
+    0 0 0 2px var(--otag-jade),
+    0 12px 28px rgba(22, 2, 4, 0.58);
+  padding-top: 32px;
+  padding-bottom: 28px;
+}
+
+.overlay {
+  background-color: rgba(28, 2, 5, 0.76);
+}
+
+.inarea {
+  border-color: var(--otag-gold);
+}
+
+.popup-fsbtn {
+  color: var(--otag-gold-bright);
+  border-radius: 0 16px 0 0;
+  background: linear-gradient(45deg, transparent 0, transparent 50%, #360306 60%);
+}
+
+.popup-fsbtn:hover {
+  color: var(--otag-jade-bright);
+}
+
+/* Main Menu Items (Crimson surface, Gold edge, Jade hover/active) */
+.menu.MAIN > .menuelement {
+  background-color: rgba(107, 11, 16, 0.94);
+  border: 1px solid var(--otag-gold-soft);
+  color: var(--pixelstates-text);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.menu.MAIN > .menuelement:not(:first-child) {
+  border-top: 1px solid var(--otag-gold-soft);
+}
+
+.menu.MAIN > .menuelement:hover,
+.menu.MAIN > .menuelement.selected {
+  background-color: var(--otag-jade);
+  border-color: var(--otag-gold-bright);
+  color: var(--otag-jade-ink);
+}
+
+/* Jade-Emerald Buttons & HUD Controls with Warm Amber-Gold Borders */
+button,
+.att-button,
+.channeldd-button,
+.actionbuttons,
+.quickaccess-button.actionbuttons,
+.currency-hud-btn,
+.cooldownbox,
+.coorbox,
+.historyselect,
+.onlinebox,
+.userarea-actions button,
+.faction-btn,
+.faction-btn.primary,
+.faction-leave-btn,
+.faction-profile-card > button:not(.faction-profile-tag),
+.faction-section-title button,
+.rtg-root .rtg-btn,
+.rtg-root .rtg-btn-primary,
+.rtg-root .rtg-btn-success,
+.inv-btn-primary,
+.inv-refresh-btn {
+  background-color: var(--otag-jade);
+  border: 1.5px solid var(--otag-gold);
+  color: var(--otag-jade-ink);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 8px rgba(24, 2, 5, 0.42);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.faction-btn.primary,
+.rtg-root .rtg-btn-primary,
+.rtg-root .rtg-btn-success,
+.inv-btn-primary {
+  background: linear-gradient(180deg, #42c493 0%, #2b9a70 100%);
+  border-color: var(--otag-gold-bright);
+  color: var(--otag-jade-ink);
+}
+
+button:hover:not(:disabled),
+.att-button:hover:not(:disabled),
+.channeldd-button:hover:not(:disabled),
+.actionbuttons:hover,
+.quickaccess-button.actionbuttons:hover,
+.currency-hud-btn:hover,
+.coorbox:hover,
+.onlinebox:hover,
+.historyselect:hover,
+.userarea-actions button:hover:not(:disabled),
+.faction-btn:hover:not(:disabled),
+.faction-btn.primary:hover:not(:disabled),
+.faction-leave-btn:hover:not(:disabled),
+.faction-profile-card > button:not(.faction-profile-tag):hover:not(:disabled),
+.faction-section-title button:hover:not(:disabled),
+.rtg-root .rtg-btn:hover:not(:disabled),
+.rtg-root .rtg-btn-primary:hover:not(:disabled),
+.rtg-root .rtg-btn-success:hover:not(:disabled),
+.inv-btn-primary:hover:not(:disabled),
+.inv-refresh-btn:hover:not(:disabled) {
+  background-color: var(--otag-jade-bright);
+  border-color: var(--otag-gold-bright);
+  color: var(--otag-jade-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 0 0 1px var(--otag-gold-glow),
+    0 4px 12px rgba(24, 2, 5, 0.48);
+}
+
+.faction-btn.primary:hover:not(:disabled),
+.rtg-root .rtg-btn-primary:hover:not(:disabled),
+.rtg-root .rtg-btn-success:hover:not(:disabled),
+.inv-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #52d4a3 0%, #32ab7d 100%);
+  color: var(--otag-jade-ink);
+}
+
+button:active:not(:disabled),
+.actionbuttons:active,
+.rtg-root .rtg-btn:active:not(:disabled) {
+  background-color: var(--otag-jade-deep);
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons {
+  opacity: 1;
+  background-color: rgba(46, 158, 117, 0.4);
+  border: 1.5px solid var(--otag-gold);
+  color: #fff8ea;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 8px rgba(24, 2, 5, 0.34);
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons svg {
+  opacity: 1;
+  filter: drop-shadow(0 1px 2px rgba(10, 31, 21, 0.72));
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons:hover,
+.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible {
+  opacity: 1;
+  background-color: rgba(62, 186, 140, 0.92);
+  border-color: var(--otag-gold-bright);
+  color: var(--otag-jade-ink);
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons:hover svg,
+.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible svg {
+  filter: none;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+#palettebox {
+  background-color: var(--otag-crimson-base);
+  border: 2px solid var(--otag-gold);
+  color: var(--pixelstates-text);
+  box-shadow:
+    0 0 0 2px var(--otag-jade),
+    0 10px 26px rgba(20, 2, 4, 0.6);
+}
+
+/* Preserve Color Swatches & Map Tool Semantic States */
+#palettebox button,
+.palette-color,
+.rtg-root .rtg-swatch {
+  background-image: none;
+  box-shadow: none;
+  border-color: rgba(240, 164, 36, 0.55);
+}
+
+.rtg-root .rtg-swatch.active {
+  border-color: var(--otag-gold-bright);
+  box-shadow: 0 0 0 2px var(--otag-gold-bright);
+}
+
+#pencilbutton.ppencil {
+  background-color: #2ea176;
+  border-color: var(--otag-gold-bright);
+  color: var(--otag-jade-ink);
+}
+
+#pencilbutton.phistory {
+  background-color: #216f7c;
+  border-color: var(--otag-gold);
+  color: #fdf6e7;
+}
+
+#pencilbutton.poverlay {
+  background-color: #8f1d24;
+  border-color: var(--otag-gold);
+  color: #fdf6e7;
+}
+
+/* Navigation & Feature Tabs (Deep Jade inactive -> Bright Jade + Gold active) */
+.userarea-tabs button,
+.faction-tabs button,
+.faction-subtabs button,
+.diplomacy-subtabs button,
+.statistics-tabs button,
+.vip-customize-tabs button,
+.inv-tab-btn,
+.rtg-root .rtg-mode-tab,
+.settings-category-tab,
+.tab-list-item {
+  background-color: var(--otag-jade-tab);
+  background-image: none;
+  border: 1.5px solid var(--otag-gold);
+  color: #f6fff9;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.userarea-tabs button:hover:not(:disabled),
+.faction-tabs button:hover:not(:disabled),
+.faction-subtabs button:hover:not(:disabled),
+.diplomacy-subtabs button:hover:not(:disabled),
+.statistics-tabs button:hover:not(:disabled),
+.vip-customize-tabs button:hover:not(:disabled),
+.inv-tab-btn:hover:not(:disabled),
+.rtg-root .rtg-mode-tab:hover:not(:disabled),
+.settings-category-tab:hover,
+.tab-list-item:not(.active):hover {
+  background-color: var(--otag-jade-tab-hover);
+  border-color: var(--otag-gold-bright);
+  color: #ffffff;
+}
+
+.userarea-tabs button.active,
+.userarea-tabs button.active:hover,
+.userarea-tabs button[aria-pressed="true"],
+.faction-tabs button.active,
+.faction-tabs button.active:hover,
+.faction-subtabs button.active,
+.faction-subtabs button.active:hover,
+.diplomacy-subtabs button.active,
+.diplomacy-subtabs button.active:hover,
+.statistics-tabs button.active,
+.vip-customize-tabs button.active,
+.inv-tab-btn.active,
+.rtg-root .rtg-mode-tab.active,
+.settings-category-tab.selected,
+.settings-category-tab.selected:hover,
+.tab-list-item.active {
+  background: linear-gradient(180deg, #45c896 0%, #2c9b72 100%);
+  border-color: var(--otag-gold-bright);
+  color: var(--otag-jade-ink);
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px var(--otag-gold-glow),
+    0 4px 12px rgba(46, 158, 117, 0.32);
+}
+
+/* Secondary & Chip Buttons (Deep Jade with Gold border -> Bright Jade hover) */
+.inv-btn-secondary,
+.inv-btn-ghost,
+.rtg-root .rtg-btn-secondary,
+.rtg-root .rtg-chip-btn,
+.faction-profile-tag {
+  background-color: var(--otag-jade-tab);
+  background-image: none;
+  border: 1.5px solid var(--otag-gold);
+  color: #f6fff9;
+  font-weight: 700;
+}
+
+.inv-btn-secondary:hover:not(:disabled),
+.inv-btn-ghost:hover:not(:disabled),
+.rtg-root .rtg-btn-secondary:hover:not(:disabled),
+.rtg-root .rtg-chip-btn:hover:not(:disabled),
+.faction-profile-tag:hover {
+  background-color: var(--otag-jade-bright);
+  border-color: var(--otag-gold-bright);
+  color: var(--otag-jade-ink);
+}
+
+.inv-btn-confirm {
+  background-color: var(--otag-jade);
+  border-color: var(--otag-gold-bright);
+  color: var(--otag-jade-ink);
+}
+
+/* Danger Buttons */
+.att-redbutton,
+.faction-btn.danger,
+.faction-leave-btn.confirm,
+.inv-btn-danger,
+.rtg-root .rtg-danger-btn,
+.faction-coordination-clear {
+  background-color: #a61c24;
+  background-image: none;
+  border: 1.5px solid #ffb347;
+  color: #fff8f0;
+}
+
+.att-redbutton:hover:not(:disabled),
+.faction-btn.danger:hover:not(:disabled),
+.faction-leave-btn.confirm:hover:not(:disabled),
+.inv-btn-danger:hover:not(:disabled),
+.rtg-root .rtg-danger-btn:hover:not(:disabled),
+.faction-coordination-clear:hover:not(:disabled) {
+  background-color: #c9242e;
+  border-color: var(--otag-gold-bright);
+  color: #ffffff;
+}
+
+/* Subtle / Utility / Accordion Buttons inside Crimson Menus */
+.win-topbtn,
+.preview-inv-close {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  color: var(--otag-gold-bright);
+  box-shadow: none;
+}
+
+.win-topbtn:hover,
+.preview-inv-close:hover {
+  background-color: rgba(46, 158, 117, 0.28);
+  border-color: var(--otag-gold);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.rtg-root .rtg-accordion-trigger {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-accordion-trigger:hover {
+  background-color: var(--otag-crimson-hover);
+  color: var(--otag-gold-bright);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-accordion-icon {
+  color: var(--otag-gold-bright);
+}
+
+.rtg-root .rtg-accordion-chevron {
+  color: var(--otag-gold);
+}
+
+.rtg-root .rtg-accordion-meta {
+  border-color: var(--otag-gold-soft);
+  background-color: var(--otag-crimson-abyss);
+  color: var(--otag-gold-bright);
+}
+
+.rtg-root .rtg-band-select-btn,
+.rtg-root .rtg-art-row-main {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-band-select-btn:hover,
+.rtg-root .rtg-art-row-main:hover {
+  background-color: transparent;
+  color: var(--otag-gold-bright);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-result-item {
+  background-color: var(--otag-crimson-abyss);
+  background-image: none;
+  border: 1px solid var(--otag-gold-soft);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-result-item:hover:not(:disabled) {
+  background-color: var(--otag-crimson-hover);
+  border-color: var(--otag-gold-bright);
+  color: #ffffff;
+}
+
+.rtg-root .rtg-font-chip-del,
+.rtg-root .rtg-region-chip button {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: #ff9c8f;
+  box-shadow: none;
+}
+
+.rtg-root .rtg-font-chip-del:hover,
+.rtg-root .rtg-region-chip button:hover {
+  background-color: transparent;
+  color: #ffd0c9;
+  box-shadow: none;
+}
+
+.rtg-root .rtg-art-resize-handle {
+  background-color: var(--otag-gold-bright);
+  background-image: none;
+  border-color: var(--otag-crimson-abyss);
+  box-shadow: none;
+}
+
+.rtg-selected-subregions-bar {
+  border-color: var(--otag-gold);
+  background-color: rgba(46, 158, 117, 0.2);
+}
+
+.rtg-band-row.active,
+.rtg-art-row.active,
+.rtg-subregion-row.selected {
+  border-color: var(--otag-gold-bright);
+  background-color: var(--otag-crimson-hover);
+}
+
+.rtg-font-chip,
+.rtg-region-chip {
+  background-color: var(--otag-crimson-abyss);
+  border-color: var(--otag-gold-soft);
+  color: var(--pixelstates-text);
+}
+
+/* Inputs, Selects, Textareas & Focus Rings */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea,
+.chatinput,
+.market-controls select,
+.rtg-input {
+  background-color: var(--otag-crimson-abyss);
+  border: 1.5px solid var(--otag-gold);
+  color: var(--pixelstates-text);
+  box-shadow: inset 0 1px 4px rgba(18, 1, 3, 0.62);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #caa982;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--otag-jade);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--otag-gold-bright);
+  outline-offset: 2px;
+}
+
+/* Chat, Tables & Misc Indicators */
+tr:nth-child(2n) {
+  background-color: rgba(133, 18, 24, 0.45);
+}
+
+th,
+td {
+  border-color: var(--otag-gold-soft);
+}
+
+.chatname {
+  background-color: var(--otag-crimson-raised);
+  border: 1px solid var(--otag-gold-soft);
+}
+
+.mention {
+  background-color: rgba(240, 164, 36, 0.22);
+}
+
+.chatmsg:hover {
+  background-color: rgba(133, 18, 24, 0.42);
+}
+
+.msg {
+  color: var(--pixelstates-text);
+}
+
+.msg.info {
+  color: #ffadb5;
+}
+
+.msg.event {
+  color: #79ebc0;
+}
+
+.msg.greentext {
+  color: #8df0a8;
+}
+
+.mdlink-button {
+  color: var(--otag-gold-bright);
+}
+
+.chatlink {
+  color: #79ebc0;
+}
+
+.deletelistitem.selected {
+  background-color: #8f1d24;
+}
+
+.deletelistitem.unselected:hover {
+  background-color: #6f151b;
+}
+
+.c-last-hour {
+  color: #68e5b4;
+}
+
+.inv-chest-reveal {
+  border-color: var(--otag-gold-bright);
+  background: linear-gradient(135deg, rgba(240, 164, 36, 0.24), rgba(46, 158, 117, 0.2));
+}
+
+.inv-reveal-reward {
+  color: var(--otag-gold-bright);
+}
+
+.inv-empty-state {
+  border-color: var(--otag-gold-soft);
+  background-color: rgba(54, 3, 6, 0.52);
+}
+
+.inv-market-header {
+  border-bottom-color: var(--otag-gold-soft);
+}
+
+/* Faction Statistics Leaderboard */
+.fstats-segmented {
+  background: var(--otag-crimson-abyss);
+  border-color: var(--otag-gold-soft);
+}
+
+.fstats-segmented button {
+  background: transparent;
+  color: var(--pixelstates-text);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.fstats-segmented button:hover {
+  background: rgba(46, 158, 117, 0.22);
+  color: #fff6e5;
+}
+
+.fstats-segmented button.active {
+  background: var(--otag-jade);
+  color: var(--otag-jade-ink);
+  border-color: var(--otag-gold-bright);
+}
+
+.fstats-search {
+  background: var(--otag-crimson-abyss);
+  border-color: var(--otag-gold-soft);
+  color: var(--pixelstates-text);
+}
+
+.fstats-podium-card,
+.fstats-row-item {
+  background: var(--otag-crimson-raised);
+  border-color: var(--otag-gold-soft);
+}
+
+.fstats-podium-trigger,
+.fstats-row-trigger {
+  background: transparent;
+  color: var(--pixelstates-text);
+  border: none;
+  box-shadow: none;
+}
+
+.fstats-podium-trigger:hover,
+.fstats-row-trigger:hover {
+  background: transparent;
+}
+
+.fstats-podium-card.fstats-podium-rank-1 {
+  border-color: var(--otag-gold-bright);
+  background: linear-gradient(165deg, rgba(248, 198, 72, 0.2), var(--otag-crimson-raised) 62%);
+}
+
+.fstats-row-item:hover {
+  background: var(--otag-crimson-hover);
+  border-color: var(--otag-gold-bright);
+}
+
+.fstats-primary-stat {
+  color: var(--otag-gold-bright);
+}
+
+.fstats-bar-track {
+  background: rgba(46, 158, 117, 0.2);
+}
+
+.fstats-bar-fill {
+  background: linear-gradient(90deg, var(--otag-jade), var(--otag-gold-bright));
+}
+
+.fstats-roster {
+  background: rgba(54, 3, 6, 0.62);
+  border-top-color: var(--otag-gold-soft);
+}
+
+.fstats-roster-btn {
+  background: var(--otag-crimson-abyss);
+  color: var(--pixelstates-text);
+  border-color: var(--otag-gold-soft);
+}
+
+.fstats-roster-btn:hover {
+  background: var(--otag-jade);
+  color: var(--otag-jade-ink);
+  border-color: var(--otag-gold-bright);
+}
+
+/* Scrollbar Polish */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--otag-crimson-abyss);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--otag-jade-tab);
+  border: 1px solid var(--otag-gold);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--otag-jade);
+  border-color: var(--otag-gold-bright);
+}

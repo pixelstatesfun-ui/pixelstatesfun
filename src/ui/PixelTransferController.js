@@ -109,7 +109,16 @@ class PixelTransferController {
       } else {
         ret = await this.socketClient.sendPixelUpdate(i, j, pixels);
       }
-    } catch {
+    } catch (error) {
+      if (error?.code === 'WS_CLOSED' && !firstEntry.wsRetried) {
+        firstEntry.wsRetried = true;
+        this.pixelQueue = requestEntries.concat(this.pixelQueue);
+        await new Promise((resolve) => {
+          setTimeout(resolve, 400);
+        });
+        queueMicrotask(this.requestFromQueue);
+        return;
+      }
       // timeout
       ret = {
         retCode: 16,
@@ -406,7 +415,7 @@ class PixelTransferController {
     if (pixelQueue.length) {
       const lastReq = pixelQueue[pixelQueue.length - 1];
       const { i: lastI, j: lastJ } = lastReq;
-      if (i === lastI && j === lastJ) {
+      if (!lastReq.brush && i === lastI && j === lastJ) {
         /* append to last request in queue if same chunk */
         lastReq.pixels.push([offset, color]);
         return;

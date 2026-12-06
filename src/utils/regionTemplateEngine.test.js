@@ -51,6 +51,8 @@ import {
   computeFlagImageDrawRect,
   fillStripedFlagBuffer,
   buildSafeTemplateFilename,
+  DEFAULT_OPEN_SECTIONS,
+  toggleCollapsibleSection,
 } from './regionTemplateEngine.js';
 
 test('palette has 30 locked colors and hexToRgb converts accurately', () => {
@@ -889,6 +891,29 @@ test('isPointInPolygons and filterSubRegionsInsideBoundary isolate districts str
   );
   assert.deepEqual(filtered.map((r) => r.name), ['Adapazarı']);
 });
+
+test('DEFAULT_OPEN_SECTIONS keeps Search open by default and all other menus closed, and toggleCollapsibleSection toggles cleanly', () => {
+  assert.equal(DEFAULT_OPEN_SECTIONS.search, true);
+  assert.equal(DEFAULT_OPEN_SECTIONS.subregions, false);
+  assert.equal(DEFAULT_OPEN_SECTIONS.fill, false);
+  assert.equal(DEFAULT_OPEN_SECTIONS.art, false);
+  assert.equal(DEFAULT_OPEN_SECTIONS.palette, false);
+  assert.equal(DEFAULT_OPEN_SECTIONS.text, false);
+
+  const openedSub = toggleCollapsibleSection(DEFAULT_OPEN_SECTIONS, 'subregions');
+  assert.equal(openedSub.search, true);
+  assert.equal(openedSub.subregions, true);
+  assert.equal(openedSub.fill, false);
+
+  const closedSearch = toggleCollapsibleSection(openedSub, 'search');
+  assert.equal(closedSearch.search, false);
+  assert.equal(closedSearch.subregions, true);
+
+  // Unknown key returns unchanged copy safely
+  const unknown = toggleCollapsibleSection(closedSearch, 'nonexistent');
+  assert.deepEqual(unknown, closedSearch);
+});
+
 
 
 

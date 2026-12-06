@@ -4043,8 +4043,8 @@ msgstr "Обычные пользователи (мс)"
 msgid "Prince (VIP) (ms)"
 msgstr "Принц (VIP), мс"
 
-msgid "VIP stack limits: Prince 10 min, King 14 min, Emperor 20 min."
-msgstr "Максимальный запас пикселей VIP: Принц — 10 минут, Король — 14 минут, Император — 20 минут."
+msgid "VIP stack limits: Prince 6 min, King 9 min, Emperor 15 min."
+msgstr "Максимальный запас пикселей VIP: Принц — 6 минут, Король — 9 минут, Император — 15 минут."
 
 msgid "Apply Permanently"
 msgstr "Применить постоянно"

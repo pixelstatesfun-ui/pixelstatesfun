@@ -12,6 +12,7 @@ import SettingsItem from '../SettingsItem.jsx';
 import SettingsItemSelect from '../SettingsItemSelect.jsx';
 import LanguageSelect from '../LanguageSelect.jsx';
 import { parseMusicUrl } from '../../utils/musicRules.js';
+import { normalizeStyleName } from '../../utils/themeStyle.js';
 import {
   toggleGrid,
   togglePixelNotify,
@@ -453,6 +454,13 @@ const Settings = () => {
     onToggle: () => dispatch(toggleWarPopup()),
   }));
   if (window.ssv?.availableStyles) {
+    const normalizedSelectedStyle = normalizeStyleName(
+      selectedStyle,
+      window.ssv.availableStyles,
+    );
+    const formatThemeLabel = (style) => (
+      style === 'oriental' ? t`Oriental` : style
+    );
     items.push({
       cat: categories[2],
       key: 'themes',
@@ -461,7 +469,8 @@ const Settings = () => {
         <SettingsItemSelect
           title={t`Themes`}
           values={Object.keys(window.ssv.availableStyles)}
-          selected={selectedStyle}
+          selected={normalizedSelectedStyle}
+          formatLabel={formatThemeLabel}
           onSelect={(style) => dispatch(selectStyle(style))}
         >
           {t`How PixelStates should look.`}

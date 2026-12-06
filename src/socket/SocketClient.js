@@ -125,31 +125,103 @@ class SocketClient {
     }
   }
 
-  sendWhenReady(msg) {
+  sendWhenReady(msg, onSent = null) {
     /*
      * if websocket is closed, store messages and send
      * them later, once connection is established again.
      * Do NOT use this method for things that wouldn't be useful after reconnect
      */
     this.timeLastSent = Date.now();
-    if (this.readyState === WebSocket.OPEN) {
-      this.ws.send(msg);
-    } else {
-      console.log('Tried sending message when websocket was closed!');
-      this.#msgQueue.push(msg);
+    if (this.readyState === WebSocket.OPEN
+      && this.ws?.readyState === WebSocket.OPEN
+    ) {
+      try {
+        this.ws.send(msg);
+        if (onSent) onSent();
+        return null;
+      } catch (err) {
+        console.warn('WebSocket send failed, queueing until reconnect', err);
+      }
     }
+    console.log('Tried sending message when websocket was closed!');
+    const queuedItem = { msg, onSent };
+    this.#msgQueue.push(queuedItem);
+    return queuedItem;
   }
 
   send(msg) {
-    if (this.readyState === WebSocket.OPEN) {
+    if (this.readyState === WebSocket.OPEN
+      && this.ws?.readyState === WebSocket.OPEN
+    ) {
       this.ws.send(msg);
     }
   }
 
   processMsgQueue() {
-    while (this.#msgQueue.length > 0) {
-      this.sendWhenReady(this.#msgQueue.shift());
+    while (this.#msgQueue.length > 0
+      && this.readyState === WebSocket.OPEN
+      && this.ws?.readyState === WebSocket.OPEN
+    ) {
+      const item = this.#msgQueue.shift();
+      this.timeLastSent = Date.now();
+      try {
+        this.ws.send(item.msg);
+      } catch (err) {
+        this.#msgQueue.unshift(item);
+        console.warn('WebSocket queue flush failed, keeping item queued', err);
+        break;
+      }
+      if (item.onSent) item.onSent();
     }
+  }
+
+  #sendRequest(type, msg) {
+    return new Promise((resolve, reject) => {
+      const req = {
+        type,
+        sent: false,
+        queuedItem: null,
+        timerId: null,
+        resolve: (arg) => {
+          clearTimeout(req.timerId);
+          resolve(arg);
+        },
+        reject: (err) => {
+          clearTimeout(req.timerId);
+          reject(err);
+        },
+      };
+      this.#reqQueue.push(req);
+      req.timerId = setTimeout(() => {
+        const pos = this.#reqQueue.indexOf(req);
+        if (~pos) this.#reqQueue.splice(pos, 1);
+        if (req.queuedItem) {
+          const msgPos = this.#msgQueue.indexOf(req.queuedItem);
+          if (~msgPos) this.#msgQueue.splice(msgPos, 1);
+          req.queuedItem = null;
+        }
+        reject(new Error('Timeout'));
+      }, 20000);
+      req.queuedItem = this.sendWhenReady(msg, () => {
+        req.sent = true;
+        req.queuedItem = null;
+      });
+    });
+  }
+
+  #rejectInFlightRequests() {
+    const remaining = [];
+    for (let idx = 0; idx < this.#reqQueue.length; idx += 1) {
+      const req = this.#reqQueue[idx];
+      if (req.sent) {
+        const err = new Error('SocketClosed');
+        err.code = 'WS_CLOSED';
+        req.reject(err);
+      } else {
+        remaining.push(req);
+      }
+    }
+    this.#reqQueue = remaining;
   }
 
   onOpen() {
@@ -224,73 +296,22 @@ class SocketClient {
    * @param pixel Array of [[offset, color],...]  pixels within chunk
    */
   sendPixelUpdate(i, j, pixels) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['pu', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      this.sendWhenReady(dehydratePixelUpdate(i, j, pixels));
-    });
+    return this.#sendRequest('pu', dehydratePixelUpdate(i, j, pixels));
   }
 
   sendPixelBrushUpdate(i, j, offset, size, color) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['pu', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      this.sendWhenReady(
-        dehydratePixelBrush(i, j, offset, size, color),
-      );
-    });
+    return this.#sendRequest(
+      'pu',
+      dehydratePixelBrush(i, j, offset, size, color),
+    );
   }
 
   sendPixelBrushBatchUpdate(stamps) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['pu', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      this.sendWhenReady(dehydratePixelBrushBatch(stamps));
-    });
+    return this.#sendRequest('pu', dehydratePixelBrushBatch(stamps));
   }
 
   sendPixelTemplateBrushBatchUpdate(stamps) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['pu', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      this.sendWhenReady(dehydratePixelTemplateBrushBatch(stamps));
-    });
+    return this.#sendRequest('pu', dehydratePixelTemplateBrushBatch(stamps));
   }
 
   sendChatMessage(message, channelId) {
@@ -304,27 +325,15 @@ class SocketClient {
   }
 
   sendCaptchaSolution(solution, captchaid, challengeSolution) {
-    return new Promise((resolve, reject) => {
-      let id;
-      const queueObj = ['cs', (arg) => {
-        resolve(arg);
-        clearTimeout(id);
-      }];
-      this.#reqQueue.push(queueObj);
-      id = setTimeout(() => {
-        const pos = this.#reqQueue.indexOf(queueObj);
-        if (~pos) this.#reqQueue.splice(pos, 1);
-        reject(new Error('Timeout'));
-      }, 20000);
-      const args = [solution, captchaid];
-      if (challengeSolution) {
-        args.push(challengeSolution);
-      }
-      this.sendWhenReady(`cs,${JSON.stringify(args)}`);
-    });
+    const args = [solution, captchaid];
+    if (challengeSolution) {
+      args.push(challengeSolution);
+    }
+    return this.#sendRequest('cs', `cs,${JSON.stringify(args)}`);
   }
 
   onMessage({ data: message }) {
+    this.timeLastPing = Date.now();
     try {
       if (typeof message === 'string') {
         this.onTextMessage(message);
@@ -422,9 +431,9 @@ class SocketClient {
         }
         break;
       case PIXEL_RETURN_OP: {
-        const pos = this.#reqQueue.findIndex((q) => q[0] === 'pu');
+        const pos = this.#reqQueue.findIndex((q) => q.type === 'pu' && q.sent);
         if (~pos) {
-          this.#reqQueue.splice(pos, 1)[0][1](hydratePixelReturn(data));
+          this.#reqQueue.splice(pos, 1)[0].resolve(hydratePixelReturn(data));
         }
         break;
       }
@@ -440,9 +449,9 @@ class SocketClient {
         this.reconnect();
         break;
       case CAPTCHA_RETURN_OP: {
-        const pos = this.#reqQueue.findIndex((q) => q[0] === 'cs');
+        const pos = this.#reqQueue.findIndex((q) => q.type === 'cs' && q.sent);
         if (~pos) {
-          this.#reqQueue.splice(pos, 1)[0][1](hydrateCaptchaReturn(data));
+          this.#reqQueue.splice(pos, 1)[0].resolve(hydrateCaptchaReturn(data));
         }
         break;
       }
@@ -460,6 +469,7 @@ class SocketClient {
     this.store.dispatch(socketClose());
     this.ws = null;
     this.readyState = WebSocket.CONNECTING;
+    this.#rejectInFlightRequests();
     // reconnect in 1s if last connect was longer than 7s ago, else 5s
     const timeout = this.timeLastConnecting < Date.now() - 7000 ? 1000 : 5000;
     console.warn(
@@ -477,6 +487,7 @@ class SocketClient {
       this.ws.onmessage = null;
       this.ws.close();
       this.ws = null;
+      this.#rejectInFlightRequests();
       this.connect();
     }
   }

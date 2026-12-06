@@ -9,7 +9,8 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { t } from 'ttag';
 import { api, cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
-import useLink from '../hooks/link.js';
+import FactionProfilePanel from './FactionProfilePanel.jsx';
+import { resolveFactionProfileTarget } from '../../utils/factionLeaderboard.js';
 
 const NEWS_CATEGORIES = [
   ['all', t`All News`],
@@ -115,7 +116,7 @@ const DiplomaticNews = () => {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const link = useLink();
+  const [selectedFaction, setSelectedFaction] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -169,13 +170,22 @@ const DiplomaticNews = () => {
     return hay.includes(query);
   });
 
-  const openFaction = (side) => {
-    if (!side?.id || side?.type !== 'faction') return;
-    link('FACTION', {
-      target: 'blank',
-      args: { name: side.name, id: side.id },
-    });
+  const openFaction = (entity) => {
+    const target = resolveFactionProfileTarget(entity);
+    if (!target) return;
+    setSelectedFaction(target);
   };
+
+  if (selectedFaction) {
+    return (
+      <FactionProfilePanel
+        factionId={selectedFaction.factionId}
+        factionName={selectedFaction.factionName}
+        onBack={() => setSelectedFaction(null)}
+        backLabel={t`Back to Diplomatic News`}
+      />
+    );
+  }
 
   return (
     <section className="faction-system-section diplomatic-news">
@@ -306,10 +316,7 @@ const DiplomaticNews = () => {
                           key={`${item.id}-fac-${fac.id || fac.name}`}
                           type="button"
                           className="modallink diplomatic-news-faction-link"
-                          onClick={() => link('FACTION', {
-                            target: 'blank',
-                            args: { name: fac.name, id: fac.id },
-                          })}
+                          onClick={() => openFaction(fac)}
                         >
                           {fac.tag ? `[${fac.tag}] ` : ''}{fac.title || fac.name}
                         </button>

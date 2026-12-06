@@ -862,11 +862,39 @@ router.get('/diplomacy/recent-wars', async (req, res) => {
 
 router.use(factionEconomyAndWarRouter);
 
+router.get('/resolve', async (req, res) => {
+  const rawName = typeof req.query.name === 'string' ? req.query.name.trim().slice(0, 64) : '';
+  const rawTag = typeof req.query.tag === 'string' ? req.query.tag.trim().slice(0, 16) : '';
+  failIf(!rawName && !rawTag, 400, 'Faction name or tag is required.');
+  const rows = await pool.query(
+    'SELECT id, name, tag, title FROM Factions '
+    + 'WHERE (? <> \'\' AND (name = ? OR title = ? OR tag = UPPER(?))) '
+    + 'OR (? <> \'\' AND tag = UPPER(?)) '
+    + 'LIMIT 1',
+    [rawName, rawName, rawName, rawName, rawTag, rawTag],
+  );
+  const match = rows[0];
+  failIf(!match, 404, 'Faction not found.');
+  res.json({
+    id: Number(match.id),
+    name: match.name,
+    tag: match.tag,
+    title: match.title,
+  });
+});
+
 router.get('/:id/profile', async (req, res) => {
   const factionId = parseId(req.params.id, 'factionId');
-  const row = await getFactionDetails(factionId);
+  const [row, stats] = await Promise.all([
+    getFactionDetails(factionId),
+    getFactionStats(factionId).catch(() => null),
+  ]);
   failIf(!row, 404, 'Faction not found.');
   const faction = serializeFaction(row);
+  if (stats) {
+    faction.totalPixels = stats.totalPixels;
+    faction.todayPixels = stats.todayPixels;
+  }
   if (faction.isPrivate) {
     res.json({ faction: {
       id: faction.id,

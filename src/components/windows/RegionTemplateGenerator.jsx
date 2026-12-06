@@ -50,11 +50,14 @@ import {
   computeFlagImageDrawRect,
   fillStripedFlagBuffer,
   buildSafeTemplateFilename,
+  DEFAULT_OPEN_SECTIONS,
+  toggleCollapsibleSection,
 } from '../../utils/regionTemplateEngine.js';
 import {
   PaletteSwatches,
   BorderStyleBox,
   CityFontControls,
+  CollapsibleCard,
   CustomArtManager,
   SubRegionSelector,
   FlagImageControls,
@@ -440,6 +443,12 @@ function createPatternCanvas(img, scale, mirror) {
 }
 
 function RegionTemplateGenerator() {
+  // Collapsible sidebar menus (Country / Region search open by default, others closed)
+  const [openSections, setOpenSections] = useState(() => ({ ...DEFAULT_OPEN_SECTIONS }));
+  const handleToggleSection = useCallback((sectionKey) => {
+    setOpenSections((prev) => toggleCollapsibleSection(prev, sectionKey));
+  }, []);
+
   // Search & GeoJSON state
   const [searchQuery, setSearchQuery] = useState('Uzbekistan');
   const [isSearching, setIsSearching] = useState(false);
@@ -2190,19 +2199,19 @@ function RegionTemplateGenerator() {
       <div className="rtg-layout">
         {/* Left Control Panel */}
         <div className="rtg-sidebar">
-          {/* 1. Country / Region Search */}
-          <section className="rtg-card">
-            <div className="rtg-card-head">
-              <h4>
-                <span className="rtg-step-badge">1</span>
-                {t`Search Country / Region (OpenStreetMap)`}
-              </h4>
-              <span className="rtg-meta-tag">
-                {bounds
-                  ? `${activeBoundary.polygons.length} ${t`poly`} • ${bounds.totalPoints.toLocaleString()} ${t`pts`}`
-                  : t`Not selected`}
-              </span>
-            </div>
+          {/* 1. Country / Region Search (open by default) */}
+          <CollapsibleCard
+            sectionId="search"
+            step="1"
+            title={t`Search Country / Region (OpenStreetMap)`}
+            meta={
+              bounds
+                ? `${activeBoundary.polygons.length} ${t`poly`} • ${bounds.totalPoints.toLocaleString()} ${t`pts`}`
+                : t`Not selected`
+            }
+            isOpen={openSections.search}
+            onToggle={() => handleToggleSection('search')}
+          >
 
             <div className="rtg-search-row">
               <input
@@ -2397,16 +2406,16 @@ function RegionTemplateGenerator() {
                 </label>
               )}
             </div>
-          </section>
+          </CollapsibleCard>
 
           {/* 2. Internal Region Borders (Overpass API) */}
-          <section className="rtg-card">
-            <div className="rtg-card-head">
-              <h4>
-                <span className="rtg-step-badge">2</span>
-                {t`Internal Region Borders`}
-              </h4>
-              {activeBoundary.isIsolated && (
+          <CollapsibleCard
+            sectionId="subregions"
+            step="2"
+            title={t`Internal Region Borders`}
+            meta={subRegions.length > 0 ? `${subRegions.length}` : null}
+            headerAction={
+              activeBoundary.isIsolated ? (
                 <button
                   type="button"
                   className="rtg-btn rtg-btn-warn rtg-btn-xs"
@@ -2414,8 +2423,11 @@ function RegionTemplateGenerator() {
                 >
                   {t`Back to Main Country`}
                 </button>
-              )}
-            </div>
+              ) : null
+            }
+            isOpen={openSections.subregions}
+            onToggle={() => handleToggleSection('subregions')}
+          >
 
             <div className="rtg-two-col">
               <select
@@ -2542,16 +2554,25 @@ function RegionTemplateGenerator() {
                 onBackToMain={handleBackToMainCountry}
               />
             )}
-          </section>
+          </CollapsibleCard>
 
           {/* 3. Fill, Flag Designer, Pattern & Border Settings */}
-          <section className="rtg-card">
-            <div className="rtg-card-head">
-              <h4>
-                <span className="rtg-step-badge">3</span>
-                {t`Flag, Pattern & Fill Settings`}
-              </h4>
-            </div>
+          <CollapsibleCard
+            sectionId="fill"
+            step="3"
+            title={t`Flag, Pattern & Fill Settings`}
+            meta={
+              fillMode === FILL_MODES.FLAG_IMAGE
+                ? t`Upload Flag`
+                : fillMode === FILL_MODES.FLAG_STRIPES
+                  ? t`Striped Flag`
+                  : fillMode === FILL_MODES.PATTERN
+                    ? t`Tiled Pattern`
+                    : t`Solid Color`
+            }
+            isOpen={openSections.fill}
+            onToggle={() => handleToggleSection('fill')}
+          >
 
             {/* 4-Mode Segmented Selector */}
             <div className="rtg-fill-mode-tabs" role="tablist" aria-label={t`Fill Mode`}>
@@ -2808,7 +2829,7 @@ function RegionTemplateGenerator() {
                 onChangeBorderStyle={setOuterBorderStyle}
               />
             </div>
-          </section>
+          </CollapsibleCard>
 
           {/* 4. Custom Art Layers & Manual Placement */}
           <CustomArtManager
@@ -2823,18 +2844,19 @@ function RegionTemplateGenerator() {
             showArtFrames={showArtFrames}
             onToggleArtFrames={setShowArtFrames}
             hasBounds={Boolean(bounds)}
+            isOpen={openSections.art}
+            onToggleOpen={() => handleToggleSection('art')}
           />
 
           {/* 5. 30-Color Game Palette & Dithering */}
-          <section className="rtg-card">
-            <div className="rtg-card-head">
-              <h4>
-                <span className="rtg-step-badge">5</span>
-                {t`30-Color Game Palette`}
-              </h4>
-              <span className="rtg-locked-badge">{t`100% Locked`}</span>
-            </div>
-
+          <CollapsibleCard
+            sectionId="palette"
+            step="5"
+            title={t`30-Color Game Palette`}
+            meta={t`100% Locked`}
+            isOpen={openSections.palette}
+            onToggle={() => handleToggleSection('palette')}
+          >
             <PaletteSwatches readOnly />
 
             <label className="rtg-dither-box">
@@ -2850,16 +2872,17 @@ function RegionTemplateGenerator() {
                 onChange={(e) => setUseDither(e.target.checked)}
               />
             </label>
-          </section>
+          </CollapsibleCard>
 
           {/* 6. Custom Text Overlay */}
-          <section className="rtg-card">
-            <div className="rtg-card-head">
-              <h4>
-                <span className="rtg-step-badge">6</span>
-                {t`Custom Text Overlay`}
-              </h4>
-            </div>
+          <CollapsibleCard
+            sectionId="text"
+            step="6"
+            title={t`Custom Text Overlay`}
+            meta={customText.trim() ? customText.trim().slice(0, 14) : null}
+            isOpen={openSections.text}
+            onToggle={() => handleToggleSection('text')}
+          >
 
             <input
               type="text"
@@ -2948,7 +2971,7 @@ function RegionTemplateGenerator() {
                 onSelect={setTextColor}
               />
             </div>
-          </section>
+          </CollapsibleCard>
 
           {/* Generate & Download Actions */}
           <div className="rtg-actions-footer">

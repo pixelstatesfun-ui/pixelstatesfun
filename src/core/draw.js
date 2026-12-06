@@ -21,13 +21,14 @@ import {
 import { getState } from './SharedState.js';
 import canvases from './canvases.js';
 import { setFlagOfUser } from '../data/sql/User.js';
-import { recordFactionPixelPlacement } from '../data/sql/Faction.js';
+import { enqueueFactionPixelPlacement } from '../data/sql/Faction.js';
 import {
   getUserActiveBoosts,
   recordPixelCoinsAndWarProgress,
 } from './economy.js';
 import { checkFactionNapProtection } from './factionTerritory.js';
 import { recordPixelActivity } from '../data/redis/activePixelZones.js';
+import { createKeyedMutexQueue } from '../utils/pixelDrawReliability.js';
 
 import {
   THREE_CANVAS_HEIGHT, THREE_TILE_SIZE, TILE_SIZE, USERLVL, USER_FLAGS,
@@ -35,16 +36,12 @@ import {
 
 /*
  * IPs who are currently requesting pixels
- * (have to log in order to avoid race conditions)
+ * (serialized per IP to avoid race conditions; always unlocked via finally)
  */
-const ipQueues = new Map();
+const ipMutex = createKeyedMutexQueue();
 
 function enqueueIP(ipString) {
-  const prev = ipQueues.get(ipString) || Promise.resolve();
-  let unlock;
-  const next = new Promise((resolve) => { unlock = resolve; });
-  ipQueues.set(ipString, next);
-  return prev.then(() => unlock);
+  return ipMutex.acquire(ipString);
 }
 
 async function overlapsActiveVoid(canvasId, user, placedPixels) {
@@ -377,15 +374,11 @@ export default async function drawByOffsets(
       }
     }
     if (ranked && userId && factionId && effectiveChangedCnt > 0) {
-      try {
-        await recordFactionPixelPlacement(
-          factionId,
-          userId,
-          effectiveChangedCnt,
-        );
-      } catch (error) {
-        logger.error(`Failed to update faction pixel totals: ${error.message}`);
-      }
+      enqueueFactionPixelPlacement(
+        factionId,
+        userId,
+        effectiveChangedCnt,
+      );
     }
     if (effectiveChangedCnt > 0 && !is3d) {
       const activityPixels = placedPixels.slice(0, pxlCnt)
@@ -419,9 +412,17 @@ export default async function drawByOffsets(
       });
     }
     if (effectiveChangedCnt > 0 && user && captchaPassed && !user.flagUnlocked) {
-      if (await setFlagOfUser(userId, USER_FLAGS.COUNTRY_FLAG_UNLOCKED, true)) {
-        user.flagUnlocked = true;
-      }
+      user.flagUnlocked = true;
+      setFlagOfUser(userId, USER_FLAGS.COUNTRY_FLAG_UNLOCKED, true)
+        .then((ok) => {
+          if (!ok) {
+            user.flagUnlocked = false;
+          }
+        })
+        .catch((error) => {
+          user.flagUnlocked = false;
+          logger.error(`Failed to unlock user flag: ${error.message}`);
+        });
     }
     if (brushPixelPoints && effectiveChangedCnt > 0 && !deferPixelFlush) {
       await flushPixelCache();
@@ -443,10 +444,10 @@ export default async function drawByOffsets(
     if (Number.isNaN(retCode)) {
       throw e;
     }
-  }
-
-  if (unlockIP) {
-    unlockIP();
+  } finally {
+    if (unlockIP) {
+      unlockIP();
+    }
   }
 
   return {

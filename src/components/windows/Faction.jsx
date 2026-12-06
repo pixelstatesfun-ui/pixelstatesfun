@@ -47,6 +47,7 @@ import ClipboardCopyField from '../ClipboardCopyField.jsx';
 import FileUpload from '../FileUpload.jsx';
 import FactionSystemTab from './FactionSystemTab.jsx';
 import FactionProfileView from './FactionProfileView.jsx';
+import FactionProfilePanel from './FactionProfilePanel.jsx';
 import { buildPopUpUrl } from './popUpAvailable.js';
 
 /* eslint-disable max-len */
@@ -73,10 +74,14 @@ const Faction = () => {
   const [economyFallback, setEconomyFallback] = useState(null);
 
   const {
-    args: { activeTab = 'overview', name },
+    args: { activeTab = 'overview', name, id: argFactionId },
     setArgs,
     setTitle,
   } = useContext(WindowContext);
+
+  const numericFactionId = Number.isInteger(Number(argFactionId)) && Number(argFactionId) > 0
+    ? Number(argFactionId)
+    : null;
 
   const uploadRef = useRef();
   const bannerUploadRef = useRef();
@@ -114,6 +119,9 @@ const Faction = () => {
   }, [setArgs, setTitle, name]);
 
   useEffect(() => {
+    if (numericFactionId) {
+      return;
+    }
     (async () => {
       if (factionData) {
         return;
@@ -125,7 +133,7 @@ const Faction = () => {
       }
       setFactionData(reqFactionData);
     })();
-  }, [factionData, name]);
+  }, [factionData, name, numericFactionId]);
 
   useEffect(() => {
     const f = factionData?.faction;
@@ -755,6 +763,17 @@ const Faction = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  if (numericFactionId || (!factionData && errors.length > 0 && name)) {
+    return (
+      <div className="content" key="unified-profile">
+        <FactionProfilePanel
+          factionId={numericFactionId}
+          factionName={name || null}
+        />
+      </div>
+    );
+  }
 
   if (!factionData) {
     return (

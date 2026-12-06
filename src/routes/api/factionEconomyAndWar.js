@@ -41,6 +41,7 @@ import {
   calculateUnionLeaderSeizure,
   calculateWarProgress,
   getVipShopItem,
+  normalizeUtcDateKey,
   resolveEffectiveFactionTaxRate,
 } from '../../utils/economyRules.js';
 import {
@@ -164,7 +165,9 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
 
   const [uRows, vipStatus, myFactionRows, ledgerRows] = await Promise.all([
     pool.query(
-      'SELECT balance, dailyEarned, pixelProgress, lastEarnedDate FROM UserEconomy WHERE userId = ?',
+      'SELECT balance, dailyEarned, pixelProgress, '
+      + 'DATE_FORMAT(lastEarnedDate, \'%Y-%m-%d\') AS lastEarnedDate '
+      + 'FROM UserEconomy WHERE userId = ?',
       [uid],
     ),
     getUserVipStatusSnapshot(uid),
@@ -184,7 +187,7 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
 
   const userBal = Number(uRows[0]?.balance || 0);
   const pixelProgress = Math.max(0, Number(uRows[0]?.pixelProgress || 0));
-  const lastDate = uRows[0]?.lastEarnedDate ? String(uRows[0].lastEarnedDate).slice(0, 10) : null;
+  const lastDate = normalizeUtcDateKey(uRows[0]?.lastEarnedDate);
   const dailyEarned = lastDate === today ? Number(uRows[0]?.dailyEarned || 0) : 0;
 
   let factionEconomy = null;
@@ -197,11 +200,13 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
 
     const [feRows, meRows, unionRows, tributesOut, tributesIn] = await Promise.all([
       pool.query(
-        'SELECT balance, taxRate, lastLeaderSeizeDate FROM FactionEconomy WHERE factionId = ?',
+        'SELECT balance, taxRate, DATE_FORMAT(lastLeaderSeizeDate, \'%Y-%m-%d\') AS lastLeaderSeizeDate '
+        + 'FROM FactionEconomy WHERE factionId = ?',
         [fid],
       ),
       pool.query(
-        'SELECT taxExempt, dailyTaxPaid, lastTaxDate FROM FactionMemberEconomy WHERE factionId = ? AND userId = ?',
+        'SELECT taxExempt, dailyTaxPaid, DATE_FORMAT(lastTaxDate, \'%Y-%m-%d\') AS lastTaxDate '
+        + 'FROM FactionMemberEconomy WHERE factionId = ? AND userId = ?',
         [fid, uid],
       ),
       pool.query(
@@ -226,9 +231,7 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
 
     const fBal = Number(feRows[0]?.balance || 0);
     const fTax = resolveEffectiveFactionTaxRate(feRows[0]?.taxRate);
-    const fLastSeize = feRows[0]?.lastLeaderSeizeDate
-      ? String(feRows[0].lastLeaderSeizeDate).slice(0, 10)
-      : null;
+    const fLastSeize = normalizeUtcDateKey(feRows[0]?.lastLeaderSeizeDate);
     const seizeEval = calculateFactionLeaderSeizure({
       treasuryBalance: fBal,
       lastSeizeDate: fLastSeize,
@@ -243,7 +246,7 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
       taxRate: fTax,
       isLeader: isFactionLeader,
       myTaxExempt: Boolean(Number(meRows[0]?.taxExempt)),
-      myDailyTaxPaid: (meRows[0]?.lastTaxDate && String(meRows[0].lastTaxDate).slice(0, 10) === today)
+      myDailyTaxPaid: (normalizeUtcDateKey(meRows[0]?.lastTaxDate) === today)
         ? Number(meRows[0]?.dailyTaxPaid || 0)
         : 0,
       canSeizeToday: isFactionLeader && seizeEval.allowed,
@@ -268,17 +271,15 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
       const uId = Number(un.id);
       const isUnionLeader = Number(un.founderFactionId) === fid && isFactionLeader;
       const ueRows = await pool.query(
-        'SELECT balance, dailyTaxPool, lastDuesDate, lastLeaderSeizeDate FROM UnionEconomy WHERE allianceId = ?',
+        'SELECT balance, dailyTaxPool, DATE_FORMAT(lastDuesDate, \'%Y-%m-%d\') AS lastDuesDate, '
+        + 'DATE_FORMAT(lastLeaderSeizeDate, \'%Y-%m-%d\') AS lastLeaderSeizeDate '
+        + 'FROM UnionEconomy WHERE allianceId = ?',
         [uId],
       );
       const uBal = Number(ueRows[0]?.balance || 0);
-      const lastDuesDate = ueRows[0]?.lastDuesDate
-        ? String(ueRows[0].lastDuesDate).slice(0, 10)
-        : null;
+      const lastDuesDate = normalizeUtcDateKey(ueRows[0]?.lastDuesDate);
       const dailyDuesToday = lastDuesDate === today ? Number(ueRows[0]?.dailyTaxPool || 0) : 0;
-      const uLastSeize = ueRows[0]?.lastLeaderSeizeDate
-        ? String(ueRows[0].lastLeaderSeizeDate).slice(0, 10)
-        : null;
+      const uLastSeize = normalizeUtcDateKey(ueRows[0]?.lastLeaderSeizeDate);
       const uSeize = calculateUnionLeaderSeizure({
         dailyDuesCollectedToday: dailyDuesToday,
         unionBalance: uBal,
@@ -580,12 +581,13 @@ router.post('/economy/faction/:id/seize', ensureAuth, async (req, res) => {
       [factionId, DEFAULT_FACTION_TAX_PERCENT],
     );
     const [row] = await conn.query(
-      'SELECT balance, lastLeaderSeizeDate FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+      'SELECT balance, DATE_FORMAT(lastLeaderSeizeDate, \'%Y-%m-%d\') AS lastLeaderSeizeDate '
+      + 'FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
       [factionId],
     );
     const evalRes = calculateFactionLeaderSeizure({
       treasuryBalance: Number(row?.balance || 0),
-      lastSeizeDate: row?.lastLeaderSeizeDate ? String(row.lastLeaderSeizeDate).slice(0, 10) : null,
+      lastSeizeDate: normalizeUtcDateKey(row?.lastLeaderSeizeDate),
       todayDate: today,
     });
     failIf(!evalRes.allowed, 409, evalRes.reason);
@@ -636,14 +638,16 @@ router.post('/economy/union/:id/seize', ensureAuth, async (req, res) => {
       [allianceId],
     );
     const [uRow] = await conn.query(
-      'SELECT balance, dailyTaxPool, lastDuesDate, lastLeaderSeizeDate FROM UnionEconomy WHERE allianceId = ? FOR UPDATE',
+      'SELECT balance, dailyTaxPool, DATE_FORMAT(lastDuesDate, \'%Y-%m-%d\') AS lastDuesDate, '
+      + 'DATE_FORMAT(lastLeaderSeizeDate, \'%Y-%m-%d\') AS lastLeaderSeizeDate '
+      + 'FROM UnionEconomy WHERE allianceId = ? FOR UPDATE',
       [allianceId],
     );
     const evalRes = calculateUnionLeaderSeizure({
       dailyDuesCollectedToday: Number(uRow?.dailyTaxPool || 0),
       unionBalance: Number(uRow?.balance || 0),
-      lastDuesDate: uRow?.lastDuesDate ? String(uRow.lastDuesDate).slice(0, 10) : null,
-      lastSeizeDate: uRow?.lastLeaderSeizeDate ? String(uRow.lastLeaderSeizeDate).slice(0, 10) : null,
+      lastDuesDate: normalizeUtcDateKey(uRow?.lastDuesDate),
+      lastSeizeDate: normalizeUtcDateKey(uRow?.lastLeaderSeizeDate),
       todayDate: today,
     });
     failIf(!evalRes.allowed, 409, evalRes.reason);

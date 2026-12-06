@@ -46,7 +46,7 @@ if not pointCount or pointCount < 1 or pointCount > 100 then
   ret[1] = 5
   return ret
 end
-local cds = tonumber(ARGV[13]) or 60000
+local cds = tonumber(ARGV[13]) or 300000
 local pxlcd = 0
 local processedCnt = 0
 local changedCnt = 0

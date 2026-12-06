@@ -5,7 +5,10 @@ import { getState, setState } from './SharedState.js';
 import socketEvents from '../socket/socketEvents.js';
 import { getCooldownFactor } from './CooldownModifiers.js';
 import {
-  getVipCooldownMultiplier, getVipStackCapacity, VIP_TIER,
+  DEFAULT_STACK_CAPACITY_MS,
+  getVipCooldownMultiplier,
+  getVipStackCapacity,
+  VIP_TIER,
 } from './vip.js';
 import {
   VIP_ENABLED,
@@ -185,7 +188,7 @@ export function getPermanentState(canvasId = null) {
     isCustom,
     userCooldown,
     vipCooldown,
-    cds: state?.cds ?? canvasDefaultReserve ?? 60000,
+    cds: state?.cds ?? canvasDefaultReserve ?? DEFAULT_STACK_CAPACITY_MS,
     baseCooldown: state?.baseCooldown ?? Math.round(userCooldown * 0.5),
     vipBaseCooldown: state?.vipBaseCooldown ?? Math.round(vipCooldown * 0.5),
     vipPlusCooldown: state?.vipPlusCooldown
@@ -211,7 +214,7 @@ export function getCooldownReserve(canvasId, canvasDefault = null, vipTier = 0) 
   ) {
     return cachedPermanentCooldown.cds;
   }
-  return canvasDefault ?? 60000;
+  return canvasDefault ?? DEFAULT_STACK_CAPACITY_MS;
 }
 
 export async function reconcileUserVipCooldownAllCanvases(

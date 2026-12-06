@@ -133,6 +133,34 @@ export function calculateIncrementalMemberTax({
 }
 
 /**
+ * Normalizes a SQL DATE/DATETIME value (string or JS Date returned by MariaDB)
+ * into a canonical 'YYYY-MM-DD' date key without String(Date).slice(0, 10)
+ * formatting bugs or local-midnight UTC shifts.
+ */
+export function normalizeUtcDateKey(value) {
+  if (!value) return null;
+  if (value instanceof Date) {
+    if (!Number.isFinite(value.getTime())) return null;
+    const isUtcMidnight = value.getUTCHours() === 0
+      && value.getUTCMinutes() === 0
+      && value.getUTCSeconds() === 0
+      && value.getUTCMilliseconds() === 0;
+    const year = isUtcMidnight ? value.getUTCFullYear() : value.getFullYear();
+    const month = (isUtcMidnight ? value.getUTCMonth() : value.getMonth()) + 1;
+    const day = isUtcMidnight ? value.getUTCDate() : value.getDate();
+    return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+  const str = String(value).trim();
+  const isoMatch = /^(\d{4}-\d{2}-\d{2})/.exec(str);
+  if (isoMatch) {
+    return isoMatch[1];
+  }
+  const parsed = new Date(str);
+  if (!Number.isFinite(parsed.getTime())) return null;
+  return parsed.toISOString().slice(0, 10);
+}
+
+/**
  * Calculates how much a Faction Leader may seize today (max 1% of treasury,
  * at most once per UTC day).
  */
@@ -142,7 +170,9 @@ export function calculateFactionLeaderSeizure({
   todayDate = new Date().toISOString().slice(0, 10),
 } = {}) {
   const bal = Math.max(0, Math.floor(Number(treasuryBalance) || 0));
-  if (lastSeizeDate && String(lastSeizeDate).slice(0, 10) === String(todayDate).slice(0, 10)) {
+  const today = normalizeUtcDateKey(todayDate);
+  const lastSeize = normalizeUtcDateKey(lastSeizeDate);
+  if (lastSeize && today && lastSeize === today) {
     return { allowed: false, amount: 0, reason: 'Already seized daily treasury allowance today.' };
   }
   const amount = Math.floor((bal * FACTION_LEADER_DAILY_SEIZE_PERCENT) / 100);
@@ -172,11 +202,13 @@ export function calculateUnionLeaderSeizure({
   lastSeizeDate = null,
   todayDate = new Date().toISOString().slice(0, 10),
 } = {}) {
-  const today = String(todayDate).slice(0, 10);
-  if (lastSeizeDate && String(lastSeizeDate).slice(0, 10) === today) {
+  const today = normalizeUtcDateKey(todayDate);
+  const lastSeize = normalizeUtcDateKey(lastSeizeDate);
+  const lastDues = normalizeUtcDateKey(lastDuesDate);
+  if (lastSeize && today && lastSeize === today) {
     return { allowed: false, amount: 0, reason: 'Already seized today\'s Union dues revenue.' };
   }
-  if (!lastDuesDate || String(lastDuesDate).slice(0, 10) !== today) {
+  if (!lastDues || !today || lastDues !== today) {
     return { allowed: false, amount: 0, reason: 'No Union daily dues collected today to seize.' };
   }
   const pool = Math.max(0, Math.floor(Number(dailyDuesCollectedToday) || 0));
@@ -265,7 +297,7 @@ export const VIP_SHOP_ITEMS = [
     tier: 1,
     name: 'PrinceVIP',
     durationMinutes: 60,
-    cost: 40,
+    cost: 65,
     requiresDiscord: false,
   },
   {
@@ -273,7 +305,7 @@ export const VIP_SHOP_ITEMS = [
     tier: 2,
     name: 'KingVIP',
     durationMinutes: 60,
-    cost: 80,
+    cost: 100,
     requiresDiscord: false,
   },
   {
@@ -281,7 +313,7 @@ export const VIP_SHOP_ITEMS = [
     tier: 3,
     name: 'EmperorVIP',
     durationMinutes: 60,
-    cost: 140,
+    cost: 190,
     requiresDiscord: false,
   },
 ];

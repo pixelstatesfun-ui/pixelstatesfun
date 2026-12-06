@@ -39,7 +39,8 @@
     "cli": 1,
     "blankColorIndex": 1,
     "bcd": 500,
-    "pcd": 1000
+    "pcd": 1000,
+    "cds": 300000
   },
   "1": {
     "ident": "c",
@@ -67,7 +68,8 @@
     ],
     "size" : 32768,
     "bcd": 500,
-    "pcd": 1000
+    "pcd": 1000,
+    "cds": 300000
   },
       "10": {
     "ident": "m",
@@ -83,7 +85,8 @@
     "cli": 1,
     "blankColorIndex": 1,
     "bcd": 500,
-    "pcd": 1000
+    "pcd": 1000,
+    "cds": 300000
   },
   "11": {
     "ident": "m",
@@ -125,7 +128,8 @@
     "cli": 1,
     "blankColorIndex": 1,
     "bcd": 500,
-    "pcd": 1000
+    "pcd": 1000,
+    "cds": 300000
   }
 
 }

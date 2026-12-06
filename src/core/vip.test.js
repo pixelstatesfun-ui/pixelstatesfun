@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  DEFAULT_STACK_CAPACITY_MS,
   getVipBrushSizes, getVipCooldownMultiplier, getVipStackCapacity, isPremiumTier,
   isVipBrushSizeAllowed, VIP_TIER,
 } from './vip.js';
@@ -44,11 +45,12 @@ test('VIP tiers reduce pixel cooldown while stack capacity is tier-specific', ()
   );
 });
 
-test('VIP stack capacity is 10, 14, and 20 minutes by tier', () => {
+test('Normal stack capacity is 5 min and VIP stack capacity is 6, 9, and 15 minutes by tier', () => {
+  assert.equal(DEFAULT_STACK_CAPACITY_MS, 5 * 60 * 1000);
   assert.equal(getVipStackCapacity(VIP_TIER.NONE), null);
-  assert.equal(getVipStackCapacity(VIP_TIER.PRINCE), 10 * 60 * 1000);
-  assert.equal(getVipStackCapacity(VIP_TIER.KING), 14 * 60 * 1000);
-  assert.equal(getVipStackCapacity(VIP_TIER.EMPEROR), 20 * 60 * 1000);
+  assert.equal(getVipStackCapacity(VIP_TIER.PRINCE), 6 * 60 * 1000);
+  assert.equal(getVipStackCapacity(VIP_TIER.KING), 9 * 60 * 1000);
+  assert.equal(getVipStackCapacity(VIP_TIER.EMPEROR), 15 * 60 * 1000);
   assert.equal(getVipStackCapacity(VIP_TIER.EMPEROR, false), null);
 });
 
