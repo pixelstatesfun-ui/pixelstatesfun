@@ -23,7 +23,7 @@ msgstr ""
 msgid "A 3D globe of our whole map"
 msgstr ""
 
-#: src/canvasesDesc.js:41
+#: src/canvasesDesc.js:42
 msgid ""
 "A canvas for the most active players from the the previous day. Daily "
 "ranking updates at 00:00 UTC."
@@ -94,7 +94,7 @@ msgstr ""
 msgid "Banners must be exactly 1200 by 300 pixels"
 msgstr ""
 
-#: src/canvasesDesc.js:40
+#: src/canvasesDesc.js:41
 msgid "Black and White canvas"
 msgstr ""
 
@@ -241,7 +241,13 @@ msgstr ""
 msgid "Confirm New Password"
 msgstr ""
 
-#: src/canvasesDesc.js:43
+#: src/canvasesDesc.js:45
+msgid ""
+"Conquer land on a smaller 16384 × 16384 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+
+#: src/canvasesDesc.js:44
 msgid ""
 "Conquer land on a smaller 8192 × 8192 earth with protected ocean. Shares "
 "cooldown with earth canvas!"
@@ -657,6 +663,10 @@ msgstr ""
 msgid "Marshal"
 msgstr ""
 
+#: src/canvasesDesc.js:32
+msgid "Micromap"
+msgstr ""
+
 #: src/routes/api/media.js:336
 msgid "MimeType or extension not known or supported"
 msgstr ""
@@ -670,11 +680,11 @@ msgstr ""
 msgid "Minimap"
 msgstr ""
 
-#: src/canvasesDesc.js:39
+#: src/canvasesDesc.js:40
 msgid "Mirror of PixelCanvas"
 msgstr ""
 
-#: src/canvasesDesc.js:38
+#: src/canvasesDesc.js:39
 msgid "Mirror of PixelZone"
 msgstr ""
 
@@ -682,7 +692,7 @@ msgstr ""
 msgid "Moon"
 msgstr ""
 
-#: src/canvasesDesc.js:35
+#: src/canvasesDesc.js:36
 msgid ""
 "Moon canvas. Safe space for art. No flags or large text (unless part of "
 "art) or art larger than 1.5k x 1.5k pixels."
@@ -791,7 +801,7 @@ msgstr ""
 msgid "Only five redirect_uris are allowed per client"
 msgstr ""
 
-#: src/canvasesDesc.js:42
+#: src/canvasesDesc.js:43
 msgid "Only four colors. Same rules as moon!"
 msgstr ""
 
@@ -806,7 +816,7 @@ msgstr ""
 msgid "Or by copying following url:"
 msgstr ""
 
-#: src/canvasesDesc.js:34
+#: src/canvasesDesc.js:35
 msgid "Our main canvas, a huge map of the world. Place anywhere you like!"
 msgstr ""
 
@@ -851,7 +861,7 @@ msgstr ""
 msgid "PixelZone"
 msgstr ""
 
-#: src/canvasesDesc.js:36
+#: src/canvasesDesc.js:37
 msgid "Place Voxels on a 3D canvas with others."
 msgstr ""
 
@@ -987,7 +997,7 @@ msgstr ""
 msgid "Space-separated list of scopes that should be available"
 msgstr ""
 
-#: src/canvasesDesc.js:37
+#: src/canvasesDesc.js:38
 msgid "Special canvas to spread awareness of SARS-CoV2 (take the vax)."
 msgstr ""
 

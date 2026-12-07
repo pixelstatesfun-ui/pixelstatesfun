@@ -28,7 +28,8 @@ function getCanvases(t) {
     7: t`1bit`,
     8: t`Top10`,
     10: t`2bit`,
-    11: t`Minimap`,
+    11: t`Micromap`,
+    12: t`Minimap`
   };
   const canvasDesc = {
     0: t`Our main canvas, a huge map of the world. Place anywhere you like!`,
@@ -41,6 +42,7 @@ function getCanvases(t) {
     8: t`A canvas for the most active players from the the previous day. Daily ranking updates at 00:00 UTC.`,
     10: t`Only four colors. Same rules as moon!`,
     11: t`Conquer land on a smaller 8192 × 8192 earth with protected ocean. Shares cooldown with earth canvas!`,
+    12: t`Conquer land on a smaller 16384 × 16384 earth with protected ocean. Shares cooldown with earth canvas!`,
   };
   /*
    * no edit below here needed when adding/removing canvas

@@ -774,4 +774,8 @@
   .window>.win-topbar>.win-title,.window.USERAREA>.win-topbar>.win-title{font-size:.95rem}
   .window>.win-topbar>.win-topbtn,.window.USERAREA>.win-topbar>.win-topbtn{width:32px;min-width:32px;height:32px;font-size:17px}
   .window>.win-topbar>.win-topbtn.close,.window.USERAREA>.win-topbar>.win-topbtn.close{font-size:21px}
+  .coorbox{
+  left: 8px;
+  bottom: 8px;
+}
 }
