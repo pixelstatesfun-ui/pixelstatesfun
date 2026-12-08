@@ -32,6 +32,10 @@ import {
   createCoalescedCounterFlusher,
   createSingleFlight,
 } from '../utils/pixelDrawReliability.js';
+import {
+  SYSTEM_TREASURY_ID,
+  shouldRouteDebitToSystemTreasury,
+} from '../utils/systemTreasury.js';
 
 let economySchemaPromise = null;
 
@@ -93,6 +97,19 @@ export function ensureEconomyAndWarSchema() {
       + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
       + 'PRIMARY KEY (allianceId)'
       + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS SystemTreasury ('
+      + 'id tinyint unsigned NOT NULL DEFAULT 1,'
+      + 'balance bigint NOT NULL DEFAULT 0,'
+      + 'totalCollected bigint NOT NULL DEFAULT 0,'
+      + 'totalPaidOut bigint NOT NULL DEFAULT 0,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id)'
+      + ')',
+    );
+    await safeExec(
+      'INSERT IGNORE INTO SystemTreasury (id, balance, totalCollected, totalPaidOut) VALUES (1, 0, 0, 0)',
     );
     await safeExec(
       'CREATE TABLE IF NOT EXISTS EconomyLedger ('
@@ -264,9 +281,86 @@ export function ensureEconomyAndWarSchema() {
       + 'tier tinyint unsigned NOT NULL,'
       + 'expiresAt datetime DEFAULT NULL,'
       + 'isPermanent tinyint(1) NOT NULL DEFAULT 0,'
+      + 'source varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'admin\','
       + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
       + 'PRIMARY KEY (userId, tier),'
       + 'KEY UserVipEntitlements_expires (isPermanent, expiresAt)'
+      + ')',
+    );
+    await safeExec(
+      'ALTER TABLE UserVipEntitlements ADD COLUMN IF NOT EXISTS '
+      + 'source varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'admin\'',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS BlackjackRooms ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'hostUserId int unsigned NOT NULL,'
+      + 'betAmount bigint unsigned NOT NULL,'
+      + 'maxPlayers tinyint unsigned NOT NULL DEFAULT 4,'
+      + 'status varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'waiting\','
+      + 'roundNumber int unsigned NOT NULL DEFAULT 0,'
+      + 'stateJson longtext DEFAULT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY BlackjackRooms_status (status, updatedAt)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS BlackjackRoomPlayers ('
+      + 'roomId bigint unsigned NOT NULL,'
+      + 'userId int unsigned NOT NULL,'
+      + 'seatIndex tinyint unsigned NOT NULL,'
+      + 'ready tinyint(1) NOT NULL DEFAULT 1,'
+      + 'joinedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (roomId, userId),'
+      + 'UNIQUE KEY BlackjackRoomPlayers_seat (roomId, seatIndex),'
+      + 'KEY BlackjackRoomPlayers_user (userId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS BlackjackDailyUsage ('
+      + 'userId int unsigned NOT NULL,'
+      + 'usageDate date NOT NULL,'
+      + 'gamesPlayed int unsigned NOT NULL DEFAULT 0,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (userId, usageDate)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS RouletteRooms ('
+      + 'id bigint unsigned NOT NULL AUTO_INCREMENT,'
+      + 'hostUserId int unsigned NOT NULL,'
+      + 'betAmount bigint unsigned NOT NULL,'
+      + 'maxPlayers tinyint unsigned NOT NULL DEFAULT 6,'
+      + 'status varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'waiting\','
+      + 'roundNumber int unsigned NOT NULL DEFAULT 0,'
+      + 'stateJson longtext DEFAULT NULL,'
+      + 'historyJson text DEFAULT NULL,'
+      + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (id),'
+      + 'KEY RouletteRooms_status (status, updatedAt)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS RouletteRoomPlayers ('
+      + 'roomId bigint unsigned NOT NULL,'
+      + 'userId int unsigned NOT NULL,'
+      + 'seatIndex tinyint unsigned NOT NULL,'
+      + 'joinedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (roomId, userId),'
+      + 'UNIQUE KEY RouletteRoomPlayers_seat (roomId, seatIndex),'
+      + 'KEY RouletteRoomPlayers_user (userId)'
+      + ')',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS RouletteDailyUsage ('
+      + 'userId int unsigned NOT NULL,'
+      + 'usageDate date NOT NULL,'
+      + 'gamesPlayed int unsigned NOT NULL DEFAULT 0,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (userId, usageDate)'
       + ')',
     );
   })().catch((err) => {
@@ -291,15 +385,19 @@ async function persistUserVipEntitlements(conn, userId, entitlements = [], clear
   );
   for (let i = 0; i < entitlements.length; i += 1) {
     const entry = entitlements[i];
+    const source = entry.isPermanent || entry.source !== 'shop' ? 'admin' : 'shop';
     // eslint-disable-next-line no-await-in-loop
     await conn.query(
-      'INSERT INTO UserVipEntitlements (userId, tier, expiresAt, isPermanent) VALUES (?, ?, ?, ?) '
-      + 'ON DUPLICATE KEY UPDATE expiresAt = VALUES(expiresAt), isPermanent = VALUES(isPermanent)',
+      'INSERT INTO UserVipEntitlements (userId, tier, expiresAt, isPermanent, source) '
+      + 'VALUES (?, ?, ?, ?, ?) '
+      + 'ON DUPLICATE KEY UPDATE expiresAt = VALUES(expiresAt), '
+      + 'isPermanent = VALUES(isPermanent), source = VALUES(source)',
       [
         uid,
         Number(entry.tier),
         entry.isPermanent ? null : entry.expiresAt,
         entry.isPermanent ? 1 : 0,
+        source,
       ],
     );
   }
@@ -322,7 +420,7 @@ export async function grantTemporaryVipInTransaction(
 ) {
   const uid = Number(userId) || 0;
   const existingRows = await conn.query(
-    'SELECT tier, expiresAt, isPermanent FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
+    'SELECT tier, expiresAt, isPermanent, source FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
     [uid],
   );
   const result = applyTemporaryVipGrant({
@@ -366,7 +464,7 @@ export async function setExplicitUserVipInTransaction(
     return { found: false, activeVipTier: 0, activeVipExpires: null, isPermanent: false };
   }
   const existingRows = await conn.query(
-    'SELECT tier, expiresAt, isPermanent FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
+    'SELECT tier, expiresAt, isPermanent, source FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
     [uid],
   );
   const resolved = applyExplicitVipGrant({
@@ -407,7 +505,7 @@ export async function reconcileExpiredUserVipInTransaction(conn, userId, nowMs =
     };
   }
   const existingRows = await conn.query(
-    'SELECT tier, expiresAt, isPermanent FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
+    'SELECT tier, expiresAt, isPermanent, source FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
     [uid],
   );
   const resolved = resolvePostExpiryVip({
@@ -538,31 +636,56 @@ export async function getUserVipStatusSnapshot(userId) {
       tier: 0,
       expiresAt: null,
       isPermanent: false,
+      hasAdminVip: false,
+      vipSource: null,
       fallbackVip: null,
     };
   }
   const current = await reconcileUserVipIfExpired(uid);
   let fallbackVip = current.fallbackVip;
-  if (current.vipTier > 0 && !fallbackVip) {
+  let hasAdminVip = Boolean(current.isPermanent);
+  let vipSource = current.vipTier > 0 ? (current.isPermanent ? 'admin' : 'admin') : null;
+
+  if (current.vipTier > 0) {
     try {
       const entRows = await pool.query(
-        'SELECT tier, expiresAt, isPermanent FROM UserVipEntitlements '
-        + 'WHERE userId = ? AND tier < ? AND (isPermanent = 1 OR expiresAt > NOW()) '
-        + 'ORDER BY tier DESC LIMIT 1',
-        [uid, current.vipTier],
+        'SELECT tier, expiresAt, isPermanent, source FROM UserVipEntitlements '
+        + 'WHERE userId = ? AND (isPermanent = 1 OR expiresAt > NOW()) '
+        + 'ORDER BY tier DESC',
+        [uid],
       );
       if (entRows.length) {
-        const fb = entRows[0];
-        fallbackVip = {
-          tier: Number(fb.tier),
-          expiresAt: Number(fb.isPermanent) ? null : (fb.expiresAt ? new Date(fb.expiresAt).toISOString() : null),
-          isPermanent: Boolean(Number(fb.isPermanent)),
-        };
+        hasAdminVip = Boolean(current.isPermanent)
+          || entRows.some((r) => Boolean(Number(r.isPermanent)) || r.source !== 'shop');
+        const topEnt = entRows[0];
+        vipSource = (Boolean(Number(topEnt.isPermanent)) || topEnt.source !== 'shop')
+          ? 'admin'
+          : 'shop';
+        if (!fallbackVip) {
+          const fb = entRows.find((r) => Number(r.tier) < current.vipTier);
+          if (fb) {
+            fallbackVip = {
+              tier: Number(fb.tier),
+              expiresAt: Number(fb.isPermanent)
+                ? null
+                : (fb.expiresAt ? new Date(fb.expiresAt).toISOString() : null),
+              isPermanent: Boolean(Number(fb.isPermanent)),
+              source: (Boolean(Number(fb.isPermanent)) || fb.source !== 'shop') ? 'admin' : 'shop',
+            };
+          }
+        }
+      } else {
+        // Legacy Users.vipTier without entitlement rows was granted via Admin panel
+        hasAdminVip = true;
+        vipSource = 'admin';
       }
     } catch {
-      // Optional metadata
+      // Optional metadata fallback
+      hasAdminVip = Boolean(current.isPermanent);
     }
-  } else if (fallbackVip && fallbackVip.expiresAt instanceof Date) {
+  }
+
+  if (fallbackVip && fallbackVip.expiresAt instanceof Date) {
     fallbackVip = {
       ...fallbackVip,
       expiresAt: fallbackVip.expiresAt.toISOString(),
@@ -572,6 +695,8 @@ export async function getUserVipStatusSnapshot(userId) {
     tier: current.vipTier,
     expiresAt: current.vipExpires ? current.vipExpires.toISOString() : null,
     isPermanent: Boolean(current.isPermanent),
+    hasAdminVip: current.vipTier > 0 ? hasAdminVip : false,
+    vipSource: current.vipTier > 0 ? vipSource : null,
     fallbackVip: fallbackVip || null,
   };
 }
@@ -697,7 +822,102 @@ export async function recordLedgerEntry(
   );
 }
 
-export async function debitUserCoins(connection, userId, amount, kind, note = null) {
+export async function creditSystemTreasury(
+  connection,
+  amount,
+  kind,
+  note = null,
+  actorUserId = null,
+) {
+  const credit = Math.max(0, Math.floor(Number(amount) || 0));
+  if (credit <= 0) return;
+  await connection.query(
+    'INSERT INTO SystemTreasury (id, balance, totalCollected, totalPaidOut) VALUES (?, ?, ?, 0) '
+    + 'ON DUPLICATE KEY UPDATE balance = balance + VALUES(balance), '
+    + 'totalCollected = totalCollected + VALUES(totalCollected)',
+    [SYSTEM_TREASURY_ID, credit, credit],
+  );
+  await recordLedgerEntry(connection, {
+    entityType: 'system',
+    entityId: SYSTEM_TREASURY_ID,
+    actorUserId,
+    amount: credit,
+    kind,
+    note,
+  });
+}
+
+export async function getSystemTreasuryForUpdate(connection) {
+  await connection.query(
+    'INSERT IGNORE INTO SystemTreasury (id, balance, totalCollected, totalPaidOut) VALUES (?, 0, 0, 0)',
+    [SYSTEM_TREASURY_ID],
+  );
+  const rows = await connection.query(
+    'SELECT balance, totalCollected, totalPaidOut FROM SystemTreasury WHERE id = ? FOR UPDATE',
+    [SYSTEM_TREASURY_ID],
+  );
+  return {
+    balance: Number(rows[0]?.balance || 0),
+    totalCollected: Number(rows[0]?.totalCollected || 0),
+    totalPaidOut: Number(rows[0]?.totalPaidOut || 0),
+  };
+}
+
+export async function debitSystemTreasury(
+  connection,
+  amount,
+  kind,
+  note = null,
+  actorUserId = null,
+) {
+  const cost = Math.max(0, Math.floor(Number(amount) || 0));
+  if (cost <= 0) return true;
+  await connection.query(
+    'INSERT IGNORE INTO SystemTreasury (id, balance, totalCollected, totalPaidOut) VALUES (?, 0, 0, 0)',
+    [SYSTEM_TREASURY_ID],
+  );
+  const res = await connection.query(
+    'UPDATE SystemTreasury SET balance = balance - ?, totalPaidOut = totalPaidOut + ? '
+    + 'WHERE id = ? AND balance >= ?',
+    [cost, cost, SYSTEM_TREASURY_ID, cost],
+  );
+  if (Number(res?.affectedRows || 0) !== 1) {
+    return false;
+  }
+  await recordLedgerEntry(connection, {
+    entityType: 'system',
+    entityId: SYSTEM_TREASURY_ID,
+    actorUserId,
+    amount: -cost,
+    kind,
+    note,
+  });
+  return true;
+}
+
+export async function getSystemTreasurySnapshot(connection = pool) {
+  await ensureEconomyAndWarSchema();
+  const rows = await connection.query(
+    'SELECT balance, totalCollected, totalPaidOut, updatedAt FROM SystemTreasury WHERE id = ? LIMIT 1',
+    [SYSTEM_TREASURY_ID],
+  );
+  const row = rows[0];
+  return {
+    balance: Number(row?.balance || 0),
+    totalCollected: Number(row?.totalCollected || 0),
+    totalPaidOut: Number(row?.totalPaidOut || 0),
+    updatedAt: row?.updatedAt ? new Date(row.updatedAt).toISOString() : null,
+  };
+}
+
+export async function debitUserCoins(
+  connection,
+  userId,
+  amount,
+  kind,
+  note = null,
+  options = {},
+) {
   const cost = Math.max(0, Math.floor(Number(amount) || 0));
   if (cost <= 0) return true;
   await connection.query(
@@ -724,6 +944,15 @@ export async function debitUserCoins(connection, userId, amount, kind, note = nu
     kind,
     note,
   });
+  if (shouldRouteDebitToSystemTreasury(kind, options)) {
+    await creditSystemTreasury(
+      connection,
+      cost,
+      kind,
+      note || `User #${userId} spent ${cost} coins (${kind})`,
+      userId,
+    );
+  }
   return true;
 }
 
@@ -745,7 +974,15 @@ export async function creditUserCoins(connection, userId, amount, kind, note = n
   });
 }
 
-export async function debitFactionCoins(connection, factionId, amount, kind, note = null, actorUserId = null) {
+export async function debitFactionCoins(
+  connection,
+  factionId,
+  amount,
+  kind,
+  note = null,
+  actorUserId = null,
+  options = {},
+) {
   const cost = Math.max(0, Math.floor(Number(amount) || 0));
   if (cost <= 0) return true;
   await connection.query(
@@ -772,6 +1009,15 @@ export async function debitFactionCoins(connection, factionId, amount, kind, not
     kind,
     note,
   });
+  if (shouldRouteDebitToSystemTreasury(kind, options)) {
+    await creditSystemTreasury(
+      connection,
+      cost,
+      kind,
+      note || `Faction #${factionId} spent ${cost} coins (${kind})`,
+      actorUserId,
+    );
+  }
   return true;
 }
 
@@ -793,7 +1039,15 @@ export async function creditFactionCoins(connection, factionId, amount, kind, no
   });
 }
 
-export async function debitUnionCoins(connection, allianceId, amount, kind, note = null, actorUserId = null) {
+export async function debitUnionCoins(
+  connection,
+  allianceId,
+  amount,
+  kind,
+  note = null,
+  actorUserId = null,
+  options = {},
+) {
   const cost = Math.max(0, Math.floor(Number(amount) || 0));
   if (cost <= 0) return true;
   await connection.query(
@@ -820,6 +1074,15 @@ export async function debitUnionCoins(connection, allianceId, amount, kind, note
     kind,
     note,
   });
+  if (shouldRouteDebitToSystemTreasury(kind, options)) {
+    await creditSystemTreasury(
+      connection,
+      cost,
+      kind,
+      note || `Union #${allianceId} spent ${cost} coins (${kind})`,
+      actorUserId,
+    );
+  }
   return true;
 }
 

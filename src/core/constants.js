@@ -240,6 +240,8 @@ export const AVAILABLE_POPUPS = [
   'I',
   'MODLOG',
   'INVENTORY_MARKET',
+  'BLACKJACK',
+  'ROULETTE',
   'FIRE',
 ];
 

@@ -1495,6 +1495,7 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
           'union_create',
           `Founded Union "${name}"`,
           req.user.id,
+          { toSystemTreasury: true },
         );
         failIf(
           !unionPaid,
@@ -2291,6 +2292,7 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
       'war_declare',
       `Declared war on faction #${otherFactionId}`,
       req.user.id,
+      { toSystemTreasury: true },
     );
     failIf(
       !warPaid,
@@ -3369,6 +3371,7 @@ router.post('/create', async (req, res) => {
         COST_CREATE_FACTION,
         'faction_create',
         `Created faction [${tag}] ${name}`,
+        { toSystemTreasury: true },
       );
       failIf(
         !paidFactionCost,

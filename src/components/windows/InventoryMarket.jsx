@@ -11,6 +11,7 @@
 import {
   useCallback, useEffect, useMemo, useState,
 } from 'preact/hooks';
+import { lazy as preactLazy, Suspense } from 'preact/compat';
 import { t } from 'ttag';
 import { useDispatch, useSelector, shallowEqual } from '../../store/react-redux/index.js';
 import { fetchMe } from '../../store/actions/thunks.js';
@@ -22,6 +23,14 @@ import {
   formatChancePercent,
   isBoostActive,
 } from '../../utils/inventoryAndChests.js';
+import { isSystemTreasuryAdmin } from '../../utils/systemTreasury.js';
+
+const Blackjack = preactLazy(
+  () => import(/* webpackChunkName: "blackjack" */ './Blackjack.jsx'),
+);
+const Roulette = preactLazy(
+  () => import(/* webpackChunkName: "roulette" */ './Roulette.jsx'),
+);
 
 async function fetchInvJson(url, options = {}) {
   const res = await fetch(api`${url}`, {
@@ -140,6 +149,7 @@ const InventoryMarket = () => {
   ], shallowEqual);
 
   const [activeTab, setActiveTab] = useState('inventory');
+  const [activeGameTab, setActiveGameTab] = useState('blackjack');
   const [loading, setLoading] = useState(false);
   const [busyKey, setBusyKey] = useState('');
   const [notice, setNotice] = useState('');
@@ -147,7 +157,9 @@ const InventoryMarket = () => {
 
   // Inventory state
   const [balance, setBalance] = useState(0);
+  const [systemTreasuryBalance, setSystemTreasuryBalance] = useState(null);
   const [inventoryItems, setInventoryItems] = useState([]);
+  const isTreasuryAdmin = isSystemTreasuryAdmin(userId);
   const [activeBoosts, setActiveBoosts] = useState({
     cdBoostActive: false,
     cdBoostExpires: null,
@@ -176,6 +188,9 @@ const InventoryMarket = () => {
     try {
       const data = await fetchInvJson('/api/factions/inventory/me');
       setBalance(Number(data.balance || 0));
+      setSystemTreasuryBalance(
+        data.systemTreasury ? Number(data.systemTreasury.balance || 0) : null,
+      );
       setInventoryItems(Array.isArray(data.items) ? data.items : []);
       setActiveBoosts(data.activeBoosts || {
         cdBoostActive: false,
@@ -256,6 +271,9 @@ const InventoryMarket = () => {
         remainingChests: res.remainingChests,
         rareAnnouncement: res.rareAnnouncement,
       });
+      if (res.systemTreasury && Number.isFinite(Number(res.systemTreasury.balance))) {
+        setSystemTreasuryBalance(Number(res.systemTreasury.balance));
+      }
       if (res.rareAnnouncement) {
         window.dispatchEvent(new CustomEvent('raredropannounced', {
           detail: res.rareAnnouncement,
@@ -419,9 +437,28 @@ const InventoryMarket = () => {
           >
             {t`Marketplace`}
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'games'}
+            className={`inv-tab-btn${activeTab === 'games' ? ' active' : ''}`}
+            onClick={() => {
+              setActiveTab('games');
+              setError('');
+              setNotice('');
+            }}
+          >
+            {t`Games`}
+          </button>
         </div>
 
         <div className="inv-market-wallet">
+          {isTreasuryAdmin && systemTreasuryBalance !== null && (
+            <>
+              <span className="inv-wallet-label">{tr ? 'Sistem Kasası' : t`System Treasury`}</span>
+              <strong className="inv-wallet-coins">{systemTreasuryBalance.toLocaleString()}</strong>
+            </>
+          )}
           <span className="inv-wallet-label">{t`Balance`}</span>
           <strong className="inv-wallet-coins">{balance.toLocaleString()}</strong>
           <button
@@ -438,7 +475,7 @@ const InventoryMarket = () => {
         </div>
       </div>
 
-      {(vip.tier > 0 || cdBoostActive || brush13Active) && (
+      {activeTab !== 'games' && (vip.tier > 0 || cdBoostActive || brush13Active) && (
         <div className="inv-active-boosts-bar">
           {vip.tier > 0 && (
             <div className="inv-active-boost-chip tier-vip">
@@ -464,7 +501,44 @@ const InventoryMarket = () => {
       {notice && <p className="inv-feedback success" role="status">{notice}</p>}
       {error && <p className="inv-feedback error" role="alert">{error}</p>}
 
-      {activeTab === 'inventory' ? (
+      {activeTab === 'games' ? (
+        <div className="inv-games-panel">
+          <div className="inv-games-subtabs" role="tablist" aria-label={t`Games`}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeGameTab === 'blackjack'}
+              className={`inv-game-subtab${activeGameTab === 'blackjack' ? ' active' : ''}`}
+              onClick={() => setActiveGameTab('blackjack')}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5C9.4 6.2 5 9.3 5 13.1c0 2.5 1.9 4.2 4.1 4.2 1.1 0 2-.4 2.5-1.1-.1 1.6-.6 3-1.8 4.1h4.4c-1.2-1.1-1.7-2.5-1.8-4.1.5.7 1.4 1.1 2.5 1.1 2.2 0 4.1-1.7 4.1-4.2 0-3.8-4.4-6.9-7-10.6z" />
+              </svg>
+              <span>Blackjack</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeGameTab === 'roulette'}
+              className={`inv-game-subtab${activeGameTab === 'roulette' ? ' active' : ''}`}
+              onClick={() => setActiveGameTab('roulette')}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5" />
+                <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+              </svg>
+              <span>{t`Roulette`}</span>
+            </button>
+          </div>
+          <div className="inv-games-stage">
+            <Suspense fallback={<p className="inv-games-loading">{t`Loading...`}</p>}>
+              {activeGameTab === 'blackjack' ? <Blackjack /> : <Roulette />}
+            </Suspense>
+          </div>
+        </div>
+      ) : activeTab === 'inventory' ? (
         <div className="inv-panel">
           {lastReveal && (
             <div className={`inv-chest-reveal${lastReveal.drop.isProfit ? ' profit' : ''}${lastReveal.drop.rewardType === 'nothing' ? ' empty' : ''}`}>

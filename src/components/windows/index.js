@@ -19,6 +19,8 @@ import Search from './Search.jsx';
 import PixelRanks from './PixelRanks.jsx';
 import Fire from './Fire.jsx';
 import InventoryMarket from './InventoryMarket.jsx';
+import Blackjack from './Blackjack.jsx';
+import Roulette from './Roulette.jsx';
 
 const reloadOnCatch = () => Promise.resolve({ default: RefreshPrompt });
 
@@ -47,6 +49,8 @@ export default {
   BADGE_DISPLAY: [BadgeDisplay, t`Badge Display`, true],
   TEMPLATES: [Templates, t`Templates`, false],
   INVENTORY_MARKET: [InventoryMarket, t`Inventory & Market`, false],
+  BLACKJACK: [Blackjack, 'Blackjack', false],
+  ROULETTE: [Roulette, t`Roulette`, false],
   FIRE: [Fire, 'Fire', false],
   /* t: This if for moderation tools, it's not important to translate this */
   MODTOOLS: [Modtools, t`ModTools`, false],

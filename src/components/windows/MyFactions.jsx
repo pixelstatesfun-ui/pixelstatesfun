@@ -467,7 +467,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
   }, [currentUserId]);
 
   useEffect(() => {
-    if (isDiplomacyMode && page === 'diplomacy') {
+    if (page === 'diplomacy') {
       const effTab = getEffectiveDiplomacyTab(true, diplomacyTab);
       if (effTab === 'naps') {
         loadNaps();
@@ -1577,6 +1577,18 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
       </button>
       <button
         type="button"
+        className={page === 'diplomacy' ? 'active' : ''}
+        onClick={changePage('diplomacy')}
+      >
+        {t`Diplomacy`}
+        {incomingNapCount > 0 && (
+          <span className="faction-alliance-notification-count">
+            {incomingNapCount}
+          </span>
+        )}
+      </button>
+      <button
+        type="button"
         className={page === 'stats' ? 'active' : ''}
         onClick={showFactionStats}
       >
@@ -1788,7 +1800,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
     || !!myFactionDetails?.permissions?.manageApplications;
   const canManageMembers = isOwner || !!myFactionDetails?.permissions?.manageMembers;
 
-  const isDedicatedDiplomacyPage = isDiplomacyMode && page === 'diplomacy';
+  const isDedicatedDiplomacyPage = page === 'diplomacy';
   const effectiveDiplomacyTab = getEffectiveDiplomacyTab(isDedicatedDiplomacyPage, diplomacyTab);
   const showDiplomacyHub = shouldRenderDiplomacyHub(
     isDedicatedDiplomacyPage,

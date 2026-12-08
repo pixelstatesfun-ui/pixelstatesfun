@@ -12,6 +12,7 @@ const initialState = {
   isLightGrid: false,
   compactPalette: false,
   paletteOpen: true,
+  quickAccessOpen: true,
   mute: false,
   chatNotify: true,
   warPopupEnabled: true,
@@ -166,6 +167,13 @@ export default function gui(
       return {
         ...state,
         paletteOpen: !state.paletteOpen,
+      };
+    }
+
+    case 's/TGL_QUICK_ACCESS': {
+      return {
+        ...state,
+        quickAccessOpen: !(state.quickAccessOpen ?? true),
       };
     }
 
@@ -418,6 +426,7 @@ export default function gui(
       return {
         ...state,
         style: normalizeStyleName(persisted.style ?? state.style),
+        quickAccessOpen: persisted.quickAccessOpen ?? state.quickAccessOpen ?? true,
         showActiveZones: state.showActiveZones ?? true,
         showWarHalos: state.showWarHalos ?? true,
         warPopupEnabled: state.warPopupEnabled ?? true,

@@ -21,6 +21,7 @@ import {
   getItemByVipShopId,
 } from '../utils/inventoryAndChests.js';
 import { hasNewlyOpenedWindow } from '../utils/hudVisibility.js';
+import { isSystemTreasuryAdmin } from '../utils/systemTreasury.js';
 import useLink from './hooks/link.js';
 
 const REFRESH_MS = 20_000;
@@ -61,8 +62,9 @@ function formatRemainingMinutes(expiresAt) {
 const CurrencyMenu = () => {
   const dispatch = useDispatch();
   const link = useLink();
-  const [isLoggedIn, windows, alertOpen] = useSelector((state) => [
+  const [isLoggedIn, userId, windows, alertOpen] = useSelector((state) => [
     Boolean(state.user?.name),
+    Number(state.user?.id || 0),
     state.windows?.windows || [],
     Boolean(state.alert?.open),
   ], shallowEqual);
@@ -73,6 +75,10 @@ const CurrencyMenu = () => {
   const [leaderboard, setLeaderboard] = useState(null);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
   const [leaderboardError, setLeaderboardError] = useState('');
+  const [treasuryData, setTreasuryData] = useState(null);
+  const [treasuryLoading, setTreasuryLoading] = useState(false);
+  const [treasuryError, setTreasuryError] = useState('');
+  const [withdrawAmount, setWithdrawAmount] = useState('');
   const [donateTarget, setDonateTarget] = useState('faction');
   const [donateAmount, setDonateAmount] = useState('10');
   const [busy, setBusy] = useState(false);
@@ -83,6 +89,9 @@ const CurrencyMenu = () => {
   const [error, setError] = useState('');
   const containerRef = useRef(null);
   const seenWindowIdsRef = useRef([]);
+
+  const isTreasuryAdmin = isSystemTreasuryAdmin(userId)
+    || Boolean(economy?.isSystemTreasuryAdmin);
 
   const loadEconomy = useCallback(async () => {
     if (!isLoggedIn) return;
@@ -108,10 +117,25 @@ const CurrencyMenu = () => {
     }
   }, [isLoggedIn]);
 
+  const loadSystemTreasury = useCallback(async () => {
+    if (!isLoggedIn || !isSystemTreasuryAdmin(userId)) return;
+    setTreasuryLoading(true);
+    setTreasuryError('');
+    try {
+      const data = await fetchEconomyJson('/api/factions/economy/system-treasury');
+      setTreasuryData(data);
+    } catch (err) {
+      setTreasuryError(err.message || t`Could not load system treasury.`);
+    } finally {
+      setTreasuryLoading(false);
+    }
+  }, [isLoggedIn, userId]);
+
   useEffect(() => {
     if (!isLoggedIn) {
       setEconomy(null);
       setLeaderboard(null);
+      setTreasuryData(null);
       setOpen(false);
       return undefined;
     }
@@ -122,6 +146,9 @@ const CurrencyMenu = () => {
       if (open && activeTab === 'wealth') {
         void loadLeaderboard();
       }
+      if (open && activeTab === 'treasury' && isSystemTreasuryAdmin(userId)) {
+        void loadSystemTreasury();
+      }
     };
     window.addEventListener('economyupdate', onRefresh);
     window.addEventListener('economyupdated', onRefresh);
@@ -130,7 +157,7 @@ const CurrencyMenu = () => {
       window.removeEventListener('economyupdate', onRefresh);
       window.removeEventListener('economyupdated', onRefresh);
     };
-  }, [isLoggedIn, loadEconomy, loadLeaderboard, open, activeTab]);
+  }, [isLoggedIn, userId, loadEconomy, loadLeaderboard, loadSystemTreasury, open, activeTab]);
 
   useEffect(() => {
     const { hasNewWindow, nextIds } = hasNewlyOpenedWindow(seenWindowIdsRef.current, windows);
@@ -282,8 +309,45 @@ const CurrencyMenu = () => {
     }
   };
 
+  const isTr = (window.ssv?.lang || document.documentElement?.lang || '').toLowerCase().startsWith('tr')
+    || t`Shop` === 'Mağaza';
+
+  const handleTreasuryWithdraw = async (evt) => {
+    evt.preventDefault();
+    const amt = Math.floor(Number(withdrawAmount) || 0);
+    if (amt < 1) {
+      setError(t`Enter a valid coin amount.`);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const res = await fetchEconomyJson('/api/factions/economy/system-treasury/withdraw', {
+        method: 'POST',
+        body: JSON.stringify({ amount: amt }),
+      });
+      const withdrawnStr = Number(res.withdrawn || amt).toLocaleString();
+      setNotice(isTr
+        ? `Kasadan ${withdrawnStr} altın kişisel cüzdanınıza çekildi.`
+        : t`Withdrew ${withdrawnStr} coins from System Treasury to your wallet.`);
+      setWithdrawAmount('');
+      await Promise.all([loadEconomy(), loadSystemTreasury()]);
+      window.dispatchEvent(new CustomEvent('economyupdate'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const formattedBalance = balance.toLocaleString();
   const formattedDaily = dailyEarned.toLocaleString();
+  const treasurySnapshot = treasuryData?.systemTreasury || economy?.systemTreasury || null;
+  const treasuryBalance = Number(treasurySnapshot?.balance || 0);
+  const treasuryCollected = Number(treasurySnapshot?.totalCollected || 0);
+  const treasuryPaidOut = Number(treasurySnapshot?.totalPaidOut || 0);
+  const treasuryLedger = Array.isArray(treasuryData?.ledger) ? treasuryData.ledger : [];
   const activeVipLabel = getTierLabel(vip.tier);
   const activeVipRemaining = vip.isPermanent ? t`Permanent` : formatRemainingMinutes(vip.expiresAt);
   const wealthRows = wealthCategory === 'unions'
@@ -308,6 +372,8 @@ const CurrencyMenu = () => {
             void loadEconomy();
             if (activeTab === 'wealth') {
               void loadLeaderboard();
+            } else if (activeTab === 'treasury' && isTreasuryAdmin) {
+              void loadSystemTreasury();
             }
           }
         }}
@@ -370,7 +436,10 @@ const CurrencyMenu = () => {
                 {t`Shop`}
               </button>
             </div>
-            <div className="currency-wealth-tab-row" role="tablist">
+            <div
+              className={`currency-wealth-tab-row${isTreasuryAdmin ? ' has-treasury-admin' : ''}`}
+              role="tablist"
+            >
               <button
                 type="button"
                 role="tab"
@@ -385,10 +454,26 @@ const CurrencyMenu = () => {
               >
                 {t`Wealth Rankings`}
               </button>
+              {isTreasuryAdmin && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'treasury'}
+                  className={`currency-tab-btn currency-treasury-tab-btn${activeTab === 'treasury' ? ' active' : ''}`}
+                  onClick={() => {
+                    setActiveTab('treasury');
+                    setError('');
+                    setNotice('');
+                    void loadSystemTreasury();
+                  }}
+                >
+                  {isTr ? 'Sistem Kasası' : t`System Treasury`}
+                </button>
+              )}
             </div>
           </div>
 
-          {activeTab !== 'wealth' && (
+          {activeTab !== 'wealth' && activeTab !== 'treasury' && (
             <div className="currency-stats-row">
               <div className="currency-stat-box">
                 <span>{t`Your Balance`}</span>
@@ -401,7 +486,97 @@ const CurrencyMenu = () => {
             </div>
           )}
 
-          {activeTab === 'wealth' ? (
+          {activeTab === 'treasury' && isTreasuryAdmin ? (
+            <div className="currency-treasury-panel">
+              <div className="currency-treasury-head">
+                <div className="currency-treasury-balance-box">
+                  <span>{isTr ? 'Sistem Kasası Bakiyesi' : t`System Treasury Balance`}</span>
+                  <strong>{treasuryBalance.toLocaleString()}</strong>
+                </div>
+                <button
+                  type="button"
+                  className="currency-wealth-refresh"
+                  disabled={treasuryLoading}
+                  onClick={() => { void loadSystemTreasury(); }}
+                >
+                  {treasuryLoading ? '...' : t`Refresh`}
+                </button>
+              </div>
+
+              <div className="currency-treasury-metrics">
+                <div className="currency-stat-box">
+                  <span>{isTr ? 'Toplam Giriş' : t`Total Collected`}</span>
+                  <strong>+{treasuryCollected.toLocaleString()}</strong>
+                </div>
+                <div className="currency-stat-box">
+                  <span>{isTr ? 'Toplam Çıkış' : t`Total Paid Out`}</span>
+                  <strong>-{treasuryPaidOut.toLocaleString()}</strong>
+                </div>
+              </div>
+
+              <form className="currency-treasury-withdraw-form" onSubmit={handleTreasuryWithdraw}>
+                <div className="currency-treasury-withdraw-row">
+                  <input
+                    type="number"
+                    min="1"
+                    max={Math.max(1, treasuryBalance)}
+                    placeholder={isTr ? 'Çekilecek miktar' : t`Amount to withdraw`}
+                    value={withdrawAmount}
+                    aria-label={isTr ? 'Kasadan çekilecek miktar' : t`Treasury withdrawal amount`}
+                    onInput={(e) => setWithdrawAmount(e.currentTarget.value)}
+                  />
+                  <button
+                    type="button"
+                    className="currency-treasury-max-btn"
+                    disabled={busy || treasuryBalance < 1}
+                    onClick={() => setWithdrawAmount(String(treasuryBalance))}
+                  >
+                    {isTr ? 'Tümü' : t`Max`}
+                  </button>
+                  <button
+                    type="submit"
+                    className="currency-treasury-withdraw-btn"
+                    disabled={busy || treasuryBalance < 1}
+                  >
+                    {isTr ? 'Çek' : t`Withdraw`}
+                  </button>
+                </div>
+                <small className="currency-donate-note">
+                  {isTr
+                    ? 'Çekilen miktar anında kişisel cüzdanınıza aktarılır.'
+                    : t`Withdrawn coins are transferred directly to your personal wallet.`}
+                </small>
+              </form>
+
+              {treasuryError && (
+                <p className="currency-feedback error" role="alert">{treasuryError}</p>
+              )}
+
+              {treasuryLedger.length > 0 && (
+                <div className="currency-treasury-ledger-wrap">
+                  <small className="currency-treasury-ledger-title">
+                    {isTr ? 'Son Kasa Hareketleri' : t`Recent Treasury Activity`}
+                  </small>
+                  <ul className="currency-treasury-ledger">
+                    {treasuryLedger.map((entry) => {
+                      const amt = Number(entry.amount || 0);
+                      const isPositive = amt >= 0;
+                      return (
+                        <li key={entry.id} className="currency-treasury-ledger-row">
+                          <span className="currency-treasury-ledger-note" title={entry.note || entry.kind}>
+                            {entry.note || entry.kind}
+                          </span>
+                          <strong className={isPositive ? 'amt-in' : 'amt-out'}>
+                            {isPositive ? `+${amt.toLocaleString()}` : amt.toLocaleString()}
+                          </strong>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : activeTab === 'wealth' ? (
             <div className="currency-wealth-panel">
               <div className="currency-wealth-controls">
                 <div className="currency-wealth-subtabs" role="tablist" aria-label={t`Wealth Rankings`}>
@@ -574,8 +749,6 @@ const CurrencyMenu = () => {
                   </div>
                   <div className="currency-chest-list">
                     {CHEST_LIST.map((chest) => {
-                      const isTr = (window.ssv?.lang || document.documentElement?.lang || '').toLowerCase().startsWith('tr')
-                        || t`Shop` === 'Mağaza';
                       const chestName = isTr ? chest.nameTr : chest.name;
                       const chestDesc = isTr ? chest.descriptionTr : chest.description;
                       const canAfford = balance >= chest.price;
@@ -655,8 +828,6 @@ const CurrencyMenu = () => {
                       const itemCost = item.cost;
                       const durationLabel = itemMins === 60 ? t`1 hour` : `${itemMins} ${t`min`}`;
                       const invCatalogItem = getItemByVipShopId(item.id);
-                      const isTr = (window.ssv?.lang || document.documentElement?.lang || '').toLowerCase().startsWith('tr')
-                        || t`Shop` === 'Mağaza';
                       const invName = invCatalogItem
                         ? (isTr ? invCatalogItem.nameTr : invCatalogItem.name)
                         : item.name;

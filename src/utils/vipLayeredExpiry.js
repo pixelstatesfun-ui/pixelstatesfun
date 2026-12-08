@@ -33,9 +33,10 @@ export function normalizeVipEntitlement(entry, nowMs = Date.now()) {
     || rawExpires === null
     || rawExpires === undefined,
   );
+  const source = isPermanent || entry.source !== 'shop' ? 'admin' : 'shop';
 
   if (isPermanent) {
-    return { tier, expiresAt: null, isPermanent: true };
+    return { tier, expiresAt: null, isPermanent: true, source: 'admin' };
   }
 
   const expiresDate = toValidDate(rawExpires);
@@ -47,16 +48,19 @@ export function normalizeVipEntitlement(entry, nowMs = Date.now()) {
     tier,
     expiresAt: new Date(expiresDate.getTime()),
     isPermanent: false,
+    source,
   };
 }
 
 function mergeTwoSameTier(a, b) {
   if (!a) return b;
   if (!b) return a;
+  const mergedSource = (a.source === 'admin' || b.source === 'admin') ? 'admin' : 'shop';
   if (a.isPermanent || b.isPermanent) {
-    return { tier: a.tier, expiresAt: null, isPermanent: true };
+    return { tier: a.tier, expiresAt: null, isPermanent: true, source: 'admin' };
   }
-  return a.expiresAt.getTime() >= b.expiresAt.getTime() ? a : b;
+  const winner = a.expiresAt.getTime() >= b.expiresAt.getTime() ? a : b;
+  return { ...winner, source: mergedSource };
 }
 
 /**
@@ -81,10 +85,16 @@ export function mergeVipEntitlements(existingList = [], userRow = null, nowMs = 
   if (userRow && typeof userRow === 'object') {
     const rawTier = Math.floor(Number(userRow.vipTier || 0));
     if (rawTier >= MIN_VIP_TIER && rawTier <= MAX_VIP_TIER) {
+      const existingAtTier = byTier.get(rawTier);
+      const userIsPerm = userRow.vipExpires === null || userRow.vipExpires === undefined;
+      const inferredSource = userIsPerm
+        ? 'admin'
+        : (existingAtTier ? existingAtTier.source : 'admin');
       const normalizedUser = normalizeVipEntitlement({
         tier: rawTier,
         expiresAt: userRow.vipExpires ?? null,
-        isPermanent: userRow.vipExpires === null || userRow.vipExpires === undefined,
+        isPermanent: userIsPerm,
+        source: inferredSource,
       }, nowMs);
       if (normalizedUser) {
         byTier.set(
@@ -109,22 +119,31 @@ export function resolveHighestActiveVip(entitlements = [], nowMs = Date.now()) {
       vipTier: 0,
       vipExpires: null,
       isPermanent: false,
+      vipSource: null,
+      hasAdminVip: false,
+      hasShopVip: false,
       activeEntitlements: [],
       fallbackVip: null,
     };
   }
   const top = active[0];
   const fallback = active.length > 1 ? active[1] : null;
+  const hasAdminVip = active.some((entry) => entry.isPermanent || entry.source === 'admin');
+  const hasShopVip = active.some((entry) => entry.source === 'shop');
   return {
     vipTier: top.tier,
     vipExpires: top.isPermanent ? null : top.expiresAt,
     isPermanent: top.isPermanent,
+    vipSource: top.source,
+    hasAdminVip,
+    hasShopVip,
     activeEntitlements: active,
     fallbackVip: fallback
       ? {
           tier: fallback.tier,
           expiresAt: fallback.isPermanent ? null : fallback.expiresAt,
           isPermanent: fallback.isPermanent,
+          source: fallback.source,
         }
       : null,
   };
@@ -184,11 +203,15 @@ export function applyTemporaryVipGrant({
   const newTierExpires = new Date(
     extended ? existingSameTier.expiresAt.getTime() + addMs : nowMs + addMs,
   );
+  const preservedSource = (extended && existingSameTier.source === 'admin')
+    ? 'admin'
+    : 'shop';
 
   byTier.set(tier, {
     tier,
     expiresAt: newTierExpires,
     isPermanent: false,
+    source: preservedSource,
   });
 
   const nextEntitlements = Array.from(byTier.values()).sort((a, b) => b.tier - a.tier);
@@ -200,6 +223,7 @@ export function applyTemporaryVipGrant({
     newVipTier: resolved.vipTier,
     newExpiresAt: resolved.vipExpires,
     isPermanent: resolved.isPermanent,
+    hasAdminVip: resolved.hasAdminVip,
     extended,
     fallbackVip: resolved.fallbackVip,
   };
@@ -225,6 +249,7 @@ export function applyExplicitVipGrant({
       activeVipTier: 0,
       activeVipExpires: null,
       isPermanent: false,
+      hasAdminVip: false,
       fallbackVip: null,
     };
   }
@@ -240,10 +265,10 @@ export function applyExplicitVipGrant({
     tier,
     expiresAt: grantExpires,
     isPermanent: grantExpires === null || grantExpires === undefined,
+    source: 'admin',
   }, nowMs);
 
   if (normalizedGrant) {
-    // Explicit grant sets that tier's authoritative expiry (extending if already longer? No, explicit value for that tier)
     byTier.set(tier, normalizedGrant);
   } else {
     byTier.delete(tier);
@@ -258,6 +283,7 @@ export function applyExplicitVipGrant({
     activeVipTier: resolved.vipTier,
     activeVipExpires: resolved.vipExpires,
     isPermanent: resolved.isPermanent,
+    hasAdminVip: resolved.hasAdminVip,
     fallbackVip: resolved.fallbackVip,
   };
 }

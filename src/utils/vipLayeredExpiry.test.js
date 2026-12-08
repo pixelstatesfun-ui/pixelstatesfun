@@ -311,3 +311,41 @@ test('mergeVipEntitlements keeps longer expiry when Users row was extended exter
   assert.equal(resolved.vipTier, 1);
   assert.equal(resolved.vipExpires.getTime(), extendedExp.getTime());
 });
+
+test('VIP entitlement source distinguishes Shop-bought temporary VIP from Admin-granted VIP', () => {
+  const shopOnly = applyTemporaryVipGrant({
+    existingEntitlements: [],
+    currentVipTier: 0,
+    currentVipExpires: null,
+    grantTier: 2,
+    durationMinutes: 60,
+    nowMs: BASE_NOW,
+  });
+  assert.equal(shopOnly.ok, true);
+  assert.equal(shopOnly.hasAdminVip, false);
+  assert.equal(shopOnly.entitlementsToSave[0].source, 'shop');
+
+  // Admin-granted timed VIP sets hasAdminVip = true even when not permanent
+  const adminTimed = applyExplicitVipGrant({
+    existingEntitlements: [],
+    currentVipTier: 0,
+    currentVipExpires: null,
+    grantTier: 1,
+    grantExpires: new Date(BASE_NOW + 30 * DAY),
+    nowMs: BASE_NOW,
+  });
+  assert.equal(adminTimed.hasAdminVip, true);
+  assert.equal(adminTimed.entitlementsToSave[0].source, 'admin');
+
+  // Layering a 1h Shop VIP on top of Admin VIP preserves hasAdminVip = true
+  const layered = applyTemporaryVipGrant({
+    existingEntitlements: adminTimed.entitlementsToSave,
+    currentVipTier: adminTimed.activeVipTier,
+    currentVipExpires: adminTimed.activeVipExpires,
+    grantTier: 3,
+    durationMinutes: 60,
+    nowMs: BASE_NOW,
+  });
+  assert.equal(layered.ok, true);
+  assert.equal(layered.hasAdminVip, true);
+});

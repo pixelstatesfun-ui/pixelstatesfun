@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import CleanCSS from 'clean-css';
-import { normalizeStyleName } from './themeStyle.js';
+import { isDarkStyle, normalizeStyleName } from './themeStyle.js';
 
 const stylesDir = path.resolve(process.cwd(), 'src', 'styles');
 
@@ -118,3 +118,30 @@ test('all 8 stylesheets minify cleanly and enforce 55% quickaccess opacity and m
     );
   }
 });
+
+test('isDarkStyle identifies Oriental, PixelStates, aliases, and dark-* styles as dark mode', () => {
+  assert.equal(isDarkStyle('oriental'), true);
+  assert.equal(isDarkStyle('otag'), true);
+  assert.equal(isDarkStyle('Otağ'), true);
+  assert.equal(isDarkStyle('pixelstates'), true);
+  assert.equal(isDarkStyle('arkeros'), true);
+  assert.equal(isDarkStyle('dark'), true);
+  assert.equal(isDarkStyle('dark-round'), true);
+  assert.equal(isDarkStyle('dark-spooky'), true);
+  assert.equal(isDarkStyle('default'), false);
+  assert.equal(isDarkStyle('light-round'), false);
+  assert.equal(isDarkStyle(''), false);
+});
+
+test('Oriental and PixelStates themes include dedicated chat input, dropdown, emoji picker, and readability rules', () => {
+  for (const sheet of ['theme-oriental.css', 'theme-pixelstates.css']) {
+    const css = fs.readFileSync(path.join(stylesDir, sheet), 'utf8');
+    assert.match(css, /\.chatinput\s*\{/, `${sheet} should style .chatinput cleanly`);
+    assert.match(css, /\.chatinput\s+\.chtipt\s*\{/, `${sheet} should style .chatinput .chtipt`);
+    assert.match(css, /\.emoji-picker-item:hover:not\(:disabled\)\s*\{/, `${sheet} should prevent global button hover from overriding emoji items`);
+    assert.match(css, /\.channeldd-category\.selected\s*\{/, `${sheet} should enforce readable contrast on selected channel categories`);
+    assert.match(css, /\.chat-faction-tag\s*\{/, `${sheet} should set readable contrast for chat faction tags`);
+    assert.match(css, /\.chatts\s*\{/, `${sheet} should set readable contrast for chat timestamps`);
+  }
+});
+

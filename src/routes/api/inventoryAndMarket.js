@@ -16,6 +16,9 @@ import {
   ensureEconomyAndWarSchema,
   debitUserCoins,
   creditUserCoins,
+  getSystemTreasuryForUpdate,
+  debitSystemTreasury,
+  getSystemTreasurySnapshot,
   addUserInventoryItem,
   consumeUserInventoryItem,
   getUserActiveBoosts,
@@ -36,10 +39,13 @@ import {
   getCatalogItem,
   getChestDefinition,
   isRareProfitableDrop,
-  rollChestDrop,
   validateMarketplaceListing,
   validateMarketplacePurchase,
 } from '../../utils/inventoryAndChests.js';
+import {
+  isSystemTreasuryAdmin,
+  resolveTreasuryFundedChestDrop,
+} from '../../utils/systemTreasury.js';
 
 const router = express.Router();
 
@@ -83,7 +89,8 @@ async function runTx(fn) {
 }
 
 async function loadInventorySnapshot(uid) {
-  const [balRows, invRows, vipStatus, boosts] = await Promise.all([
+  const isTreasuryAdmin = isSystemTreasuryAdmin(uid);
+  const [balRows, invRows, vipStatus, boosts, systemTreasury] = await Promise.all([
     pool.query('SELECT balance FROM UserEconomy WHERE userId = ? LIMIT 1', [uid]),
     pool.query(
       'SELECT itemId, quantity, updatedAt FROM UserInventory WHERE userId = ? AND quantity > 0 ORDER BY itemId ASC',
@@ -91,6 +98,7 @@ async function loadInventorySnapshot(uid) {
     ),
     getUserVipStatusSnapshot(uid),
     getUserActiveBoosts(uid),
+    isTreasuryAdmin ? getSystemTreasurySnapshot() : Promise.resolve(null),
   ]);
 
   const items = invRows
@@ -107,6 +115,7 @@ async function loadInventorySnapshot(uid) {
 
   return {
     balance: Number(balRows[0]?.balance || 0),
+    systemTreasury: isTreasuryAdmin ? systemTreasury : null,
     items,
     vip: vipStatus,
     activeBoosts: {
@@ -152,6 +161,7 @@ router.post('/shop/buy-item', ensureAuth, async (req, res) => {
       totalCost,
       'shop_item_purchase',
       `Bought ${quantity}x ${item.name} to inventory`,
+      { toSystemTreasury: true },
     );
     failIf(!debited, 400, `Insufficient coins. You need ${totalCost.toLocaleString()} coins.`);
 
@@ -165,8 +175,12 @@ router.post('/shop/buy-item', ensureAuth, async (req, res) => {
       'SELECT quantity FROM UserInventory WHERE userId = ? AND itemId = ? LIMIT 1',
       [uid, item.id],
     );
+    const systemTreasury = isSystemTreasuryAdmin(uid)
+      ? await getSystemTreasurySnapshot(conn)
+      : null;
     return {
       balance: Number(balRow?.balance || 0),
+      systemTreasury,
       itemId: item.id,
       quantityPurchased: quantity,
       ownedQuantity: Number(invRow?.quantity || 0),
@@ -178,7 +192,7 @@ router.post('/shop/buy-item', ensureAuth, async (req, res) => {
 });
 
 // POST /api/factions/inventory/open-chest
-// Atomically opens 1 chest from inventory using server-side CSPRNG.
+// Atomically opens 1 chest from inventory funded strictly from SystemTreasury.
 router.post('/inventory/open-chest', ensureAuth, async (req, res) => {
   await ensureEconomyAndWarSchema();
   const uid = Number(req.user.id);
@@ -189,10 +203,50 @@ router.post('/inventory/open-chest', ensureAuth, async (req, res) => {
   const playerName = String(req.user.name || 'Player').slice(0, 64);
 
   const out = await runTx(async (conn) => {
+    // Canonical lock order matching /shop/buy-item: UserEconomy -> SystemTreasury -> UserInventory
+    await conn.query(
+      'INSERT IGNORE INTO UserEconomy (userId, balance, dailyEarned) VALUES (?, 0, 0)',
+      [uid],
+    );
+    await conn.query(
+      'SELECT balance FROM UserEconomy WHERE userId = ? FOR UPDATE',
+      [uid],
+    );
+
+    const treasury = await getSystemTreasuryForUpdate(conn);
+    const funding = resolveTreasuryFundedChestDrop({
+      chestId: chest.id,
+      treasuryBalance: treasury.balance,
+      randomIntFn: (max) => randomInt(0, max),
+    });
+    failIf(
+      !funding.ok,
+      409,
+      'System treasury does not currently have enough coins to fund rewards for this chest. '
+      + 'Your chest was not consumed.',
+    );
+
     const consumed = await consumeUserInventoryItem(conn, uid, chest.id, 1);
     failIf(!consumed, 400, 'You do not have this chest in your inventory.');
 
-    const drop = rollChestDrop(chest.id, (max) => randomInt(0, max));
+    const { drop, payoutCost } = funding;
+    if (payoutCost > 0) {
+      const payoutKind = drop.rewardType === 'coins'
+        ? 'chest_payout_coins'
+        : 'chest_payout_item';
+      const paidFromTreasury = await debitSystemTreasury(
+        conn,
+        payoutCost,
+        payoutKind,
+        `Funded ${chest.name} reward (${drop.label}) for ${playerName}`,
+        uid,
+      );
+      failIf(
+        !paidFromTreasury,
+        409,
+        'System treasury balance changed before payout completed. Please try again.',
+      );
+    }
 
     if (drop.rewardType === 'coins' && drop.coins > 0) {
       await creditUserCoins(
@@ -235,12 +289,21 @@ router.post('/inventory/open-chest', ensureAuth, async (req, res) => {
       'SELECT quantity FROM UserInventory WHERE userId = ? AND itemId = ? LIMIT 1',
       [uid, chest.id],
     );
+    const isTreasuryAdmin = isSystemTreasuryAdmin(uid);
+    const systemTreasury = isTreasuryAdmin
+      ? {
+          ...(await getSystemTreasurySnapshot(conn)),
+          payoutCost,
+          filteredByTreasury: funding.filteredByTreasury,
+        }
+      : null;
 
     return {
       chestId: chest.id,
       drop,
       balance: Number(balRow?.balance || 0),
       remainingChests: Number(remainingChestRow?.quantity || 0),
+      systemTreasury,
       rareAnnouncement,
     };
   });

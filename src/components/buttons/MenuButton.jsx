@@ -1,15 +1,20 @@
 /*
- * Menu Button on top left
+ * Menu Button on top left — toggles QuickAccessButtons column
  */
-import { useContext } from 'preact/hooks';
+import { t } from 'ttag';
 
 import MdExpandMore from '../../icons/MdExpandMore.svg';
 import MdExpandLess from '../../icons/MdExpandLess.svg';
-import MenuContext from '../context/menu.js';
+import { useDispatch, useSelector } from '../../store/react-redux/index.js';
+import { toggleQuickAccess } from '../../store/actions/index.js';
 
 const MenuButton = () => {
-  const { openMenuId, openMenu } = useContext(MenuContext);
-  const isOpen = openMenuId === 'mm';
+  const isOpen = useSelector((state) => state.gui?.quickAccessOpen ?? true);
+  const dispatch = useDispatch();
+
+  const handleToggle = () => {
+    dispatch(toggleQuickAccess());
+  };
 
   return (
     <div
@@ -17,18 +22,19 @@ const MenuButton = () => {
       className={`actionbuttons${isOpen ? ' pressed' : ''}`}
       role="button"
       tabIndex={0}
-      onClick={(evt) => {
-        if (!isOpen) {
-          const rect = evt.currentTarget.getBoundingClientRect();
-          const x = rect.left + window.scrollX;
-          const y = rect.bottom + window.scrollY + 3;
-          openMenu(
-            'MAIN', x, y, {}, 'tl', 'mm',
-          );
+      aria-expanded={isOpen}
+      aria-controls="quickaccess-menu"
+      title={isOpen ? t`Hide menu` : t`Show menu`}
+      aria-label={isOpen ? t`Hide menu` : t`Show menu`}
+      onClick={handleToggle}
+      onKeyDown={(evt) => {
+        if (evt.key === 'Enter' || evt.key === ' ') {
+          evt.preventDefault();
+          handleToggle();
         }
       }}
     >
-      {(isOpen) ? <MdExpandLess /> : <MdExpandMore /> }
+      {isOpen ? <MdExpandLess /> : <MdExpandMore />}
     </div>
   );
 };

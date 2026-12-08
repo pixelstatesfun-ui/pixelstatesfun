@@ -8,8 +8,6 @@ import FaCog from '../../icons/FaCog.svg';
 import FaQuestion from '../../icons/FaQuestion.svg';
 // canvas icon
 import FaFlipboard from '../../icons/FaFlipboard.svg';
-// search icon
-import FaSearch from '../../icons/FaSearch.svg';
 // download symbol
 import MdFileDownload from '../../icons/MdFileDownload.svg';
 // 3d symbol,
@@ -21,8 +19,6 @@ import { t } from 'ttag';
 
 import { getRenderer } from '../../ui/rendererFactory.js';
 import { CANVAS_TYPES } from '../../core/constants.js';
-import { toggleHistoricalView } from '../../store/actions/index.js';
-import { notify } from '../../store/actions/thunks.js';
 
 function download() {
   const renderer = getRenderer();
@@ -62,24 +58,6 @@ export default function mainMenu(store) {
     });
   }
 
-  if (state.canvas.rendererType !== CANVAS_TYPES.THREED) {
-    const historyAvailable = !!window.ssv?.backupurl;
-    elements.push({
-      id: 'hi',
-      type: historyAvailable ? 'boolean' : 'func',
-      func: () => {
-        if (!historyAvailable) {
-          store.dispatch(notify(t`History is not configured on this server.`));
-          return true;
-        }
-        store.dispatch(toggleHistoricalView());
-        return true;
-      },
-      state: historyAvailable && state.canvas.isHistoricalView,
-      text: t`History Mode`,
-    });
-  }
-
   elements.push({
     id: 'sc1',
     type: 'func',
@@ -89,15 +67,6 @@ export default function mainMenu(store) {
   },
   { id: 's1', type: 'spacer' },
   );
-
-  elements.push({
-    id: 'sea',
-    type: 'link',
-    symbol: FaSearch,
-    link: 'SEARCH',
-    reuse: true,
-    text: t`Search`,
-  });
 
   elements.push(
     {

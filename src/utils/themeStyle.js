@@ -9,6 +9,11 @@ export const REMOVED_STYLE_ALIASES = Object.freeze({
   'otağ': 'oriental',
 });
 
+export const DARK_STYLE_NAMES = Object.freeze(new Set([
+  'pixelstates',
+  'oriental',
+]));
+
 export function normalizeStyleName(style, availableStyles = null) {
   const raw = typeof style === 'string' ? style.trim() : '';
   if (!raw) {
@@ -25,4 +30,9 @@ export function normalizeStyleName(style, availableStyles = null) {
       : 'default';
   }
   return normalized;
+}
+
+export function isDarkStyle(style) {
+  const normalized = normalizeStyleName(style).toLowerCase();
+  return normalized.includes('dark') || DARK_STYLE_NAMES.has(normalized);
 }

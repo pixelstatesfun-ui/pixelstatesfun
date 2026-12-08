@@ -4,10 +4,11 @@
 import { createSelector } from 'reselect';
 
 import { CANVAS_TYPES } from '../../core/constants.js';
+import { isDarkStyle } from '../../utils/themeStyle.js';
 
 export const selectIsDarkMode = createSelector(
   (state) => state.gui.style,
-  (style) => style.indexOf('dark') !== -1,
+  (style) => isDarkStyle(style),
 );
 
 export const selectMovementControlProps = (state) => [

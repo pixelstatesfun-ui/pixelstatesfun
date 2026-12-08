@@ -40,20 +40,11 @@ import { getPixelRank } from '../../core/pixelRanks.js';
 import PixelRankBadge from '../PixelRankBadge.jsx';
 import TimelapseMaker from '../TimelapseMaker.jsx';
 
-const Converter = preactLazy(
-  () => import(/* webpackChunkName: "converter" */ './Converter.jsx'),
-);
-const RegionTemplateGenerator = preactLazy(
-  () => import(
-    /* webpackChunkName: "region-template-generator" */
-    './RegionTemplateGenerator.jsx',
-  ),
-);
-const Statistics = preactLazy(
-  () => import(/* webpackChunkName: "stats" */ './Statistics.jsx'),
-);
 const Modtools = preactLazy(
   () => import(/* webpackChunkName: "modtools" */ './Modtools.jsx'),
+);
+const Statistics = preactLazy(
+  () => import(/* webpackChunkName: "statistics" */ './Statistics.jsx'),
 );
 
 const AREAS = {
@@ -68,30 +59,29 @@ const UserArea = () => {
   const [area, setArea] = useState('NONE');
   const [showVipCustomization, setShowVipCustomization] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
-  const [statisticsTab, setStatisticsTab] = useState('total');
-  const [workshopTab, setWorkshopTab] = useState('converter');
+  const [statisticsTab, setStatisticsTab] = useState(null);
   const [modtoolsTab, setModtoolsTab] = useState(null);
   const [notificationCount, setNotificationCount] = useState(0);
   const userlvl = useSelector((state) => state.user.userlvl);
   const discordLinked = useSelector((state) => state.user.discordLinked);
   const vipTier = useSelector((state) => state.user.vipTier);
+  const ignoreEmbeddedTitle = useCallback(() => undefined, []);
   const setStatisticsArgs = useCallback(({ activeTab: nextTab }) => {
     setStatisticsTab(nextTab);
   }, []);
-  const ignoreStatisticsTitle = useCallback(() => undefined, []);
   const statisticsContext = useMemo(() => ({
     args: { activeTab: statisticsTab },
     setArgs: setStatisticsArgs,
-    setTitle: ignoreStatisticsTitle,
-  }), [statisticsTab, setStatisticsArgs, ignoreStatisticsTitle]);
+    setTitle: ignoreEmbeddedTitle,
+  }), [statisticsTab, setStatisticsArgs, ignoreEmbeddedTitle]);
   const setModtoolsArgs = useCallback(({ activeTab: nextTab }) => {
     setModtoolsTab(nextTab);
   }, []);
   const modtoolsContext = useMemo(() => ({
     args: { activeTab: modtoolsTab },
     setArgs: setModtoolsArgs,
-    setTitle: ignoreStatisticsTitle,
-  }), [modtoolsTab, setModtoolsArgs, ignoreStatisticsTitle]);
+    setTitle: ignoreEmbeddedTitle,
+  }), [modtoolsTab, setModtoolsArgs, ignoreEmbeddedTitle]);
 
   const dispatch = useDispatch();
   useEffect(() => {
@@ -208,9 +198,8 @@ const UserArea = () => {
   const [, thumbUrl] = getUrlsFromMediaIdAndName(avatarId, 'avatar');
   const tabs = [
     ['profile', t`Profile`],
-    ['notifications', t`Notifications`],
     ['statistics', t`Statistics`],
-    ['converter', t`Template Workshop`],
+    ['notifications', t`Notifications`],
     ['factions', t`Factions`],
   ];
   if (totalPixels >= 300000) {
@@ -420,26 +409,7 @@ const UserArea = () => {
       )}
 
       {activeTab === 'statistics' && (
-        <section className="userarea-panel userarea-rating">
-          <h3>{t`Your rating`}</h3>
-          <div className="userarea-stats">
-            <div className="userarea-stat">
-              <span>{t`Daily rating`}</span>
-              <strong>#{dailyRanking || 'N/A'}</strong>
-            </div>
-            <div className="userarea-stat">
-              <span>{t`Total rating`}</span>
-              <strong>#{ranking || 'N/A'}</strong>
-            </div>
-            <div className="userarea-stat">
-              <span>{t`Pixels today`}</span>
-              <strong>{dailyTotalPixels.toLocaleString()}</strong>
-            </div>
-            <div className="userarea-stat">
-              <span>{t`Pixels placed`}</span>
-              <strong>{totalPixels.toLocaleString()}</strong>
-            </div>
-          </div>
+        <section className="userarea-panel userarea-panel-wide">
           <Suspense fallback={<p>{t`Loading statistics...`}</p>}>
             <WindowContext.Provider value={statisticsContext}>
               <Statistics />
@@ -451,46 +421,6 @@ const UserArea = () => {
       {activeTab === 'notifications' && (
         <section className="userarea-panel">
           <UserNotifications />
-        </section>
-      )}
-
-      {activeTab === 'converter' && (
-        <section
-          className={`userarea-panel${
-            workshopTab === 'generator' ? ' userarea-panel-wide' : ''
-          }`}
-        >
-          <nav
-            className="faction-subtabs workshop-subtabs"
-            aria-label={t`Template Workshop tools`}
-          >
-            <button
-              type="button"
-              className={workshopTab === 'converter' ? 'active' : ''}
-              aria-pressed={workshopTab === 'converter'}
-              onClick={() => setWorkshopTab('converter')}
-            >
-              {t`Converter`}
-            </button>
-            <button
-              type="button"
-              className={workshopTab === 'generator' ? 'active' : ''}
-              aria-pressed={workshopTab === 'generator'}
-              onClick={() => setWorkshopTab('generator')}
-            >
-              {t`Template Generator`}
-            </button>
-          </nav>
-
-          {workshopTab === 'converter' ? (
-            <Suspense fallback={<p>{t`Loading Converter...`}</p>}>
-              <Converter />
-            </Suspense>
-          ) : (
-            <Suspense fallback={<p>{t`Loading Template Generator...`}</p>}>
-              <RegionTemplateGenerator />
-            </Suspense>
-          )}
         </section>
       )}
 

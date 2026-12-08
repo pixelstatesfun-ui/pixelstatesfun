@@ -249,6 +249,12 @@ export function toggleOpenPalette() {
   };
 }
 
+export function toggleQuickAccess() {
+  return {
+    type: 's/TGL_QUICK_ACCESS',
+  };
+}
+
 export function toggleCursor() {
   return {
     type: 's/TGL_CURSOR',

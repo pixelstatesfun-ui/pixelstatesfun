@@ -21,12 +21,19 @@ import {
   creditFactionCoins,
   debitUnionCoins,
   creditUnionCoins,
+  getSystemTreasuryForUpdate,
+  debitSystemTreasury,
+  getSystemTreasurySnapshot,
   recordLedgerEntry,
   invalidateWarGraphCache,
   getActiveCombatZonesForFaction,
   getUserVipStatusSnapshot,
   grantTemporaryVipInTransaction,
 } from '../../core/economy.js';
+import {
+  isSystemTreasuryAdmin,
+  validateSystemTreasuryWithdrawal,
+} from '../../utils/systemTreasury.js';
 import {
   USER_FACTION_FLAGS,
 } from '../../core/constants.js';
@@ -52,9 +59,13 @@ import { parseMusicUrl } from '../../utils/musicRules.js';
 import { classifyWarSideFactions } from '../../utils/warTerritoryMask.js';
 import { computeControlledTerritoryMask } from '../../core/warTerritoryMaskServer.js';
 import inventoryAndMarketRouter from './inventoryAndMarket.js';
+import blackjackRouter from './blackjack.js';
+import rouletteRouter from './roulette.js';
 
 const router = express.Router();
 router.use('/', inventoryAndMarketRouter);
+router.use('/', blackjackRouter);
+router.use('/', rouletteRouter);
 
 function httpError(status, message) {
   const err = new Error(message);
@@ -163,7 +174,8 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
   const uid = Number(req.user.id);
   const today = getUtcDateString();
 
-  const [uRows, vipStatus, myFactionRows, ledgerRows] = await Promise.all([
+  const isTreasuryAdmin = isSystemTreasuryAdmin(uid);
+  const [uRows, vipStatus, myFactionRows, ledgerRows, systemTreasury] = await Promise.all([
     pool.query(
       'SELECT balance, dailyEarned, pixelProgress, '
       + 'DATE_FORMAT(lastEarnedDate, \'%Y-%m-%d\') AS lastEarnedDate '
@@ -183,6 +195,7 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
       + 'ORDER BY id DESC LIMIT 15',
       [uid],
     ),
+    isTreasuryAdmin ? getSystemTreasurySnapshot() : Promise.resolve(null),
   ]);
 
   const userBal = Number(uRows[0]?.balance || 0);
@@ -311,6 +324,8 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
     shopItems: VIP_SHOP_ITEMS,
     faction: factionEconomy,
     union: unionEconomy,
+    isSystemTreasuryAdmin: isTreasuryAdmin,
+    systemTreasury: isTreasuryAdmin ? systemTreasury : null,
     ledger: ledgerRows.map((r) => ({
       id: Number(r.id),
       amount: Number(r.amount),
@@ -319,6 +334,104 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
       createdAt: r.createdAt,
     })),
   });
+});
+
+// Admin-only (#108) System Treasury vault inspection (balance, totals & recent ledger)
+router.get('/economy/system-treasury', ensureAuth, async (req, res) => {
+  await ensureEconomyAndWarSchema();
+  const uid = Number(req.user.id);
+  failIf(
+    !isSystemTreasuryAdmin(uid),
+    403,
+    'Only the System Treasury administrator can access this vault.',
+  );
+  const [systemTreasury, ledgerRows] = await Promise.all([
+    getSystemTreasurySnapshot(),
+    pool.query(
+      'SELECT id, actorUserId, amount, kind, note, createdAt '
+      + 'FROM EconomyLedger WHERE entityType = \'system\' AND entityId = 1 '
+      + 'ORDER BY id DESC LIMIT 20',
+    ),
+  ]);
+  res.json({
+    systemTreasury,
+    ledger: ledgerRows.map((r) => ({
+      id: Number(r.id),
+      actorUserId: r.actorUserId ? Number(r.actorUserId) : null,
+      amount: Number(r.amount),
+      kind: r.kind,
+      note: r.note,
+      createdAt: r.createdAt,
+    })),
+  });
+});
+
+// Admin-only (#108) withdrawal from System Treasury to personal wallet
+router.post('/economy/system-treasury/withdraw', ensureAuth, async (req, res) => {
+  await ensureEconomyAndWarSchema();
+  const uid = Number(req.user.id);
+  failIf(
+    !isSystemTreasuryAdmin(uid),
+    403,
+    'Only the System Treasury administrator can withdraw from the vault.',
+  );
+  const rawAmount = Number(req.body?.amount);
+  failIf(
+    !Number.isSafeInteger(rawAmount) || rawAmount < 1,
+    400,
+    'Enter a valid positive whole coin amount to withdraw.',
+  );
+
+  const out = await runTx(async (conn) => {
+    // Canonical lock order: UserEconomy -> SystemTreasury
+    await conn.query(
+      'INSERT IGNORE INTO UserEconomy (userId, balance, dailyEarned) VALUES (?, 0, 0)',
+      [uid],
+    );
+    await conn.query(
+      'SELECT balance FROM UserEconomy WHERE userId = ? FOR UPDATE',
+      [uid],
+    );
+
+    const treasury = await getSystemTreasuryForUpdate(conn);
+    const check = validateSystemTreasuryWithdrawal({
+      actorUserId: uid,
+      amount: rawAmount,
+      treasuryBalance: treasury.balance,
+    });
+    failIf(!check.ok, check.status, check.error);
+
+    const debited = await debitSystemTreasury(
+      conn,
+      check.amount,
+      'treasury_admin_withdraw',
+      `Admin #${uid} (${req.user.name || 'Admin'}) withdrew ${check.amount} coins`,
+      uid,
+    );
+    failIf(!debited, 409, 'Insufficient coins in System Treasury.');
+
+    await creditUserCoins(
+      conn,
+      uid,
+      check.amount,
+      'treasury_admin_withdraw',
+      `Withdrew ${check.amount} coins from System Treasury`,
+      uid,
+    );
+
+    const [uRow] = await conn.query(
+      'SELECT balance FROM UserEconomy WHERE userId = ? LIMIT 1',
+      [uid],
+    );
+    const updatedTreasury = await getSystemTreasurySnapshot(conn);
+    return {
+      withdrawn: check.amount,
+      balance: Number(uRow?.balance || 0),
+      systemTreasury: updatedTreasury,
+    };
+  });
+
+  res.json({ success: true, ...out });
 });
 
 // Public player coin balance lookup for player profile views (no PII)
@@ -447,6 +560,7 @@ router.post('/economy/shop/buy-vip', ensureAuth, async (req, res) => {
       item.cost,
       'vip_shop_purchase',
       `Purchased ${item.durationMinutes}m ${item.name}`,
+      { toSystemTreasury: true },
     );
     failIf(!debited, 400, 'Insufficient coin balance.');
 
@@ -497,7 +611,14 @@ router.post('/economy/donate', ensureAuth, async (req, res) => {
     if (targetType === 'faction') {
       const mem = await getMemberRole(conn, uid, targetId);
       failIf(!mem, 403, 'You can only donate to your own faction.');
-      const debited = await debitUserCoins(conn, uid, amount, 'donation_out', `Donated to faction #${targetId}`);
+      const debited = await debitUserCoins(
+        conn,
+        uid,
+        amount,
+        'donation_out',
+        `Donated to faction #${targetId}`,
+        { toSystemTreasury: false },
+      );
       failIf(!debited, 400, 'Insufficient coin balance.');
       await creditFactionCoins(conn, targetId, amount, 'donation_in', `Donation from ${req.user.name}`, uid);
     } else {
@@ -509,7 +630,14 @@ router.post('/economy/donate', ensureAuth, async (req, res) => {
         [uid, targetId],
       );
       failIf(!memberCheck.length, 403, 'You can only donate to your own Union.');
-      const debited = await debitUserCoins(conn, uid, amount, 'donation_out', `Donated to Union #${targetId}`);
+      const debited = await debitUserCoins(
+        conn,
+        uid,
+        amount,
+        'donation_out',
+        `Donated to Union #${targetId}`,
+        { toSystemTreasury: false },
+      );
       failIf(!debited, 400, 'Insufficient coin balance.');
       // isDailyDues = false -> donations can NEVER be seized or withdrawn!
       await creditUnionCoins(conn, targetId, amount, 'donation_in', `Donation from ${req.user.name}`, uid, false);
@@ -1174,7 +1302,7 @@ router.post('/diplomacy/war-calls/:id/respond', ensureAuth, async (req, res) => 
         return { outcome: 'union_rejected_expelled' };
       }
 
-      // Accept -> deduct 180 coins from Union treasury!
+      // Accept -> deduct 180 coins from Union treasury into SystemTreasury
       const paid = await debitUnionCoins(
         conn,
         allianceId,
@@ -1182,6 +1310,7 @@ router.post('/diplomacy/war-calls/:id/respond', ensureAuth, async (req, res) => 
         'union_war_approval',
         `Union war approval against [${call.enemyTag}] ${call.enemyName}`,
         req.user.id,
+        { toSystemTreasury: true },
       );
       failIf(!paid, 400, `Union treasury needs ${COST_UNION_WAR_APPROVAL} coins to approve entering war.`);
 

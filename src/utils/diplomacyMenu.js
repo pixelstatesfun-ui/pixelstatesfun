@@ -11,8 +11,8 @@ const MODE_CONFIGS = {
   [MENU_MODES.FACTIONS]: {
     mode: MENU_MODES.FACTIONS,
     defaultPage: 'list',
-    tabs: ['list', 'directory', 'news', 'stats'],
-    allowedPages: ['list', 'create', 'directory', 'news', 'stats'],
+    tabs: ['list', 'directory', 'news', 'diplomacy', 'stats'],
+    allowedPages: ['list', 'create', 'directory', 'news', 'diplomacy', 'stats'],
     postDisbandPage: 'directory',
   },
   [MENU_MODES.DIPLOMACY]: {

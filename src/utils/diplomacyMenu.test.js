@@ -20,11 +20,12 @@ test('diplomacy mode opens Diplomacy first with Diplomatic News in the middle an
   assert.equal(config.tabs.includes('stats'), false);
 });
 
-test('factions mode preserves original four tabs and default page', () => {
+test('factions mode includes diplomacy tab beside diplomatic news and keeps list default page', () => {
   const config = getMenuConfig(MENU_MODES.FACTIONS);
-  assert.deepEqual(config.tabs, ['list', 'directory', 'news', 'stats']);
+  assert.deepEqual(config.tabs, ['list', 'directory', 'news', 'diplomacy', 'stats']);
   assert.equal(config.defaultPage, 'list');
   assert.equal(config.postDisbandPage, 'directory');
+  assert.equal(resolveMenuPage(MENU_MODES.FACTIONS, 'diplomacy'), 'diplomacy');
 });
 
 test('resolveMenuPage defaults to diplomacy and blocks faction directory and stats inside diplomacy menu', () => {

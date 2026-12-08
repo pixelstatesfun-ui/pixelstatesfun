@@ -3,21 +3,23 @@ import { t } from 'ttag';
 
 import { openWindow } from '../store/actions/windows.js';
 import { getPixelRank, PIXEL_RANKS } from '../core/pixelRanks.js';
+import { CANVAS_TYPES } from '../core/constants.js';
 import {
-  useDispatch, useSelector,
+  useDispatch, useSelector, shallowEqual,
 } from '../store/react-redux/index.js';
 import PixelRankBadge from './PixelRankBadge.jsx';
 
 const PixelRankCounter = () => {
-  const [name, totalPixels, obstructingWindowOpen] = useSelector((state) => [
-    state.user.name,
-    state.ranks.totalPixels,
-    state.windows.windows.some((win) => (
+  const [name, totalPixels, obstructingWindowOpen, hasGlobe] = useSelector((state) => [
+    state.user?.name,
+    Number(state.ranks?.totalPixels || 0),
+    Boolean((state.windows?.windows || []).some((win) => (
       win.open
       && !win.hidden
-      && (state.windows.showWindows || win.fullscreen)
-    )),
-  ]);
+      && (win.fullscreen || !state.windows.showWindows)
+    ))),
+    state.canvas?.rendererType !== CANVAS_TYPES.THREED,
+  ], shallowEqual);
   const rank = getPixelRank(totalPixels);
   const dispatch = useDispatch();
   const nextRank = rank.id < PIXEL_RANKS.length
@@ -39,7 +41,7 @@ const PixelRankCounter = () => {
   return (
     <button
       type="button"
-      className="pixel-rank-counter"
+      className={`pixel-rank-counter${hasGlobe ? ' has-globe' : ''}`}
       onClick={() => dispatch(openWindow(
         'PIXEL_RANKS', false, t`Ranks`, null, true, true,
       ))}
