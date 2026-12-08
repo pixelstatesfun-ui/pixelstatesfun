@@ -145,3 +145,18 @@ test('Oriental and PixelStates themes include dedicated chat input, dropdown, em
   }
 });
 
+test('#quickglobe stays strictly below #wm window manager stacking order', () => {
+  const defaultCss = fs.readFileSync(path.join(stylesDir, 'default.css'), 'utf8');
+  const wmMatch = defaultCss.match(/#wm\s*\{[^}]*z-index\s*:\s*(\d+)/);
+  const globeMatch = defaultCss.match(/#quickglobe\s*\{[^}]*z-index\s*:\s*(\d+)/);
+  assert.ok(wmMatch, 'default.css should define #wm z-index');
+  assert.ok(globeMatch, 'default.css should define #quickglobe z-index');
+  const wmZ = Number(wmMatch[1]);
+  const globeZ = Number(globeMatch[1]);
+  assert.ok(
+    globeZ < wmZ,
+    `#quickglobe z-index (${globeZ}) must be lower than #wm z-index (${wmZ})`,
+  );
+});
+
+

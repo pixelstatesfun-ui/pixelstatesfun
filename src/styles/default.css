@@ -673,7 +673,7 @@
 .quickaccess-standalone.quickaccess-button.actionbuttons svg{opacity:1;fill:currentColor}
 .quickaccess-standalone.quickaccess-button.actionbuttons:hover,.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible{opacity:1;background-color:rgba(241,245,249,0.92);background-color:color-mix(in srgb,var(--control-bg-highlight,#f1f5f9) 92%,transparent)}
 #quickcanvas{left:58px;z-index:2}
-#quickglobe{right:16px;z-index:4}
+#quickglobe{right:16px;z-index:2}
 .pixel-rank-counter{height:36px}
 .pixel-rank-counter.has-globe{right:58px}
 @media (max-width:604px){#quickcanvas{left:56px;top:16px}#quickglobe{top:calc(env(safe-area-inset-top,0px) + 16px);right:calc(env(safe-area-inset-right,0px) + 8px);width:36px;height:36px}.pixel-rank-counter.has-globe{right:calc(env(safe-area-inset-right,0px) + 50px)}}

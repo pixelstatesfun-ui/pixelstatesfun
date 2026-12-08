@@ -18,6 +18,7 @@ import FaCog from '../../icons/FaCog.svg';
 import FaQuestion from '../../icons/FaQuestion.svg';
 import MdFileDownload from '../../icons/MdFileDownload.svg';
 import Md3dRotation from '../../icons/Md3dRotation.svg';
+import { hasObstructingWindow } from '../../utils/hudVisibility.js';
 import useLink from '../hooks/link.js';
 
 function downloadScreenshot() {
@@ -35,10 +36,16 @@ function downloadScreenshot() {
 }
 
 const QuickAccessButtons = () => {
-  const [isLoggedIn, quickAccessOpen, rendererType] = useSelector((state) => [
+  const [
+    isLoggedIn,
+    quickAccessOpen,
+    rendererType,
+    obstructingWindowOpen,
+  ] = useSelector((state) => [
     Boolean(state.user?.name),
     state.gui?.quickAccessOpen ?? true,
     state.canvas?.rendererType,
+    hasObstructingWindow(state.windows),
   ], shallowEqual);
   const store = useStore();
   const link = useLink();
@@ -74,7 +81,7 @@ const QuickAccessButtons = () => {
         <FaFlipboard />
       </button>
 
-      {rendererType !== CANVAS_TYPES.THREED && (
+      {rendererType !== CANVAS_TYPES.THREED && !obstructingWindowOpen && (
         <button
           type="button"
           id="quickglobe"

@@ -7,17 +7,14 @@ import { CANVAS_TYPES } from '../core/constants.js';
 import {
   useDispatch, useSelector, shallowEqual,
 } from '../store/react-redux/index.js';
+import { hasObstructingWindow } from '../utils/hudVisibility.js';
 import PixelRankBadge from './PixelRankBadge.jsx';
 
 const PixelRankCounter = () => {
   const [name, totalPixels, obstructingWindowOpen, hasGlobe] = useSelector((state) => [
     state.user?.name,
     Number(state.ranks?.totalPixels || 0),
-    Boolean((state.windows?.windows || []).some((win) => (
-      win.open
-      && !win.hidden
-      && (win.fullscreen || !state.windows.showWindows)
-    ))),
+    hasObstructingWindow(state.windows),
     state.canvas?.rendererType !== CANVAS_TYPES.THREED,
   ], shallowEqual);
   const rank = getPixelRank(totalPixels);

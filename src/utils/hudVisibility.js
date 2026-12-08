@@ -22,6 +22,16 @@ export function hasNewlyOpenedWindow(prevIds = [], windows = []) {
   return { hasNewWindow, nextIds };
 }
 
+export function hasObstructingWindow(windowsState) {
+  const list = windowsState?.windows;
+  if (!Array.isArray(list) || !list.length) return false;
+  const showWindows = Boolean(windowsState?.showWindows);
+  return list.some((win) => (
+    Boolean(win && win.open && !win.hidden)
+    && (Boolean(win.fullscreen) || !showWindows)
+  ));
+}
+
 export function getSpotifyUri(media) {
   if (!media || media.provider !== 'spotify') return '';
   if (!media.spotifyType || !media.spotifyId) return '';

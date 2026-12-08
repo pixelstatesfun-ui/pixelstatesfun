@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   hasNewlyOpenedWindow,
+  hasObstructingWindow,
   getSpotifyUri,
   buildYoutubeTransportCommands,
   parseYoutubeMessageEvent,
@@ -39,6 +40,50 @@ test('hasNewlyOpenedWindow detects only newly opened visible windows', () => {
   ]);
   assert.equal(ignored.hasNewWindow, false);
   assert.deepEqual(ignored.nextIds, [1]);
+});
+
+test('hasObstructingWindow detects fullscreen or mobile windows while ignoring hidden/closed or desktop floating windows', () => {
+  assert.equal(hasObstructingWindow(null), false);
+  assert.equal(hasObstructingWindow({ showWindows: true, windows: [] }), false);
+
+  // Desktop floating window is not fullscreen
+  assert.equal(
+    hasObstructingWindow({
+      showWindows: true,
+      windows: [{ windowId: 1, open: true, hidden: false, fullscreen: false }],
+    }),
+    false,
+  );
+
+  // Desktop fullscreen window obstructs HUD
+  assert.equal(
+    hasObstructingWindow({
+      showWindows: true,
+      windows: [{ windowId: 1, open: true, hidden: false, fullscreen: true }],
+    }),
+    true,
+  );
+
+  // Mobile mode (showWindows: false): any open, visible window obstructs HUD
+  assert.equal(
+    hasObstructingWindow({
+      showWindows: false,
+      windows: [{ windowId: 2, open: true, hidden: false, fullscreen: false }],
+    }),
+    true,
+  );
+
+  // Hidden or closed windows never obstruct HUD
+  assert.equal(
+    hasObstructingWindow({
+      showWindows: false,
+      windows: [
+        { windowId: 3, open: true, hidden: true, fullscreen: true },
+        { windowId: 4, open: false, hidden: false, fullscreen: true },
+      ],
+    }),
+    false,
+  );
 });
 
 test('getSpotifyUri formats valid Spotify media descriptors', () => {
