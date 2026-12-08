@@ -9,8 +9,8 @@ export const BLACKJACK_MAX_PLAYERS = 4;
 export const BLACKJACK_MIN_BET = 10;
 export const BLACKJACK_MAX_BET = 100000;
 export const BLACKJACK_COMMISSION_BPS = 300; // 3.00%
-export const BLACKJACK_DAILY_LIMIT_STANDARD = 1;
-export const BLACKJACK_DAILY_LIMIT_SHOP_VIP = 3;
+export const BLACKJACK_DAILY_LIMIT_STANDARD = 2;
+export const BLACKJACK_DAILY_LIMIT_SHOP_VIP = 5;
 export const BLACKJACK_TURN_TIMEOUT_MS = 30000;
 
 export const CARD_SUITS = ['spades', 'hearts', 'diamonds', 'clubs'];
@@ -47,6 +47,34 @@ export function shuffleDeck(deck, randomIntFn) {
     copy[j] = tmp;
   }
   return copy;
+}
+
+/**
+ * Cryptographic random cut that preserves exact uniform permutation on a shuffled deck.
+ */
+export function cutDeck(deck, randomIntFn) {
+  if (!Array.isArray(deck) || deck.length < 2) {
+    return Array.isArray(deck) ? deck.slice() : [];
+  }
+  const rand = typeof randomIntFn === 'function'
+    ? randomIntFn
+    : (max) => Math.floor(Math.random() * max);
+  const cutIndex = 1 + rand(deck.length - 1);
+  return [...deck.slice(cutIndex), ...deck.slice(0, cutIndex)];
+}
+
+/**
+ * Builds a freshly shuffled and cut 52-card deck, optionally excluding cards
+ * currently active on the table so a mid-hand reshuffle never duplicates a card.
+ */
+export function createShuffledDeck(randomIntFn, excludeCodes = null) {
+  const excluded = excludeCodes instanceof Set
+    ? excludeCodes
+    : new Set(Array.isArray(excludeCodes) ? excludeCodes : []);
+  const base = excluded.size > 0
+    ? createStandardDeck().filter((c) => !excluded.has(c.code))
+    : createStandardDeck();
+  return cutDeck(shuffleDeck(base, randomIntFn), randomIntFn);
 }
 
 /**
@@ -198,10 +226,10 @@ export function settleBlackjackRound(handsByUserId = {}, betAmount = 0) {
 /**
  * Evaluates a player's VIP privileges and daily Blackjack game quota:
  * - Admin-granted VIP: can create rooms, unlimited games/day.
- * - Shop-bought VIP: can create rooms, up to 3 total cumulative games/day
+ * - Shop-bought VIP: can create rooms, up to 5 total cumulative games/day
  *   (buying or re-buying Shop VIP never resets today's played count).
- * - Standard (non-VIP): cannot create rooms, 1 game/day; buying Shop VIP
- *   after playing 1 game allows completing up to 3 total games for that day.
+ * - Standard (non-VIP): cannot create rooms, 2 games/day; buying Shop VIP
+ *   after playing 2 games allows completing up to 5 total games for that day.
  */
 export function evaluateBlackjackEligibility({
   vipTier = 0,
@@ -259,7 +287,7 @@ export function validateRoomCreation({
     return {
       ok: false,
       status: 403,
-      error: 'Daily limit reached: Shop VIP accounts can play up to 3 Blackjack games per day.',
+      error: `Daily limit reached: Shop VIP accounts can play up to ${BLACKJACK_DAILY_LIMIT_SHOP_VIP} Blackjack games per day.`,
     };
   }
 
@@ -301,6 +329,88 @@ export function validateRoomCreation({
     maxPlayers: seats,
     eligibility,
   };
+}
+
+/**
+ * Splits seated players into ready participants and non-ready spectators
+ * (preserving seat order). Only ready players join the next dealt hand.
+ */
+export function selectReadyParticipants(players = [], minPlayers = BLACKJACK_MIN_PLAYERS) {
+  const list = Array.isArray(players)
+    ? players
+        .slice()
+        .sort((a, b) => Number(a?.seatIndex ?? 0) - Number(b?.seatIndex ?? 0))
+    : [];
+  const readyPlayers = [];
+  const spectatingPlayers = [];
+
+  for (let i = 0; i < list.length; i += 1) {
+    const p = list[i];
+    if (Boolean(Number(p?.ready ?? 0)) || p?.ready === true) {
+      readyPlayers.push(p);
+    } else {
+      spectatingPlayers.push(p);
+    }
+  }
+
+  return {
+    readyPlayers,
+    spectatingPlayers,
+    readyUserIds: readyPlayers.map((p) => Number(p.userId)),
+    readyCount: readyPlayers.length,
+    canStart: readyPlayers.length >= minPlayers,
+  };
+}
+
+/**
+ * Validates toggling a player's ready state before a hand begins.
+ * Players must ready up before every hand; ready state cannot be changed mid-hand.
+ */
+export function validateBlackjackReadyToggle({
+  roomStatus = 'waiting',
+  isSeated = false,
+  balance = 0,
+  betAmount = 0,
+  eligibility = null,
+  nextReady = true,
+} = {}) {
+  if (roomStatus === 'closed') {
+    return { ok: false, status: 404, error: 'Room not found or closed.' };
+  }
+  if (!isSeated) {
+    return { ok: false, status: 403, error: 'You must be seated in this room.' };
+  }
+  if (roomStatus === 'playing') {
+    return {
+      ok: false,
+      status: 409,
+      error: 'Wait for the current hand to finish before readying up for the next hand.',
+    };
+  }
+
+  const ready = Boolean(nextReady);
+  if (ready) {
+    if (eligibility && !eligibility.canPlayAnotherGame) {
+      return {
+        ok: false,
+        status: 403,
+        error: eligibility.vipMode === 'shop_vip'
+          ? `Daily limit reached (${eligibility.dailyLimit} total games/day for Shop VIP).`
+          : `Daily limit reached (${eligibility.dailyLimit} games/day for standard accounts). Buy Shop VIP for up to ${BLACKJACK_DAILY_LIMIT_SHOP_VIP} games/day.`,
+      };
+    }
+    const bal = Math.max(0, Math.floor(Number(balance) || 0));
+    const bet = Math.max(0, Math.floor(Number(betAmount) || 0));
+    if (bal < bet) {
+      return {
+        ok: false,
+        status: 400,
+        error: `You need at least ${bet} coins to ready up for this hand.`,
+      };
+    }
+  }
+
+  return { ok: true, status: 200, ready };
 }
 
 /**
@@ -389,14 +499,17 @@ export function sanitizeRoundStateForViewer(rawState, viewerUserId = 0) {
         hidden: false,
       };
     } else {
+      const hiddenStatus = (status === 'bust' || status === 'blackjack' || status === 'stand')
+        ? 'done'
+        : status;
       sanitizedHands[uid] = {
         cards: cards.map((_, idx) => ({ hidden: true, idx })),
         cardCount: cards.length,
         total: null,
         soft: false,
         isBlackjack: false,
-        isBust: status === 'bust',
-        status,
+        isBust: false,
+        status: hiddenStatus,
         hidden: true,
       };
     }

@@ -20,11 +20,14 @@ import { t } from 'ttag';
 import Avatar from '../Avatar.jsx';
 import EthnicPlayingCard from '../blackjack/EthnicPlayingCard.jsx';
 import {
+  BLACKJACK_DAILY_LIMIT_SHOP_VIP,
+  BLACKJACK_DAILY_LIMIT_STANDARD,
   BLACKJACK_MAX_BET,
   BLACKJACK_MIN_BET,
   BLACKJACK_MIN_PLAYERS,
   BLACKJACK_TURN_TIMEOUT_MS,
   mapRelativeTableSeats,
+  selectReadyParticipants,
 } from '../../utils/blackjackRules.js';
 import {
   playBustTone,
@@ -79,8 +82,11 @@ const OpponentSeat = ({
   }
 
   const cards = Array.isArray(hand?.cards) ? hand.cards : [];
-  const isBust = hand?.status === 'bust' || hand?.isBust;
-  const isBlackjack = hand?.status === 'blackjack' || hand?.isBlackjack;
+  const inHand = cards.length > 0;
+  const isReady = Boolean(player.ready);
+  const isShowdown = phase === 'showdown';
+  const showBust = isShowdown && inHand && (hand?.status === 'bust' || hand?.isBust);
+  const showBlackjack = isShowdown && inHand && (hand?.status === 'blackjack' || hand?.isBlackjack);
   const clanLabel = player.faction
     ? (player.faction.tag
         ? `[${player.faction.tag}] ${player.faction.title || ''}`.trim()
@@ -89,33 +95,51 @@ const OpponentSeat = ({
 
   let stateText = '';
   let stateTone = '';
-  if (phase === 'showdown') {
-    if (isWinner) {
+  if (phase === 'waiting') {
+    stateText = isReady
+      ? (isTr ? 'Hazır ✓' : 'Ready ✓')
+      : (isTr ? 'Hazır Değil' : 'Not Ready');
+    stateTone = isReady ? 'is-ready' : 'is-not-ready';
+  } else if (isShowdown) {
+    if (!inHand) {
+      stateText = isReady
+        ? (isTr ? 'Sonraki El Hazır ✓' : 'Ready for Next ✓')
+        : (isTr ? 'Bu Eli İzledi' : 'Sat Out');
+      stateTone = isReady ? 'is-ready' : 'is-spectating';
+    } else if (isWinner) {
       stateText = `${hand?.total ?? ''} · +${Number(payout || 0).toLocaleString()}`;
       stateTone = 'is-win';
-    } else if (isBust) {
+    } else if (showBust) {
       stateText = isTr ? `Yandı (${hand?.total ?? ''})` : `Bust (${hand?.total ?? ''})`;
       stateTone = 'is-bust';
     } else if (hand?.total !== null && hand?.total !== undefined) {
-      stateText = isBlackjack ? 'Blackjack! 21' : String(hand.total);
+      stateText = showBlackjack ? 'Blackjack! 21' : String(hand.total);
     }
   } else if (phase === 'playing') {
-    if (isTurn) {
+    if (!inHand) {
+      stateText = isTr ? 'İzliyor' : 'Sitting Out';
+      stateTone = 'is-spectating';
+    } else if (isTurn) {
       stateText = isTr ? 'Sıra Onda' : 'Playing';
-    } else if (isBust) {
-      stateText = isTr ? 'Yandı' : 'Bust';
-      stateTone = 'is-bust';
-    } else if (hand?.status === 'stand' || hand?.status === 'blackjack') {
-      stateText = isTr ? 'Kaldı' : 'Stood';
+    } else if (
+      hand?.status === 'done'
+      || hand?.status === 'stand'
+      || hand?.status === 'blackjack'
+      || hand?.status === 'bust'
+    ) {
+      stateText = isTr ? 'Hamlesini Yaptı' : 'Done';
     } else {
       stateText = isTr ? 'Bekliyor' : 'Waiting';
     }
   }
 
+  const isSpectating = phase === 'playing' && !inHand;
+  const showReadyHighlight = (phase === 'waiting' || isShowdown) && isReady;
+
   return (
     <div className={`bj-seat ${seatClass}`}>
       <div
-        className={`bj-opponent-box${isTurn ? ' is-turn' : ''}${isWinner ? ' is-winner' : ''}${isBust ? ' is-bust' : ''}`}
+        className={`bj-opponent-box${isTurn ? ' is-turn' : ''}${isWinner ? ' is-winner' : ''}${showBust ? ' is-bust' : ''}${showReadyHighlight ? ' is-ready' : ''}${isSpectating ? ' is-spectating' : ''}`}
       >
         <div className="bj-opponent-profile">
           <div className="bj-opponent-avatar">
@@ -156,6 +180,11 @@ const OpponentSeat = ({
         {stateText && (
           <span className={`bj-opponent-state ${stateTone}`}>{stateText}</span>
         )}
+        {isShowdown && inHand && isReady && (
+          <span className="bj-opponent-ready-tag">
+            {isTr ? 'Sonraki El Hazır ✓' : 'Ready for Next ✓'}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -193,8 +222,8 @@ const HowToPlayModal = ({ isTr, onClose }) => (
         <li>
           <strong>{isTr ? 'Oyuncular Arası 21:' : 'Player vs. Player 21:'}</strong>{' '}
           {isTr
-            ? 'Aynı masada 2–4 oyuncu birbirine karşı oynar. Her elin başında tüm oyuncular oda bahsini havuza koyar ve 2 kart alır.'
-            : '2–4 players compete directly against each other. Everyone puts the room bet into the pot and receives 2 cards.'}
+            ? 'Aynı masada 2–4 oyuncu birbirine karşı oynar. Her elin başında yalnızca Hazır veren oyuncular oda bahsini havuza koyup 2 kart alır.'
+            : '2–4 players compete directly against each other. Only players who ready up before each hand put the bet into the pot and receive 2 cards.'}
         </li>
         <li>
           <strong>{isTr ? 'Kart Değerleri:' : 'Card Values:'}</strong>{' '}
@@ -217,14 +246,14 @@ const HowToPlayModal = ({ isTr, onClose }) => (
         <li>
           <strong>{isTr ? 'VIP Oda ve Günlük Limitler:' : 'VIP Rooms & Daily Limits:'}</strong>{' '}
           {isTr
-            ? 'Kendi odalarını yalnızca VIP oyuncular oluşturabilir. Standart oyuncular günde 1 el oynayabilir; 1 elden sonra mağazadan VIP alınınca aynı gün toplam 3 ele tamamlanabilir (3 el dolunca tekrar mağaza VIP alınsa dahi o gün daha fazla oynanamaz). Admin tarafından verilen VIP hesaplarda sınır yoktur.'
-            : 'Only VIP players can create rooms. Standard players get 1 hand per day; buying Shop VIP expands today’s total cap to 3 hands (re-buying Shop VIP does not reset the 3-hand daily cap). Admin-granted VIP accounts have unlimited play.'}
+            ? `Kendi odalarını yalnızca VIP oyuncular oluşturabilir. Standart oyuncular günde ${BLACKJACK_DAILY_LIMIT_STANDARD} el oynayabilir; mağazadan VIP alınınca aynı gün toplam ${BLACKJACK_DAILY_LIMIT_SHOP_VIP} ele tamamlanabilir (${BLACKJACK_DAILY_LIMIT_SHOP_VIP} el dolunca tekrar mağaza VIP alınsa dahi o gün daha fazla oynanamaz). Admin tarafından verilen VIP hesaplarda sınır yoktur.`
+            : `Only VIP players can create rooms. Standard players get ${BLACKJACK_DAILY_LIMIT_STANDARD} hands per day; buying Shop VIP expands today’s total cap to ${BLACKJACK_DAILY_LIMIT_SHOP_VIP} hands (re-buying Shop VIP does not reset the ${BLACKJACK_DAILY_LIMIT_SHOP_VIP}-hand daily cap). Admin-granted VIP accounts have unlimited play.`}
         </li>
         <li>
-          <strong>{isTr ? 'Aynı Odada Tekrar Oyna:' : 'Continuous Play in Room:'}</strong>{' '}
+          <strong>{isTr ? 'Her El Hazır Onayı:' : 'Ready Up Every Hand:'}</strong>{' '}
           {isTr
-            ? 'Bir el tamamlandığında odadan çıkmadan Yeni El Başlat ile anında sonraki ele geçebilirsiniz.'
-            : 'Once a hand ends, click Start Next Hand to deal again inside the exact same room.'}
+            ? 'Her el sonunda hazır durumu sıfırlanır. Sonraki ele katılmak için Hazır Ver’e basın; en az 2 hazır oyuncu olduğunda Yeni El Başlat ile devam edin.'
+            : 'Ready status resets after every hand. Click Ready Up to join the next hand; once at least 2 players are ready, click Start Next Hand.'}
         </li>
       </ol>
 
@@ -475,6 +504,27 @@ const Blackjack = () => {
     }
   };
 
+  const handleToggleReady = async () => {
+    if (!activeRoom?.id) return;
+    const me = activeRoom.players?.find((p) => p.userId === userId);
+    const nextReady = !me?.ready;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetchBjJson(`/api/factions/blackjack/rooms/${activeRoom.id}/ready`, {
+        method: 'POST',
+        body: JSON.stringify({ ready: nextReady }),
+      });
+      if (res?.room) {
+        setActiveRoom(res.room);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleStartRound = async () => {
     if (!activeRoom?.id) return;
     setBusy(true);
@@ -539,16 +589,26 @@ const Blackjack = () => {
     const hands = round?.hands || {};
     const myHand = hands[userId] || null;
     const myCards = Array.isArray(myHand?.cards) ? myHand.cards : [];
+    const amInHand = myCards.length > 0;
     const isMyTurn = phase === 'playing' && Number(round?.currentTurnUserId) === userId;
-    const playerCount = activeRoom.players?.length || 0;
+    const playersList = Array.isArray(activeRoom.players) ? activeRoom.players : [];
+    const playerCount = playersList.length;
+    const { readyCount, canStart: hasEnoughReady } = selectReadyParticipants(
+      playersList,
+      BLACKJACK_MIN_PLAYERS,
+    );
+    const myPlayer = playersList.find((p) => p.userId === userId) || null;
+    const myReady = Boolean(myPlayer?.ready);
     const canDealNext = (phase === 'waiting' || phase === 'showdown')
-      && playerCount >= BLACKJACK_MIN_PLAYERS;
+      && myReady
+      && hasEnoughReady;
+    const participantCount = Array.isArray(round?.turnOrder) ? round.turnOrder.length : 0;
 
     const result = round?.result || null;
     const winners = Array.isArray(result?.winners) ? result.winners : [];
     const payouts = result?.payouts || {};
     const winnerNames = winners
-      .map((wUid) => activeRoom.players?.find((p) => p.userId === wUid)?.name || `#${wUid}`)
+      .map((wUid) => playersList.find((p) => p.userId === wUid)?.name || `#${wUid}`)
       .join(', ');
 
     const remainingMs = phase === 'playing' && round?.turnDeadlineMs
@@ -560,7 +620,7 @@ const Blackjack = () => {
     );
 
     const potDisplay = phase === 'waiting'
-      ? (activeRoom.betAmount * Math.max(playerCount, BLACKJACK_MIN_PLAYERS))
+      ? (activeRoom.betAmount * Math.max(readyCount, BLACKJACK_MIN_PLAYERS))
       : Number(round?.pot || 0);
 
     return (
@@ -654,7 +714,11 @@ const Blackjack = () => {
               <div className="bj-pot-readout">
                 <span className="bj-pot-value">{potDisplay.toLocaleString()}</span>
                 <span className="bj-pot-sub">
-                  {activeRoom.betAmount.toLocaleString()} × {playerCount}/{activeRoom.maxPlayers} · %3
+                  {phase === 'waiting'
+                    ? (isTr
+                        ? `${activeRoom.betAmount.toLocaleString()} × ${readyCount}/${playerCount} hazır · %3`
+                        : `${activeRoom.betAmount.toLocaleString()} × ${readyCount}/${playerCount} ready · 3%`)
+                    : `${activeRoom.betAmount.toLocaleString()} × ${participantCount || playerCount}/${activeRoom.maxPlayers} · %3`}
                 </span>
               </div>
             </div>
@@ -668,20 +732,40 @@ const Blackjack = () => {
             {phase === 'waiting' && (
               <div className="bj-waiting-box">
                 <span className="bj-waiting-text">
-                  {playerCount < BLACKJACK_MIN_PLAYERS
-                    ? (isTr ? 'Rakip oyuncu bekleniyor (en az 2 oyuncu)...' : 'Waiting for opponent (min 2 players)...')
-                    : (isTr ? `${playerCount} oyuncu hazır` : `${playerCount} players ready`)}
+                  {readyCount < BLACKJACK_MIN_PLAYERS
+                    ? (isTr
+                        ? `Hazır: ${readyCount}/${playerCount} (en az ${BLACKJACK_MIN_PLAYERS} hazır oyuncu gerekir)`
+                        : `Ready: ${readyCount}/${playerCount} (min ${BLACKJACK_MIN_PLAYERS} ready players)`)
+                    : !myReady
+                        ? (isTr
+                            ? `${readyCount}/${playerCount} hazır — katılmak için Hazır Ver’e basın`
+                            : `${readyCount}/${playerCount} ready — click Ready Up to join`)
+                        : (isTr
+                            ? `${readyCount}/${playerCount} oyuncu hazır`
+                            : `${readyCount}/${playerCount} players ready`)}
                 </span>
-                <button
-                  type="button"
-                  className="bj-btn bj-btn-gold"
-                  disabled={busy || !canDealNext}
-                  onClick={handleStartRound}
-                >
-                  {busy
-                    ? (isTr ? 'Dağıtılıyor...' : 'Dealing...')
-                    : (isTr ? 'Eli Başlat' : 'Deal Hand')}
-                </button>
+                <div className="bj-ready-actions">
+                  <button
+                    type="button"
+                    className={`bj-btn ${myReady ? 'bj-btn-ready-on' : 'bj-btn-primary'}`}
+                    disabled={busy}
+                    onClick={handleToggleReady}
+                  >
+                    {myReady
+                      ? (isTr ? 'Hazırım ✓' : 'Ready ✓')
+                      : (isTr ? 'Hazır Ver' : 'Ready Up')}
+                  </button>
+                  <button
+                    type="button"
+                    className="bj-btn bj-btn-gold"
+                    disabled={busy || !canDealNext}
+                    onClick={handleStartRound}
+                  >
+                    {busy
+                      ? (isTr ? 'Dağıtılıyor...' : 'Dealing...')
+                      : (isTr ? 'Eli Başlat' : 'Deal Hand')}
+                  </button>
+                </div>
               </div>
             )}
 
@@ -699,16 +783,33 @@ const Blackjack = () => {
                     ? `Ödeme: ${Number(result.netPot || 0).toLocaleString()} altın · Kasa (%3): ${Number(result.houseCommission || 0).toLocaleString()} altın`
                     : `Payout: ${Number(result.netPot || 0).toLocaleString()} coins · House (3%): ${Number(result.houseCommission || 0).toLocaleString()} coins`}
                 </div>
-                <button
-                  type="button"
-                  className="bj-btn bj-btn-gold"
-                  disabled={busy || !canDealNext}
-                  onClick={handleStartRound}
-                >
-                  {busy
-                    ? (isTr ? 'Başlatılıyor...' : 'Starting...')
-                    : (isTr ? 'Yeni El Başlat' : 'Start Next Hand')}
-                </button>
+                <div className="bj-waiting-text">
+                  {isTr
+                    ? `Sonraki el hazır: ${readyCount}/${playerCount}`
+                    : `Ready for next hand: ${readyCount}/${playerCount}`}
+                </div>
+                <div className="bj-ready-actions">
+                  <button
+                    type="button"
+                    className={`bj-btn ${myReady ? 'bj-btn-ready-on' : 'bj-btn-primary'}`}
+                    disabled={busy}
+                    onClick={handleToggleReady}
+                  >
+                    {myReady
+                      ? (isTr ? 'Hazırım ✓' : 'Ready ✓')
+                      : (isTr ? 'Hazır Ver' : 'Ready Up')}
+                  </button>
+                  <button
+                    type="button"
+                    className="bj-btn bj-btn-gold"
+                    disabled={busy || !canDealNext}
+                    onClick={handleStartRound}
+                  >
+                    {busy
+                      ? (isTr ? 'Başlatılıyor...' : 'Starting...')
+                      : (isTr ? 'Yeni El Başlat' : 'Start Next Hand')}
+                  </button>
+                </div>
               </div>
             )}
 
@@ -747,7 +848,7 @@ const Blackjack = () => {
               </>
             )}
 
-            {phase === 'playing' && (
+            {phase === 'playing' && amInHand && (
               <div className="bj-self-controls">
                 <button
                   type="button"
@@ -765,6 +866,14 @@ const Blackjack = () => {
                 >
                   {isTr ? 'Kal' : 'Stand'}
                 </button>
+              </div>
+            )}
+
+            {phase === 'playing' && !amInHand && (
+              <div className="bj-spectator-note">
+                {isTr
+                  ? 'Bu elde değilsiniz (izleyici) — el bitince sonraki el için Hazır Ver’e basın.'
+                  : 'Sitting out this hand — ready up when the hand finishes.'}
               </div>
             )}
           </div>
@@ -794,8 +903,8 @@ const Blackjack = () => {
         : `Shop VIP · Today: ${elig.gamesPlayedToday}/${elig.dailyLimit} (${elig.remainingGames} left)`;
     } else {
       quotaText = isTr
-        ? `Standart · Bugün: ${elig.gamesPlayedToday}/${elig.dailyLimit} (Mağaza VIP ile 3'e tamamlanır)`
-        : `Standard · Today: ${elig.gamesPlayedToday}/${elig.dailyLimit} (3 total with Shop VIP)`;
+        ? `Standart · Bugün: ${elig.gamesPlayedToday}/${elig.dailyLimit} (Mağaza VIP ile ${BLACKJACK_DAILY_LIMIT_SHOP_VIP}'e tamamlanır)`
+        : `Standard · Today: ${elig.gamesPlayedToday}/${elig.dailyLimit} (${BLACKJACK_DAILY_LIMIT_SHOP_VIP} total with Shop VIP)`;
     }
   }
 
@@ -848,7 +957,9 @@ const Blackjack = () => {
             {elig?.canCreateRoom
               ? elig.isUnlimited
                 ? (isTr ? 'Admin VIP — Sınırsız oda ve el hakkı' : 'Admin VIP — Unlimited tables & hands')
-                : (isTr ? 'Mağaza VIP — Günde en fazla 3 oyuna katılabilirsiniz' : 'Shop VIP — Up to 3 games per day')
+                : (isTr
+                    ? `Mağaza VIP — Günde en fazla ${BLACKJACK_DAILY_LIMIT_SHOP_VIP} oyuna katılabilirsiniz`
+                    : `Shop VIP — Up to ${BLACKJACK_DAILY_LIMIT_SHOP_VIP} games per day`)
               : (isTr
                   ? 'Kendi odasını yalnızca VIP oyuncular oluşturabilir; açık odalara herkes katılabilir.'
                   : 'Only VIP players can create rooms; anyone can join open tables.')}
@@ -927,8 +1038,8 @@ const Blackjack = () => {
         ) : rooms.length === 0 ? (
           <div className="bj-rooms-empty">
             {isTr
-              ? 'Şu anda açık Blackjack odası yok. VIP oyuncular yukarıdan yeni bir masa açabilir.'
-              : 'No open Blackjack rooms yet. VIP players can open a new table above.'}
+              ? 'Şu anda açık Blackjack odası yok. VIP oyuncular yeni bir masa açabilir.'
+              : 'No open Blackjack rooms yet. VIP players can open a new table.'}
           </div>
         ) : (
           <div className="bj-rooms-list">

@@ -311,12 +311,15 @@ export function ensureEconomyAndWarSchema() {
       + 'roomId bigint unsigned NOT NULL,'
       + 'userId int unsigned NOT NULL,'
       + 'seatIndex tinyint unsigned NOT NULL,'
-      + 'ready tinyint(1) NOT NULL DEFAULT 1,'
+      + 'ready tinyint(1) NOT NULL DEFAULT 0,'
       + 'joinedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
       + 'PRIMARY KEY (roomId, userId),'
       + 'UNIQUE KEY BlackjackRoomPlayers_seat (roomId, seatIndex),'
       + 'KEY BlackjackRoomPlayers_user (userId)'
       + ')',
+    );
+    await safeExec(
+      'ALTER TABLE BlackjackRoomPlayers ALTER COLUMN ready SET DEFAULT 0',
     );
     await safeExec(
       'CREATE TABLE IF NOT EXISTS BlackjackDailyUsage ('
@@ -348,11 +351,15 @@ export function ensureEconomyAndWarSchema() {
       + 'roomId bigint unsigned NOT NULL,'
       + 'userId int unsigned NOT NULL,'
       + 'seatIndex tinyint unsigned NOT NULL,'
+      + 'ready tinyint(1) NOT NULL DEFAULT 0,'
       + 'joinedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
       + 'PRIMARY KEY (roomId, userId),'
       + 'UNIQUE KEY RouletteRoomPlayers_seat (roomId, seatIndex),'
       + 'KEY RouletteRoomPlayers_user (userId)'
       + ')',
+    );
+    await safeExec(
+      'ALTER TABLE RouletteRoomPlayers ADD COLUMN IF NOT EXISTS ready tinyint(1) NOT NULL DEFAULT 0',
     );
     await safeExec(
       'CREATE TABLE IF NOT EXISTS RouletteDailyUsage ('

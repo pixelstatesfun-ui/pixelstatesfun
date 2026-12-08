@@ -9,8 +9,10 @@ import {
   validateRouletteRoomCreation,
   validatePlayerRouletteBets,
   calculateRouletteCommission,
+  selectReadyRouletteParticipants,
   settleMultiplayerRouletteRound,
   sanitizeRouletteRoundForViewer,
+  validateRouletteReadyToggle,
 } from './rouletteRules.js';
 
 test('European wheel contains all 37 unique pockets 0..36 with 18 red, 18 black, 1 green', () => {
@@ -33,31 +35,37 @@ test('European wheel contains all 37 unique pockets 0..36 with 18 red, 18 black,
   assert.equal(ROULETTE_RED_NUMBERS.size, 18);
 });
 
-test('VIP room creation & cumulative daily limits mirror PvP policy (Standard 1, Shop VIP 3, Admin VIP unlimited)', () => {
+test('VIP room creation & cumulative daily limits mirror PvP policy (Standard 2, Shop VIP 5, Admin VIP unlimited)', () => {
   const std0 = evaluateRouletteEligibility({ vipTier: 0, hasAdminVip: false, gamesPlayedToday: 0 });
   assert.equal(std0.canCreateRoom, false);
-  assert.equal(std0.dailyLimit, 1);
+  assert.equal(std0.dailyLimit, 2);
+  assert.equal(std0.remainingGames, 2);
   assert.equal(std0.canPlayAnotherGame, true);
 
   const std1 = evaluateRouletteEligibility({ vipTier: 0, hasAdminVip: false, gamesPlayedToday: 1 });
-  assert.equal(std1.canPlayAnotherGame, false);
+  assert.equal(std1.remainingGames, 1);
+  assert.equal(std1.canPlayAnotherGame, true);
 
-  const shopAfter1 = evaluateRouletteEligibility({
+  const std2 = evaluateRouletteEligibility({ vipTier: 0, hasAdminVip: false, gamesPlayedToday: 2 });
+  assert.equal(std2.remainingGames, 0);
+  assert.equal(std2.canPlayAnotherGame, false);
+
+  const shopAfter2 = evaluateRouletteEligibility({
     vipTier: 1,
     hasAdminVip: false,
-    gamesPlayedToday: 1,
+    gamesPlayedToday: 2,
   });
-  assert.equal(shopAfter1.canCreateRoom, true);
-  assert.equal(shopAfter1.dailyLimit, 3);
-  assert.equal(shopAfter1.remainingGames, 2);
-  assert.equal(shopAfter1.canPlayAnotherGame, true);
+  assert.equal(shopAfter2.canCreateRoom, true);
+  assert.equal(shopAfter2.dailyLimit, 5);
+  assert.equal(shopAfter2.remainingGames, 3);
+  assert.equal(shopAfter2.canPlayAnotherGame, true);
 
-  const shopAfter3 = evaluateRouletteEligibility({
+  const shopAfter5 = evaluateRouletteEligibility({
     vipTier: 3,
     hasAdminVip: false,
-    gamesPlayedToday: 3,
+    gamesPlayedToday: 5,
   });
-  assert.equal(shopAfter3.canPlayAnotherGame, false);
+  assert.equal(shopAfter5.canPlayAnotherGame, false);
 
   const admin = evaluateRouletteEligibility({
     vipTier: 3,
@@ -87,6 +95,17 @@ test('VIP room creation & cumulative daily limits mirror PvP policy (Standard 1,
       userBalance: 500,
     }).ok,
     true,
+  );
+  assert.equal(
+    validateRouletteRoomCreation({
+      vipTier: 2,
+      hasAdminVip: false,
+      gamesPlayedToday: 5,
+      betAmount: 50,
+      maxPlayers: 6,
+      userBalance: 500,
+    }).ok,
+    false,
   );
 });
 
@@ -189,4 +208,65 @@ test('Anti-cheat sanitizer hides opponents bet spots during betting and reveals 
   const afterSpin = sanitizeRouletteRoundForViewer({ ...raw, phase: 'result' }, 108);
   assert.equal(afterSpin.betsByUser[201].length, 1);
   assert.equal(afterSpin.result.winningNumber, 17);
+});
+
+test('selectReadyRouletteParticipants selects only ready players and enforces minimum ready count', () => {
+  const sel = selectReadyRouletteParticipants([
+    { userId: 1, seatIndex: 0, ready: true },
+    { userId: 2, seatIndex: 1, ready: false },
+    { userId: 3, seatIndex: 2, ready: 1 },
+  ]);
+  assert.deepEqual(sel.readyUserIds, [1, 3]);
+  assert.equal(sel.spectatingPlayers.length, 1);
+  assert.equal(sel.canStart, true);
+
+  const notEnough = selectReadyRouletteParticipants([
+    { userId: 1, seatIndex: 0, ready: false },
+    { userId: 2, seatIndex: 1, ready: true },
+  ]);
+  assert.equal(notEnough.canStart, false);
+});
+
+test('validateRouletteReadyToggle enforces seating, between-rounds status, balance, and daily limit', () => {
+  assert.equal(
+    validateRouletteReadyToggle({
+      roomStatus: 'betting',
+      isSeated: true,
+      balance: 500,
+      betAmount: 50,
+      nextReady: true,
+    }).status,
+    409,
+  );
+  assert.equal(
+    validateRouletteReadyToggle({
+      roomStatus: 'result',
+      isSeated: true,
+      balance: 500,
+      betAmount: 50,
+      eligibility: evaluateRouletteEligibility({ vipTier: 1, hasAdminVip: false, gamesPlayedToday: 5 }),
+      nextReady: true,
+    }).status,
+    403,
+  );
+  assert.equal(
+    validateRouletteReadyToggle({
+      roomStatus: 'waiting',
+      isSeated: true,
+      balance: 25,
+      betAmount: 50,
+      nextReady: true,
+    }).status,
+    400,
+  );
+  const ok = validateRouletteReadyToggle({
+    roomStatus: 'result',
+    isSeated: true,
+    balance: 200,
+    betAmount: 50,
+    eligibility: evaluateRouletteEligibility({ vipTier: 1, hasAdminVip: false, gamesPlayedToday: 4 }),
+    nextReady: true,
+  });
+  assert.equal(ok.ok, true);
+  assert.equal(ok.ready, true);
 });

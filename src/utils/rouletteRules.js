@@ -1,6 +1,6 @@
 /*
  * Pure Multiplayer PvP European Single-Zero Roulette (0-36) rules:
- * - Room creation & VIP daily-game eligibility (Standard: 1/day, Shop VIP: 3/day, Admin VIP: unlimited)
+ * - Room creation & VIP daily-game eligibility (Standard: 2/day, Shop VIP: 5/day, Admin VIP: unlimited)
  * - Per-player bet allocation validation (exact room stake split across 1..N felt spots)
  * - 3% System Treasury commission & 100% exact coin-conserving PvP pot settlement
  * - Anti-cheat state sanitization (hides opponents' exact spots until spin)
@@ -22,8 +22,8 @@ export const ROULETTE_MIN_BET = 10;
 export const ROULETTE_MAX_BET = 100000;
 export const ROULETTE_MAX_BETS_PER_PLAYER = 20;
 export const ROULETTE_COMMISSION_BPS = 300; // 3.00%
-export const ROULETTE_DAILY_LIMIT_STANDARD = 1;
-export const ROULETTE_DAILY_LIMIT_SHOP_VIP = 3;
+export const ROULETTE_DAILY_LIMIT_STANDARD = 2;
+export const ROULETTE_DAILY_LIMIT_SHOP_VIP = 5;
 export const ROULETTE_BETTING_TIMEOUT_MS = 35000;
 
 export const ROULETTE_BET_TYPES = Object.freeze([
@@ -118,8 +118,8 @@ export function doesBetWin(bet, winningNumber) {
 /**
  * Evaluates VIP room-creation privilege and cumulative daily game limits:
  * - Admin VIP: can create rooms, unlimited games/day.
- * - Shop VIP: can create rooms, up to 3 total games/UTC day.
- * - Standard: cannot create rooms, 1 game/UTC day (buying Shop VIP completes up to 3).
+ * - Shop VIP: can create rooms, up to 5 total games/UTC day.
+ * - Standard: cannot create rooms, 2 games/UTC day (buying Shop VIP completes up to 5).
  */
 export function evaluateRouletteEligibility({
   vipTier = 0,
@@ -180,7 +180,7 @@ export function validateRouletteRoomCreation({
     return {
       ok: false,
       status: 403,
-      error: 'Daily limit reached: Shop VIP accounts can play up to 3 Roulette rounds per day.',
+      error: `Daily limit reached: Shop VIP accounts can play up to ${ROULETTE_DAILY_LIMIT_SHOP_VIP} Roulette rounds per day.`,
     };
   }
 
@@ -222,6 +222,88 @@ export function validateRouletteRoomCreation({
     maxPlayers: seats,
     eligibility,
   };
+}
+
+/**
+ * Splits seated players into ready participants and non-ready spectators
+ * (preserving seat order). Only ready players join the next spin round.
+ */
+export function selectReadyRouletteParticipants(players = [], minPlayers = ROULETTE_MIN_PLAYERS) {
+  const list = Array.isArray(players)
+    ? players
+        .slice()
+        .sort((a, b) => Number(a?.seatIndex ?? 0) - Number(b?.seatIndex ?? 0))
+    : [];
+  const readyPlayers = [];
+  const spectatingPlayers = [];
+
+  for (let i = 0; i < list.length; i += 1) {
+    const p = list[i];
+    if (Boolean(Number(p?.ready ?? 0)) || p?.ready === true) {
+      readyPlayers.push(p);
+    } else {
+      spectatingPlayers.push(p);
+    }
+  }
+
+  return {
+    readyPlayers,
+    spectatingPlayers,
+    readyUserIds: readyPlayers.map((p) => Number(p.userId)),
+    readyCount: readyPlayers.length,
+    canStart: readyPlayers.length >= minPlayers,
+  };
+}
+
+/**
+ * Validates toggling a player's ready state before a Roulette spin round begins.
+ * Players must ready up before every round; ready state cannot be changed mid-round.
+ */
+export function validateRouletteReadyToggle({
+  roomStatus = 'waiting',
+  isSeated = false,
+  balance = 0,
+  betAmount = 0,
+  eligibility = null,
+  nextReady = true,
+} = {}) {
+  if (roomStatus === 'closed') {
+    return { ok: false, status: 404, error: 'Room not found or closed.' };
+  }
+  if (!isSeated) {
+    return { ok: false, status: 403, error: 'You must be seated in this room.' };
+  }
+  if (roomStatus === 'betting') {
+    return {
+      ok: false,
+      status: 409,
+      error: 'Wait for the current spin round to finish before readying up for the next round.',
+    };
+  }
+
+  const ready = Boolean(nextReady);
+  if (ready) {
+    if (eligibility && !eligibility.canPlayAnotherGame) {
+      return {
+        ok: false,
+        status: 403,
+        error: eligibility.vipMode === 'shop_vip'
+          ? `Daily limit reached (${eligibility.dailyLimit} total rounds/day for Shop VIP).`
+          : `Daily limit reached (${eligibility.dailyLimit} rounds/day for standard accounts). Buy Shop VIP for up to ${ROULETTE_DAILY_LIMIT_SHOP_VIP} rounds/day.`,
+      };
+    }
+    const bal = Math.max(0, Math.floor(Number(balance) || 0));
+    const bet = Math.max(0, Math.floor(Number(betAmount) || 0));
+    if (bal < bet) {
+      return {
+        ok: false,
+        status: 400,
+        error: `You need at least ${bet} coins to ready up for this round.`,
+      };
+    }
+  }
+
+  return { ok: true, status: 200, ready };
 }
 
 /**

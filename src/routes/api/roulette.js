@@ -9,7 +9,7 @@
  *   seated players simultaneously via SSE.
  * - 3% pot commission routed atomically to the central System Treasury; winning players
  *   share the net pot weighted by hit risk/multiplier (100% exact coin conservation).
- * - VIP players can create rooms; Standard (1/day), Shop VIP (3/day), Admin VIP (unlimited).
+ * - VIP players can create rooms; Standard (2/day), Shop VIP (5/day), Admin VIP (unlimited).
  */
 
 import { randomInt } from 'crypto';
@@ -25,12 +25,15 @@ import {
 } from '../../core/economy.js';
 import {
   ROULETTE_BETTING_TIMEOUT_MS,
+  ROULETTE_DAILY_LIMIT_SHOP_VIP,
   ROULETTE_MAX_PLAYERS,
   ROULETTE_MIN_PLAYERS,
   evaluateRouletteEligibility,
   sanitizeRouletteRoundForViewer,
+  selectReadyRouletteParticipants,
   settleMultiplayerRouletteRound,
   validatePlayerRouletteBets,
+  validateRouletteReadyToggle,
   validateRouletteRoomCreation,
 } from '../../utils/rouletteRules.js';
 
@@ -135,7 +138,7 @@ async function fetchRoomWithPlayers(connOrPool, roomId) {
       [roomId],
     ),
     connOrPool.query(
-      'SELECT rp.userId, rp.seatIndex, rp.joinedAt, '
+      'SELECT rp.userId, rp.seatIndex, rp.ready, rp.joinedAt, '
       + 'u.name, u.vipTier, '
       + 'CONCAT(a.shortId, \':\', a.extension) AS avatarId, '
       + 'f.id AS factionId, f.tag AS factionTag, f.title AS factionTitle '
@@ -164,6 +167,7 @@ async function fetchRoomWithPlayers(connOrPool, roomId) {
       players.push({
         userId: uid,
         seatIndex: Number(r.seatIndex),
+        ready: Boolean(Number(r.ready)),
         name: r.name || `User #${uid}`,
         vipTier: Number(r.vipTier || 0),
         avatarId: r.avatarId || null,
@@ -307,6 +311,10 @@ async function spinAndSettleInTransaction(conn, roomRow, state) {
   await conn.query(
     'UPDATE RouletteRooms SET status = \'result\', stateJson = ?, historyJson = ? WHERE id = ?',
     [JSON.stringify(finalState), JSON.stringify(nextHistory), roomId],
+  );
+  await conn.query(
+    'UPDATE RouletteRoomPlayers SET ready = 0 WHERE roomId = ?',
+    [roomId],
   );
 
   return finalState;
@@ -470,7 +478,7 @@ router.post('/roulette/rooms', ensureAuth, async (req, res) => {
     );
     const roomId = Number(insertRes.insertId);
     await conn.query(
-      'INSERT INTO RouletteRoomPlayers (roomId, userId, seatIndex) VALUES (?, ?, 0)',
+      'INSERT INTO RouletteRoomPlayers (roomId, userId, seatIndex, ready) VALUES (?, ?, 0, 0)',
       [roomId, uid],
     );
     return roomId;
@@ -564,7 +572,7 @@ router.post('/roulette/rooms/:roomId/join', ensureAuth, async (req, res) => {
     403,
     eligibility.vipMode === 'shop_vip'
       ? `Daily limit reached (${eligibility.dailyLimit} total rounds/day for Shop VIP). Admin VIP has unlimited play.`
-      : `Daily limit reached (${eligibility.dailyLimit} round/day for standard accounts). Buy Shop VIP to complete up to 3 total rounds today.`,
+      : `Daily limit reached (${eligibility.dailyLimit} rounds/day for standard accounts). Buy Shop VIP to complete up to ${ROULETTE_DAILY_LIMIT_SHOP_VIP} total rounds today.`,
   );
 
   await runTx(async (conn) => {
@@ -625,7 +633,7 @@ router.post('/roulette/rooms/:roomId/join', ensureAuth, async (req, res) => {
     failIf(freeSeat < 0, 409, 'No open seat available.');
 
     await conn.query(
-      'INSERT INTO RouletteRoomPlayers (roomId, userId, seatIndex) VALUES (?, ?, ?)',
+      'INSERT INTO RouletteRoomPlayers (roomId, userId, seatIndex, ready) VALUES (?, ?, ?, 0)',
       [roomId, uid, freeSeat],
     );
   });
@@ -704,6 +712,60 @@ router.post('/roulette/rooms/:roomId/leave', ensureAuth, async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// 4B. TOGGLE PLAYER READY STATE (REQUIRED BEFORE EVERY ROUND)
+// ---------------------------------------------------------------------------
+
+router.post('/roulette/rooms/:roomId/ready', ensureAuth, async (req, res) => {
+  await ensureEconomyAndWarSchema();
+  const uid = Number(req.user.id);
+  const roomId = parseId(req.params.roomId, 'roomId');
+  const requestedReady = typeof req.body?.ready === 'boolean' ? req.body.ready : null;
+  const eligibility = await getPlayerEligibility(uid);
+
+  await runTx(async (conn) => {
+    const rows = await conn.query(
+      'SELECT id, betAmount, status FROM RouletteRooms WHERE id = ? FOR UPDATE',
+      [roomId],
+    );
+    const room = rows[0] || null;
+    const seatRows = await conn.query(
+      'SELECT userId, ready FROM RouletteRoomPlayers WHERE roomId = ? AND userId = ? FOR UPDATE',
+      [roomId, uid],
+    );
+    const isSeated = seatRows.length > 0;
+    const currentReady = isSeated ? Boolean(Number(seatRows[0].ready)) : false;
+    const nextReady = requestedReady !== null ? requestedReady : !currentReady;
+
+    const balRows = await conn.query(
+      'SELECT balance FROM UserEconomy WHERE userId = ? LIMIT 1',
+      [uid],
+    );
+    const balance = Number(balRows[0]?.balance || 0);
+
+    const check = validateRouletteReadyToggle({
+      roomStatus: room ? String(room.status) : 'closed',
+      isSeated,
+      balance,
+      betAmount: Number(room?.betAmount || 0),
+      eligibility,
+      nextReady,
+    });
+    failIf(!check.ok, check.status, check.error);
+
+    await conn.query(
+      'UPDATE RouletteRoomPlayers SET ready = ? WHERE roomId = ? AND userId = ?',
+      [check.ready ? 1 : 0, roomId, uid],
+    );
+  });
+
+  await broadcastRoomUpdate(roomId);
+  const roomData = await fetchRoomWithPlayers(pool, roomId);
+  res.json({
+    room: buildViewerRoomPayload(roomData, uid),
+  });
+});
+
+// ---------------------------------------------------------------------------
 // 5. START NEW PVP BETTING ROUND (WAITING OR RESULT -> BETTING)
 // ---------------------------------------------------------------------------
 
@@ -724,7 +786,7 @@ router.post('/roulette/rooms/:roomId/start', ensureAuth, async (req, res) => {
     failIf(room.status === 'betting', 409, 'A betting round is already underway.');
 
     const seated = await conn.query(
-      'SELECT rp.userId, rp.seatIndex, u.name '
+      'SELECT rp.userId, rp.seatIndex, rp.ready, u.name '
       + 'FROM RouletteRoomPlayers rp '
       + 'INNER JOIN Users u ON u.id = rp.userId '
       + 'WHERE rp.roomId = ? ORDER BY rp.seatIndex ASC FOR UPDATE',
@@ -735,18 +797,25 @@ router.post('/roulette/rooms/:roomId/start', ensureAuth, async (req, res) => {
       403,
       'You must be seated in this room to start a round.',
     );
+
+    const { readyPlayers, canStart } = selectReadyRouletteParticipants(seated, ROULETTE_MIN_PLAYERS);
     failIf(
-      seated.length < ROULETTE_MIN_PLAYERS,
+      !readyPlayers.some((p) => Number(p.userId) === uid),
       400,
-      `At least ${ROULETTE_MIN_PLAYERS} players are needed to start a PvP Roulette round.`,
+      'Mark yourself ready first before starting the round.',
+    );
+    failIf(
+      !canStart,
+      400,
+      `At least ${ROULETTE_MIN_PLAYERS} ready players are needed to start a PvP Roulette round.`,
     );
 
     const bet = Number(room.betAmount);
-    const orderedByUid = seated
+    const orderedByUid = readyPlayers
       .map((p) => ({ userId: Number(p.userId), seatIndex: Number(p.seatIndex), name: p.name }))
       .sort((a, b) => a.userId - b.userId);
 
-    // Verify daily limits for all seated players
+    // Verify daily limits for all ready players
     for (let i = 0; i < orderedByUid.length; i += 1) {
       const p = orderedByUid[i];
       // eslint-disable-next-line no-await-in-loop
@@ -765,7 +834,7 @@ router.post('/roulette/rooms/:roomId/start', ensureAuth, async (req, res) => {
       );
     }
 
-    // Debit all seated players in ascending userId order (deadlock-free)
+    // Debit all ready players in ascending userId order (deadlock-free)
     const nextRoundNumber = Number(room.roundNumber || 0) + 1;
     for (let i = 0; i < orderedByUid.length; i += 1) {
       const p = orderedByUid[i];
@@ -791,7 +860,13 @@ router.post('/roulette/rooms/:roomId/start', ensureAuth, async (req, res) => {
       );
     }
 
-    const participants = seated.map((p) => Number(p.userId));
+    // Reset everyone's ready flag so players must ready up again for the next round
+    await conn.query(
+      'UPDATE RouletteRoomPlayers SET ready = 0 WHERE roomId = ?',
+      [roomId],
+    );
+
+    const participants = readyPlayers.map((p) => Number(p.userId));
     const roundState = {
       phase: 'betting',
       roundNumber: nextRoundNumber,

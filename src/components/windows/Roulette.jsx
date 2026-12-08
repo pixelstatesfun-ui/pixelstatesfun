@@ -22,12 +22,15 @@ import Avatar from '../Avatar.jsx';
 import EthnicRouletteWheel from '../roulette/EthnicRouletteWheel.jsx';
 import {
   ROULETTE_BETTING_TIMEOUT_MS,
+  ROULETTE_DAILY_LIMIT_SHOP_VIP,
+  ROULETTE_DAILY_LIMIT_STANDARD,
   ROULETTE_MAX_BET,
   ROULETTE_MIN_BET,
   ROULETTE_MIN_PLAYERS,
   doesBetWin,
   getRouletteBetKey,
   getRouletteNumberColor,
+  selectReadyRouletteParticipants,
 } from '../../utils/rouletteRules.js';
 import {
   playChipPlace,
@@ -124,10 +127,10 @@ const HowToPlayRouletteModal = ({ isTr, onClose }) => (
 
       <ol className="bj-htp-list">
         <li>
-          <strong>{isTr ? 'Oyuncular Arası Havuz:' : 'Player vs. Player Pot:'}</strong>{' '}
+          <strong>{isTr ? 'Oyuncular Arası Havuz & Her Tur Hazır:' : 'Player vs. Player Pot & Ready Every Round:'}</strong>{' '}
           {isTr
-            ? 'Aynı odada 2–6 oyuncu birbirine karşı oynar. Tur başladığında herkes oda bahsini ortak havuza koyar.'
-            : '2–6 players compete directly against each other. When a round starts, everyone places the room stake into the shared pot.'}
+            ? 'Aynı odada 2–6 oyuncu birbirine karşı oynar. Her tur öncesinde Hazır Ver’e basmanız gerekir; yalnızca hazır veren oyuncular oda bahsini havuza koyup tura katılır.'
+            : '2–6 players compete directly against each other. You must ready up before every round; only ready players place the room stake into the pot and join the spin.'}
         </li>
         <li>
           <strong>{isTr ? 'Gizli Tahmin ve Kilitleme:' : 'Hidden Picks & Lock:'}</strong>{' '}
@@ -144,8 +147,8 @@ const HowToPlayRouletteModal = ({ isTr, onClose }) => (
         <li>
           <strong>{isTr ? 'VIP Oda ve Günlük Limitler:' : 'VIP Rooms & Daily Limits:'}</strong>{' '}
           {isTr
-            ? 'Yeni oda yalnızca VIP oyuncular tarafından açılabilir. Standart oyuncular günde 1 tur, Mağaza VIP alanlar aynı gün toplam 3 tura kadar oynayabilir; Admin VIP hesaplarda sınır yoktur.'
-            : 'Only VIP players can create rooms. Standard players get 1 round/day, Shop VIP up to 3 total rounds/day, and Admin VIP has unlimited play.'}
+            ? `Yeni oda yalnızca VIP oyuncular tarafından açılabilir. Standart oyuncular günde ${ROULETTE_DAILY_LIMIT_STANDARD} tur, Mağaza VIP alanlar aynı gün toplam ${ROULETTE_DAILY_LIMIT_SHOP_VIP} tura kadar oynayabilir; Admin VIP hesaplarda sınır yoktur.`
+            : `Only VIP players can create rooms. Standard players get ${ROULETTE_DAILY_LIMIT_STANDARD} rounds/day, Shop VIP up to ${ROULETTE_DAILY_LIMIT_SHOP_VIP} total rounds/day, and Admin VIP has unlimited play.`}
         </li>
       </ol>
 
@@ -437,6 +440,27 @@ const Roulette = () => {
     }
   };
 
+  const handleToggleReady = async () => {
+    if (!activeRoom?.id) return;
+    const me = activeRoom.players?.find((p) => p.userId === userId);
+    const nextReady = !me?.ready;
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetchRlJson(`/api/factions/roulette/rooms/${activeRoom.id}/ready`, {
+        method: 'POST',
+        body: JSON.stringify({ ready: nextReady }),
+      });
+      if (res?.room) {
+        setActiveRoom(res.room);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleStartRound = async () => {
     if (!activeRoom?.id) return;
     setBusy(true);
@@ -590,8 +614,15 @@ const Roulette = () => {
       && !isWheelSpinning && revealedRoundKey === roundKey;
     const winningNum = resultRevealed ? Number(result.winningNumber) : null;
 
+    const { readyCount, canStart: hasEnoughReady } = selectReadyRouletteParticipants(
+      players,
+      ROULETTE_MIN_PLAYERS,
+    );
+    const myPlayer = players.find((p) => p.userId === userId) || null;
+    const myReady = Boolean(myPlayer?.ready);
     const canStartNext = (phase === 'waiting' || (phase === 'result' && !isWheelSpinning))
-      && players.length >= ROULETTE_MIN_PLAYERS;
+      && myReady
+      && hasEnoughReady;
 
     const myLockedList = Array.isArray(round?.betsByUser?.[userId])
       ? round.betsByUser[userId]
@@ -616,7 +647,7 @@ const Roulette = () => {
       Math.min(100, (remainingMs / ROULETTE_BETTING_TIMEOUT_MS) * 100),
     );
     const potDisplay = phase === 'waiting'
-      ? (activeRoom.betAmount * Math.max(players.length, ROULETTE_MIN_PLAYERS))
+      ? (activeRoom.betAmount * Math.max(readyCount, ROULETTE_MIN_PLAYERS))
       : Number(round?.pot || 0);
 
     const isWinningSpot = (type, value = null) => (
@@ -669,7 +700,11 @@ const Roulette = () => {
                 </span>
                 <span className="rl-meta-sep" aria-hidden="true">·</span>
                 <span>
-                  {activeRoom.betAmount.toLocaleString()} × {players.length}/{activeRoom.maxPlayers} · %3
+                  {phase === 'waiting'
+                    ? (isTr
+                        ? `${activeRoom.betAmount.toLocaleString()} × ${readyCount}/${players.length} hazır · %3`
+                        : `${activeRoom.betAmount.toLocaleString()} × ${readyCount}/${players.length} ready · 3%`)
+                    : `${activeRoom.betAmount.toLocaleString()} × ${participants.length || players.length}/${activeRoom.maxPlayers} · %3`}
                 </span>
               </div>
             </div>
@@ -717,22 +752,30 @@ const Roulette = () => {
           <div className="rl-players-strip">
             {players.map((p) => {
               const isSelf = p.userId === userId;
-              const isLocked = phase === 'betting' && lockedUserIds.includes(p.userId);
-              const payout = resultRevealed ? Number(result?.payouts?.[p.userId] || 0) : 0;
-              const isWinner = resultRevealed && !result?.noWinners && payout > 0;
+              const isPlayerReady = Boolean(p.ready);
+              const isInRound = participants.includes(p.userId);
+              const isLocked = phase === 'betting' && isInRound && lockedUserIds.includes(p.userId);
+              const payout = resultRevealed && isInRound ? Number(result?.payouts?.[p.userId] || 0) : 0;
+              const isWinner = resultRevealed && isInRound && !result?.noWinners && payout > 0;
               const clanLabel = p.faction
                 ? (p.faction.tag ? `[${p.faction.tag}]` : p.faction.title)
                 : '';
-              const revealedPicks = resultRevealed && Array.isArray(round?.betsByUser?.[p.userId])
+              const revealedPicks = resultRevealed && isInRound && Array.isArray(round?.betsByUser?.[p.userId])
                 ? round.betsByUser[p.userId].slice(0, 3).map((b) => formatBetShort(b, isTr)).join(', ')
                 : '';
 
               let statusLine = '';
               let statusTone = '';
               if (phase === 'waiting') {
-                statusLine = isTr ? 'Hazır' : 'Ready';
+                statusLine = isPlayerReady
+                  ? (isTr ? 'Hazır ✓' : 'Ready ✓')
+                  : (isTr ? 'Hazır değil' : 'Not ready');
+                statusTone = isPlayerReady ? 'is-ready' : 'is-not-ready';
               } else if (phase === 'betting') {
-                if (isLocked) {
+                if (!isInRound) {
+                  statusLine = isTr ? 'İzliyor' : 'Sitting out';
+                  statusTone = 'is-spectating';
+                } else if (isLocked) {
                   statusLine = isTr ? 'Bahis Kilitli ✓' : 'Bet Locked ✓';
                   statusTone = 'is-locked';
                 } else {
@@ -740,9 +783,17 @@ const Roulette = () => {
                   statusTone = 'is-picking';
                 }
               } else if (isWheelSpinning) {
-                statusLine = isTr ? 'Çark dönüyor...' : 'Spinning...';
+                statusLine = !isInRound
+                  ? (isTr ? 'İzliyor' : 'Sitting out')
+                  : (isTr ? 'Çark dönüyor...' : 'Spinning...');
+                statusTone = !isInRound ? 'is-spectating' : '';
               } else if (resultRevealed) {
-                if (result?.noWinners) {
+                if (!isInRound) {
+                  statusLine = isPlayerReady
+                    ? (isTr ? 'Sonraki tur hazır ✓' : 'Ready for next ✓')
+                    : (isTr ? 'Bu turu izledi' : 'Sat out');
+                  statusTone = isPlayerReady ? 'is-ready' : 'is-spectating';
+                } else if (result?.noWinners) {
                   statusLine = `+${payout.toLocaleString()} (${isTr ? 'iade' : 'refund'})`;
                 } else if (payout > 0) {
                   statusLine = `+${payout.toLocaleString()} ${isTr ? 'altın' : 'coins'}`;
@@ -751,12 +802,18 @@ const Roulette = () => {
                   statusLine = revealedPicks || (isTr ? 'İsabet yok' : 'No hit');
                   statusTone = 'is-loss';
                 }
+                if (isInRound && isPlayerReady) {
+                  statusLine = `${statusLine} · ${isTr ? 'Hazır ✓' : 'Ready ✓'}`;
+                }
               }
+
+              const showReadyBorder = (phase === 'waiting' || resultRevealed) && isPlayerReady;
+              const isSpectatingNow = (phase === 'betting' || isWheelSpinning) && !isInRound;
 
               return (
                 <div
                   key={p.userId}
-                  className={`rl-player-card${isSelf ? ' is-self' : ''}${isLocked ? ' is-locked' : ''}${isWinner ? ' is-winner' : ''}`}
+                  className={`rl-player-card${isSelf ? ' is-self' : ''}${isLocked ? ' is-locked' : ''}${isWinner ? ' is-winner' : ''}${showReadyBorder ? ' is-ready' : ''}${isSpectatingNow ? ' is-spectating' : ''}`}
                 >
                   <div className="rl-player-avatar">
                     <Avatar
@@ -797,20 +854,40 @@ const Roulette = () => {
                 {phase === 'waiting' && (
                   <>
                     <span className="rl-outcome-idle">
-                      {players.length < ROULETTE_MIN_PLAYERS
-                        ? (isTr ? 'Rakip oyuncu bekleniyor (en az 2 oyuncu)...' : 'Waiting for opponent (min 2 players)...')
-                        : (isTr ? `${players.length} oyuncu masada hazır` : `${players.length} players ready`)}
+                      {readyCount < ROULETTE_MIN_PLAYERS
+                        ? (isTr
+                            ? `Hazır: ${readyCount}/${players.length} (en az ${ROULETTE_MIN_PLAYERS} hazır gerekir)`
+                            : `Ready: ${readyCount}/${players.length} (min ${ROULETTE_MIN_PLAYERS} ready)`)
+                        : !myReady
+                            ? (isTr
+                                ? `${readyCount}/${players.length} hazır — katılmak için Hazır Ver’e basın`
+                                : `${readyCount}/${players.length} ready — click Ready Up to join`)
+                            : (isTr
+                                ? `${readyCount}/${players.length} oyuncu tura hazır`
+                                : `${readyCount}/${players.length} players ready`)}
                     </span>
-                    <button
-                      type="button"
-                      className="bj-btn bj-btn-gold rl-start-btn"
-                      disabled={busy || !canStartNext}
-                      onClick={handleStartRound}
-                    >
-                      {busy
-                        ? (isTr ? 'Başlatılıyor...' : 'Starting...')
-                        : (isTr ? 'Turu Başlat' : 'Start Round')}
-                    </button>
+                    <div className="bj-ready-actions rl-ready-actions">
+                      <button
+                        type="button"
+                        className={`bj-btn ${myReady ? 'bj-btn-ready-on' : 'bj-btn-primary'}`}
+                        disabled={busy}
+                        onClick={handleToggleReady}
+                      >
+                        {myReady
+                          ? (isTr ? 'Hazırım ✓' : 'Ready ✓')
+                          : (isTr ? 'Hazır Ver' : 'Ready Up')}
+                      </button>
+                      <button
+                        type="button"
+                        className="bj-btn bj-btn-gold rl-start-btn"
+                        disabled={busy || !canStartNext}
+                        onClick={handleStartRound}
+                      >
+                        {busy
+                          ? (isTr ? 'Başlatılıyor...' : 'Starting...')
+                          : (isTr ? 'Turu Başlat' : 'Start Round')}
+                      </button>
+                    </div>
                   </>
                 )}
 
@@ -825,11 +902,15 @@ const Roulette = () => {
                       <div className="bj-timer-fill" style={{ width: `${timerPct}%` }} />
                     </div>
                     <span className="rl-outcome-sub">
-                      {amLocked
-                        ? (isTr ? 'Bahsiniz kilitli — diğer oyuncular bekleniyor...' : 'Bet locked — waiting for opponents...')
-                        : (isTr
-                            ? `Kalan bütçe: ${remainingStake.toLocaleString()} / ${requiredStake.toLocaleString()} altın`
-                            : `Remaining stake: ${remainingStake.toLocaleString()} / ${requiredStake.toLocaleString()} coins`)}
+                      {!amParticipant
+                        ? (isTr
+                            ? 'Bu turda değilsiniz (izleyici) — tur bitince Hazır Ver’e basın.'
+                            : 'Sitting out this spin — ready up after it finishes.')
+                        : amLocked
+                          ? (isTr ? 'Bahsiniz kilitli — diğer oyuncular bekleniyor...' : 'Bet locked — waiting for opponents...')
+                          : (isTr
+                              ? `Kalan bütçe: ${remainingStake.toLocaleString()} / ${requiredStake.toLocaleString()} altın`
+                              : `Remaining stake: ${remainingStake.toLocaleString()} / ${requiredStake.toLocaleString()} coins`)}
                     </span>
                   </>
                 )}
@@ -861,16 +942,33 @@ const Roulette = () => {
                         ? `Dağıtılan: ${Number(result.netPot || 0).toLocaleString()} altın · Kasa (%3): ${Number(result.houseCommission || 0).toLocaleString()} altın`
                         : `Paid: ${Number(result.netPot || 0).toLocaleString()} coins · House (3%): ${Number(result.houseCommission || 0).toLocaleString()} coins`}
                     </div>
-                    <button
-                      type="button"
-                      className="bj-btn bj-btn-gold rl-start-btn"
-                      disabled={busy || !canStartNext}
-                      onClick={handleStartRound}
-                    >
-                      {busy
-                        ? (isTr ? 'Başlatılıyor...' : 'Starting...')
-                        : (isTr ? 'Yeni Tur Başlat' : 'Start Next Round')}
-                    </button>
+                    <div className="rl-outcome-idle">
+                      {isTr
+                        ? `Sonraki tur hazır: ${readyCount}/${players.length}`
+                        : `Ready for next round: ${readyCount}/${players.length}`}
+                    </div>
+                    <div className="bj-ready-actions rl-ready-actions">
+                      <button
+                        type="button"
+                        className={`bj-btn ${myReady ? 'bj-btn-ready-on' : 'bj-btn-primary'}`}
+                        disabled={busy}
+                        onClick={handleToggleReady}
+                      >
+                        {myReady
+                          ? (isTr ? 'Hazırım ✓' : 'Ready ✓')
+                          : (isTr ? 'Hazır Ver' : 'Ready Up')}
+                      </button>
+                      <button
+                        type="button"
+                        className="bj-btn bj-btn-gold rl-start-btn"
+                        disabled={busy || !canStartNext}
+                        onClick={handleStartRound}
+                      >
+                        {busy
+                          ? (isTr ? 'Başlatılıyor...' : 'Starting...')
+                          : (isTr ? 'Yeni Tur Başlat' : 'Start Next Round')}
+                      </button>
+                    </div>
                   </>
                 )}
               </div>
@@ -1015,13 +1113,15 @@ const Roulette = () => {
                     disabled={!canEditFelt || draftTotal !== requiredStake}
                     onClick={handleLockBet}
                   >
-                    {amLocked && phase === 'betting'
-                      ? (isTr ? 'Bahis Kilitlendi ✓' : 'Bet Locked ✓')
-                      : phase === 'betting'
-                        ? (isTr
-                            ? `Bahsi Kilitle (${draftTotal}/${requiredStake})`
-                            : `Lock Bet (${draftTotal}/${requiredStake})`)
-                        : (isTr ? 'Turu Başlatın' : 'Start Round')}
+                    {phase === 'betting' && !amParticipant
+                      ? (isTr ? 'İzleyici Modu' : 'Spectating')
+                      : amLocked && phase === 'betting'
+                        ? (isTr ? 'Bahis Kilitlendi ✓' : 'Bet Locked ✓')
+                        : phase === 'betting'
+                          ? (isTr
+                              ? `Bahsi Kilitle (${draftTotal}/${requiredStake})`
+                              : `Lock Bet (${draftTotal}/${requiredStake})`)
+                          : (isTr ? 'Turu Başlatın' : 'Start Round')}
                   </button>
                 </div>
               </div>
@@ -1053,8 +1153,8 @@ const Roulette = () => {
         : `Shop VIP · Today: ${elig.gamesPlayedToday}/${elig.dailyLimit} (${elig.remainingGames} left)`;
     } else {
       quotaText = isTr
-        ? `Standart · Bugün: ${elig.gamesPlayedToday}/${elig.dailyLimit} (Mağaza VIP ile 3'e tamamlanır)`
-        : `Standard · Today: ${elig.gamesPlayedToday}/${elig.dailyLimit} (3 total with Shop VIP)`;
+        ? `Standart · Bugün: ${elig.gamesPlayedToday}/${elig.dailyLimit} (Mağaza VIP ile ${ROULETTE_DAILY_LIMIT_SHOP_VIP}'e tamamlanır)`
+        : `Standard · Today: ${elig.gamesPlayedToday}/${elig.dailyLimit} (${ROULETTE_DAILY_LIMIT_SHOP_VIP} total with Shop VIP)`;
     }
   }
 
@@ -1107,7 +1207,9 @@ const Roulette = () => {
             {elig?.canCreateRoom
               ? elig.isUnlimited
                 ? (isTr ? 'Admin VIP — Sınırsız oda ve tur hakkı' : 'Admin VIP — Unlimited rooms & rounds')
-                : (isTr ? 'Mağaza VIP — Günde en fazla 3 tura katılabilirsiniz' : 'Shop VIP — Up to 3 rounds per day')
+                : (isTr
+                    ? `Mağaza VIP — Günde en fazla ${ROULETTE_DAILY_LIMIT_SHOP_VIP} tura katılabilirsiniz`
+                    : `Shop VIP — Up to ${ROULETTE_DAILY_LIMIT_SHOP_VIP} rounds per day`)
               : (isTr
                   ? 'Kendi odasını yalnızca VIP oyuncular oluşturabilir; açık odalara herkes katılabilir.'
                   : 'Only VIP players can create rooms; anyone can join open tables.')}
@@ -1187,8 +1289,8 @@ const Roulette = () => {
         ) : rooms.length === 0 ? (
           <div className="bj-rooms-empty">
             {isTr
-              ? 'Şu anda açık Rulet odası yok. VIP oyuncular yukarıdan yeni bir masa açabilir.'
-              : 'No open Roulette rooms yet. VIP players can open a new table above.'}
+              ? 'Şu anda açık Rulet odası yok. VIP oyuncular yeni bir masa açabilir.'
+              : 'No open Roulette rooms yet. VIP players can open a new table.'}
           </div>
         ) : (
           <div className="bj-rooms-list">

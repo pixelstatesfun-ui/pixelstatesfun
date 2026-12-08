@@ -5,8 +5,8 @@
  * - Players play against each other (2-4 seats per room) using in-game coins.
  * - Server-authoritative cryptographic deck & hidden-card sanitization.
  * - 3% pot commission routed atomically to the central System Treasury.
- * - VIP players can create rooms; Shop-bought VIP & standard players are
- *   capped at 3 games/UTC day; Admin-granted VIP has unlimited games.
+ * - VIP players can create rooms; standard players are capped at 2 games/UTC day,
+ *   Shop-bought VIP at 5 games/UTC day, and Admin-granted VIP has unlimited games.
  */
 
 import { randomInt } from 'crypto';
@@ -21,15 +21,17 @@ import {
   getUserVipStatusSnapshot,
 } from '../../core/economy.js';
 import {
+  BLACKJACK_DAILY_LIMIT_SHOP_VIP,
   BLACKJACK_MAX_PLAYERS,
   BLACKJACK_MIN_PLAYERS,
   BLACKJACK_TURN_TIMEOUT_MS,
-  createStandardDeck,
+  createShuffledDeck,
   evaluateBlackjackEligibility,
   evaluateHand,
   sanitizeRoundStateForViewer,
+  selectReadyParticipants,
   settleBlackjackRound,
-  shuffleDeck,
+  validateBlackjackReadyToggle,
   validateRoomCreation,
 } from '../../utils/blackjackRules.js';
 
@@ -274,6 +276,10 @@ async function settleRoundInTransaction(conn, roomRow, state) {
     'UPDATE BlackjackRooms SET status = \'showdown\', stateJson = ? WHERE id = ?',
     [JSON.stringify(finalState), roomId],
   );
+  await conn.query(
+    'UPDATE BlackjackRoomPlayers SET ready = 0 WHERE roomId = ?',
+    [roomId],
+  );
 
   return finalState;
 }
@@ -465,7 +471,7 @@ router.post('/blackjack/rooms', ensureAuth, async (req, res) => {
     );
     const roomId = Number(insertRes.insertId);
     await conn.query(
-      'INSERT INTO BlackjackRoomPlayers (roomId, userId, seatIndex, ready) VALUES (?, ?, 0, 1)',
+      'INSERT INTO BlackjackRoomPlayers (roomId, userId, seatIndex, ready) VALUES (?, ?, 0, 0)',
       [roomId, uid],
     );
     return roomId;
@@ -561,7 +567,7 @@ router.post('/blackjack/rooms/:roomId/join', ensureAuth, async (req, res) => {
     403,
     eligibility.vipMode === 'shop_vip'
       ? `Daily limit reached (${eligibility.dailyLimit} total games/day for Shop VIP). Admin-granted VIP accounts have unlimited games.`
-      : `Daily limit reached (${eligibility.dailyLimit} game/day for standard accounts). Buy Shop VIP to complete up to 3 total games today, or use Admin VIP for unlimited games.`,
+      : `Daily limit reached (${eligibility.dailyLimit} games/day for standard accounts). Buy Shop VIP to complete up to ${BLACKJACK_DAILY_LIMIT_SHOP_VIP} total games today, or use Admin VIP for unlimited games.`,
   );
 
   await runTx(async (conn) => {
@@ -623,7 +629,7 @@ router.post('/blackjack/rooms/:roomId/join', ensureAuth, async (req, res) => {
     failIf(freeSeat < 0, 409, 'No open seat available.');
 
     await conn.query(
-      'INSERT INTO BlackjackRoomPlayers (roomId, userId, seatIndex, ready) VALUES (?, ?, ?, 1)',
+      'INSERT INTO BlackjackRoomPlayers (roomId, userId, seatIndex, ready) VALUES (?, ?, ?, 0)',
       [roomId, uid, freeSeat],
     );
   });
@@ -696,6 +702,60 @@ router.post('/blackjack/rooms/:roomId/leave', ensureAuth, async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// 4B. TOGGLE PLAYER READY STATE (REQUIRED BEFORE EVERY HAND)
+// ---------------------------------------------------------------------------
+
+router.post('/blackjack/rooms/:roomId/ready', ensureAuth, async (req, res) => {
+  await ensureEconomyAndWarSchema();
+  const uid = Number(req.user.id);
+  const roomId = parseId(req.params.roomId, 'roomId');
+  const requestedReady = typeof req.body?.ready === 'boolean' ? req.body.ready : null;
+  const eligibility = await getPlayerEligibility(uid);
+
+  await runTx(async (conn) => {
+    const rows = await conn.query(
+      'SELECT id, betAmount, status FROM BlackjackRooms WHERE id = ? FOR UPDATE',
+      [roomId],
+    );
+    const room = rows[0] || null;
+    const seatRows = await conn.query(
+      'SELECT userId, ready FROM BlackjackRoomPlayers WHERE roomId = ? AND userId = ? FOR UPDATE',
+      [roomId, uid],
+    );
+    const isSeated = seatRows.length > 0;
+    const currentReady = isSeated ? Boolean(Number(seatRows[0].ready)) : false;
+    const nextReady = requestedReady !== null ? requestedReady : !currentReady;
+
+    const balRows = await conn.query(
+      'SELECT balance FROM UserEconomy WHERE userId = ? LIMIT 1',
+      [uid],
+    );
+    const balance = Number(balRows[0]?.balance || 0);
+
+    const check = validateBlackjackReadyToggle({
+      roomStatus: room ? String(room.status) : 'closed',
+      isSeated,
+      balance,
+      betAmount: Number(room?.betAmount || 0),
+      eligibility,
+      nextReady,
+    });
+    failIf(!check.ok, check.status, check.error);
+
+    await conn.query(
+      'UPDATE BlackjackRoomPlayers SET ready = ? WHERE roomId = ? AND userId = ?',
+      [check.ready ? 1 : 0, roomId, uid],
+    );
+  });
+
+  await broadcastRoomUpdate(roomId);
+  const roomData = await fetchRoomWithPlayers(pool, roomId);
+  res.json({
+    room: buildViewerRoomPayload(roomData, uid),
+  });
+});
+
+// ---------------------------------------------------------------------------
 // 5. START NEW HAND IN SAME ROOM (WAITING OR SHOWDOWN -> PLAYING)
 // ---------------------------------------------------------------------------
 
@@ -716,7 +776,7 @@ router.post('/blackjack/rooms/:roomId/start', ensureAuth, async (req, res) => {
     failIf(room.status === 'playing', 409, 'A hand is already underway.');
 
     const seated = await conn.query(
-      'SELECT rp.userId, rp.seatIndex, u.name '
+      'SELECT rp.userId, rp.seatIndex, rp.ready, u.name '
       + 'FROM BlackjackRoomPlayers rp '
       + 'INNER JOIN Users u ON u.id = rp.userId '
       + 'WHERE rp.roomId = ? ORDER BY rp.seatIndex ASC FOR UPDATE',
@@ -727,18 +787,25 @@ router.post('/blackjack/rooms/:roomId/start', ensureAuth, async (req, res) => {
       403,
       'You must be seated in this room to start a hand.',
     );
+
+    const { readyPlayers, canStart } = selectReadyParticipants(seated, BLACKJACK_MIN_PLAYERS);
     failIf(
-      seated.length < BLACKJACK_MIN_PLAYERS,
+      !readyPlayers.some((p) => Number(p.userId) === uid),
       400,
-      `At least ${BLACKJACK_MIN_PLAYERS} players are needed to deal a hand.`,
+      'Mark yourself ready first before starting the hand.',
+    );
+    failIf(
+      !canStart,
+      400,
+      `At least ${BLACKJACK_MIN_PLAYERS} ready players are needed to deal a hand.`,
     );
 
     const bet = Number(room.betAmount);
-    const orderedByUid = seated
+    const orderedByUid = readyPlayers
       .map((p) => ({ userId: Number(p.userId), seatIndex: Number(p.seatIndex), name: p.name }))
       .sort((a, b) => a.userId - b.userId);
 
-    // Check daily quota & VIP eligibility for every seated player before debiting
+    // Check daily quota & VIP eligibility for every ready player before debiting
     for (let i = 0; i < orderedByUid.length; i += 1) {
       const p = orderedByUid[i];
       // eslint-disable-next-line no-await-in-loop
@@ -757,7 +824,7 @@ router.post('/blackjack/rooms/:roomId/start', ensureAuth, async (req, res) => {
       );
     }
 
-    // Debit all seated players in ascending userId order (deadlock-free)
+    // Debit all ready players in ascending userId order (deadlock-free)
     const nextRoundNumber = Number(room.roundNumber || 0) + 1;
     for (let i = 0; i < orderedByUid.length; i += 1) {
       const p = orderedByUid[i];
@@ -783,15 +850,30 @@ router.post('/blackjack/rooms/:roomId/start', ensureAuth, async (req, res) => {
       );
     }
 
-    // Cryptographically shuffle 52-card deck and deal 2 cards to each seated player
-    const deck = shuffleDeck(createStandardDeck(), (max) => randomInt(max));
-    const turnOrder = seated.map((p) => Number(p.userId));
+    // Reset everyone's ready flag so players must ready up again for the next hand
+    await conn.query(
+      'UPDATE BlackjackRoomPlayers SET ready = 0 WHERE roomId = ?',
+      [roomId],
+    );
+
+    // Continue from the room's remaining shuffled deck across hands (sampling without
+    // replacement reduces back-to-back repeats) and freshly shuffle & cut whenever the
+    // remaining shoe drops below the cut threshold. Deal round-robin like a real table.
+    const prevState = parseStateJson(room.stateJson);
+    const turnOrder = readyPlayers.map((p) => Number(p.userId));
+    const minShoeCards = Math.max(16, turnOrder.length * 5);
+    const deck = Array.isArray(prevState?.deck) && prevState.deck.length >= minShoeCards
+      ? prevState.deck.slice()
+      : createShuffledDeck((max) => randomInt(0, max));
     const hands = {};
     const statuses = {};
 
     for (let i = 0; i < turnOrder.length; i += 1) {
+      hands[turnOrder[i]] = [deck.pop()];
+    }
+    for (let i = 0; i < turnOrder.length; i += 1) {
       const pUid = turnOrder[i];
-      hands[pUid] = [deck.pop(), deck.pop()];
+      hands[pUid].push(deck.pop());
       const ev = evaluateHand(hands[pUid]);
       statuses[pUid] = ev.isBlackjack ? 'blackjack' : 'waiting';
     }
@@ -862,7 +944,15 @@ router.post('/blackjack/rooms/:roomId/action', ensureAuth, async (req, res) => {
 
     // HIT: draw next card from server deck
     if (!Array.isArray(state.deck) || state.deck.length === 0) {
-      state.deck = shuffleDeck(createStandardDeck(), (max) => randomInt(max));
+      const activeCodes = new Set();
+      Object.values(state.hands || {}).forEach((cards) => {
+        if (Array.isArray(cards)) {
+          cards.forEach((c) => {
+            if (c?.code) activeCodes.add(c.code);
+          });
+        }
+      });
+      state.deck = createShuffledDeck((max) => randomInt(0, max), activeCodes);
     }
     const nextCard = state.deck.pop();
     const updatedCards = [...myCards, nextCard];
