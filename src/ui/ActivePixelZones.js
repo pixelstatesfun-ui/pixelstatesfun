@@ -15,7 +15,9 @@ const ZONE_SIZE = 32;
 const ZONE_MERGE_MARGIN = 24;
 // Longer fire visibility: 10 minutes
 const ZONE_TIMEOUT = 10 * 60 * 1000;
-const MAX_SNAPSHOT_HISTORY = 5;
+const MAX_SNAPSHOT_HISTORY = 3;
+const MAX_CACHED_ZONE_SNAPSHOTS = 16;
+const MAX_LOCAL_ZONES = 120;
 const SNAPSHOT_EXPANSION_COOLDOWN_MS = 400;
 
 const syncedActivityByCanvas = new Map();
@@ -23,6 +25,7 @@ const localZonesByCanvas = new Map();
 const snapshotsByCanvas = new Map();
 const pendingSnapshots = new Set();
 let snapshotProvider = null;
+let activeSnapshotConsumers = 0;
 let zonesVersion = 0;
 let nextLocalZoneId = 1;
 
@@ -91,7 +94,22 @@ function normalizeSnapshotPayload(payload) {
   return null;
 }
 
+function stripSnapshotFields(zone) {
+  if (!zone) return zone;
+  return {
+    ...zone,
+    screenshot: null,
+    screenshotWidth: null,
+    screenshotHeight: null,
+    screenshotUpdatedAt: null,
+    screenshotRevision: 0,
+    screenshotExpanded: false,
+    screenshotHistory: [],
+  };
+}
+
 function commitZoneSnapshot(canvasId, zoneKey, bounds, rawPayload, capturedAt) {
+  if (activeSnapshotConsumers <= 0) return null;
   const normalized = normalizeSnapshotPayload(rawPayload);
   if (!normalized) return null;
   const snapshots = getCanvasSnapshots(canvasId);
@@ -113,7 +131,15 @@ function commitZoneSnapshot(canvasId, zoneKey, bounds, rawPayload, capturedAt) {
     ...entry,
     history,
   };
+  if (snapshots.has(zoneKey)) {
+    snapshots.delete(zoneKey);
+  }
   snapshots.set(zoneKey, record);
+  while (snapshots.size > MAX_CACHED_ZONE_SNAPSHOTS) {
+    const oldestKey = snapshots.keys().next().value;
+    if (oldestKey === undefined) break;
+    snapshots.delete(oldestKey);
+  }
 
   const synced = syncedActivityByCanvas.get(String(canvasId));
   if (synced && synced.has(zoneKey)) {
@@ -127,10 +153,19 @@ function commitZoneSnapshot(canvasId, zoneKey, bounds, rawPayload, capturedAt) {
   return record;
 }
 
-function ensureZoneSnapshot(canvasId, zoneKey, zone, now = Date.now()) {
+function ensureZoneSnapshot(
+  canvasId,
+  zoneKey,
+  zone,
+  now = Date.now(),
+  forceCapture = false,
+) {
   const id = String(canvasId);
   const snapshots = getCanvasSnapshots(id);
   const existing = snapshots.get(zoneKey);
+  if (!forceCapture && activeSnapshotConsumers <= 0) {
+    return existing || null;
+  }
   const bounds = getBoundsMetrics(zone);
   const expanded = existing ? hasBoundsExpanded(existing.bounds, bounds) : false;
 
@@ -283,6 +318,44 @@ export function registerZoneSnapshotProvider(providerFn) {
   };
 }
 
+export function clearZoneSnapshots(canvasId = null) {
+  if (canvasId === null || canvasId === undefined) {
+    snapshotsByCanvas.clear();
+    syncedActivityByCanvas.forEach((synced) => {
+      synced.forEach((entry, key) => {
+        synced.set(key, {
+          ...entry,
+          zone: stripSnapshotFields(entry.zone),
+        });
+      });
+    });
+    return;
+  }
+  const id = String(canvasId);
+  snapshotsByCanvas.delete(id);
+  const synced = syncedActivityByCanvas.get(id);
+  if (synced) {
+    synced.forEach((entry, key) => {
+      synced.set(key, {
+        ...entry,
+        zone: stripSnapshotFields(entry.zone),
+      });
+    });
+  }
+}
+
+export function setZoneSnapshotsActive(active) {
+  if (active) {
+    activeSnapshotConsumers += 1;
+    zonesVersion += 1;
+    return;
+  }
+  activeSnapshotConsumers = Math.max(0, activeSnapshotConsumers - 1);
+  if (activeSnapshotConsumers === 0) {
+    clearZoneSnapshots();
+  }
+}
+
 export function setActivePixelZones(canvasId, zones) {
   if (canvasId === null || canvasId === undefined) return;
   const id = String(canvasId);
@@ -368,26 +441,43 @@ export function recordActivePixels(canvasId, points, actorId = 'guest') {
     }
   });
 
-  touchedKeys.forEach((zoneKey) => {
-    const zone = bucket.get(zoneKey);
-    if (!zone) return;
-    ensureZoneSnapshot(
-      id,
-      zoneKey,
-      {
-        id: zoneKey,
-        x: zone.x,
-        y: zone.y,
-        count: zone.count,
-        users: Math.max(1, zone.users.size),
-        minX: zone.minX,
-        minY: zone.minY,
-        maxX: zone.maxX,
-        maxY: zone.maxY,
-      },
-      now,
-    );
-  });
+  if (bucket.size > MAX_LOCAL_ZONES) {
+    bucket.forEach((zone, key) => {
+      if (now - zone.updatedAt >= ZONE_TIMEOUT) {
+        bucket.delete(key);
+        snapshotsByCanvas.get(id)?.delete(key);
+      }
+    });
+    while (bucket.size > MAX_LOCAL_ZONES) {
+      const oldestKey = bucket.keys().next().value;
+      if (oldestKey === undefined) break;
+      bucket.delete(oldestKey);
+      snapshotsByCanvas.get(id)?.delete(oldestKey);
+    }
+  }
+
+  if (activeSnapshotConsumers > 0) {
+    touchedKeys.forEach((zoneKey) => {
+      const zone = bucket.get(zoneKey);
+      if (!zone) return;
+      ensureZoneSnapshot(
+        id,
+        zoneKey,
+        {
+          id: zoneKey,
+          x: zone.x,
+          y: zone.y,
+          count: zone.count,
+          users: Math.max(1, zone.users.size),
+          minX: zone.minX,
+          minY: zone.minY,
+          maxX: zone.maxX,
+          maxY: zone.maxY,
+        },
+        now,
+      );
+    });
+  }
 
   zonesVersion += 1;
 }
@@ -400,11 +490,14 @@ export function getActivePixelZonesVersion() {
   return zonesVersion;
 }
 
-export function getActivePixelZones(canvasId) {
+export function getActivePixelZones(
+  canvasId,
+  { captureSnapshots = activeSnapshotConsumers > 0 } = {},
+) {
   if (canvasId === null || canvasId === undefined) return [];
   const id = String(canvasId);
   const now = Date.now();
-  const snapshots = getCanvasSnapshots(id);
+  const snapshots = snapshotsByCanvas.get(id) || null;
   const result = [];
 
   const synced = syncedActivityByCanvas.get(id);
@@ -413,8 +506,11 @@ export function getActivePixelZones(canvasId) {
     synced.forEach((data, key) => {
       if (now - data.lastActivity >= ZONE_TIMEOUT) {
         synced.delete(key);
-        snapshots.delete(key);
+        snapshots?.delete(key);
         changed = true;
+      } else if (captureSnapshots) {
+        const snapshot = ensureZoneSnapshot(id, key, data.zone, now, true);
+        result.push(attachSnapshotFields(data.zone, snapshot));
       } else {
         result.push(data.zone);
       }
@@ -427,7 +523,7 @@ export function getActivePixelZones(canvasId) {
     local.forEach((zone, key) => {
       if (now - zone.updatedAt >= ZONE_TIMEOUT) {
         local.delete(key);
-        snapshots.delete(key);
+        snapshots?.delete(key);
       } else {
         const normalized = {
           id: key,
@@ -440,8 +536,9 @@ export function getActivePixelZones(canvasId) {
           maxX: zone.maxX,
           maxY: zone.maxY,
         };
-        const snapshot = snapshots.get(key)
-          || ensureZoneSnapshot(id, key, normalized, now);
+        const snapshot = captureSnapshots
+          ? (snapshots?.get(key) || ensureZoneSnapshot(id, key, normalized, now, true))
+          : (snapshots?.get(key) || null);
         result.push(attachSnapshotFields(normalized, snapshot));
       }
     });
@@ -451,7 +548,29 @@ export function getActivePixelZones(canvasId) {
 }
 
 export function hasActivePixelActivity(canvasId) {
-  return getActivePixelZones(canvasId).length > 0;
+  if (canvasId === null || canvasId === undefined) return false;
+  const id = String(canvasId);
+  const now = Date.now();
+
+  const synced = syncedActivityByCanvas.get(id);
+  if (synced && synced.size > 0) {
+    for (const data of synced.values()) {
+      if (now - data.lastActivity < ZONE_TIMEOUT) {
+        return true;
+      }
+    }
+  }
+
+  const local = localZonesByCanvas.get(id);
+  if (local && local.size > 0) {
+    for (const zone of local.values()) {
+      if (now - zone.updatedAt < ZONE_TIMEOUT) {
+        return true;
+      }
+    }
+  }
+
+  return false;
 }
 
 export function renderActivePixelZones(
@@ -522,7 +641,7 @@ export function getActivePixelZoneAt(
 }
 
 function getVisibleClusters(canvasId, viewport, view, scale) {
-  const zones = getActivePixelZones(canvasId);
+  const zones = getActivePixelZones(canvasId, { captureSnapshots: false });
   if (!zones.length) return [];
 
   const visibleZones = [];

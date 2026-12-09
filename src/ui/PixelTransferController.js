@@ -12,6 +12,7 @@ import {
   notify,
 } from '../store/actions/thunks.js';
 import { resolveBrushRevertPlan } from '../utils/brushFilter.js';
+import { pruneExpiringMap } from '../utils/memoryBudget.js';
 
 let lastProtectedPixelNoticeAt = 0;
 let lastNapAlertAt = 0;
@@ -158,10 +159,8 @@ class PixelTransferController {
         this.recentLocalPixels.delete(key);
       }
     });
-    if (pxlCnt > 0) {
-      while (this.recentLocalPixels.size > 1000) {
-        this.recentLocalPixels.delete(this.recentLocalPixels.keys().next().value);
-      }
+    if (this.recentLocalPixels.size > 256) {
+      pruneExpiringMap(this.recentLocalPixels, Date.now(), 512);
     }
 
     if (retCode === 13) {

@@ -16,23 +16,41 @@ import {
   mergeChannelHistory,
   appendChannelMessage,
 } from '../utils/chatMessages.js';
+import { pruneExpiringMap } from '../utils/memoryBudget.js';
 
 const MAX_BUFFER_TIME = 600000;
+const MAX_RANK_CACHE = 5_000;
+const MAX_BUFFERED_CHANNELS = 100;
 const registrationRankCache = new Map();
 const pixelRankCache = new Map();
 const factionBannerCache = new Map();
 
+function setBoundedStaticCache(map, key, value, maxSize) {
+  if (map.has(key)) {
+    map.delete(key);
+  }
+  map.set(key, value);
+  while (map.size > maxSize) {
+    const oldestKey = map.keys().next().value;
+    if (oldestKey === undefined) break;
+    map.delete(oldestKey);
+  }
+}
+
 async function getFactionBannerUrl(uid) {
   const userId = Number(uid);
+  const now = Date.now();
   const cached = factionBannerCache.get(userId);
-  if (cached && cached.expiresAt > Date.now()) return cached.bannerUrl;
+  if (cached && cached.expiresAt > now) return cached.bannerUrl;
   const factionStyle = await getFactionChatStyleForUser(userId);
   const bannerUrl = factionStyle?.bannerUrl || null;
   factionBannerCache.set(userId, {
     bannerUrl,
-    expiresAt: Date.now() + 2_000,
+    expiresAt: now + 2_000,
   });
-  if (factionBannerCache.size > 5_000) factionBannerCache.clear();
+  if (factionBannerCache.size > MAX_RANK_CACHE) {
+    pruneExpiringMap(factionBannerCache, now, MAX_RANK_CACHE);
+  }
   return bannerUrl;
 }
 
@@ -53,7 +71,9 @@ async function getRegistrationRank(uid) {
       [userId],
     );
     const rank = Number(rows[0]?.rank || 0);
-    if (rank > 0) registrationRankCache.set(userId, rank);
+    if (rank > 0) {
+      setBoundedStaticCache(registrationRankCache, userId, rank, MAX_RANK_CACHE);
+    }
     return rank;
   } catch {
     return 0;
@@ -71,12 +91,15 @@ async function attachRegistrationRanks(messages) {
 async function getUserPixelRank(uid) {
   const userId = Number(uid);
   if (!Number.isSafeInteger(userId) || userId <= 0) return 0;
+  const now = Date.now();
   const cached = pixelRankCache.get(userId);
-  if (cached && cached.expiresAt > Date.now()) return cached.rankId;
+  if (cached && cached.expiresAt > now) return cached.rankId;
   const [totalPixels] = await getUserRanks(userId);
   const rankId = getPixelRank(totalPixels).id;
-  pixelRankCache.set(userId, { rankId, expiresAt: Date.now() + 60_000 });
-  if (pixelRankCache.size > 5_000) pixelRankCache.clear();
+  pixelRankCache.set(userId, { rankId, expiresAt: now + 60_000 });
+  if (pixelRankCache.size > MAX_RANK_CACHE) {
+    pruneExpiringMap(pixelRankCache, now, MAX_RANK_CACHE);
+  }
   return rankId;
 }
 
@@ -129,6 +152,12 @@ class ChatMessageBuffer {
         ? mergeChannelHistory(concurrent, messages, 200)
         : messages;
       this.buffer.set(cid, messages);
+      while (this.buffer.size > MAX_BUFFERED_CHANNELS) {
+        const oldestCid = this.buffer.keys().next().value;
+        if (oldestCid === undefined || oldestCid === cid) break;
+        this.buffer.delete(oldestCid);
+        this.timestamps.delete(oldestCid);
+      }
     }
     this.timestamps.set(cid, Date.now());
     return messages.slice(-limit);
@@ -146,6 +175,8 @@ class ChatMessageBuffer {
       this.timestamps.delete(cid);
       this.buffer.delete(cid);
     });
+    pruneExpiringMap(factionBannerCache, curTime, MAX_RANK_CACHE);
+    pruneExpiringMap(pixelRankCache, curTime, MAX_RANK_CACHE);
   }
 
   resetBuffers() {

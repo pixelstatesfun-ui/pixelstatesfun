@@ -5,6 +5,7 @@ import { useSelector } from '../../store/react-redux/index.js';
 import {
   getActivePixelZones,
   getActivePixelZonesVersion,
+  setZoneSnapshotsActive,
 } from '../../ui/ActivePixelZones.js';
 
 const REFRESH_INTERVAL = 1000;
@@ -15,6 +16,11 @@ const Fire = () => {
   const [zones, setZones] = useState([]);
   const [lastUpdate, setLastUpdate] = useState(null);
   const [selectedRevisions, setSelectedRevisions] = useState({});
+
+  useEffect(() => {
+    setZoneSnapshotsActive(true);
+    return () => setZoneSnapshotsActive(false);
+  }, []);
 
   useEffect(() => {
     let previousVersion = -1;
@@ -31,7 +37,9 @@ const Fire = () => {
 
       previousVersion = version;
 
-      const activeZones = getActivePixelZones(canvasId);
+      const activeZones = getActivePixelZones(canvasId, {
+        captureSnapshots: true,
+      });
 
       setZones(
         [...activeZones].sort((a, b) => b.count - a.count),

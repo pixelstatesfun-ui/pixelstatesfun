@@ -18,14 +18,69 @@ import { bufferToBase64, base64ToBuffer } from '../core/utils.js';
 import Template from './Template.js';
 
 const STORE_NAME = 'templates';
+const MAX_CACHED_TEMPLATES = 12;
+
+function releaseTemplateCanvases(template) {
+  if (!template) return;
+  if (template.image) {
+    // eslint-disable-next-line no-param-reassign
+    template.image.width = 0;
+    // eslint-disable-next-line no-param-reassign
+    template.image.height = 0;
+  }
+  if (template.imageSmall) {
+    // eslint-disable-next-line no-param-reassign
+    template.imageSmall.width = 0;
+    // eslint-disable-next-line no-param-reassign
+    template.imageSmall.height = 0;
+  }
+}
 
 class TemplateLoader {
   #store;
   #fileStorage = new FileStorage(STORE_NAME);
-  // Map of templates
+  // Map of templates (LRU-ordered)
   #templates = new Map();
   // if loader is ready
   ready = false;
+
+  #touchTemplate(id, template) {
+    this.#templates.delete(id);
+    this.#templates.set(id, template);
+  }
+
+  #cacheTemplate(id, template) {
+    const existing = this.#templates.get(id);
+    if (existing && existing !== template) {
+      releaseTemplateCanvases(existing);
+    }
+    this.#templates.delete(id);
+    this.#templates.set(id, template);
+    this.#evictExcessTemplates(id);
+  }
+
+  #evictExcessTemplates(protectedId = null) {
+    if (this.#templates.size <= MAX_CACHED_TEMPLATES) return;
+    const enabledIds = new Set(
+      (this.#store?.getState()?.templates?.list || [])
+        .filter((z) => z.enabled)
+        .map((z) => z.imageId),
+    );
+    // First evict disabled templates
+    for (const [id, tpl] of this.#templates.entries()) {
+      if (this.#templates.size <= MAX_CACHED_TEMPLATES) break;
+      if (id === protectedId || enabledIds.has(id)) continue;
+      releaseTemplateCanvases(tpl);
+      this.#templates.delete(id);
+    }
+    // Then evict oldest remaining templates if still above cap
+    while (this.#templates.size > MAX_CACHED_TEMPLATES) {
+      const oldestKey = this.#templates.keys().next().value;
+      if (oldestKey === undefined || oldestKey === protectedId) break;
+      releaseTemplateCanvases(this.#templates.get(oldestKey));
+      this.#templates.delete(oldestKey);
+    }
+  }
 
   async initialize(store) {
     try {
@@ -45,6 +100,7 @@ class TemplateLoader {
     }
     let template = this.#templates.get(id);
     if (template) {
+      this.#touchTemplate(id, template);
       return template.image;
     }
     template = await this.loadExistingTemplate(id);
@@ -60,6 +116,7 @@ class TemplateLoader {
     }
     const template = this.#templates.get(id);
     if (template) {
+      this.#touchTemplate(id, template);
       return template.image;
     }
     this.loadExistingTemplate(id);
@@ -72,6 +129,7 @@ class TemplateLoader {
     }
     const template = this.#templates.get(id);
     if (template) {
+      this.#touchTemplate(id, template);
       return template.imageSmall;
     }
     this.loadExistingTemplate(id);
@@ -162,7 +220,7 @@ class TemplateLoader {
       const { mimetype, buffer } = fileData;
       const template = new Template(imageId);
       await template.fromBuffer(buffer, mimetype);
-      this.#templates.set(imageId, template);
+      this.#cacheTemplate(imageId, template);
       this.#store.dispatch(receivedTemplate());
       return template;
     } catch (err) {
@@ -182,7 +240,7 @@ class TemplateLoader {
       const imageId = await this.#fileStorage.saveFile(file);
       const template = new Template(imageId);
       const dimensions = await template.fromFile(file);
-      this.#templates.set(imageId, template);
+      this.#cacheTemplate(imageId, template);
       this.#store.dispatch(listTemplate(
         imageId, title, canvasId, x, y, ...dimensions,
       ));
@@ -196,7 +254,7 @@ class TemplateLoader {
       await this.#fileStorage.updateFile(imageId, file);
       const template = new Template(imageId);
       const dimensions = await template.fromFile(file);
-      this.#templates.set(imageId, template);
+      this.#cacheTemplate(imageId, template);
       this.#store.dispatch(updatedTemplateImage(imageId, ...dimensions));
     } catch (err) {
       console.error(`Error updating file ${imageId}: ${err.message}`);
@@ -204,6 +262,14 @@ class TemplateLoader {
   }
 
   changeTemplate(title, props) {
+    if (props && props.enabled === false && this.#store) {
+      const { list } = this.#store.getState().templates;
+      const tData = list.find((z) => z.title === title);
+      if (tData && this.#templates.has(tData.imageId)) {
+        releaseTemplateCanvases(this.#templates.get(tData.imageId));
+        this.#templates.delete(tData.imageId);
+      }
+    }
     this.#store.dispatch(changeTemplate(title, props));
   }
 
@@ -216,7 +282,10 @@ class TemplateLoader {
     const { imageId } = tData;
     this.#store.dispatch(removeTemplate(title));
     this.#fileStorage.deleteFile(imageId);
-    this.#templates.delete(imageId);
+    if (this.#templates.has(imageId)) {
+      releaseTemplateCanvases(this.#templates.get(imageId));
+      this.#templates.delete(imageId);
+    }
   }
 
   async exportEnabledTemplates() {
@@ -285,6 +354,12 @@ class TemplateLoader {
       }
     }
     if (idsToDelete.length) {
+      idsToDelete.forEach((oldId) => {
+        if (this.#templates.has(oldId)) {
+          releaseTemplateCanvases(this.#templates.get(oldId));
+          this.#templates.delete(oldId);
+        }
+      });
       this.#fileStorage.deleteFile(idsToDelete);
     }
   }

@@ -13,6 +13,8 @@
  * territories or combat zones.
  */
 
+import { computeScaledHaloDimensions } from '../utils/memoryBudget.js';
+
 const warTerritoryState = {
   canvasId: null,
   isAtWar: false,
@@ -22,18 +24,24 @@ const warTerritoryState = {
   version: 0,
 };
 
-const MAX_MASK_IMAGE_CACHE = 120;
+const MAX_MASK_IMAGE_CACHE = 48;
+const HALO_RESOLUTION_SCALE = 0.5;
 const maskImageCache = new Map();
 
-// Reusable offscreen layers for smooth low-overhead pulsing animation
-let maskScratchCanvas = null;
-let blueHaloCanvas = null;
-let redHaloCanvas = null;
+// Reusable half-resolution offscreen layers (87%+ less VRAM than 4 full-res layers)
+let territoryHaloCanvas = null;
 let yellowHaloCanvas = null;
 let cachedLayerKey = '';
-let hasBluePixels = false;
-let hasRedPixels = false;
+let hasTerritoryPixels = false;
 let hasYellowPixels = false;
+
+function releaseCanvas(canvas) {
+  if (!canvas) return;
+  // eslint-disable-next-line no-param-reassign
+  canvas.width = 0;
+  // eslint-disable-next-line no-param-reassign
+  canvas.height = 0;
+}
 
 function ensureOffscreenCanvas(existing, width, height) {
   if (typeof document === 'undefined') return null;
@@ -43,6 +51,19 @@ function ensureOffscreenCanvas(existing, width, height) {
     canvas.height = height;
   }
   return canvas;
+}
+
+export function releaseWarTerritoryBuffers(clearMasks = false) {
+  releaseCanvas(territoryHaloCanvas);
+  releaseCanvas(yellowHaloCanvas);
+  territoryHaloCanvas = null;
+  yellowHaloCanvas = null;
+  cachedLayerKey = '';
+  hasTerritoryPixels = false;
+  hasYellowPixels = false;
+  if (clearMasks) {
+    maskImageCache.clear();
+  }
 }
 
 function getLoadedMaskImage(maskDataUrl) {
@@ -70,6 +91,7 @@ function getLoadedMaskImage(maskDataUrl) {
 }
 
 export function setWarTerritoryState(canvasId, data) {
+  const prevCanvasId = warTerritoryState.canvasId;
   warTerritoryState.canvasId = Number(canvasId);
   warTerritoryState.isAtWar = Boolean(data?.isAtWar);
   warTerritoryState.ownTemplates = Array.isArray(data?.ownTemplates) ? data.ownTemplates : [];
@@ -78,14 +100,21 @@ export function setWarTerritoryState(canvasId, data) {
   warTerritoryState.version += 1;
   cachedLayerKey = '';
 
+  if (!warTerritoryState.isAtWar) {
+    releaseWarTerritoryBuffers(true);
+    return;
+  }
+
+  if (prevCanvasId !== null && prevCanvasId !== warTerritoryState.canvasId) {
+    releaseWarTerritoryBuffers(true);
+  }
+
   // Pre-warm silhouette mask images right when payload arrives
-  if (warTerritoryState.isAtWar) {
-    for (let i = 0; i < warTerritoryState.ownTemplates.length; i += 1) {
-      getLoadedMaskImage(warTerritoryState.ownTemplates[i]?.maskDataUrl);
-    }
-    for (let i = 0; i < warTerritoryState.enemyTemplates.length; i += 1) {
-      getLoadedMaskImage(warTerritoryState.enemyTemplates[i]?.maskDataUrl);
-    }
+  for (let i = 0; i < warTerritoryState.ownTemplates.length; i += 1) {
+    getLoadedMaskImage(warTerritoryState.ownTemplates[i]?.maskDataUrl);
+  }
+  for (let i = 0; i < warTerritoryState.enemyTemplates.length; i += 1) {
+    getLoadedMaskImage(warTerritoryState.enemyTemplates[i]?.maskDataUrl);
   }
 }
 
@@ -116,11 +145,11 @@ function drawRoundedRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function applyExteriorBloom(hCtx, scratchCanvas, viewscale, palette) {
+function applyExteriorBloom(hCtx, scratchCanvas, viewscale, haloScale, palette) {
   const scaleFactor = Math.max(0.8, Math.min(1.45, Math.sqrt(Math.max(0.2, viewscale))));
-  const outerBlur = Math.round(24 * scaleFactor);
-  const midBlur = Math.round(13 * scaleFactor);
-  const rimBlur = Math.round(5 * scaleFactor);
+  const outerBlur = Math.max(2, Math.round(24 * scaleFactor * haloScale));
+  const midBlur = Math.max(1, Math.round(13 * scaleFactor * haloScale));
+  const rimBlur = Math.max(1, Math.round(5 * scaleFactor * haloScale));
 
   hCtx.save();
   hCtx.globalCompositeOperation = 'source-over';
@@ -154,19 +183,23 @@ function buildSideExteriorHalo(
   targetCanvas,
   scratchCanvas,
   territories,
-  vpW,
-  vpH,
+  haloW,
+  haloH,
   viewX,
   viewY,
   viewscale,
+  haloScale,
   isFriendly,
+  clearTarget,
 ) {
   const sCtx = scratchCanvas.getContext('2d');
   const hCtx = targetCanvas.getContext('2d');
   if (!sCtx || !hCtx) return false;
 
-  sCtx.clearRect(0, 0, vpW, vpH);
-  hCtx.clearRect(0, 0, vpW, vpH);
+  sCtx.clearRect(0, 0, haloW, haloH);
+  if (clearTarget) {
+    hCtx.clearRect(0, 0, haloW, haloH);
+  }
 
   // Keep silhouette contours soft and organic rather than harshly stair-stepped
   sCtx.imageSmoothingEnabled = true;
@@ -174,6 +207,8 @@ function buildSideExteriorHalo(
     sCtx.imageSmoothingQuality = 'high';
   }
 
+  const scaledView = viewscale * haloScale;
+  const margin = Math.ceil(48 * haloScale);
   let drawnCount = 0;
   for (let i = 0; i < territories.length; i += 1) {
     const tpl = territories[i];
@@ -185,16 +220,16 @@ function buildSideExteriorHalo(
     const h = Number(tpl.height) || 0;
     if (w <= 0 || h <= 0) continue;
 
-    const sx = vpW / 2 + (Number(tpl.x) - viewX) * viewscale;
-    const sy = vpH / 2 + (Number(tpl.y) - viewY) * viewscale;
-    const sw = w * viewscale;
-    const sh = h * viewscale;
+    const sx = haloW / 2 + (Number(tpl.x) - viewX) * scaledView;
+    const sy = haloH / 2 + (Number(tpl.y) - viewY) * scaledView;
+    const sw = w * scaledView;
+    const sh = h * scaledView;
 
     // Cull completely offscreen territories (with halo margin)
-    if (sx + sw < -48 || sy + sh < -48 || sx > vpW + 48 || sy > vpH + 48) {
+    if (sx + sw < -margin || sy + sh < -margin || sx > haloW + margin || sy > haloH + margin) {
       continue;
     }
-    if (sw < 1.5 && sh < 1.5) continue;
+    if (sw < 1 && sh < 1) continue;
 
     sCtx.drawImage(img, sx, sy, sw, sh);
     drawnCount += 1;
@@ -217,7 +252,7 @@ function buildSideExteriorHalo(
     };
   }
 
-  applyExteriorBloom(hCtx, scratchCanvas, viewscale, palette);
+  applyExteriorBloom(hCtx, scratchCanvas, viewscale, haloScale, palette);
   return true;
 }
 
@@ -229,19 +264,22 @@ function buildCombatZonesYellowHalo(
   targetCanvas,
   scratchCanvas,
   combatZones,
-  vpW,
-  vpH,
+  haloW,
+  haloH,
   viewX,
   viewY,
   viewscale,
+  haloScale,
 ) {
   const sCtx = scratchCanvas.getContext('2d');
   const hCtx = targetCanvas.getContext('2d');
   if (!sCtx || !hCtx) return false;
 
-  sCtx.clearRect(0, 0, vpW, vpH);
-  hCtx.clearRect(0, 0, vpW, vpH);
+  sCtx.clearRect(0, 0, haloW, haloH);
+  hCtx.clearRect(0, 0, haloW, haloH);
 
+  const scaledView = viewscale * haloScale;
+  const margin = Math.ceil(48 * haloScale);
   let drawnCount = 0;
   sCtx.save();
   sCtx.fillStyle = '#ffffff';
@@ -261,17 +299,17 @@ function buildCombatZonesYellowHalo(
       continue;
     }
 
-    const sx = vpW / 2 + (minX - viewX) * viewscale;
-    const sy = vpH / 2 + (minY - viewY) * viewscale;
-    const sw = Math.max(1, (maxX - minX) * viewscale);
-    const sh = Math.max(1, (maxY - minY) * viewscale);
+    const sx = haloW / 2 + (minX - viewX) * scaledView;
+    const sy = haloH / 2 + (minY - viewY) * scaledView;
+    const sw = Math.max(1, (maxX - minX) * scaledView);
+    const sh = Math.max(1, (maxY - minY) * scaledView);
 
-    if (sx + sw < -48 || sy + sh < -48 || sx > vpW + 48 || sy > vpH + 48) {
+    if (sx + sw < -margin || sy + sh < -margin || sx > haloW + margin || sy > haloH + margin) {
       continue;
     }
-    if (sw < 1.5 && sh < 1.5) continue;
+    if (sw < 1 && sh < 1) continue;
 
-    const cornerRadius = Math.min(14, Math.max(2, Math.min(sw, sh) * 0.18));
+    const cornerRadius = Math.min(14 * haloScale, Math.max(1, Math.min(sw, sh) * 0.18));
     drawRoundedRectPath(sCtx, sx, sy, sw, sh, cornerRadius);
     sCtx.fill();
     drawnCount += 1;
@@ -280,7 +318,7 @@ function buildCombatZonesYellowHalo(
 
   if (drawnCount === 0) return false;
 
-  applyExteriorBloom(hCtx, scratchCanvas, viewscale, {
+  applyExteriorBloom(hCtx, scratchCanvas, viewscale, haloScale, {
     outer: 'rgba(234, 179, 8, 0.88)',
     mid: 'rgba(250, 204, 21, 0.92)',
     rim: 'rgba(254, 240, 138, 0.98)',
@@ -289,7 +327,12 @@ function buildCombatZonesYellowHalo(
 }
 
 export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewscale) {
-  if (!hasWarTerritoriesForCanvas(canvasId)) return;
+  if (!hasWarTerritoriesForCanvas(canvasId)) {
+    if (territoryHaloCanvas || yellowHaloCanvas) {
+      releaseWarTerritoryBuffers(false);
+    }
+    return;
+  }
 
   const vpW = Math.max(1, Math.floor(viewport.width));
   const vpH = Math.max(1, Math.floor(viewport.height));
@@ -297,50 +340,75 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
 
   const nextKey = `${canvasId}:${vpW}:${vpH}:${viewX.toFixed(2)}:${viewY.toFixed(2)}:${viewscale.toFixed(4)}:${warTerritoryState.version}`;
   if (nextKey !== cachedLayerKey) {
-    maskScratchCanvas = ensureOffscreenCanvas(maskScratchCanvas, vpW, vpH);
-    blueHaloCanvas = ensureOffscreenCanvas(blueHaloCanvas, vpW, vpH);
-    redHaloCanvas = ensureOffscreenCanvas(redHaloCanvas, vpW, vpH);
-    yellowHaloCanvas = ensureOffscreenCanvas(yellowHaloCanvas, vpW, vpH);
-    if (!maskScratchCanvas || !blueHaloCanvas || !redHaloCanvas || !yellowHaloCanvas) {
+    const { width: haloW, height: haloH, scale: haloScale } = computeScaledHaloDimensions(
+      vpW,
+      vpH,
+      HALO_RESOLUTION_SCALE,
+    );
+    const scratchCanvas = ensureOffscreenCanvas(null, haloW, haloH);
+    territoryHaloCanvas = ensureOffscreenCanvas(territoryHaloCanvas, haloW, haloH);
+    const hasCombat = warTerritoryState.combatZones.length > 0;
+    if (hasCombat) {
+      yellowHaloCanvas = ensureOffscreenCanvas(yellowHaloCanvas, haloW, haloH);
+    } else if (yellowHaloCanvas) {
+      releaseCanvas(yellowHaloCanvas);
+      yellowHaloCanvas = null;
+    }
+    if (!scratchCanvas || !territoryHaloCanvas) {
+      releaseCanvas(scratchCanvas);
       return;
     }
 
-    hasBluePixels = buildSideExteriorHalo(
-      blueHaloCanvas,
-      maskScratchCanvas,
-      warTerritoryState.ownTemplates,
-      vpW,
-      vpH,
-      viewX,
-      viewY,
-      viewscale,
-      true,
-    );
-    hasRedPixels = buildSideExteriorHalo(
-      redHaloCanvas,
-      maskScratchCanvas,
-      warTerritoryState.enemyTemplates,
-      vpW,
-      vpH,
-      viewX,
-      viewY,
-      viewscale,
-      false,
-    );
-    hasYellowPixels = buildCombatZonesYellowHalo(
-      yellowHaloCanvas,
-      maskScratchCanvas,
-      warTerritoryState.combatZones,
-      vpW,
-      vpH,
-      viewX,
-      viewY,
-      viewscale,
-    );
+    try {
+      const hasBlue = buildSideExteriorHalo(
+        territoryHaloCanvas,
+        scratchCanvas,
+        warTerritoryState.ownTemplates,
+        haloW,
+        haloH,
+        viewX,
+        viewY,
+        viewscale,
+        haloScale,
+        true,
+        true,
+      );
+      const hasRed = buildSideExteriorHalo(
+        territoryHaloCanvas,
+        scratchCanvas,
+        warTerritoryState.enemyTemplates,
+        haloW,
+        haloH,
+        viewX,
+        viewY,
+        viewscale,
+        haloScale,
+        false,
+        !hasBlue,
+      );
+      hasTerritoryPixels = hasBlue || hasRed;
+
+      hasYellowPixels = hasCombat && yellowHaloCanvas
+        ? buildCombatZonesYellowHalo(
+            yellowHaloCanvas,
+            scratchCanvas,
+            warTerritoryState.combatZones,
+            haloW,
+            haloH,
+            viewX,
+            viewY,
+            viewscale,
+            haloScale,
+          )
+        : false;
+    } finally {
+      // Immediately free scratch buffer backing store after rebuild
+      releaseCanvas(scratchCanvas);
+    }
     cachedLayerKey = nextKey;
   }
 
-  if (!hasBluePixels && !hasRedPixels && !hasYellowPixels) return;
+  if (!hasTerritoryPixels && !hasYellowPixels) return;
 
   // Calm, slow breathing glow (~4.5s full cycle)
   const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -349,16 +417,14 @@ export function renderWarTerritoryOverlay(ctx, canvasId, viewport, view, viewsca
   const combatYellowAlpha = 0.32 + 0.13 * wave; // Caps cleanly at 45% visibility
 
   ctx.save();
-  ctx.globalAlpha = pulseAlpha;
-  if (hasBluePixels && blueHaloCanvas) {
-    ctx.drawImage(blueHaloCanvas, 0, 0);
-  }
-  if (hasRedPixels && redHaloCanvas) {
-    ctx.drawImage(redHaloCanvas, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  if (hasTerritoryPixels && territoryHaloCanvas) {
+    ctx.globalAlpha = pulseAlpha;
+    ctx.drawImage(territoryHaloCanvas, 0, 0, vpW, vpH);
   }
   if (hasYellowPixels && yellowHaloCanvas) {
     ctx.globalAlpha = combatYellowAlpha;
-    ctx.drawImage(yellowHaloCanvas, 0, 0);
+    ctx.drawImage(yellowHaloCanvas, 0, 0, vpW, vpH);
   }
   ctx.restore();
 }

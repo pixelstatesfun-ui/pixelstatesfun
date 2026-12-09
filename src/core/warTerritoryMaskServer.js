@@ -27,17 +27,29 @@ import {
 } from '../utils/warTerritoryMask.js';
 import { boxesOverlap } from '../utils/warCombatRules.js';
 import { createSingleFlight } from '../utils/pixelDrawReliability.js';
+import {
+  createBoundedByteCache,
+  pruneExpiringMap,
+} from '../utils/memoryBudget.js';
+
+// Keep libvips/Sharp native RSS bounded outside V8 heap
+sharp.cache({ memory: 32, files: 10, items: 50 });
 
 const NORMAL_CACHE_TTL_MS = 90_000;
 const COMBAT_CACHE_TTL_MS = 180_000;
 const FACTION_TPL_QUERY_TTL_MS = 60_000;
-const MAX_RESULT_CACHE = 300;
-const MAX_TEMPLATE_INDEX_CACHE = 200;
-const MAX_FACTION_TPL_CACHE = 200;
+const MAX_RESULT_CACHE = 120;
+const MAX_TEMPLATE_INDEX_CACHE = 48;
+const MAX_TEMPLATE_INDEX_BYTES = 48 * 1024 * 1024;
+const MAX_FACTION_TPL_CACHE = 120;
 const MAX_CHUNKS_PER_TEMPLATE = 196;
 
 const paletteCache = new Map();
-const templateIndexCache = new Map();
+const templateIndexCache = createBoundedByteCache({
+  maxEntries: MAX_TEMPLATE_INDEX_CACHE,
+  maxBytes: MAX_TEMPLATE_INDEX_BYTES,
+  getByteLength: (val) => val?.indices?.byteLength || 0,
+});
 const territoryResultCache = new Map();
 const factionTemplatesCache = new Map();
 const territoryComputeFlight = createSingleFlight();
@@ -52,10 +64,12 @@ function getCanvasPalette(canvasId) {
   return pal;
 }
 
-function setBoundedCache(map, key, value, maxSize) {
+function setBoundedCache(map, key, value, maxSize, now = Date.now()) {
+  if (map.has(key)) {
+    map.delete(key);
+  }
   if (map.size >= maxSize) {
-    const oldestKey = map.keys().next().value;
-    if (oldestKey !== undefined) map.delete(oldestKey);
+    pruneExpiringMap(map, now, Math.max(1, maxSize - 1));
   }
   map.set(key, value);
 }
@@ -113,7 +127,7 @@ async function getTemplatePaletteMap(canvasId, templateId, fileName) {
     }
 
     const parsed = { width, height, indices, opaqueCount };
-    setBoundedCache(templateIndexCache, cacheKey, parsed, MAX_TEMPLATE_INDEX_CACHE);
+    templateIndexCache.set(cacheKey, parsed);
     return parsed;
   } catch {
     return null;

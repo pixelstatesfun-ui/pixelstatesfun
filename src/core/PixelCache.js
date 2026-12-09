@@ -4,6 +4,7 @@
  */
 
 import socketEvents from '../socket/socketEvents.js';
+import { packPixelRecordsToBuffer } from '../utils/memoryBudget.js';
 
 class PixelCache {
   PXL_CACHE;
@@ -31,31 +32,26 @@ class PixelCache {
     const { PXL_CACHE } = this;
     const chunkCanvasId = (canvasId << 16) | (i << 8) | j;
 
-    const pxls = PXL_CACHE.get(chunkCanvasId);
-    const newpxl = Buffer.allocUnsafe(4);
-
-    newpxl.writeUInt8(offset >>> 16, 0);
-    newpxl.writeUInt16BE(offset & 0x00FFFF, 1);
-    newpxl.writeUInt8(color, 3);
-
-    if (typeof pxls === 'undefined') {
-      PXL_CACHE.set(chunkCanvasId, newpxl);
-    } else {
-      PXL_CACHE.set(
-        chunkCanvasId,
-        Buffer.concat([pxls, newpxl]),
-      );
+    let records = PXL_CACHE.get(chunkCanvasId);
+    if (records === undefined) {
+      records = [];
+      PXL_CACHE.set(chunkCanvasId, records);
     }
+    records.push([offset, color]);
   }
 
   async flushCache() {
     const { PXL_CACHE: cache } = this;
+    if (!cache.size) return;
     this.PXL_CACHE = new Map();
 
-    cache.forEach((pxls, chunkCanvasId) => {
+    cache.forEach((records, chunkCanvasId) => {
       const canvasId = (chunkCanvasId & 0xFF0000) >> 16;
       const chunkId = chunkCanvasId & 0x00FFFF;
-      socketEvents.broadcastPixels(canvasId, chunkId, pxls);
+      const pxls = packPixelRecordsToBuffer(records);
+      if (pxls.length) {
+        socketEvents.broadcastPixels(canvasId, chunkId, pxls);
+      }
     });
   }
 }
