@@ -178,9 +178,11 @@ const CurrencyMenu = () => {
       if (evt.key === 'Escape') setOpen(false);
     };
     document.addEventListener('mousedown', onOutsideClick);
+    document.addEventListener('touchstart', onOutsideClick, { passive: true });
     document.addEventListener('keydown', onEsc);
     return () => {
       document.removeEventListener('mousedown', onOutsideClick);
+      document.removeEventListener('touchstart', onOutsideClick);
       document.removeEventListener('keydown', onEsc);
     };
   }, [open]);

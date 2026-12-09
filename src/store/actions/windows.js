@@ -2,6 +2,8 @@
  * Actions that are exclusively used by windows
  */
 
+import { resolveReuseExistingWindow } from '../../utils/windowLifecycle.js';
+
 
 export function setWindowArgs(
   windowId,
@@ -137,17 +139,21 @@ export function openWindow(
 ) {
   return (dispatch, getState) => {
     if (reuseExistingWindow) {
-      // open in existing window of same type
+      // open in existing open window of same type; discard stale closed entries
       const state = getState().windows;
-      const existingWin = state.windows.find(
-        (win) => win.windowType === windowType,
+      const { activeWin, staleClosedIds } = resolveReuseExistingWindow(
+        state.windows,
+        windowType,
       );
-      if (existingWin) {
-        if (existingWin.hidden) {
+      for (let i = 0; i < staleClosedIds.length; i += 1) {
+        dispatch(removeWindow(staleClosedIds[i]));
+      }
+      if (activeWin) {
+        if (activeWin.hidden) {
           dispatch(hideAllWindowTypes(windowType, false));
         }
-        const { windowId } = existingWin;
-        if (title && title !== existingWin.title) {
+        const { windowId } = activeWin;
+        if (title && title !== activeWin.title) {
           dispatch(setWindowTitle(windowId, title));
         }
         dispatch(setWindowArgs(windowId, args));

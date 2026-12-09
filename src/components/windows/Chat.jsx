@@ -27,6 +27,7 @@ import {
   CHANNEL_TYPES, EVENT_USER_NAME, USERLVL,
 } from '../../core/constants.js';
 import { escapeMd } from '../../core/utils.js';
+import { getChatMessageKey } from '../../utils/chatMessages.js';
 
 import {
   markChannelAsRead, sendChatMessage, sendChatTyping, refCountChatChannel,
@@ -44,6 +45,7 @@ const Chat = () => {
   const scrollRef = useRef();
   const waitingForUploadRef = useRef();
   const historyFetchRef = useRef();
+  const pendingOwnScrollRef = useRef(false);
   const typingStateRef = useRef({
     channel: null,
     lastSentAt: 0,
@@ -75,7 +77,7 @@ const Chat = () => {
     state.gui.hideVoidMessages,
   ]);
   const {
-    channels, messages, blocked, channelViews,
+    channels, messages, blocked, channelViews, historyLoaded = {},
   } = useSelector((state) => state.chat);
 
   const { args, setArgs, setTitle } = useContext(WindowContext);
@@ -365,15 +367,16 @@ const Chat = () => {
     );
   }, [setChannel, addToInput, openMenu]);
 
-  const { stayScrolled } = useStayScrolled(listRef, {
+  const { stayScrolled, scrollBottom } = useStayScrolled(listRef, {
     initialScroll: Infinity,
     inaccuracy: 20,
   });
 
   const channelMessages = messages[chatChannel];
+  const isHistoryLoaded = Boolean(historyLoaded[chatChannel]);
 
   useEffect(() => {
-    if (messages[chatChannel] || !channelViews[chatChannel] || !channelName) {
+    if (isHistoryLoaded || !channelViews[chatChannel] || !channelName) {
       return;
     }
 
@@ -400,7 +403,7 @@ const Chat = () => {
     };
     fetchHistory();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chatChannel, messages, channelName, channelViews]);
+  }, [chatChannel, isHistoryLoaded, channelName, channelViews]);
 
   useEffect(() => () => {
     // cancel history fetches
@@ -413,8 +416,19 @@ const Chat = () => {
   }, []);
 
   useLayoutEffect(() => {
+    const lastMessage = channelMessages?.[channelMessages.length - 1];
+    const isOwnLatestMessage = Boolean(
+      lastMessage
+      && currentUserId
+      && Number(lastMessage[3]) === Number(currentUserId),
+    );
+    if (pendingOwnScrollRef.current && isOwnLatestMessage) {
+      pendingOwnScrollRef.current = false;
+      scrollBottom();
+      return;
+    }
     stayScrolled();
-  }, [channelMessages, stayScrolled]);
+  }, [channelMessages, currentUserId, stayScrolled, scrollBottom]);
 
   useEffect(() => {
     scrollRef.current = stayScrolled;
@@ -452,7 +466,9 @@ const Chat = () => {
         return;
       }
       // send message via websocket
+      pendingOwnScrollRef.current = true;
       dispatch(sendChatMessage(inptMsg, chatChannel));
+      scrollBottom();
       inputRef.current.value = '';
     } finally {
       waitingForUploadRef.current = false;
@@ -480,7 +496,7 @@ const Chat = () => {
           />
         )}
         {
-          channelMessages?.map((message) => (
+          channelMessages?.map((message, idx) => (
             (!blockedIds.includes(message[3])
               && !(hideVoidMessages && message[0] === EVENT_USER_NAME)) && (
               <ChatMessage
@@ -501,7 +517,7 @@ const Chat = () => {
                 avatarGlow={message[13]}
                 pixelRankId={message[14]}
                 factionBannerUrl={message[15]}
-                key={message[5]}
+                key={getChatMessageKey(message, idx)}
                 openCm={openUserCm}
                 scrollRef={scrollRef}
                 compact={chatCompact}

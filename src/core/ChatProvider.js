@@ -529,13 +529,11 @@ export class ChatProvider {
       const liveVipTier = VIP_ENABLED
         ? (liveVip ? liveVip.vipTier : (user.vipTier || 0))
         : 0;
-      if (liveVip && liveVip.vipTier !== (user.vipTier || 0)) {
+      const vipTierChanged = Boolean(
+        liveVip && liveVip.vipTier !== (user.vipTier || 0),
+      );
+      if (vipTierChanged) {
         user.vipTier = liveVip.vipTier;
-        try {
-          socketEvents.reloadUser(id);
-        } catch {
-          // Non-fatal socket reload error
-        }
       }
       const name = factionStyle?.tag ? `[${factionStyle.tag}] ${baseName}` : baseName;
       await this.broadcastChatMessage(
@@ -553,6 +551,15 @@ export class ChatProvider {
         (VIP_ENABLED && liveVipTier > 0) ? avatarGlow : null,
         factionStyle?.bannerUrl || null,
       );
+      if (vipTierChanged) {
+        setTimeout(() => {
+          try {
+            socketEvents.reloadUser(id);
+          } catch {
+            // Non-fatal socket reload error
+          }
+        }, 250);
+      }
     } catch (error) {
       switch (error.message) {
         case 'too_long':

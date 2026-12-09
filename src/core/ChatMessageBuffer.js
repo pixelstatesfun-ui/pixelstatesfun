@@ -12,6 +12,10 @@ import pool from '../data/sql/mariadb.js';
 import { getUserRanks } from '../data/redis/ranks.js';
 import { getPixelRank } from './pixelRanks.js';
 import { getFactionChatStyleForUser } from '../data/sql/User.js';
+import {
+  mergeChannelHistory,
+  appendChannelMessage,
+} from '../utils/chatMessages.js';
 
 const MAX_BUFFER_TIME = 600000;
 const registrationRankCache = new Map();
@@ -120,6 +124,10 @@ class ChatMessageBuffer {
       messages = await getMessagesForChannel(cid, limit);
       messages = await attachRegistrationRanks(messages);
       messages = await attachFactionBanners(await attachPixelRanks(messages));
+      const concurrent = this.buffer.get(cid);
+      messages = concurrent
+        ? mergeChannelHistory(concurrent, messages, 200)
+        : messages;
       this.buffer.set(cid, messages);
     }
     this.timestamps.set(cid, Date.now());
@@ -216,24 +224,31 @@ class ChatMessageBuffer {
     void _sendapi;
     const messages = this.buffer.get(cid);
     if (messages) {
-      messages.push([
-        name,
-        message,
-        flag,
-        uid,
-        ts,
-        msgId,
-        flagLegit,
-        avatarId,
-        attachments,
-        registrationRank,
-        isPremium,
-        nicknameColor,
-        nicknameGradient,
-        avatarGlow,
-        pixelRankId,
-        factionBannerUrl,
-      ]);
+      this.buffer.set(
+        cid,
+        appendChannelMessage(
+          messages,
+          [
+            name,
+            message,
+            flag,
+            uid,
+            ts,
+            msgId,
+            flagLegit,
+            avatarId,
+            attachments,
+            registrationRank,
+            isPremium,
+            nicknameColor,
+            nicknameGradient,
+            avatarGlow,
+            pixelRankId,
+            factionBannerUrl,
+          ],
+          200,
+        ),
+      );
     }
   }
 

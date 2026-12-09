@@ -128,7 +128,7 @@ function sortWindows(newState, force = false) {
     const ids = Object.keys(positions);
     const orderedZ = ids
       .map((id) => positions[id].z)
-      .sort((a, b) => !b || (a && a >= b));
+      .sort((a, b) => a - b);
     for (let i = 0; i < ids.length; i += 1) {
       const id = ids[i];
       positions[id] = {
@@ -461,8 +461,12 @@ export default function windows(
 
     case 'FOCUS_WIN': {
       const { windowId } = action;
+      const pos = state.positions[windowId];
+      if (!pos) {
+        return state;
+      }
       const { zMax } = state;
-      const { z } = state.positions[windowId];
+      const { z } = pos;
       if (z === zMax) {
         return state;
       }
@@ -472,7 +476,7 @@ export default function windows(
         positions: {
           ...state.positions,
           [windowId]: {
-            ...state.positions[windowId],
+            ...pos,
             z: zMax + 1,
           },
         },
@@ -487,9 +491,10 @@ export default function windows(
       const windowToMaximize = state.windows.find(
         (win) => win.windowId === windowId,
       );
-      if (!windowToMaximize) return state;
+      const pos = state.positions[windowId];
+      if (!windowToMaximize || !pos) return state;
       const { zMax } = state;
-      const { z } = state.positions[windowId];
+      const { z } = pos;
       const fullscreen = (maximize === undefined)
         ? !windowToMaximize.fullscreen
         : maximize;
@@ -541,8 +546,10 @@ export default function windows(
 
     case 'MOVE_WIN': {
       const { windowId, xDiff, yDiff } = action;
-      let { xPos, yPos } = state.positions[windowId];
-      const { width, height, windowType } = state.positions[windowId];
+      const pos = state.positions[windowId];
+      if (!pos) return state;
+      let { xPos, yPos } = pos;
+      const { width, height, windowType } = pos;
 
       [xPos, yPos] = clampPos(xPos + xDiff, yPos + yDiff, width, height);
       return {
@@ -550,7 +557,7 @@ export default function windows(
         positions: {
           ...state.positions,
           [windowId]: {
-            ...state.positions[windowId],
+            ...pos,
             xPos,
             yPos,
           },
@@ -569,8 +576,10 @@ export default function windows(
 
     case 'RESIZE_WIN': {
       const { windowId, xDiff, yDiff } = action;
-      let { width, height } = state.positions[windowId];
-      const { windowType, xPos, yPos } = state.positions[windowId];
+      const pos = state.positions[windowId];
+      if (!pos) return state;
+      let { width, height } = pos;
+      const { windowType, xPos, yPos } = pos;
 
       [width, height] = clampSize(width + xDiff, height + yDiff, false);
       return {
@@ -578,7 +587,7 @@ export default function windows(
         positions: {
           ...state.positions,
           [windowId]: {
-            ...state.positions[windowId],
+            ...pos,
             width,
             height,
           },
@@ -597,7 +606,9 @@ export default function windows(
 
     case 'SET_WIN_POS': {
       const { windowId } = action;
-      const { width, height } = state.positions[windowId];
+      const pos = state.positions[windowId];
+      if (!pos) return state;
+      const { width, height } = pos;
       let { xPos, yPos } = action;
 
       [xPos, yPos] = clampPos(xPos, yPos, width, height);

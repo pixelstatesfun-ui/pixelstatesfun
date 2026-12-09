@@ -1173,3 +1173,14 @@
 .help-rule-item h4{margin:0 0 6px;font-size:.96rem;text-align:left}
 .help-rule-note{opacity:.88;font-style:italic}
 .help-controls-list{display:flex;flex-direction:column;gap:7px;line-height:1.5}
+
+/* Mobile Window Stacking & QuickAccess Touch Reliability */
+#wm{z-index:12}
+.menu{z-index:20}
+.Alert{z-index:30}
+.window:not(.show){pointer-events:none}
+.quickaccess-buttons{z-index:5;touch-action:manipulation}
+.quickaccess-buttons .quickaccess-button.actionbuttons,.currency-popover .currency-open-inv-link{touch-action:manipulation}
+@media (max-width:604px){
+  .quickaccess-buttons{max-height:calc(100dvh - 180px)}
+}

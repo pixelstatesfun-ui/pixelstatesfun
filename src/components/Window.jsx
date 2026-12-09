@@ -33,6 +33,7 @@ import useDrag from './hooks/drag.js';
 import WindowContext from './context/window.js';
 import COMPONENTS from './windows/index.js';
 import popUpTypes from './windows/popUpAvailable.js';
+import { getClosedWindowCleanupMode } from '../utils/windowLifecycle.js';
 
 /*
  * disabled for id and dispatch
@@ -73,9 +74,11 @@ const Window = ({ id }) => {
     close: () => dispatch(closeWindow(id)),
   }), [id, args]);
 
-  const { open, hidden, cloneable } = win;
+  const open = win?.open ?? false;
+  const hidden = win?.hidden ?? false;
+  const cloneable = win?.cloneable ?? false;
   /* if no windows are supposed to be shown, go fullscreen */
-  const fullscreen = !showWindows || win.fullscreen;
+  const fullscreen = !showWindows || Boolean(win?.fullscreen);
 
   const focus = useCallback(() => {
     dispatch(focusWindow(id));
@@ -96,7 +99,10 @@ const Window = ({ id }) => {
     dispatch(closeWindow(id));
   }, []);
 
-  const { xPos, yPos, width, height } = position;
+  const xPos = position?.xPos ?? 0;
+  const yPos = position?.yPos ?? 0;
+  const width = position?.width ?? 0;
+  const height = position?.height ?? 0;
 
   const shown = !render && hidden;
 
@@ -160,11 +166,33 @@ const Window = ({ id }) => {
 
   useEffect(() => {
     if (open && !hidden && !render) {
-      window.setTimeout(() => {
+      const timeout = window.setTimeout(() => {
         setRender(true);
       }, 10);
+      return () => window.clearTimeout(timeout);
     }
+    return undefined;
   }, [open, hidden, render]);
+
+  useEffect(() => {
+    if (!win) return undefined;
+    const cleanupMode = getClosedWindowCleanupMode(open, render);
+    if (cleanupMode === 'immediate') {
+      dispatch(removeWindow(id));
+      return undefined;
+    }
+    if (cleanupMode === 'fallback') {
+      const timeout = window.setTimeout(() => {
+        dispatch(removeWindow(id));
+      }, 260);
+      return () => window.clearTimeout(timeout);
+    }
+    return undefined;
+  }, [win, open, render]);
+
+  if (!win || !position) {
+    return null;
+  }
 
   if (!render && (hidden || !open)) {
     return null;

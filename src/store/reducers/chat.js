@@ -1,13 +1,21 @@
 import { patchState } from '../index.js';
 import { MAX_CHAT_MESSAGES, CHANNEL_TYPES } from '../../core/constants.js';
+import {
+  normalizeChannelId,
+  hasChannelView,
+  appendChannelMessage,
+  mergeChannelHistory,
+} from '../../utils/chatMessages.js';
 
 function getChannelIndexAndType(state, cid) {
+  const targetCid = normalizeChannelId(cid);
   const types = Object.keys(state.channels);
   for (let i = 0; i < types.length; i += 1) {
     const type = Number(types[i]);
     const typeChannels = state.channels[type];
+    if (!Array.isArray(typeChannels)) continue;
     for (let u = 0; u < typeChannels.length; u += 1) {
-      if (typeChannels[u][0] === cid) {
+      if (normalizeChannelId(typeChannels[u][0]) === targetCid) {
         return [type, u];
       }
     }
@@ -36,6 +44,11 @@ const initialState = {
    * [[mediaId, type, size, width, height, avgColor], ...]
    */
   messages: {},
+  /*
+   * channels whose initial chat history has been fetched
+   * { cid: true }
+   */
+  historyLoaded: {},
   /*
    * channels we are currently viewing at
    * { cid: refCounter }
@@ -66,12 +79,16 @@ export default function chat(
 
     case 's/LOGOUT': {
       const messages = { ...state.messages };
+      const historyLoaded = { ...(state.historyLoaded || {}) };
       const publicChannels = state.channels[CHANNEL_TYPES.PUBLIC];
       const keys = Object.keys(messages);
       for (let i = 0; i < keys.length; i += 1) {
         const cid = keys[i];
-        if (!publicChannels?.some(([c]) => c === cid)) {
+        const normalizedCid = normalizeChannelId(cid);
+        if (!publicChannels?.some(([c]) => normalizeChannelId(c) === normalizedCid)) {
           delete messages[cid];
+          delete historyLoaded[cid];
+          delete historyLoaded[normalizedCid];
         }
       }
       return {
@@ -81,29 +98,40 @@ export default function chat(
         },
         blocked: [],
         messages,
+        historyLoaded,
       };
     }
 
     case 's/REF_CHAT_CHAN': {
       const { cidAdditions } = action;
       let { messages } = state;
+      let historyLoaded = state.historyLoaded || {};
       let isMessagesRecreated = false;
+      let isHistoryLoadedRecreated = false;
       const channelViews = { ...state.channelViews };
 
       const cids = Object.keys(cidAdditions);
       for (let i = 0; i < cids.length; i += 1) {
-        const cid = cids[i];
+        const cid = normalizeChannelId(cids[i]);
         let refCount = channelViews[cid] || 0;
-        refCount += cidAdditions[cid];
+        refCount += cidAdditions[cids[i]];
         if (refCount > 0) {
           channelViews[cid] = refCount;
         } else {
           delete channelViews[cid];
+          delete channelViews[cids[i]];
           if (!isMessagesRecreated) {
             isMessagesRecreated = true;
             messages = { ...messages };
           }
           delete messages[cid];
+          delete messages[cids[i]];
+          if (!isHistoryLoadedRecreated) {
+            isHistoryLoadedRecreated = true;
+            historyLoaded = { ...historyLoaded };
+          }
+          delete historyLoaded[cid];
+          delete historyLoaded[cids[i]];
         }
       }
 
@@ -111,6 +139,7 @@ export default function chat(
         ...state,
         channelViews,
         messages,
+        historyLoaded,
       };
     }
 
@@ -134,7 +163,7 @@ export default function chat(
     }
 
     case 's/MARK_CHANNEL_AS_READ': {
-      const { cid } = action;
+      const cid = normalizeChannelId(action.cid);
 
       const [type, channelIndex] = getChannelIndexAndType(state, cid);
       if (!type) {
@@ -157,8 +186,8 @@ export default function chat(
 
     case 's/ADD_CHAT_CHANNEL': {
       const { channelType, channel } = action;
-      const cid = channel[0];
-      if (state.channels[channelType]?.some(([i]) => i === cid)) {
+      const cid = normalizeChannelId(channel[0]);
+      if (state.channels[channelType]?.some(([i]) => normalizeChannelId(i) === cid)) {
         return state;
       }
       return {
@@ -174,7 +203,7 @@ export default function chat(
     }
 
     case 's/REMOVE_CHAT_CHANNEL': {
-      const { cid } = action;
+      const cid = normalizeChannelId(action.cid);
 
       const [type, channelIndex] = getChannelIndexAndType(state, cid);
       if (type === null) {
@@ -182,7 +211,9 @@ export default function chat(
       }
 
       const messages = { ...state.messages };
+      const historyLoaded = { ...(state.historyLoaded || {}) };
       delete messages[cid];
+      delete historyLoaded[cid];
       const typeChannels = state.channels[type];
 
       return {
@@ -195,11 +226,13 @@ export default function chat(
           ],
         },
         messages,
+        historyLoaded,
       };
     }
 
     case 's/REC_CHAT_MESSAGE': {
-      const { cid, messageArray, notify } = action;
+      const { messageArray, notify } = action;
+      const cid = normalizeChannelId(action.cid);
 
       const [type, channelIndex] = getChannelIndexAndType(state, cid);
       if (type === null) {
@@ -217,16 +250,16 @@ export default function chat(
         }
       }
 
-      const { messages } = state;
-      if (messages[cid]) {
-        const channelMessages = [
-          ...messages[cid],
-          messageArray,
-        ];
-        if (channelMessages.length > MAX_CHAT_MESSAGES) {
-          channelMessages.splice(0, 2);
-        }
-        messages[cid] = channelMessages;
+      let { messages } = state;
+      if (messages[cid] || hasChannelView(state.channelViews, cid)) {
+        messages = {
+          ...messages,
+          [cid]: appendChannelMessage(
+            messages[cid],
+            messageArray,
+            MAX_CHAT_MESSAGES,
+          ),
+        };
       }
 
       return {
@@ -259,7 +292,8 @@ export default function chat(
     }
 
     case 's/DELETE_USR_CHN_MSGS': {
-      const { user, cid } = action;
+      const { user } = action;
+      const cid = normalizeChannelId(action.cid);
 
       const channelMessages = state.messages[cid];
       if (!channelMessages) {
@@ -276,7 +310,8 @@ export default function chat(
     }
 
     case 's/DELETE_CHAT_MSGS': {
-      const { cid, msgIds } = action;
+      const { msgIds } = action;
+      const cid = normalizeChannelId(action.cid);
 
       const channelMessages = state.messages[cid];
       if (!channelMessages) {
@@ -295,7 +330,7 @@ export default function chat(
     }
 
     case 's/DELETE_CHAT_CHANNEL': {
-      const { cid } = action;
+      const cid = normalizeChannelId(action.cid);
       return {
         ...state,
         messages: {
@@ -306,15 +341,24 @@ export default function chat(
     }
 
     case 's/REC_CHAT_HISTORY': {
-      const { cid, history } = action;
-      if (!state.channelViews[cid]) {
+      const { history } = action;
+      const cid = normalizeChannelId(action.cid);
+      if (!hasChannelView(state.channelViews, cid)) {
         return state;
       }
       return {
         ...state,
         messages: {
           ...state.messages,
-          [cid]: history,
+          [cid]: mergeChannelHistory(
+            state.messages[cid],
+            history,
+            MAX_CHAT_MESSAGES,
+          ),
+        },
+        historyLoaded: {
+          ...(state.historyLoaded || {}),
+          [cid]: true,
         },
       };
     }

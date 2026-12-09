@@ -44,6 +44,10 @@ import { fetchMe, notify } from '../store/actions/thunks.js';
 import detectMalware from '../core/malwareDetection.js';
 import { decodeWarDeclarationEvent } from '../utils/warDeclaration.js';
 import { decodeRareDropEvent } from '../utils/inventoryAndChests.js';
+import {
+  buildChatViewChannelIds,
+  normalizeChannelId,
+} from '../utils/chatMessages.js';
 
 class SocketClient {
   store = null;
@@ -63,6 +67,7 @@ class SocketClient {
   #reqQueue = [];
   /* chat channels we listen to, with ref counters */
   openChatChannels = new Map();
+  lastSentChatViewIds = new Set();
 
   constructor() {
     console.log('Creating WebSocketClient');
@@ -277,11 +282,13 @@ class SocketClient {
     }
   }
 
-  sendChatView() {
-    const { channelViews } = this.store.getState().chat;
+  sendChatView(extraChannelId = null) {
+    const channelViews = this.store?.getState()?.chat?.channelViews;
+    const channelIds = buildChatViewChannelIds(channelViews, extraChannelId);
     if (this.readyState === WebSocket.OPEN) {
+      this.lastSentChatViewIds = new Set(channelIds);
       this.send(`cv,${JSON.stringify([
-        Date.now(), Object.keys(channelViews).map(Number),
+        Date.now(), channelIds,
       ])}`);
     }
   }
@@ -315,8 +322,15 @@ class SocketClient {
   }
 
   sendChatMessage(message, channelId) {
+    const normalizedChannelId = normalizeChannelId(channelId);
+    if (
+      this.readyState === WebSocket.OPEN
+      && !this.lastSentChatViewIds.has(normalizedChannelId)
+    ) {
+      this.sendChatView(normalizedChannelId);
+    }
     this.sendWhenReady(
-      `ck,${JSON.stringify([message, channelId])}`,
+      `ck,${JSON.stringify([message, normalizedChannelId])}`,
     );
   }
 
@@ -469,6 +483,7 @@ class SocketClient {
     this.store.dispatch(socketClose());
     this.ws = null;
     this.readyState = WebSocket.CONNECTING;
+    this.lastSentChatViewIds.clear();
     this.#rejectInFlightRequests();
     // reconnect in 1s if last connect was longer than 7s ago, else 5s
     const timeout = this.timeLastConnecting < Date.now() - 7000 ? 1000 : 5000;
@@ -487,6 +502,7 @@ class SocketClient {
       this.ws.onmessage = null;
       this.ws.close();
       this.ws = null;
+      this.lastSentChatViewIds.clear();
       this.#rejectInFlightRequests();
       this.connect();
     }

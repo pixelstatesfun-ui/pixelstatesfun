@@ -11,7 +11,6 @@
 import {
   useCallback, useEffect, useMemo, useState,
 } from 'preact/hooks';
-import { lazy as preactLazy, Suspense } from 'preact/compat';
 import { t } from 'ttag';
 import { useDispatch, useSelector, shallowEqual } from '../../store/react-redux/index.js';
 import { fetchMe } from '../../store/actions/thunks.js';
@@ -24,13 +23,8 @@ import {
   isBoostActive,
 } from '../../utils/inventoryAndChests.js';
 import { isSystemTreasuryAdmin } from '../../utils/systemTreasury.js';
-
-const Blackjack = preactLazy(
-  () => import(/* webpackChunkName: "blackjack" */ './Blackjack.jsx'),
-);
-const Roulette = preactLazy(
-  () => import(/* webpackChunkName: "roulette" */ './Roulette.jsx'),
-);
+import Blackjack from './Blackjack.jsx';
+import Roulette from './Roulette.jsx';
 
 async function fetchInvJson(url, options = {}) {
   const res = await fetch(api`${url}`, {
@@ -533,9 +527,7 @@ const InventoryMarket = () => {
             </button>
           </div>
           <div className="inv-games-stage">
-            <Suspense fallback={<p className="inv-games-loading">{t`Loading...`}</p>}>
-              {activeGameTab === 'blackjack' ? <Blackjack /> : <Roulette />}
-            </Suspense>
+            {activeGameTab === 'blackjack' ? <Blackjack /> : <Roulette />}
           </div>
         </div>
       ) : activeTab === 'inventory' ? (
