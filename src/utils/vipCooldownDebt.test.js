@@ -153,3 +153,45 @@ test('normal active cooldown within cap with zero debt is a fast no-op', () => {
   assert.equal(res.action, 'noop');
   assert.equal(res.changed, false);
 });
+
+test('multi-IP reconciliation trims every active IP to normal stack without double-counting debt', () => {
+  // Player kept Emperor stack at 14m30s across two online IPs when Market VIP expired
+  const passIp1 = reconcileVipCooldownState({
+    vipTier: 0,
+    idCdMs: 14.5 * MIN,
+    ipCdMs: 14.5 * MIN,
+    existingDebtMs: 0,
+    targetCdsMs: 5 * MIN,
+  });
+  assert.equal(passIp1.action, 'park');
+  assert.equal(passIp1.updateId, true);
+  assert.equal(passIp1.updateIp, true);
+  assert.equal(passIp1.nextCdMs, 5 * MIN);
+  assert.equal(passIp1.nextDebtMs, 9.5 * MIN);
+
+  // Second IP in the same reconciliation pass still had 14m30s
+  const passIp2 = reconcileVipCooldownState({
+    vipTier: 0,
+    idCdMs: passIp1.nextCdMs,
+    ipCdMs: 14.5 * MIN,
+    existingDebtMs: passIp1.nextDebtMs,
+    targetCdsMs: 5 * MIN,
+  });
+  assert.equal(passIp2.action, 'park');
+  assert.equal(passIp2.updateIp, true);
+  assert.equal(passIp2.nextCdMs, 5 * MIN);
+  assert.equal(passIp2.nextDebtMs, 9.5 * MIN);
+
+  // Next draw immediately after expiry (stack still near 5m, never dropped to 0):
+  // live vipTier is 0, so parked debt is NOT restored and active cooldown stays <= 5m
+  const nextDraw = reconcileVipCooldownState({
+    vipTier: 0,
+    idCdMs: 5 * MIN - 2000,
+    ipCdMs: 5 * MIN - 2000,
+    existingDebtMs: 9.5 * MIN - 2000,
+    targetCdsMs: 5 * MIN,
+  });
+  assert.equal(nextDraw.action, 'noop');
+  assert.equal(nextDraw.changed, false);
+});
+

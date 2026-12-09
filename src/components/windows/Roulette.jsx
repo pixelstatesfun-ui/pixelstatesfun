@@ -201,7 +201,7 @@ const Roulette = () => {
   const [revealedRoundKey, setRevealedRoundKey] = useState('');
 
   const lastTriggeredRoundKeyRef = useRef('');
-  const lastBettingRoundRef = useRef(0);
+  const lastBettingRoundKeyRef = useRef('');
   const activeRoomRef = useRef(null);
   const mutedRef = useRef(muted);
 
@@ -333,8 +333,9 @@ const Roulette = () => {
     const roundNum = Number(activeRoom.round?.roundNumber || activeRoom.roundNumber || 0);
     const result = activeRoom.round?.result || null;
 
-    if (status === 'betting' && roundNum !== lastBettingRoundRef.current) {
-      lastBettingRoundRef.current = roundNum;
+    const bettingRoundKey = `${activeRoom.id}:${roundNum}`;
+    if (status === 'betting' && bettingRoundKey !== lastBettingRoundKeyRef.current) {
+      lastBettingRoundKeyRef.current = bettingRoundKey;
       setDraftBetsMap({});
       setDraftUndoStack([]);
       setIsWheelSpinning(false);
@@ -386,6 +387,9 @@ const Roulette = () => {
       });
       if (res?.room) {
         lastTriggeredRoundKeyRef.current = '';
+        lastBettingRoundKeyRef.current = '';
+        setDraftBetsMap({});
+        setDraftUndoStack([]);
         setActiveRoom(res.room);
       }
     } catch (err) {
@@ -404,6 +408,9 @@ const Roulette = () => {
       });
       if (res?.room) {
         const roundNum = Number(res.room.round?.roundNumber || res.room.roundNumber || 0);
+        lastBettingRoundKeyRef.current = '';
+        setDraftBetsMap({});
+        setDraftUndoStack([]);
         // Joining a room already sitting on a previous result should not replay an old spin
         if (res.room.status === 'result') {
           const rk = `${res.room.id}:${roundNum}`;
@@ -429,6 +436,10 @@ const Roulette = () => {
       await fetchRlJson(`/api/factions/roulette/rooms/${activeRoom.id}/leave`, {
         method: 'POST',
       });
+      lastBettingRoundKeyRef.current = '';
+      lastTriggeredRoundKeyRef.current = '';
+      setDraftBetsMap({});
+      setDraftUndoStack([]);
       setActiveRoom(null);
       setIsWheelSpinning(false);
       await loadLobbyStatus({ silent: true });
@@ -489,6 +500,14 @@ const Roulette = () => {
   const requiredStake = Number(activeRoom?.round?.betAmount || activeRoom?.betAmount || 0);
   const remainingStake = Math.max(0, requiredStake - draftTotal);
 
+  // Guard against any stale over-allocated draft across room/stake changes
+  useEffect(() => {
+    if (requiredStake > 0 && draftTotal > requiredStake) {
+      setDraftBetsMap({});
+      setDraftUndoStack([]);
+    }
+  }, [requiredStake, draftTotal]);
+
   const placeDraftChip = useCallback((type, value = null) => {
     if (remainingStake <= 0) {
       setError(
@@ -523,6 +542,9 @@ const Roulette = () => {
 
   const removeDraftSpot = useCallback((evt, type, value = null) => {
     evt.preventDefault();
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)')?.matches) {
+      return;
+    }
     const key = getRouletteBetKey(type, value);
     setDraftBetsMap((prev) => {
       if (!prev[key]) return prev;
@@ -558,7 +580,24 @@ const Roulette = () => {
   }, []);
 
   const handleLockBet = async () => {
-    if (!activeRoom?.id || draftTotal !== requiredStake || !draftList.length) return;
+    if (!activeRoom?.id || busy) return;
+    if (!draftList.length || draftTotal <= 0) {
+      setError(
+        isTr
+          ? 'Önce masadan en az bir sayı, renk veya bölge seçin.'
+          : 'Select at least one number, color, or outside bet first.',
+      );
+      return;
+    }
+    if (draftTotal !== requiredStake) {
+      const left = Math.max(0, requiredStake - draftTotal);
+      setError(
+        isTr
+          ? `Kilitlemek için masa bahsinin tamamını (${requiredStake.toLocaleString()} altın) dağıtın — kalan ${left.toLocaleString()} altın.`
+          : `Allocate the full table stake (${requiredStake.toLocaleString()} coins) to lock — ${left.toLocaleString()} remaining.`,
+      );
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -840,7 +879,7 @@ const Roulette = () => {
           </div>
 
           {/* Main 2-Column Casino Felt: Ethnic Wheel Left + Interactive PvP Felt Right */}
-          <div className="rl-main-grid">
+          <div className={`rl-main-grid${phase === 'betting' ? ' is-betting-phase' : ''}`}>
             <div className="rl-wheel-col">
               <EthnicRouletteWheel
                 spinTrigger={spinTrigger}
@@ -976,6 +1015,29 @@ const Roulette = () => {
 
             {/* Right Column: Interactive European Felt & Stake Controls */}
             <div className="rl-board-col">
+              {phase === 'betting' && (
+                <div className="rl-mobile-bet-hud" aria-live="polite">
+                  <div className="rl-mobile-bet-hud-row">
+                    <span className="rl-outcome-spinning">
+                      {isTr
+                        ? `Bahis Turu · ${lockedUserIds.length}/${participants.length} Kilitli`
+                        : `Betting · ${lockedUserIds.length}/${participants.length} Locked`}
+                    </span>
+                    <span className="rl-outcome-sub">
+                      {!amParticipant
+                        ? (isTr ? 'İzleyici' : 'Spectating')
+                        : amLocked
+                          ? (isTr ? 'Kilitlendi ✓' : 'Locked ✓')
+                          : (isTr
+                              ? `Kalan: ${remainingStake.toLocaleString()}/${requiredStake.toLocaleString()}`
+                              : `Left: ${remainingStake.toLocaleString()}/${requiredStake.toLocaleString()}`)}
+                    </span>
+                  </div>
+                  <div className="bj-timer-bar" aria-hidden="true">
+                    <div className="bj-timer-fill" style={{ width: `${timerPct}%` }} />
+                  </div>
+                </div>
+              )}
               <div className={`rl-felt-board${!canEditFelt ? ' is-locked-view' : ''}`}>
                 <div className="rl-inside-grid">
                   <button
@@ -1026,9 +1088,9 @@ const Roulette = () => {
 
                 <div className="rl-dozens-row">
                   {[
-                    { val: 1, label: isTr ? '1. Düzine (1–12)' : '1st 12 (1–12)' },
-                    { val: 2, label: isTr ? '2. Düzine (13–24)' : '2nd 12 (13–24)' },
-                    { val: 3, label: isTr ? '3. Düzine (25–36)' : '3rd 12 (25–36)' },
+                    { val: 1, label: isTr ? '1. Düzine (1–12)' : '1st 12 (1–12)', short: '1–12' },
+                    { val: 2, label: isTr ? '2. Düzine (13–24)' : '2nd 12 (13–24)', short: '13–24' },
+                    { val: 3, label: isTr ? '3. Düzine (25–36)' : '3rd 12 (25–36)', short: '25–36' },
                   ].map((d) => (
                     <button
                       key={d.val}
@@ -1038,7 +1100,8 @@ const Roulette = () => {
                       onClick={() => placeDraftChip('dozen', d.val)}
                       onContextMenu={(e) => canEditFelt && removeDraftSpot(e, 'dozen', d.val)}
                     >
-                      <span>{d.label}</span>
+                      <span className="rl-label-full">{d.label}</span>
+                      <span className="rl-label-short">{d.short}</span>
                       {renderChipMarker(`dozen:${d.val}`)}
                     </button>
                   ))}
@@ -1109,8 +1172,8 @@ const Roulette = () => {
                   </button>
                   <button
                     type="button"
-                    className="bj-btn bj-btn-gold rl-spin-btn"
-                    disabled={!canEditFelt || draftTotal !== requiredStake}
+                    className={`bj-btn bj-btn-gold rl-spin-btn${canEditFelt && draftTotal !== requiredStake ? ' is-incomplete' : ''}`}
+                    disabled={!canEditFelt}
                     onClick={handleLockBet}
                   >
                     {phase === 'betting' && !amParticipant

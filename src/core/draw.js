@@ -24,8 +24,10 @@ import { setFlagOfUser } from '../data/sql/User.js';
 import { enqueueFactionPixelPlacement } from '../data/sql/Faction.js';
 import {
   getUserActiveBoosts,
+  getUserLiveVipState,
   recordPixelCoinsAndWarProgress,
 } from './economy.js';
+import socketEvents from '../socket/socketEvents.js';
 import { checkFactionNapProtection } from './factionTerritory.js';
 import { recordPixelActivity } from '../data/redis/activePixelZones.js';
 import { createKeyedMutexQueue } from '../utils/pixelDrawReliability.js';
@@ -42,6 +44,48 @@ const ipMutex = createKeyedMutexQueue();
 
 function enqueueIP(ipString) {
   return ipMutex.acquire(ipString);
+}
+
+const recentVipReloadAt = new Map();
+const VIP_RELOAD_DEBOUNCE_MS = 2000;
+
+function notifyLiveVipReload(userId) {
+  const uid = Number(userId) || 0;
+  if (uid <= 0 || typeof socketEvents.reloadUser !== 'function') {
+    return;
+  }
+  const now = Date.now();
+  const last = recentVipReloadAt.get(uid) || 0;
+  if (now - last < VIP_RELOAD_DEBOUNCE_MS) {
+    return;
+  }
+  recentVipReloadAt.set(uid, now);
+  if (recentVipReloadAt.size > 5000) {
+    recentVipReloadAt.delete(recentVipReloadAt.keys().next().value);
+  }
+  try {
+    socketEvents.reloadUser(uid);
+  } catch {
+    // Non-fatal socket reload error
+  }
+}
+
+async function resolveLiveDrawVip(user) {
+  if (!VIP_ENABLED || !user?.id) {
+    return 0;
+  }
+  const prevTier = Number(user.vipTier || 0);
+  const live = await getUserLiveVipState(user.id, prevTier);
+  if (live.vipTier !== prevTier) {
+    user.vipTier = live.vipTier;
+    if ('vipExpires' in user) {
+      user.vipExpires = live.vipExpires;
+    }
+    notifyLiveVipReload(user.id);
+  } else if (live.reconciled) {
+    notifyLiveVipReload(user.id);
+  }
+  return live.vipTier;
 }
 
 async function overlapsActiveVoid(canvasId, user, placedPixels) {
@@ -146,25 +190,31 @@ export default async function drawByOffsets(
       && user.userlvl < USERLVL.MOD
       && placedPixels[0][3] < clrIgnore
     );
-    const canSkipBlankCooldown = isAdmin || canCleanWithoutCooldown
-      || isZeroCooldownAllowed(user, 'blank', canvasId);
-    const canSkipPixelCooldown = isAdmin || canCleanWithoutCooldown
-      || isZeroCooldownAllowed(user, 'pixel', canvasId);
     const voidActive = await getEventActive();
     const userId = user?.id || 0;
-    const activeBoosts = userId ? await getUserActiveBoosts(userId) : null;
-    const effectiveUser = (user && activeBoosts)
+    const [activeBoosts, liveVipTier] = userId
+      ? await Promise.all([
+          getUserActiveBoosts(userId),
+          resolveLiveDrawVip(user),
+        ])
+      : [null, 0];
+    const effectiveUser = user
       ? {
           ...user,
-          cdBoostExpires: activeBoosts.cdBoostExpires,
-          brush13Expires: activeBoosts.brush13Expires,
+          vipTier: liveVipTier,
+          cdBoostExpires: activeBoosts?.cdBoostExpires ?? user.cdBoostExpires,
+          brush13Expires: activeBoosts?.brush13Expires ?? user.brush13Expires,
         }
       : user;
+    const canSkipBlankCooldown = isAdmin || canCleanWithoutCooldown
+      || isZeroCooldownAllowed(effectiveUser, 'blank', canvasId);
+    const canSkipPixelCooldown = isAdmin || canCleanWithoutCooldown
+      || isZeroCooldownAllowed(effectiveUser, 'pixel', canvasId);
     const { bcd, pcd } = getCooldownForUser(
       canvas, effectiveUser, ip, canvasId, voidActive,
     );
     const cds = getCooldownReserve(
-      canvasId, canvas.cds, user?.vipTier || 0,
+      canvasId, canvas.cds, liveVipTier,
     );
     let cdIfNull = cds - pcd + 1000 - startTime + connectedTs;
     if (cdIfNull < 0 || userId || bcd === 0) {
@@ -293,7 +343,7 @@ export default async function drawByOffsets(
           ipString,
           userId,
           canvasCdId,
-          VIP_ENABLED ? (user?.vipTier || 0) : 0,
+          VIP_ENABLED ? liveVipTier : 0,
           cds,
         );
       } catch (error) {
@@ -483,9 +533,14 @@ export async function drawBrushByOffsets(
   } else if (j >= canvas.size / TILE_SIZE) {
     retCode = 3;
   } else if (offset < TILE_SIZE * TILE_SIZE) {
-    const activeBoosts = user?.id ? await getUserActiveBoosts(user.id) : null;
+    const [activeBoosts, liveVipTier] = user?.id
+      ? await Promise.all([
+          getUserActiveBoosts(user.id),
+          resolveLiveDrawVip(user),
+        ])
+      : [null, 0];
     const effectiveSize = clampBrushSizeForVip(
-      size, user?.vipTier || 0, VIP_ENABLED, Boolean(activeBoosts?.brush13Active),
+      size, liveVipTier, VIP_ENABLED, Boolean(activeBoosts?.brush13Active),
     );
     const [x, y] = getPixelFromChunkOffset(
       i, j, offset, canvas.size,
@@ -538,7 +593,12 @@ export async function drawBrushBatchByOffsets(
   }
   const canvas = canvases[canvasId];
   const validBrushSizes = [1, 3, 5, 7, 9, 10];
-  const activeBoosts = user?.id ? await getUserActiveBoosts(user.id) : null;
+  const [activeBoosts, liveVipTier] = user?.id
+    ? await Promise.all([
+        getUserActiveBoosts(user.id),
+        resolveLiveDrawVip(user),
+      ])
+    : [null, 0];
   const hasBrush13Boost = Boolean(activeBoosts?.brush13Active);
   const pixelPoints = [];
   for (let stampIndex = 0; stampIndex < stamps.length; stampIndex += 1) {
@@ -567,7 +627,7 @@ export async function drawBrushBatchByOffsets(
       return emptyResult;
     }
     const effectiveSize = clampBrushSizeForVip(
-      size, user?.vipTier || 0, VIP_ENABLED, hasBrush13Boost,
+      size, liveVipTier, VIP_ENABLED, hasBrush13Boost,
     );
     const [x, y] = getPixelFromChunkOffset(i, j, offset, canvas.size);
     const brushPixels = getBrushPixels(canvas.size, x, y, effectiveSize);
@@ -619,7 +679,12 @@ export async function drawTemplateBrushBatchByOffsets(
   }
   const canvas = canvases[canvasId];
   const validBrushSizes = [1, 3, 5, 7, 9, 10];
-  const activeBoosts = user?.id ? await getUserActiveBoosts(user.id) : null;
+  const [activeBoosts, liveVipTier] = user?.id
+    ? await Promise.all([
+        getUserActiveBoosts(user.id),
+        resolveLiveDrawVip(user),
+      ])
+    : [null, 0];
   const hasBrush13Boost = Boolean(activeBoosts?.brush13Active);
   const pixelPoints = [];
   for (let stampIndex = 0; stampIndex < stamps.length; stampIndex += 1) {
@@ -662,7 +727,7 @@ export async function drawTemplateBrushBatchByOffsets(
       return emptyResult;
     }
     const effectiveSize = clampBrushSizeForVip(
-      size, user?.vipTier || 0, VIP_ENABLED, hasBrush13Boost,
+      size, liveVipTier, VIP_ENABLED, hasBrush13Boost,
     );
     const [x, y] = getPixelFromChunkOffset(i, j, offset, canvas.size);
     const brushPixels = getBrushPixels(canvas.size, x, y, effectiveSize);

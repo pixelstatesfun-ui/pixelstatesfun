@@ -241,20 +241,16 @@ export async function resolveSession(token) {
       userModel.flags & (0x01 << USER_FLAGS.COUNTRY_FLAG_UNLOCKED)
     ) !== 0;
     delete userModel.flags;
-    if (
-      userModel.id
-      && (
-        !userModel.vipTier
-        || (userModel.vipExpires && new Date(userModel.vipExpires).getTime() <= Date.now())
-      )
-    ) {
+    if (userModel.id) {
       const reconciled = await reconcileUserVipIfExpired(userModel.id);
-      if (reconciled.updated || reconciled.restored) {
+      if (
+        reconciled.updated
+        || reconciled.restored
+        || reconciled.vipTier !== Number(userModel.vipTier || 0)
+      ) {
         userModel.vipTier = reconciled.vipTier;
-        if ('vipExpires' in userModel) {
-          userModel.vipExpires = reconciled.vipExpires;
-        }
       }
+      userModel.vipExpires = reconciled.vipExpires || null;
     }
     return userModel;
   } catch (error) {

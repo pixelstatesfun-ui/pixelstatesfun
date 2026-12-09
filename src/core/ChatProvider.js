@@ -10,6 +10,7 @@ import {
 } from '../data/sql/Channel.js';
 import ChatMessageBuffer from './ChatMessageBuffer.js';
 import socketEvents from '../socket/socketEvents.js';
+import { getUserLiveVipState } from './economy.js';
 import { ban, unban } from './ban.js';
 import {
   mutec, unmutec,
@@ -519,7 +520,23 @@ export class ChatProvider {
       `Received chat message ${message} from ${baseName} / ${ip.ipString}`,
     );
     try {
-      const factionStyle = await getFactionChatStyleForUser(id);
+      const [factionStyle, liveVip] = await Promise.all([
+        getFactionChatStyleForUser(id),
+        (VIP_ENABLED && id > 0)
+          ? getUserLiveVipState(id, user.vipTier || 0)
+          : null,
+      ]);
+      const liveVipTier = VIP_ENABLED
+        ? (liveVip ? liveVip.vipTier : (user.vipTier || 0))
+        : 0;
+      if (liveVip && liveVip.vipTier !== (user.vipTier || 0)) {
+        user.vipTier = liveVip.vipTier;
+        try {
+          socketEvents.reloadUser(id);
+        } catch {
+          // Non-fatal socket reload error
+        }
+      }
       const name = factionStyle?.tag ? `[${factionStyle.tag}] ${baseName}` : baseName;
       await this.broadcastChatMessage(
         name,
@@ -530,10 +547,10 @@ export class ChatProvider {
         flagLegit,
         avatarId,
         true,
-        VIP_ENABLED ? user.vipTier : 0,
-        (VIP_ENABLED && user.vipTier >= 3) ? nicknameColor : null,
-        (VIP_ENABLED && user.vipTier >= 3) ? nicknameGradient : null,
-        (VIP_ENABLED && user.vipTier > 0) ? avatarGlow : null,
+        liveVipTier,
+        (VIP_ENABLED && liveVipTier >= 3) ? nicknameColor : null,
+        (VIP_ENABLED && liveVipTier >= 3) ? nicknameGradient : null,
+        (VIP_ENABLED && liveVipTier > 0) ? avatarGlow : null,
         factionStyle?.bannerUrl || null,
       );
     } catch (error) {

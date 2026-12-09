@@ -539,7 +539,9 @@
 .rare-drop-chest{color:#fdba74;font-weight:700}
 .rare-drop-chance{color:#fde047;font-weight:800;font-variant-numeric:tabular-nums}
 .rare-drop-item{color:#fbbf24;font-weight:800;text-shadow:0 0 10px rgba(251,191,36,.45),0 1px 3px rgba(0,0,0,.95)}
-@media (max-width:604px){.inv-market-window{padding:10px;gap:10px}.inv-market-header{gap:8px}.inv-games-stage{min-height:0;overflow:visible}.market-controls{grid-template-columns:1fr}.rare-drop-banner-wrap{top:6px;width:calc(100vw - 12px)}.rare-drop-frieze{height:11px;width:calc(100% - 12px)}.rare-drop-banner-bar{padding:7px 14px;min-height:36px}.rare-drop-message{font-size:12px;line-height:1.3}.rare-drop-emblem svg{width:17px;height:17px}}
+@media (max-width:920px){.inv-games-stage{min-height:0;overflow:visible}}
+@media (max-width:604px){.inv-market-window{padding:10px 10px calc(24px + env(safe-area-inset-bottom,0px));gap:10px;-webkit-overflow-scrolling:touch}.inv-market-header{gap:8px}.inv-games-stage{min-height:0;overflow:visible}.market-controls{grid-template-columns:1fr}.rare-drop-banner-wrap{top:6px;width:calc(100vw - 12px)}.rare-drop-frieze{height:11px;width:calc(100% - 12px)}.rare-drop-banner-bar{padding:7px 14px;min-height:36px}.rare-drop-message{font-size:12px;line-height:1.3}.rare-drop-emblem svg{width:17px;height:17px}}
+@supports (height:100dvh){@media (max-width:604px){.window.fullscreen{height:100dvh!important}}}
 @media (prefers-reduced-motion:reduce){.rare-drop-banner-wrap,.rare-drop-banner-wrap.closing{animation:none}}
 .userarea-panel.userarea-panel-wide{max-width:1180px}
 .workshop-subtabs{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--pixelstates-border,var(--border-seperator-color,#cbd5e1))}
@@ -1071,7 +1073,7 @@
 .rl-dozens-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-left:50px;margin-right:50px}
 .rl-outside-row{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-left:50px;margin-right:50px}
 
-.rl-cell{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;padding:4px 2px;margin:0;border-radius:6px;border:1px solid rgba(240,164,36,.38);background:rgba(12,48,35,.82);color:#fdf5e6;font-size:.82rem;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;transition:transform .12s cubic-bezier(.16,1,.3,1),filter .12s ease,border-color .14s ease,box-shadow .14s ease}
+.rl-cell{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;padding:4px 2px;margin:0;border-radius:6px;border:1px solid rgba(240,164,36,.38);background:rgba(12,48,35,.82);color:#fdf5e6;font-size:.82rem;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s cubic-bezier(.16,1,.3,1),filter .12s ease,border-color .14s ease,box-shadow .14s ease}
 .rl-cell:hover:not(:disabled){border-color:#ffe27a;filter:brightness(1.16);z-index:2}
 .rl-cell:active:not(:disabled){transform:scale(.96)}
 .rl-cell:disabled{cursor:default}
@@ -1083,6 +1085,9 @@
 .rl-cell-outside.is-red-swatch{background:linear-gradient(180deg,#a81826,#7d0f1a)}
 .rl-cell-outside.is-black-swatch{background:linear-gradient(180deg,#1c2434,#0e131d)}
 .rl-cell.is-hit{border-color:#ffe27a;box-shadow:0 0 0 2px rgba(255,226,122,.78),inset 0 0 14px rgba(255,226,122,.4);filter:brightness(1.22);z-index:3}
+.rl-label-short{display:none}
+.rl-mobile-bet-hud{display:none;flex-direction:column;gap:5px;padding:8px 10px;border-radius:10px;border:1px solid rgba(240,164,36,.36);background:rgba(6,22,16,.88)}
+.rl-mobile-bet-hud-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 
 /* Placed Chip Marker on Felt */
 .rl-felt-chip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:26px;height:26px;padding:0 4px;box-sizing:border-box;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#ffe494 0%,#d9951f 62%,#8a5508 100%);border:2px dashed #fff7dc;color:#210f02;font-size:.66rem;font-weight:900;line-height:1;box-shadow:0 3px 8px rgba(0,0,0,.55);pointer-events:none;z-index:4}
@@ -1090,7 +1095,7 @@
 /* Bottom Chip Tray & Action Controls */
 .rl-controls-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px}
 .rl-chips-tray{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.rl-chip-btn{width:42px;height:42px;padding:0;margin:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;border:2.5px dashed rgba(255,244,214,.85);font-size:.74rem;font-weight:900;font-variant-numeric:tabular-nums;color:#fffaf0;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.38);transition:transform .14s cubic-bezier(.16,1,.3,1),box-shadow .14s ease,filter .14s ease}
+.rl-chip-btn{width:42px;height:42px;padding:0;margin:0;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;border:2.5px dashed rgba(255,244,214,.85);font-size:.74rem;font-weight:900;font-variant-numeric:tabular-nums;color:#fffaf0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 10px rgba(0,0,0,.38);transition:transform .14s cubic-bezier(.16,1,.3,1),box-shadow .14s ease,filter .14s ease}
 .rl-chip-btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.1)}
 .rl-chip-btn.is-selected{transform:translateY(-4px) scale(1.08);box-shadow:0 0 0 3px #ffe27a,0 8px 18px rgba(0,0,0,.5)}
 .rl-chip-btn:disabled{opacity:.46;cursor:not-allowed}
@@ -1103,25 +1108,48 @@
 .rl-chip-500{background:radial-gradient(circle at 35% 30%,#e6a325,#9b6009);color:#231002}
 
 .rl-action-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
-.rl-util-btn{min-height:38px;padding:6px 12px;margin:0;border-radius:8px;border:1px solid rgba(240,164,36,.36);background:rgba(7,24,18,.82);color:#f6e7c8;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:border-color .14s ease,background-color .14s ease,transform .12s ease}
+.rl-util-btn{min-height:38px;padding:6px 12px;margin:0;border-radius:8px;border:1px solid rgba(240,164,36,.36);background:rgba(7,24,18,.82);color:#f6e7c8;font-size:.8rem;font-weight:700;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:border-color .14s ease,background-color .14s ease,transform .12s ease}
 .rl-util-btn:hover:not(:disabled){border-color:#ffc44d;background:rgba(240,164,36,.18);color:#ffe27a}
 .rl-util-btn:active:not(:disabled){transform:scale(.97)}
 .rl-util-btn:disabled{opacity:.42;cursor:not-allowed}
-.rl-spin-btn{min-width:154px;min-height:40px;font-weight:900;font-variant-numeric:tabular-nums}
+.rl-spin-btn{min-width:154px;min-height:40px;font-weight:900;font-variant-numeric:tabular-nums;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rl-spin-btn.is-incomplete{opacity:.76;filter:saturate(.68)}
 
 @media (max-width:920px){
   .rl-main-grid{grid-template-columns:1fr;gap:14px}
+  .rl-main-grid.is-betting-phase .rl-board-col{order:-1}
+  .rl-main-grid.is-betting-phase .rl-wheel-col{order:1}
+  .rl-main-grid.is-betting-phase .rl-wheel-col .rl-outcome-box{display:none}
+  .rl-main-grid.is-betting-phase .rl-wheel-wrap{max-width:176px}
+  .rl-mobile-bet-hud{display:flex}
   .rl-wheel-wrap{max-width:240px}
   .rl-dozens-row,.rl-outside-row{margin-left:0;margin-right:0}
+  .rl-controls-bar{padding:9px 8px;border-radius:10px;border:1px solid rgba(240,164,36,.32);background:rgba(7,24,18,.92)}
 }
 @media (max-width:600px){
-  .rl-stage{padding:10px}
-  .rl-players-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rl-inside-grid{grid-template-columns:34px 1fr}
-  .rl-num-row{grid-template-columns:repeat(12,minmax(0,1fr)) 34px;gap:2px}
-  .rl-cell{min-height:38px;font-size:.72rem}
-  .rl-chip-btn{width:38px;height:38px;font-size:.68rem}
-  .rl-action-group{width:100%;justify-content:flex-end}
+  .rl-stage{gap:8px;padding:8px 8px calc(16px + env(safe-area-inset-bottom,0px));min-height:0}
+  .rl-topbar{gap:6px;padding-bottom:6px}
+  .rl-history-strip{min-width:0;justify-content:flex-start}
+  .rl-hist-num{width:22px;height:22px;font-size:.68rem}
+  .rl-players-strip{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .rl-player-card{flex:0 0 auto;min-width:142px;max-width:184px;padding:5px 8px;gap:7px}
+  .rl-player-avatar .avatar{width:28px;height:28px;min-width:28px;min-height:28px;font-size:.74rem}
+  .rl-board-col{gap:8px}
+  .rl-mobile-bet-hud{padding:6px 8px;gap:4px}
+  .rl-felt-board{padding:7px 5px;gap:4px}
+  .rl-inside-grid{grid-template-columns:28px 1fr;gap:3px}
+  .rl-num-row{grid-template-columns:repeat(12,minmax(0,1fr)) 28px;gap:2px}
+  .rl-cell{min-height:38px;font-size:.72rem;padding:2px 1px}
+  .rl-cell-outside{min-height:36px;font-size:.72rem;padding:2px 2px}
+  .rl-label-full{display:none}
+  .rl-label-short{display:inline}
+  .rl-felt-chip{min-width:22px;height:22px;font-size:.6rem}
+  .rl-controls-bar{gap:8px;padding:8px 7px}
+  .rl-chips-tray{width:100%;justify-content:space-between;gap:4px}
+  .rl-chip-btn{width:36px;height:36px;font-size:.66rem}
+  .rl-action-group{width:100%;margin-left:0;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px}
+  .rl-util-btn{min-height:42px;padding:6px 10px}
+  .rl-spin-btn{min-width:0;width:100%;min-height:44px;padding:8px 10px;font-size:.84rem}
 }
 @media (prefers-reduced-motion:reduce){
   .rl-cell,.rl-chip-btn,.rl-util-btn,.rl-player-card{transition:none}

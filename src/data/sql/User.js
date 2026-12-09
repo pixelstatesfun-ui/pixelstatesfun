@@ -9,6 +9,7 @@ import {
 import { ADMIN_IDS, VIP_ENABLED } from '../../core/config.js';
 import {
   ensureEconomyAndWarSchema,
+  invalidateUserVipCache,
   reconcileExpiredUserVipInTransaction,
   reconcileUserVipIfExpired,
   setExplicitUserVipInTransaction,
@@ -16,6 +17,7 @@ import {
 import {
   reconcileUserVipCooldownAllCanvases,
 } from '../../core/CooldownManager.js';
+import socketEvents from '../../socket/socketEvents.js';
 
 export { USERLVL, THREEPID_PROVIDERS, USER_FLAGS };
 
@@ -685,6 +687,7 @@ export async function setUserVipTier(id, vipTier, expires = null) {
       return false;
     }
     await conn.commit();
+    invalidateUserVipCache(id);
     await reconcileUserVipCooldownAllCanvases(id, resolved.activeVipTier, null);
     return true;
   } catch (error) {
@@ -725,7 +728,8 @@ export async function expireVipTiers() {
   await ensureEconomyAndWarSchema();
   const expired = await pool.query(
     `SELECT id, vipTier FROM Users
-WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= NOW()`,
+WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= ?`,
+    [new Date()],
   );
   if (!expired.length) {
     return [];
@@ -735,6 +739,7 @@ WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= NOW()`,
     const row = expired[i];
     let conn;
     let restoredTier = 0;
+    let committed = false;
     try {
       // eslint-disable-next-line no-await-in-loop
       conn = await pool.getConnection();
@@ -748,6 +753,7 @@ WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= NOW()`,
       );
       // eslint-disable-next-line no-await-in-loop
       await conn.commit();
+      committed = true;
       restoredTier = resolved.vipTier;
       processed.push({
         id: row.id,
@@ -767,11 +773,21 @@ WHERE vipTier > 0 AND vipExpires IS NOT NULL AND vipExpires <= NOW()`,
     } finally {
       if (conn) conn.release();
     }
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      await reconcileUserVipCooldownAllCanvases(row.id, restoredTier, null);
-    } catch {
-      // Non-fatal cooldown reconciliation failure
+    if (committed) {
+      invalidateUserVipCache(row.id);
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await reconcileUserVipCooldownAllCanvases(row.id, restoredTier, null);
+      } catch {
+        // Non-fatal cooldown reconciliation failure
+      }
+      try {
+        if (typeof socketEvents.reloadUser === 'function') {
+          socketEvents.reloadUser(row.id);
+        }
+      } catch {
+        // Non-fatal socket reload failure
+      }
     }
   }
   return processed;

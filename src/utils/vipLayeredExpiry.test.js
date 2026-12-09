@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import {
   applyExplicitVipGrant,
   applyTemporaryVipGrant,
+  isLiveVipCacheValid,
   mergeVipEntitlements,
   resolveHighestActiveVip,
   resolvePostExpiryVip,
+  shouldTriggerClientVipExpiryRefresh,
 } from './vipLayeredExpiry.js';
 
 const MINUTE = 60 * 1000;
@@ -349,3 +351,88 @@ test('VIP entitlement source distinguishes Shop-bought temporary VIP from Admin-
   assert.equal(layered.ok, true);
   assert.equal(layered.hasAdminVip, true);
 });
+
+test('isLiveVipCacheValid invalidates immediately when timed Market VIP reaches vipExpires', () => {
+  const vipExpires = new Date(BASE_NOW + 1500);
+  const entry = {
+    vipTier: 3,
+    vipExpires,
+    isPermanent: false,
+    cachedUntil: BASE_NOW + 3000,
+  };
+
+  // Valid 1ms before expiry
+  assert.equal(isLiveVipCacheValid(entry, BASE_NOW + 1499), true);
+  // Immediately invalid on exact expiry millisecond even though cachedUntil > now
+  assert.equal(isLiveVipCacheValid(entry, BASE_NOW + 1500), false);
+  assert.equal(isLiveVipCacheValid(entry, BASE_NOW + 1501), false);
+
+  // Permanent VIP stays valid until cachedUntil
+  const permEntry = {
+    vipTier: 2,
+    vipExpires: null,
+    isPermanent: true,
+    cachedUntil: BASE_NOW + 3000,
+  };
+  assert.equal(isLiveVipCacheValid(permEntry, BASE_NOW + 2999), true);
+  assert.equal(isLiveVipCacheValid(permEntry, BASE_NOW + 3000), false);
+
+  // Non-VIP cached entry stays valid until cachedUntil
+  const nonVipEntry = {
+    vipTier: 0,
+    vipExpires: null,
+    isPermanent: false,
+    cachedUntil: BASE_NOW + 3000,
+  };
+  assert.equal(isLiveVipCacheValid(nonVipEntry, BASE_NOW + 2500), true);
+  assert.equal(isLiveVipCacheValid(null, BASE_NOW), false);
+});
+
+test('shouldTriggerClientVipExpiryRefresh fires after grace window and respects debounce', () => {
+  const vipExpiresIso = new Date(BASE_NOW + 5000).toISOString();
+
+  // Never triggers for non-VIP or permanent VIP
+  assert.equal(shouldTriggerClientVipExpiryRefresh({
+    vipTier: 0,
+    vipExpires: vipExpiresIso,
+    nowMs: BASE_NOW + 10000,
+  }), false);
+  assert.equal(shouldTriggerClientVipExpiryRefresh({
+    vipTier: 3,
+    vipExpires: null,
+    nowMs: BASE_NOW + 10000,
+  }), false);
+
+  // Does not trigger before vipExpires + graceMs (1000ms default)
+  assert.equal(shouldTriggerClientVipExpiryRefresh({
+    vipTier: 2,
+    vipExpires: vipExpiresIso,
+    nowMs: BASE_NOW + 5500,
+  }), false);
+
+  // Triggers right at vipExpires + graceMs
+  const firstTriggerAt = BASE_NOW + 6000;
+  assert.equal(shouldTriggerClientVipExpiryRefresh({
+    vipTier: 2,
+    vipExpires: vipExpiresIso,
+    nowMs: firstTriggerAt,
+    lastFetchAt: 0,
+  }), true);
+
+  // Debounced inside 10s window
+  assert.equal(shouldTriggerClientVipExpiryRefresh({
+    vipTier: 2,
+    vipExpires: vipExpiresIso,
+    nowMs: firstTriggerAt + 5000,
+    lastFetchAt: firstTriggerAt,
+  }), false);
+
+  // Retries after debounce window if state still shows expired VIP
+  assert.equal(shouldTriggerClientVipExpiryRefresh({
+    vipTier: 2,
+    vipExpires: vipExpiresIso,
+    nowMs: firstTriggerAt + 10000,
+    lastFetchAt: firstTriggerAt,
+  }), true);
+});
+

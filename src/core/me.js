@@ -22,6 +22,7 @@ import {
   getUserActiveBoosts,
   reconcileUserVipIfExpired,
 } from './economy.js';
+import socketEvents from '../socket/socketEvents.js';
 
 export default async function getMe(user, ip, lang) {
   let id;
@@ -77,9 +78,23 @@ export default async function getMe(user, ip, lang) {
     (user && id > 0) ? reconcileUserVipIfExpired(id) : null,
   ]);
 
-  if (user && reconciledVip && (reconciledVip.updated || reconciledVip.restored)) {
+  const previousVipTier = Number(vipTier || 0);
+  const resolvedVipExpires = reconciledVip?.vipExpires || null;
+  const vipChangedOnMe = Boolean(
+    user
+    && reconciledVip
+    && (
+      reconciledVip.updated
+      || reconciledVip.restored
+      || reconciledVip.vipTier !== previousVipTier
+    ),
+  );
+  if (vipChangedOnMe) {
     vipTier = reconciledVip.vipTier;
     user.vipTier = reconciledVip.vipTier;
+    if ('vipExpires' in user) {
+      user.vipExpires = resolvedVipExpires;
+    }
   }
 
   user?.touch(ip.ipString);
@@ -99,6 +114,13 @@ export default async function getMe(user, ip, lang) {
       VIP_ENABLED ? vipTier : 0,
       ip?.ipString || null,
     );
+    if (vipChangedOnMe && typeof socketEvents.reloadUser === 'function') {
+      try {
+        socketEvents.reloadUser(id);
+      } catch {
+        // Non-fatal socket reload failure
+      }
+    }
   }
 
   const userForCooldown = (user && activeBoosts)
@@ -111,6 +133,8 @@ export default async function getMe(user, ip, lang) {
   const cooldownPayload = await getCooldownPayload(userForCooldown, ip);
   const me = {
     id, name, username, userlvl, vipTier: VIP_ENABLED ? vipTier : 0,
+    vipExpires: (VIP_ENABLED && vipTier > 0 && resolvedVipExpires)
+      ? resolvedVipExpires.toISOString() : null,
     vipEnabled: VIP_ENABLED,
     coinBalance: Number(coinBalance || 0),
     cdBoostExpires: activeBoosts?.cdBoostExpires

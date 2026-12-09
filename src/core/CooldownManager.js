@@ -233,13 +233,40 @@ export async function reconcileUserVipCooldownAllCanvases(
       canvasCdId: canvas.linkcd ?? id,
       targetCdsMs: getCooldownReserve(id, canvas.cds, effectiveTier),
     }));
+  const ipTargets = [];
+  if (ipString) {
+    ipTargets.push(ipString);
+  }
+  if (typeof socketEvents.getIPsOfOnlineUser === 'function') {
+    try {
+      const onlineIps = socketEvents.getIPsOfOnlineUser(uid);
+      if (Array.isArray(onlineIps)) {
+        for (let i = 0; i < onlineIps.length; i += 1) {
+          const onlineIp = onlineIps[i];
+          if (onlineIp && !ipTargets.includes(onlineIp)) {
+            ipTargets.push(onlineIp);
+          }
+        }
+      }
+    } catch {
+      // Non-fatal online IP lookup failure
+    }
+  }
+  if (!ipTargets.length) {
+    ipTargets.push(null);
+  }
   try {
-    return await reconcileUserVipCooldownForCanvases(
-      ipString,
-      uid,
-      effectiveTier,
-      specs,
-    );
+    let lastResult = [];
+    for (let i = 0; i < ipTargets.length; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      lastResult = await reconcileUserVipCooldownForCanvases(
+        ipTargets[i],
+        uid,
+        effectiveTier,
+        specs,
+      );
+    }
+    return lastResult;
   } catch (error) {
     logger.error(
       `Failed to reconcile VIP cooldown debt for user ${uid}: ${error.message}`,

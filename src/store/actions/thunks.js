@@ -32,6 +32,9 @@ import {
 } from './socket.js';
 import { isIntervalActive } from '../../core/utils.js';
 import { PENCIL_MODE, CHANNEL_TYPES } from '../../core/constants.js';
+import {
+  shouldTriggerClientVipExpiryRefresh,
+} from '../../utils/vipLayeredExpiry.js';
 
 /*
  * for ongoing fetches to avoid multiple fetching
@@ -472,10 +475,26 @@ function getPendingActions(state) {
 
 export function initTimer() {
   return (dispatch, getState) => {
+    let lastVipExpiryFetchAt = 0;
+
     function tick() {
       const state = getState();
       const actions = getPendingActions(state);
       dispatch(actions);
+
+      const nowMs = Date.now();
+      if (
+        state.user?.id
+        && shouldTriggerClientVipExpiryRefresh({
+          vipTier: state.user.vipTier,
+          vipExpires: state.user.vipExpires,
+          nowMs,
+          lastFetchAt: lastVipExpiryFetchAt,
+        })
+      ) {
+        lastVipExpiryFetchAt = nowMs;
+        dispatch(fetchMe());
+      }
     }
 
     /* something shorter than 1000 ms */

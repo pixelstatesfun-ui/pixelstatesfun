@@ -26,6 +26,7 @@ import {
 import {
   applyExplicitVipGrant,
   applyTemporaryVipGrant,
+  isLiveVipCacheValid,
   resolvePostExpiryVip,
 } from '../utils/vipLayeredExpiry.js';
 import {
@@ -446,6 +447,7 @@ export async function grantTemporaryVipInTransaction(
     'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
     [result.newVipTier, result.isPermanent ? null : result.newExpiresAt, uid],
   );
+  invalidateUserVipCache(uid);
   return result;
 }
 
@@ -487,6 +489,7 @@ export async function setExplicitUserVipInTransaction(
     'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
     [resolved.activeVipTier, resolved.isPermanent ? null : resolved.activeVipExpires, uid],
   );
+  invalidateUserVipCache(uid);
   return { found: true, ...resolved };
 }
 
@@ -534,6 +537,7 @@ export async function reconcileExpiredUserVipInTransaction(conn, userId, nowMs =
       'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
       [resolved.vipTier, resolved.isPermanent ? null : resolved.vipExpires, uid],
     );
+    invalidateUserVipCache(uid);
   }
   return resolved;
 }
@@ -557,12 +561,13 @@ export async function reconcileUserVipIfExpired(userId) {
   try {
     await ensureEconomyAndWarSchema();
     const nowMs = Date.now();
+    const nowDate = new Date(nowMs);
     const rows = await pool.query(
       'SELECT u.vipTier, u.vipExpires, '
       + '(SELECT COUNT(*) FROM UserVipEntitlements e '
-      + ' WHERE e.userId = u.id AND (e.isPermanent = 1 OR e.expiresAt > NOW())) AS activeEntCount '
+      + ' WHERE e.userId = u.id AND (e.isPermanent = 1 OR e.expiresAt > ?)) AS activeEntCount '
       + 'FROM Users u WHERE u.id = ? LIMIT 1',
-      [uid],
+      [nowDate, uid],
     );
     if (!rows.length) {
       return {
@@ -657,9 +662,9 @@ export async function getUserVipStatusSnapshot(userId) {
     try {
       const entRows = await pool.query(
         'SELECT tier, expiresAt, isPermanent, source FROM UserVipEntitlements '
-        + 'WHERE userId = ? AND (isPermanent = 1 OR expiresAt > NOW()) '
+        + 'WHERE userId = ? AND (isPermanent = 1 OR expiresAt > ?) '
         + 'ORDER BY tier DESC',
-        [uid],
+        [uid, new Date()],
       );
       if (entRows.length) {
         hasAdminVip = Boolean(current.isPermanent)
@@ -706,6 +711,75 @@ export async function getUserVipStatusSnapshot(userId) {
     vipSource: current.vipTier > 0 ? vipSource : null,
     fallbackVip: fallbackVip || null,
   };
+}
+
+const userVipCache = new Map();
+const USER_VIP_CACHE_TTL_MS = 3000;
+
+export function invalidateUserVipCache(userId) {
+  const uid = Number(userId) || 0;
+  if (uid > 0) {
+    userVipCache.delete(uid);
+  }
+}
+
+/**
+ * Fast cached live VIP lookup for hot paths (pixel drawing, chat) that
+ * immediately detects and reconciles timed/market VIP expiry on the exact
+ * millisecond `vipExpires` elapses—even while the user paints non-stop.
+ */
+export async function getUserLiveVipState(userId, fallbackVipTier = 0) {
+  const uid = Number(userId) || 0;
+  const fallbackTier = Number(fallbackVipTier) || 0;
+  if (uid <= 0) {
+    return {
+      vipTier: 0,
+      vipExpires: null,
+      isPermanent: false,
+      reconciled: false,
+      changed: false,
+    };
+  }
+  const now = Date.now();
+  const cached = userVipCache.get(uid);
+  if (isLiveVipCacheValid(cached, now)) {
+    return {
+      vipTier: cached.vipTier,
+      vipExpires: cached.vipExpires,
+      isPermanent: cached.isPermanent,
+      reconciled: false,
+      changed: cached.vipTier !== fallbackTier,
+    };
+  }
+  try {
+    const resolved = await reconcileUserVipIfExpired(uid);
+    const entry = {
+      vipTier: resolved.vipTier,
+      vipExpires: resolved.vipExpires || null,
+      isPermanent: Boolean(resolved.isPermanent),
+      cachedUntil: Date.now() + USER_VIP_CACHE_TTL_MS,
+    };
+    userVipCache.set(uid, entry);
+    if (userVipCache.size > 5000) {
+      userVipCache.delete(userVipCache.keys().next().value);
+    }
+    return {
+      vipTier: entry.vipTier,
+      vipExpires: entry.vipExpires,
+      isPermanent: entry.isPermanent,
+      reconciled: Boolean(resolved.updated || resolved.restored),
+      changed: Boolean(resolved.updated || resolved.restored)
+        || entry.vipTier !== fallbackTier,
+    };
+  } catch {
+    return {
+      vipTier: fallbackTier,
+      vipExpires: null,
+      isPermanent: false,
+      reconciled: false,
+      changed: false,
+    };
+  }
 }
 
 const userBoostCache = new Map();

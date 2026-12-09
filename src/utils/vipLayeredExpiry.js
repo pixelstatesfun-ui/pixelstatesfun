@@ -323,3 +323,58 @@ export function resolvePostExpiryVip({
     restoredUnderlyingVip: rawExpired && resolved.vipTier > 0,
   };
 }
+
+/**
+ * Pure check for whether a short-lived server-side VIP cache entry is still
+ * valid at `nowMs`. Immediately invalidates on the exact millisecond a timed
+ * VIP expires—even if the cache TTL has not elapsed yet—so active pixel
+ * painting can never outlive an expired temporary/market VIP.
+ */
+export function isLiveVipCacheValid(cacheEntry, nowMs = Date.now()) {
+  if (!cacheEntry || typeof cacheEntry !== 'object') {
+    return false;
+  }
+  const cachedUntil = Number(cacheEntry.cachedUntil || 0);
+  if (!Number.isFinite(cachedUntil) || cachedUntil <= nowMs) {
+    return false;
+  }
+  const tier = Math.floor(Number(cacheEntry.vipTier || 0));
+  if (tier > 0 && !cacheEntry.isPermanent) {
+    const expiresDate = toValidDate(cacheEntry.vipExpires);
+    if (expiresDate && expiresDate.getTime() <= nowMs) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Pure decision helper for client-side timer tick: determines whether the
+ * client should dispatch a `/api/me` refresh because a timed VIP has passed
+ * its expiration timestamp (with grace window and anti-spam debounce).
+ */
+export function shouldTriggerClientVipExpiryRefresh({
+  vipTier = 0,
+  vipExpires = null,
+  nowMs = Date.now(),
+  lastFetchAt = 0,
+  graceMs = 1000,
+  debounceMs = 10000,
+} = {}) {
+  if (Math.floor(Number(vipTier) || 0) <= 0) {
+    return false;
+  }
+  const expiresDate = toValidDate(vipExpires);
+  if (!expiresDate) {
+    return false;
+  }
+  if (nowMs < expiresDate.getTime() + Math.max(0, Number(graceMs) || 0)) {
+    return false;
+  }
+  const last = Number(lastFetchAt) || 0;
+  if (last > 0 && nowMs - last < Math.max(0, Number(debounceMs) || 0)) {
+    return false;
+  }
+  return true;
+}
+
