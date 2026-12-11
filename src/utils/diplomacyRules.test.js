@@ -6,7 +6,9 @@ import {
   canFactionJoinOrCreateAlliance,
   normalizeTerritoryPayload,
   normalizeTreatyTerms,
+  summarizeTreatyTerm,
   formatDiplomaticNewsItem,
+  mergeFactionProfileNaps,
   isZoneExpanded,
   canDrawOnUnionLayer,
   evaluateNapDecisionAccess,
@@ -261,5 +263,117 @@ test('evaluateWarDeclarationCooldown enforces 1-hour cooldown per declaring fact
   assert.equal(isoBlocked.allowed, false);
   assert.equal(isoBlocked.remainingMinutes, 30);
 });
+
+test('formatDiplomaticNewsItem preserves NAP content, territory, dates, and nap_rejected status', () => {
+  const signed = formatDiplomaticNewsItem({
+    id: 401,
+    napId: 77,
+    eventType: 'nap_approved',
+    factionA: 10,
+    factionB: 20,
+    tagA: 'ALP',
+    nameA: 'Alpha',
+    tagB: 'BET',
+    nameB: 'Beta',
+    terms: null,
+    napStatus: 'active',
+    napTerms: JSON.stringify([{ type: 'border_agreement', description: 'Keep river border clear' }]),
+    napTerritory: JSON.stringify({ canvasId: 0, x1: 10, y1: 20, x2: 80, y2: 90, mode: 'rect' }),
+    napStartDate: '2026-12-01',
+    napEndDate: '2027-01-01',
+    createdAt: '2026-12-01T10:00:00.000Z',
+  });
+  assert.equal(signed.type, 'nap_signed');
+  assert.equal(signed.napId, 77);
+  assert.equal(signed.napStatus, 'active');
+  assert.equal(signed.startDate, '2026-12-01');
+  assert.equal(signed.endDate, '2027-01-01');
+  assert.equal(signed.territory.x2, 80);
+  assert.equal(signed.terms.length, 1);
+  assert.equal(signed.terms[0].label, 'Border Agreement');
+  assert.match(signed.terms[0].summary, /river border/i);
+
+  const rejected = formatDiplomaticNewsItem({
+    id: 402,
+    napId: 78,
+    eventType: 'nap_rejected',
+    factionA: 10,
+    factionB: 20,
+    tagA: 'ALP',
+    nameA: 'Alpha',
+    tagB: 'BET',
+    nameB: 'Beta',
+    napStatus: 'rejected',
+    createdAt: '2026-12-02T10:00:00.000Z',
+  });
+  assert.equal(rejected.type, 'nap_rejected');
+  assert.equal(rejected.napId, 78);
+  assert.equal(summarizeTreatyTerm({ type: 'protect_area', description: 'North coast' }).label, 'Protected Territory');
+});
+
+test('mergeFactionProfileNaps keeps third-party NAPs visible and flags viewer-owned NAPs', () => {
+  const viewedProfileNaps = [
+    {
+      id: 101,
+      factionA: 20,
+      factionB: 30,
+      status: 'active',
+      otherFaction: { id: 30, tag: 'GAM', name: 'Gamma' },
+      terms: [{ type: 'no_attack', description: 'Peace in north' }],
+    },
+    {
+      id: 102,
+      factionA: 10,
+      factionB: 20,
+      status: 'active',
+      otherFaction: { id: 10, tag: 'ALP', name: 'Alpha' },
+      terms: [],
+    },
+  ];
+  const viewerNaps = [
+    {
+      id: 102,
+      factionA: 10,
+      factionB: 20,
+      status: 'active',
+      otherFaction: { id: 20, tag: 'BET', name: 'Beta' },
+      terms: [{ type: 'custom', description: 'Shared border' }],
+      incoming: false,
+    },
+    {
+      id: 103,
+      factionA: 10,
+      factionB: 20,
+      status: 'pending',
+      otherFaction: { id: 20, tag: 'BET', name: 'Beta' },
+      incoming: false,
+    },
+    {
+      id: 104,
+      factionA: 10,
+      factionB: 99,
+      status: 'active',
+      otherFaction: { id: 99, tag: 'OTH', name: 'Other' },
+    },
+  ];
+
+  // Viewer is faction 10 viewing faction 20's profile:
+  // Must keep faction 20's third-party NAP #101 (with Gamma), plus #102 & pending #103, and exclude #104
+  const merged = mergeFactionProfileNaps(viewedProfileNaps, viewerNaps, 20, 10);
+  assert.deepEqual(merged.map((n) => n.id), [102, 101, 103]);
+
+  const thirdParty = merged.find((n) => n.id === 101);
+  assert.equal(thirdParty.isOwnFactionParty, false);
+
+  const sharedActive = merged.find((n) => n.id === 102);
+  assert.equal(sharedActive.isOwnFactionParty, true);
+  assert.equal(sharedActive.otherFaction.tag, 'ALP');
+  assert.equal(sharedActive.terms.length, 1);
+
+  const sharedPending = merged.find((n) => n.id === 103);
+  assert.equal(sharedPending.isOwnFactionParty, true);
+  assert.equal(sharedPending.status, 'pending');
+});
+
 
 

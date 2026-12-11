@@ -13,7 +13,11 @@ import {
   INVITE_FLAGS,
 } from '../../core/constants.js';
 import { ensureEconomyAndWarSchema } from '../../core/economy.js';
-import { resolveEffectiveFactionTaxRate } from '../../utils/economyRules.js';
+import {
+  getMaxFactionTaxRateForRank,
+  resolveEffectiveFactionTaxRate,
+  resolveEffectiveFactionWealthTaxRate,
+} from '../../utils/economyRules.js';
 import {
   createCoalescedCounterFlusher,
 } from '../../utils/pixelDrawReliability.js';
@@ -811,6 +815,7 @@ export async function getFactionInfo(name) {
 f.rankCode, rankThreshold.title AS rankTitle, f.totalPixels,
 IF(f.dailyPixelsDate = UTC_DATE(), f.dailyPixels, 0) AS dailyTotalPixels,
 COALESCE(fe.balance, 0) AS treasuryBalance, fe.taxRate AS taxRate,
+fe.wealthTaxRate AS wealthTaxRate,
 CONCAT(a.shortId, ':', a.extension) AS avatarId,
 CONCAT(b.shortId, ':', b.extension) AS bannerId,
 BIN_TO_UUID(fr.uuid) AS 'roles.frid',
@@ -833,7 +838,9 @@ WHERE f.name = CONVERT(? USING ascii)`,
       // whether or not joinable without invite
       model.isPublic = (model.flags & (0x01 << FACTION_FLAGS.PUBLIC)) !== 0;
       model.treasuryBalance = Number(model.treasuryBalance || 0);
-      model.taxRate = resolveEffectiveFactionTaxRate(model.taxRate);
+      model.maxTaxRate = getMaxFactionTaxRateForRank(model.rankCode, model.memberCount);
+      model.taxRate = resolveEffectiveFactionTaxRate(model.taxRate, model.maxTaxRate);
+      model.wealthTaxRate = resolveEffectiveFactionWealthTaxRate(model.wealthTaxRate);
       delete model.flags;
       for (let i = 0; i < model.roles.length; i += 1) {
         const role = model.roles[i];

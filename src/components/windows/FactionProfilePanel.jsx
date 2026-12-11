@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { useSelector } from '../../store/react-redux/index.js';
 import { t } from 'ttag';
 import { api } from '../../utils/utag.js';
+import { mergeFactionProfileNaps } from '../../utils/diplomacyRules.js';
 import FactionProfileView from './FactionProfileView.jsx';
 
 async function requestJson(route, options = {}) {
@@ -209,12 +210,15 @@ const FactionProfilePanel = ({
   }
 
   const canManageNaps = Boolean(myPermissions?.manageNaps);
-  const sameFaction = myFaction?.id === profile.id;
+  const sameFaction = Number(myFaction?.id) === Number(profile.id);
   const canProposeNap = napsEnabled && canManageNaps && !sameFaction
     && Boolean(myTerritory) && Boolean(targetTerritory);
-  const profileNaps = myFaction && !sameFaction
-    ? naps.filter((nap) => nap.otherFaction?.id === profile.id)
-    : (profile.naps || []);
+  const profileNaps = mergeFactionProfileNaps(
+    profile.naps,
+    naps,
+    profile.id,
+    myFaction?.id,
+  );
 
   return (
     <FactionProfileView

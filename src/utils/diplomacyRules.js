@@ -283,8 +283,8 @@ export function normalizeTreatyTerms(rawTerms, fallbackNotes = '') {
   return normalized;
 }
 
-function summarizeTerm(term) {
-  if (typeof term === 'string') return { label: 'Clause', summary: term };
+export function summarizeTreatyTerm(term) {
+  if (typeof term === 'string') return { type: 'custom', label: 'Clause', summary: term };
   if (!term || typeof term !== 'object') return null;
   const labels = new Map([
     ['cease_activity', 'Cease Activity'],
@@ -297,6 +297,9 @@ function summarizeTerm(term) {
     ['join_coalition', 'Join Coalition'],
     ['surrender_restrictions', 'Surrender Restrictions'],
     ['tribute', 'Daily Tribute'],
+    ['protect_area', 'Protected Territory'],
+    ['no_attack', 'Non-Aggression'],
+    ['border_agreement', 'Border Agreement'],
     ['custom', 'Treaty Clause'],
   ]);
   const parts = [];
@@ -312,6 +315,16 @@ function summarizeTerm(term) {
     label: labels.get(term.type) || 'Treaty Clause',
     summary: parts.join(' — '),
   };
+}
+
+function parseJsonValue(raw, fallback = null) {
+  if (raw === null || raw === undefined || raw === '') return fallback;
+  if (typeof raw === 'object') return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
 }
 
 export function formatDiplomaticNewsItem(row) {
@@ -341,10 +354,10 @@ export function formatDiplomaticNewsItem(row) {
   let termList = [];
   let notes = '';
   if (Array.isArray(parsedTerms)) {
-    termList = parsedTerms.map(summarizeTerm).filter(Boolean);
+    termList = parsedTerms.map(summarizeTreatyTerm).filter(Boolean);
   } else if (parsedTerms && typeof parsedTerms === 'object') {
     if (Array.isArray(parsedTerms.terms)) {
-      termList = parsedTerms.terms.map(summarizeTerm).filter(Boolean);
+      termList = parsedTerms.terms.map(summarizeTreatyTerm).filter(Boolean);
     } else if (typeof parsedTerms.terms === 'string' && parsedTerms.terms.trim()) {
       notes = parsedTerms.terms.trim();
     }
@@ -352,6 +365,23 @@ export function formatDiplomaticNewsItem(row) {
       notes = parsedTerms.notes.trim();
     }
   }
+
+  // Fallback to joined FactionNaps.terms when the log row itself has no terms
+  const parsedNapTerms = parseJsonValue(row.napTerms, null);
+  if (!termList.length && Array.isArray(parsedNapTerms)) {
+    termList = parsedNapTerms.map(summarizeTreatyTerm).filter(Boolean);
+  } else if (!termList.length && typeof row.napTerms === 'string' && row.napTerms.trim() && !parsedNapTerms) {
+    termList = [summarizeTreatyTerm(row.napTerms.trim())].filter(Boolean);
+  }
+
+  const territory = parseJsonValue(row.napTerritory ?? row.territory, null);
+  const napId = row.napId !== null && row.napId !== undefined && Number(row.napId) > 0
+    ? Number(row.napId)
+    : null;
+  const napStatus = row.napStatus || null;
+  const startDate = row.napStartDate || row.startDate || null;
+  const endDate = row.napEndDate || row.endDate || null;
+  const decidedAt = row.napDecidedAt || row.decidedAt || null;
 
   const allianceName = row.allianceName || (row.allianceId ? `Pact #${row.allianceId}` : 'Pact');
   const allianceType = normalizeAllianceType(row.allianceType) || 'alliance';
@@ -382,6 +412,17 @@ export function formatDiplomaticNewsItem(row) {
       type = 'nap_signed';
       headline = `${labelA} and ${labelB} enacted a Non-Aggression Pact`;
       summary = summary || 'Protected territory and mutual non-aggression terms are now active.';
+      break;
+    case 'nap_rejected':
+      type = 'nap_rejected';
+      headline = `${labelB} rejected a Non-Aggression Pact proposal from ${labelA}`;
+      summary = summary || 'The proposed Non-Aggression Pact was declined.';
+      break;
+    case 'nap_terminated':
+    case 'nap_cancelled':
+      type = 'pact_severed';
+      headline = `Non-Aggression Pact between ${labelA} and ${labelB} ended`;
+      summary = summary || 'Non-Aggression Pact is no longer active.';
       break;
     case 'alliance_created':
       if (allianceType === 'union') {
@@ -433,7 +474,106 @@ export function formatDiplomaticNewsItem(row) {
     createdAt: row.createdAt,
     factions,
     terms: termList,
+    rawTerms: Array.isArray(parsedNapTerms)
+      ? parsedNapTerms
+      : (Array.isArray(parsedTerms) ? parsedTerms : []),
+    napId,
+    napStatus,
+    territory,
+    startDate,
+    endDate,
+    decidedAt,
   };
+}
+
+/**
+ * Merges a viewed faction's public active NAPs with any NAPs involving that
+ * faction from the viewer's own faction (such as pending proposals or active
+ * termination countdowns) without hiding the viewed faction's third-party NAPs.
+ */
+export function mergeFactionProfileNaps(
+  profileNaps = [],
+  myFactionNaps = [],
+  viewedFactionId = null,
+  myFactionId = null,
+) {
+  const viewedId = Number(viewedFactionId) || 0;
+  const viewerId = Number(myFactionId) || 0;
+  const sameFaction = viewerId > 0 && viewedId > 0 && viewerId === viewedId;
+  const byId = new Map();
+
+  const isViewerParty = (nap) => {
+    if (!viewerId) return false;
+    if (sameFaction) return true;
+    const fA = Number(nap.factionA || 0);
+    const fB = Number(nap.factionB || 0);
+    const otherId = Number(nap.otherFaction?.id || 0);
+    return fA === viewerId || fB === viewerId || otherId === viewerId;
+  };
+
+  const normalizeEntry = (nap, fromViewerList = false) => {
+    if (!nap || typeof nap !== 'object') return null;
+    const id = Number(nap.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return null;
+    return {
+      ...nap,
+      id,
+      isOwnFactionParty: fromViewerList || isViewerParty(nap),
+    };
+  };
+
+  const publicList = Array.isArray(profileNaps) ? profileNaps : [];
+  for (const nap of publicList) {
+    const entry = normalizeEntry(nap, false);
+    if (entry) {
+      byId.set(entry.id, entry);
+    }
+  }
+
+  const viewerList = Array.isArray(myFactionNaps) ? myFactionNaps : [];
+  for (const nap of viewerList) {
+    if (!nap || typeof nap !== 'object') continue;
+    const fA = Number(nap.factionA || 0);
+    const fB = Number(nap.factionB || 0);
+    const otherId = Number(nap.otherFaction?.id || 0);
+    const involvesViewed = sameFaction
+      || (viewedId > 0 && (fA === viewedId || fB === viewedId || otherId === viewedId));
+    if (!involvesViewed) continue;
+
+    // Only include active or pending NAPs from viewer's list
+    const st = String(nap.status || '').toLowerCase();
+    if (st && st !== 'active' && st !== 'pending') continue;
+
+    const existing = byId.get(Number(nap.id));
+    let mergedPayload = nap;
+    if (existing) {
+      mergedPayload = {
+        ...existing,
+        ...nap,
+        otherFaction: existing.otherFaction || nap.otherFaction,
+        terms: (Array.isArray(nap.terms) && nap.terms.length) ? nap.terms : existing.terms,
+        territory: nap.territory || existing.territory || null,
+        startDate: nap.startDate || existing.startDate || null,
+        endDate: nap.endDate || existing.endDate || null,
+      };
+    }
+    const merged = normalizeEntry(mergedPayload, true);
+    if (merged) {
+      byId.set(merged.id, merged);
+    }
+  }
+
+  const statusOrder = (st) => {
+    if (st === 'active') return 0;
+    if (st === 'pending') return 1;
+    return 2;
+  };
+
+  return Array.from(byId.values()).sort((a, b) => {
+    const diff = statusOrder(a.status) - statusOrder(b.status);
+    if (diff !== 0) return diff;
+    return Number(b.id) - Number(a.id);
+  });
 }
 
 export function isZoneExpanded(prevBounds, nextBounds, minDelta = 16) {

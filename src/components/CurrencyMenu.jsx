@@ -246,7 +246,7 @@ const CurrencyMenu = () => {
         : `/api/factions/economy/faction/${faction.factionId}/seize`;
       const res = await fetchEconomyJson(endpoint, { method: 'POST' });
       const seizedStr = Number(res.seized || 0).toLocaleString();
-      setNotice(t`Seized ${seizedStr} coins to your personal wallet.`);
+      setNotice(t`Withdrew ${seizedStr} coins to your personal wallet.`);
       await loadEconomy();
       window.dispatchEvent(new CustomEvent('economyupdate'));
     } catch (err) {
@@ -906,7 +906,9 @@ const CurrencyMenu = () => {
                     </span>
                   </div>
                   <small className="currency-entity-meta">
-                    {t`Tax Rate`}: {faction.taxRate}%
+                    {t`Income Tax`}: {faction.taxRate}%
+                    {faction.maxTaxRate !== undefined ? ` (${t`max`} ${faction.maxTaxRate}%)` : ''}
+                    {` · ${t`Wealth Tax`}: ${Number(faction.wealthTaxRate || 0)}%`}
                     {faction.myTaxExempt ? ` · ${t`Tax Exempt`}` : ''}
                   </small>
                   {faction.isLeader && (
@@ -918,8 +920,8 @@ const CurrencyMenu = () => {
                       onClick={() => handleSeize('faction')}
                     >
                       {faction.canSeizeToday
-                        ? `${t`Seize Daily 1%`} (+${Number(faction.seizeAmount || 0).toLocaleString()})`
-                        : (faction.seizeReason || t`Daily 1% unavailable`)}
+                        ? `${t`Withdraw Daily 10%`} (+${Number(faction.seizeAmount || 0).toLocaleString()})`
+                        : (faction.seizeReason || t`Daily 10% unavailable`)}
                     </button>
                   )}
                 </div>

@@ -9,11 +9,64 @@ export const COST_CREATE_UNION = 30;
 export const COST_UNION_WAR_APPROVAL = 180;
 
 export const DEFAULT_FACTION_TAX_PERCENT = 3;
-export const MAX_FACTION_TAX_PERCENT = 5;
+export const MAX_FACTION_TAX_PERCENT = 20;
+export const DEFAULT_FACTION_WEALTH_TAX_PERCENT = 0;
+export const MAX_FACTION_WEALTH_TAX_PERCENT = 2;
 export const MAX_TRIBUTE_PER_DAY = 25;
-export const FACTION_LEADER_DAILY_SEIZE_PERCENT = 1;
+export const FACTION_LEADER_DAILY_SEIZE_PERCENT = 10;
 export const UNION_DAILY_DUES_PERCENT = 1;
 export const PIXELS_PER_COIN = 1000;
+
+export const FACTION_RANK_THRESHOLDS = Object.freeze([
+  { code: 'empire', title: 'Empire', minMembers: 500, maxTaxRate: 20 },
+  { code: 'great-kingdom', title: 'Great Kingdom', minMembers: 250, maxTaxRate: 18 },
+  { code: 'kingdom', title: 'Kingdom', minMembers: 100, maxTaxRate: 15 },
+  { code: 'horde', title: 'Horde', minMembers: 50, maxTaxRate: 12 },
+  { code: 'princedom', title: 'Princedom', minMembers: 25, maxTaxRate: 10 },
+  { code: 'baronship', title: 'Baronship', minMembers: 10, maxTaxRate: 7 },
+  { code: 'tribe', title: 'Tribe', minMembers: 5, maxTaxRate: 5 },
+  { code: 'chiefdom', title: 'Chiefdom', minMembers: 1, maxTaxRate: 3 },
+]);
+
+export const FACTION_RANK_MAX_TAX_RATES = Object.freeze({
+  chiefdom: 3,
+  tribe: 5,
+  baronship: 7,
+  princedom: 10,
+  horde: 12,
+  kingdom: 15,
+  'great-kingdom': 18,
+  empire: 20,
+});
+
+/**
+ * Resolves a canonical faction rank code from an explicit rankCode or
+ * falls back to memberCount thresholds (chiefdom -> empire).
+ */
+export function resolveFactionRankCode(rankCode = null, memberCount = 1) {
+  if (typeof rankCode === 'string' && rankCode.trim()) {
+    const normalized = rankCode.trim().toLowerCase().replace(/\s+/g, '-');
+    if (Object.prototype.hasOwnProperty.call(FACTION_RANK_MAX_TAX_RATES, normalized)) {
+      return normalized;
+    }
+  }
+  const count = Math.max(1, Math.floor(Number(memberCount) || 1));
+  for (let i = 0; i < FACTION_RANK_THRESHOLDS.length; i += 1) {
+    if (count >= FACTION_RANK_THRESHOLDS[i].minMembers) {
+      return FACTION_RANK_THRESHOLDS[i].code;
+    }
+  }
+  return 'chiefdom';
+}
+
+/**
+ * Returns the maximum allowed faction income tax percentage for a faction tier.
+ * Scales from Chiefdom (3%) up to Princedom (10%) and Empire (20%).
+ */
+export function getMaxFactionTaxRateForRank(rankCode = null, memberCount = 1) {
+  const code = resolveFactionRankCode(rankCode, memberCount);
+  return FACTION_RANK_MAX_TAX_RATES[code] ?? DEFAULT_FACTION_TAX_PERCENT;
+}
 
 /**
  * Accumulates placed pixels toward in-game coins at a rate of 1 coin per
@@ -60,28 +113,71 @@ export const SOUNDTRACK_PLAYLISTS = {
 };
 
 /**
- * Clamp faction tax percentage to [0, 5] integer/decimal (up to 2 decimals).
+ * Clamp faction income tax percentage to [0, maxRate] (up to 2 decimals).
  */
-export function clampFactionTaxRate(rawRate) {
+export function clampFactionTaxRate(rawRate, maxRate = MAX_FACTION_TAX_PERCENT) {
   const num = Number(rawRate);
   if (!Number.isFinite(num) || num <= 0) return 0;
-  return Math.min(MAX_FACTION_TAX_PERCENT, Math.round(num * 100) / 100);
+  const maxNum = Number(maxRate);
+  const ceiling = Number.isFinite(maxNum) && maxNum >= 0
+    ? Math.min(MAX_FACTION_TAX_PERCENT, maxNum)
+    : MAX_FACTION_TAX_PERCENT;
+  return Math.min(ceiling, Math.round(num * 100) / 100);
 }
 
 /**
- * Resolves a faction's effective tax rate from persisted DB state, defaulting
- * to DEFAULT_FACTION_TAX_PERCENT (3%) when no explicit rate has been saved yet
- * while preserving explicit 0% overrides.
+ * Resolves a faction's effective income tax rate from persisted DB state,
+ * defaulting to DEFAULT_FACTION_TAX_PERCENT (3%) when no explicit rate has been
+ * saved yet while preserving explicit 0% overrides and respecting the tier cap.
  */
-export function resolveEffectiveFactionTaxRate(rawRate) {
+export function resolveEffectiveFactionTaxRate(rawRate, maxRate = MAX_FACTION_TAX_PERCENT) {
   if (rawRate === null || rawRate === undefined || rawRate === '') {
-    return DEFAULT_FACTION_TAX_PERCENT;
+    return clampFactionTaxRate(DEFAULT_FACTION_TAX_PERCENT, maxRate);
   }
   const num = Number(rawRate);
   if (!Number.isFinite(num)) {
-    return DEFAULT_FACTION_TAX_PERCENT;
+    return clampFactionTaxRate(DEFAULT_FACTION_TAX_PERCENT, maxRate);
   }
-  return clampFactionTaxRate(num);
+  return clampFactionTaxRate(num, maxRate);
+}
+
+/**
+ * Clamp faction wealth tax percentage to [0, MAX_FACTION_WEALTH_TAX_PERCENT] (up to 2 decimals).
+ */
+export function clampFactionWealthTaxRate(rawRate) {
+  const num = Number(rawRate);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.min(MAX_FACTION_WEALTH_TAX_PERCENT, Math.round(num * 100) / 100);
+}
+
+/**
+ * Resolves a faction's effective daily wealth tax rate (defaults to 0%, max 2%).
+ */
+export function resolveEffectiveFactionWealthTaxRate(rawRate) {
+  if (rawRate === null || rawRate === undefined || rawRate === '') {
+    return DEFAULT_FACTION_WEALTH_TAX_PERCENT;
+  }
+  const num = Number(rawRate);
+  if (!Number.isFinite(num)) {
+    return DEFAULT_FACTION_WEALTH_TAX_PERCENT;
+  }
+  return clampFactionWealthTaxRate(num);
+}
+
+/**
+ * Computes a member's daily wealth tax based on their current coin balance.
+ * Tax-exempt members always pay 0.
+ */
+export function calculateDailyMemberWealthTax({
+  memberBalance = 0,
+  wealthTaxRatePercent = 0,
+  taxExempt = false,
+} = {}) {
+  if (taxExempt) return 0;
+  const bal = Math.max(0, Math.floor(Number(memberBalance) || 0));
+  const rate = clampFactionWealthTaxRate(wealthTaxRatePercent);
+  if (bal <= 0 || rate <= 0) return 0;
+  return Math.floor((bal * rate) / 100);
 }
 
 /**
@@ -105,6 +201,7 @@ export function calculateIncrementalMemberTax({
   newCoinsEarned = 0,
   previousDailyTaxPaid = 0,
   taxRatePercent = 0,
+  maxTaxRate = MAX_FACTION_TAX_PERCENT,
   taxExempt = false,
 } = {}) {
   const earned = Math.max(0, Math.floor(Number(newCoinsEarned) || 0));
@@ -118,7 +215,7 @@ export function calculateIncrementalMemberTax({
   if (taxExempt) {
     return { playerNet: earned, factionTax: 0, newDailyEarned };
   }
-  const rate = clampFactionTaxRate(taxRatePercent);
+  const rate = clampFactionTaxRate(taxRatePercent, maxTaxRate);
   if (rate <= 0) {
     return { playerNet: earned, factionTax: 0, newDailyEarned };
   }
@@ -161,25 +258,58 @@ export function normalizeUtcDateKey(value) {
 }
 
 /**
- * Calculates how much a Faction Leader may seize today (max 1% of treasury,
- * at most once per UTC day).
+ * Calculates how much a Faction Leader may withdraw today (max 10% of treasury,
+ * at most once per UTC day). Supports an optional `requestedAmount` up to the
+ * 10% daily cap; defaults to the full 10% allowance when omitted.
  */
 export function calculateFactionLeaderSeizure({
   treasuryBalance = 0,
   lastSeizeDate = null,
   todayDate = new Date().toISOString().slice(0, 10),
+  requestedAmount = null,
 } = {}) {
   const bal = Math.max(0, Math.floor(Number(treasuryBalance) || 0));
   const today = normalizeUtcDateKey(todayDate);
   const lastSeize = normalizeUtcDateKey(lastSeizeDate);
   if (lastSeize && today && lastSeize === today) {
-    return { allowed: false, amount: 0, reason: 'Already seized daily treasury allowance today.' };
+    return {
+      allowed: false,
+      amount: 0,
+      maxAmount: 0,
+      reason: 'Already withdrew daily treasury allowance today.',
+    };
   }
-  const amount = Math.floor((bal * FACTION_LEADER_DAILY_SEIZE_PERCENT) / 100);
-  if (amount <= 0) {
-    return { allowed: false, amount: 0, reason: 'Faction treasury must hold at least 100 coins to seize 1%.' };
+  const maxAmount = Math.floor((bal * FACTION_LEADER_DAILY_SEIZE_PERCENT) / 100);
+  if (maxAmount <= 0) {
+    return {
+      allowed: false,
+      amount: 0,
+      maxAmount: 0,
+      reason: `Faction treasury must hold at least 10 coins to withdraw ${FACTION_LEADER_DAILY_SEIZE_PERCENT}%.`,
+    };
   }
-  return { allowed: true, amount, reason: '' };
+  let amount = maxAmount;
+  if (requestedAmount !== null && requestedAmount !== undefined && requestedAmount !== '') {
+    const parsed = Math.floor(Number(requestedAmount));
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return {
+        allowed: false,
+        amount: 0,
+        maxAmount,
+        reason: 'Enter a valid withdrawal amount.',
+      };
+    }
+    if (parsed > maxAmount) {
+      return {
+        allowed: false,
+        amount: 0,
+        maxAmount,
+        reason: `Daily leader withdrawal is capped at ${maxAmount} coins (${FACTION_LEADER_DAILY_SEIZE_PERCENT}% of treasury).`,
+      };
+    }
+    amount = parsed;
+  }
+  return { allowed: true, amount, maxAmount, reason: '' };
 }
 
 /**

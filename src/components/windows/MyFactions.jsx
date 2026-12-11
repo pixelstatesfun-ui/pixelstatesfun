@@ -17,7 +17,12 @@ import {
 } from '../../utils/validation.js';
 import {
   DEFAULT_FACTION_TAX_PERCENT,
+  DEFAULT_FACTION_WEALTH_TAX_PERCENT,
+  FACTION_LEADER_DAILY_SEIZE_PERCENT,
+  MAX_FACTION_WEALTH_TAX_PERCENT,
+  getMaxFactionTaxRateForRank,
   resolveEffectiveFactionTaxRate,
+  resolveEffectiveFactionWealthTaxRate,
 } from '../../utils/economyRules.js';
 import { api, cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
@@ -308,6 +313,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
   const [installSuccessMessage, setInstallSuccessMessage] = useState('');
   const [factionEconomy, setFactionEconomy] = useState(null);
   const [taxRateDraft, setTaxRateDraft] = useState(String(DEFAULT_FACTION_TAX_PERCENT));
+  const [wealthTaxRateDraft, setWealthTaxRateDraft] = useState(String(DEFAULT_FACTION_WEALTH_TAX_PERCENT));
   const [donateDraft, setDonateDraft] = useState('25');
   const [economyBusy, setEconomyBusy] = useState(false);
   const [economyNotice, setEconomyNotice] = useState('');
@@ -459,7 +465,10 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
       const res = await requestJson('/api/factions/economy/me');
       setFactionEconomy(res);
       if (res?.faction) {
-        setTaxRateDraft(String(resolveEffectiveFactionTaxRate(res.faction.taxRate)));
+        const cap = res.faction.maxTaxRate
+          ?? getMaxFactionTaxRateForRank(res.faction.rankCode, res.faction.memberCount);
+        setTaxRateDraft(String(resolveEffectiveFactionTaxRate(res.faction.taxRate, cap)));
+        setWealthTaxRateDraft(String(resolveEffectiveFactionWealthTaxRate(res.faction.wealthTaxRate)));
       }
     } catch {
       // ignore economy fetch error if guest
@@ -1162,13 +1171,18 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
     setEconomyNotice('');
     setErrors([]);
     try {
-      const rate = Math.max(0, Math.min(5, Number(taxRateDraft) || 0));
+      const tierMaxTax = factionEconomy?.faction?.maxTaxRate
+        ?? myFactionDetails?.maxTaxRate
+        ?? getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, myFactionDetails?.memberCount);
+      const rate = Math.max(0, Math.min(tierMaxTax, Number(taxRateDraft) || 0));
+      const wealthRate = Math.max(0, Math.min(MAX_FACTION_WEALTH_TAX_PERCENT, Number(wealthTaxRateDraft) || 0));
       const res = await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/tax-config`, {
         method: 'POST',
-        body: JSON.stringify({ taxRate: rate }),
+        body: JSON.stringify({ taxRate: rate, wealthTaxRate: wealthRate }),
       });
       setTaxRateDraft(String(res.taxRate ?? rate));
-      setEconomyNotice(t`Faction tax rate updated.`);
+      setWealthTaxRateDraft(String(res.wealthTaxRate ?? wealthRate));
+      setEconomyNotice(t`Faction tax rates updated.`);
       await loadFactionEconomy();
     } catch (err) {
       setErrors([err.message]);
@@ -1214,7 +1228,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
         method: 'POST',
       });
       const seizedAmt = Number(res.seized || 0);
-      setEconomyNotice(t`Seized ${seizedAmt} coins (daily 1% leader allowance).`);
+      setEconomyNotice(t`Withdrew ${seizedAmt} coins (daily ${FACTION_LEADER_DAILY_SEIZE_PERCENT}% leader allowance).`);
       window.dispatchEvent(new CustomEvent('economyupdated'));
       await loadFactionEconomy();
     } catch (err) {
@@ -2058,10 +2072,28 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                   {Number(factionEconomy?.faction?.balance ?? myFactionDetails?.treasuryBalance ?? 0).toLocaleString()}{' '}
                   {t`coins`}
                 </div>
-                <div className="faction-home-stat">
-                  {t`Tax Rate`}:{' '}
-                  {resolveEffectiveFactionTaxRate(factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate)}%
-                </div>
+                {(() => {
+                  const homeMaxTax = factionEconomy?.faction?.maxTaxRate
+                    ?? myFactionDetails?.maxTaxRate
+                    ?? getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, memberCount);
+                  const homeTaxRate = resolveEffectiveFactionTaxRate(
+                    factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate,
+                    homeMaxTax,
+                  );
+                  const homeWealthTax = resolveEffectiveFactionWealthTaxRate(
+                    factionEconomy?.faction?.wealthTaxRate ?? myFactionDetails?.wealthTaxRate,
+                  );
+                  return (
+                    <>
+                      <div className="faction-home-stat">
+                        {t`Income Tax`}: {homeTaxRate}% ({t`max`} {homeMaxTax}%)
+                      </div>
+                      <div className="faction-home-stat">
+                        {t`Wealth Tax`}: {homeWealthTax}% ({t`max`} {MAX_FACTION_WEALTH_TAX_PERCENT}%)
+                      </div>
+                    </>
+                  );
+                })()}
                 <div className="faction-home-stat">{t`Created date`}: {formatFactionDate(createdDate)}</div>
                 <div className="faction-home-desc">{descriptionText}</div>
               </div>
@@ -2524,82 +2556,115 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                 </div>
 
                 <div className="faction-config-card faction-economy-config-card">
-                  <div className="faction-config-info">
-                    <strong>{t`Faction Treasury & Tax Policy`}</strong>
-                    <p>
-                      {t`Treasury Balance`}:{' '}
-                      <strong>{Number(factionEconomy?.faction?.balance || 0).toLocaleString()} {t`coins`}</strong>
-                      {' · '}
-                      {t`Daily Member Tax`}:{' '}
-                      <strong>{resolveEffectiveFactionTaxRate(factionEconomy?.faction?.taxRate)}%</strong> ({t`max 5%`})
-                    </p>
-                    <p className="faction-economy-hint">
-                      {t`Members can donate coins (non-withdrawable). Only the Faction Leader can seize up to 1% of the treasury once per day.`}
-                    </p>
-                    {economyNotice && <p className="faction-economy-notice" role="status">{economyNotice}</p>}
-                    {(factionEconomy?.faction?.tributesReceiving?.length > 0 || factionEconomy?.faction?.tributesPaying?.length > 0) && (
-                      <div className="faction-tribute-summary">
-                        {factionEconomy.faction.tributesReceiving.map((tr) => (
-                          <div key={`in-${tr.id}`} className="faction-tribute-item incoming">
-                            +{tr.dailyAmount} {t`coins/day tribute from`} [{tr.tag}] {tr.name}
-                          </div>
-                        ))}
-                        {factionEconomy.faction.tributesPaying.map((tr) => (
-                          <div key={`out-${tr.id}`} className="faction-tribute-item outgoing">
-                            −{tr.dailyAmount} {t`coins/day tribute to`} [{tr.tag}] {tr.name}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <div className="faction-economy-controls">
-                    {(isOwner || myFactionDetails?.role === 'leader' || canManageConfigs) && (
-                      <form className="faction-economy-inline-form" onSubmit={handleSaveTaxRate}>
-                        <label>
-                          <span>{t`Tax % (0–5)`}</span>
-                          <input
-                            type="number"
-                            min="0"
-                            max="5"
-                            step="0.5"
-                            value={taxRateDraft}
-                            onInput={(e) => setTaxRateDraft(e.currentTarget.value)}
-                          />
-                        </label>
-                        <button type="submit" className="faction-btn primary sm" disabled={economyBusy}>
-                          {t`Save Tax`}
-                        </button>
-                      </form>
-                    )}
-                    <form className="faction-economy-inline-form" onSubmit={handleDonateToFaction}>
-                      <label>
-                        <span>{t`Donate Coins`}</span>
-                        <input
-                          type="number"
-                          min="1"
-                          step="1"
-                          value={donateDraft}
-                          onInput={(e) => setDonateDraft(e.currentTarget.value)}
-                        />
-                      </label>
-                      <button type="submit" className="faction-btn sm" disabled={economyBusy}>
-                        {t`Donate`}
-                      </button>
-                    </form>
-                    {(isOwner || myFactionDetails?.role === 'leader') && (
-                      <button
-                        type="button"
-                        className="faction-btn sm"
-                        disabled={economyBusy || !factionEconomy?.faction?.canSeizeToday}
-                        title={factionEconomy?.faction?.seizeReason || t`Seize 1% of treasury once per day`}
-                        onClick={handleSeizeFactionTreasury}
-                      >
-                        {factionEconomy?.faction?.canSeizeToday
-                          ? `${t`Seize 1% Daily`} (+${factionEconomy.faction.seizeAmount})`
-                          : t`Daily 1% Seize Unavailable`}
-                      </button>
-                    )}
-                  </div>
+                  {(() => {
+                    const effectiveMaxTax = factionEconomy?.faction?.maxTaxRate
+                      ?? myFactionDetails?.maxTaxRate
+                      ?? getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, memberCount);
+                    const effectiveRankTitle = factionEconomy?.faction?.rankTitle
+                      || myFactionDetails?.rankTitle
+                      || t`Chiefdom`;
+                    const currentIncomeTax = resolveEffectiveFactionTaxRate(
+                      factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate,
+                      effectiveMaxTax,
+                    );
+                    const currentWealthTax = resolveEffectiveFactionWealthTaxRate(
+                      factionEconomy?.faction?.wealthTaxRate ?? myFactionDetails?.wealthTaxRate,
+                    );
+                    return (
+                      <>
+                        <div className="faction-config-info">
+                          <strong>{t`Faction Treasury & Tax Policy`}</strong>
+                          <p>
+                            {t`Treasury Balance`}:{' '}
+                            <strong>{Number(factionEconomy?.faction?.balance || 0).toLocaleString()} {t`coins`}</strong>
+                            {' · '}
+                            {t`Income Tax`}:{' '}
+                            <strong>{currentIncomeTax}%</strong> ({t`max`} {effectiveMaxTax}% · {effectiveRankTitle})
+                            {' · '}
+                            {t`Wealth Tax`}:{' '}
+                            <strong>{currentWealthTax}%</strong> ({t`max`} {MAX_FACTION_WEALTH_TAX_PERCENT}%)
+                          </p>
+                          <p className="faction-economy-hint">
+                            {t`Higher faction tiers unlock higher income tax caps (3% Chiefdom → 10% Princedom → 20% Empire). Daily wealth tax (up to 2%) is collected from member coin balances. Only the Faction Leader can withdraw up to 10% of the treasury once per day.`}
+                          </p>
+                          {economyNotice && <p className="faction-economy-notice" role="status">{economyNotice}</p>}
+                          {(factionEconomy?.faction?.tributesReceiving?.length > 0 || factionEconomy?.faction?.tributesPaying?.length > 0) && (
+                            <div className="faction-tribute-summary">
+                              {factionEconomy.faction.tributesReceiving.map((tr) => (
+                                <div key={`in-${tr.id}`} className="faction-tribute-item incoming">
+                                  +{tr.dailyAmount} {t`coins/day tribute from`} [{tr.tag}] {tr.name}
+                                </div>
+                              ))}
+                              {factionEconomy.faction.tributesPaying.map((tr) => (
+                                <div key={`out-${tr.id}`} className="faction-tribute-item outgoing">
+                                  −{tr.dailyAmount} {t`coins/day tribute to`} [{tr.tag}] {tr.name}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="faction-economy-controls">
+                          {(isOwner || myFactionDetails?.role === 'leader' || canManageConfigs) && (
+                            <form className="faction-economy-inline-form" onSubmit={handleSaveTaxRate}>
+                              <label>
+                                <span>{t`Income Tax %`} (0–{effectiveMaxTax})</span>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max={String(effectiveMaxTax)}
+                                  step="0.5"
+                                  value={taxRateDraft}
+                                  onInput={(e) => setTaxRateDraft(e.currentTarget.value)}
+                                />
+                              </label>
+                              <label>
+                                <span>{t`Wealth Tax %`} (0–{MAX_FACTION_WEALTH_TAX_PERCENT})</span>
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max={String(MAX_FACTION_WEALTH_TAX_PERCENT)}
+                                  step="0.25"
+                                  value={wealthTaxRateDraft}
+                                  onInput={(e) => setWealthTaxRateDraft(e.currentTarget.value)}
+                                />
+                              </label>
+                              <button type="submit" className="faction-btn primary sm" disabled={economyBusy}>
+                                {t`Save Taxes`}
+                              </button>
+                            </form>
+                          )}
+                          <form className="faction-economy-inline-form" onSubmit={handleDonateToFaction}>
+                            <label>
+                              <span>{t`Donate Coins`}</span>
+                              <input
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={donateDraft}
+                                onInput={(e) => setDonateDraft(e.currentTarget.value)}
+                              />
+                            </label>
+                            <button type="submit" className="faction-btn sm" disabled={economyBusy}>
+                              {t`Donate`}
+                            </button>
+                          </form>
+                          {(isOwner || myFactionDetails?.role === 'leader') && (
+                            <button
+                              type="button"
+                              className="faction-btn sm"
+                              disabled={economyBusy || !factionEconomy?.faction?.canSeizeToday}
+                              title={factionEconomy?.faction?.seizeReason || t`Withdraw up to 10% of treasury once per day`}
+                              onClick={handleSeizeFactionTreasury}
+                            >
+                              {factionEconomy?.faction?.canSeizeToday
+                                ? `${t`Withdraw 10% Daily`} (+${factionEconomy.faction.seizeAmount})`
+                                : t`Daily 10% Withdrawal Unavailable`}
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
 
                 <div className="faction-config-card faction-music-config-card">

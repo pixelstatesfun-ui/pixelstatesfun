@@ -10,6 +10,7 @@ import { t } from 'ttag';
 import { api, cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import FactionProfilePanel from './FactionProfilePanel.jsx';
+import NapDetailsModal from './NapDetailsModal.jsx';
 import { resolveFactionProfileTarget } from '../../utils/factionLeaderboard.js';
 
 const NEWS_CATEGORIES = [
@@ -26,6 +27,7 @@ const TYPE_META = {
   'peace_signed': { label: t`Peace Treaty`, tone: 'news-tone-treaty' },
   'nap_signed': { label: t`NAP Signed`, tone: 'news-tone-treaty' },
   'nap_proposed': { label: t`NAP Proposed`, tone: 'news-tone-treaty' },
+  'nap_rejected': { label: t`NAP Rejected`, tone: 'news-tone-war' },
   'union_formed': { label: t`Union Formed`, tone: 'news-tone-union' },
   'coalition_formed': { label: t`Coalition Formed`, tone: 'news-tone-coalition' },
   'coalition_dissolved': { label: t`Coalition Dissolved`, tone: 'news-tone-war' },
@@ -47,7 +49,10 @@ function matchesCategory(item, category) {
     return item.type === 'war_declared' || item.type === 'coalition_dissolved' || item.type === 'pact_severed';
   }
   if (category === 'treaty') {
-    return item.type === 'nap_signed' || item.type === 'nap_proposed' || item.type === 'peace_signed';
+    return item.type === 'nap_signed'
+      || item.type === 'nap_proposed'
+      || item.type === 'nap_rejected'
+      || item.type === 'peace_signed';
   }
   if (category === 'union_coalition') {
     return item.type === 'union_formed' || item.type === 'coalition_formed' || item.type === 'coalition_dissolved';
@@ -117,6 +122,7 @@ const DiplomaticNews = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedFaction, setSelectedFaction] = useState(null);
+  const [selectedNap, setSelectedNap] = useState(null);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -284,8 +290,34 @@ const DiplomaticNews = () => {
           <div className="diplomatic-news-list">
             {visibleItems.map((item) => {
               const meta = TYPE_META[item.type] || { label: t`Dispatch`, tone: 'news-tone-treaty' };
+              const isNapNews = Boolean(
+                item.napId
+                || item.type === 'nap_signed'
+                || item.type === 'nap_proposed'
+                || item.type === 'nap_rejected',
+              );
+              const openNap = () => {
+                if (!isNapNews) return;
+                setSelectedNap({
+                  id: item.napId || null,
+                  napId: item.napId || null,
+                  status: item.napStatus || (item.type === 'nap_signed' ? 'active' : item.type === 'nap_rejected' ? 'rejected' : 'pending'),
+                  factions: item.factions || [],
+                  terms: item.terms || [],
+                  rawTerms: item.rawTerms || [],
+                  territory: item.territory || null,
+                  startDate: item.startDate || null,
+                  endDate: item.endDate || null,
+                  createdAt: item.createdAt || null,
+                  decidedAt: item.decidedAt || null,
+                  summary: item.summary || '',
+                });
+              };
               return (
-                <article key={item.id} className="faction-alliance-card diplomatic-news-card">
+                <article
+                  key={item.id}
+                  className={`faction-alliance-card diplomatic-news-card${isNapNews ? ' diplomatic-news-card-clickable' : ''}`}
+                >
                   <div className="diplomatic-news-meta">
                     <span className={`diplomatic-news-kind ${meta.tone}`}>
                       {meta.label}
@@ -294,8 +326,27 @@ const DiplomaticNews = () => {
                     <time className="diplomatic-news-time">
                       {formatNewsTime(item.createdAt)}
                     </time>
+                    {isNapNews && (
+                      <button
+                        type="button"
+                        className="faction-nap-view-btn diplomatic-news-nap-btn"
+                        onClick={openNap}
+                      >
+                        {t`View NAP`}
+                      </button>
+                    )}
                   </div>
-                  <h4 className="diplomatic-news-headline">{item.headline}</h4>
+                  <h4 className="diplomatic-news-headline">
+                    {isNapNews ? (
+                      <button
+                        type="button"
+                        className="faction-nap-link-btn"
+                        onClick={openNap}
+                      >
+                        {item.headline}
+                      </button>
+                    ) : item.headline}
+                  </h4>
                   {item.summary && (
                     <p className="diplomatic-news-summary">{item.summary}</p>
                   )}
@@ -328,6 +379,15 @@ const DiplomaticNews = () => {
             })}
           </div>
         </>
+      )}
+
+      {selectedNap && (
+        <NapDetailsModal
+          nap={selectedNap}
+          napId={selectedNap.napId}
+          onClose={() => setSelectedNap(null)}
+          onOpenFaction={openFaction}
+        />
       )}
     </section>
   );

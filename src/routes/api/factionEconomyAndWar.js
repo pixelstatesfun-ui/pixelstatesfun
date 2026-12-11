@@ -40,16 +40,21 @@ import {
 import {
   COST_UNION_WAR_APPROVAL,
   DEFAULT_FACTION_TAX_PERCENT,
+  FACTION_LEADER_DAILY_SEIZE_PERCENT,
+  MAX_FACTION_WEALTH_TAX_PERCENT,
   PIXELS_PER_COIN,
   VIP_SHOP_ITEMS,
   clampFactionTaxRate,
+  clampFactionWealthTaxRate,
   clampTributeAmount,
   calculateFactionLeaderSeizure,
   calculateUnionLeaderSeizure,
   calculateWarProgress,
+  getMaxFactionTaxRateForRank,
   getVipShopItem,
   normalizeUtcDateKey,
   resolveEffectiveFactionTaxRate,
+  resolveEffectiveFactionWealthTaxRate,
 } from '../../utils/economyRules.js';
 import {
   evaluateCoalitionPeaceVotes,
@@ -184,8 +189,10 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
     ),
     getUserVipStatusSnapshot(uid),
     pool.query(
-      'SELECT f.id, f.tag, f.title AS name, f.ownerId, uf.`role` '
+      'SELECT f.id, f.tag, f.title AS name, f.ownerId, f.rankCode, f.memberCount, '
+      + 'rt.title AS rankTitle, uf.`role` '
       + 'FROM UserFactions uf INNER JOIN Factions f ON f.id = uf.fid '
+      + 'LEFT JOIN FactionRankThresholds rt ON rt.rankCode = f.rankCode '
       + 'WHERE uf.uid = ? LIMIT 1',
       [uid],
     ),
@@ -210,15 +217,18 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
     const mf = myFactionRows[0];
     const fid = Number(mf.id);
     const isFactionLeader = Number(mf.ownerId) === uid || mf.role === 'owner' || mf.role === 'leader';
+    const maxTaxRate = getMaxFactionTaxRateForRank(mf.rankCode, mf.memberCount);
 
     const [feRows, meRows, unionRows, tributesOut, tributesIn] = await Promise.all([
       pool.query(
-        'SELECT balance, taxRate, DATE_FORMAT(lastLeaderSeizeDate, \'%Y-%m-%d\') AS lastLeaderSeizeDate '
+        'SELECT balance, taxRate, wealthTaxRate, '
+        + 'DATE_FORMAT(lastLeaderSeizeDate, \'%Y-%m-%d\') AS lastLeaderSeizeDate '
         + 'FROM FactionEconomy WHERE factionId = ?',
         [fid],
       ),
       pool.query(
-        'SELECT taxExempt, dailyTaxPaid, DATE_FORMAT(lastTaxDate, \'%Y-%m-%d\') AS lastTaxDate '
+        'SELECT taxExempt, dailyTaxPaid, DATE_FORMAT(lastTaxDate, \'%Y-%m-%d\') AS lastTaxDate, '
+        + 'dailyWealthTaxPaid, DATE_FORMAT(lastWealthTaxDate, \'%Y-%m-%d\') AS lastWealthTaxDate '
         + 'FROM FactionMemberEconomy WHERE factionId = ? AND userId = ?',
         [fid, uid],
       ),
@@ -243,7 +253,8 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
     ]);
 
     const fBal = Number(feRows[0]?.balance || 0);
-    const fTax = resolveEffectiveFactionTaxRate(feRows[0]?.taxRate);
+    const fTax = resolveEffectiveFactionTaxRate(feRows[0]?.taxRate, maxTaxRate);
+    const fWealthTax = resolveEffectiveFactionWealthTaxRate(feRows[0]?.wealthTaxRate);
     const fLastSeize = normalizeUtcDateKey(feRows[0]?.lastLeaderSeizeDate);
     const seizeEval = calculateFactionLeaderSeizure({
       treasuryBalance: fBal,
@@ -255,12 +266,21 @@ router.get('/economy/me', ensureAuth, async (req, res) => {
       factionId: fid,
       tag: mf.tag,
       name: mf.name,
+      rankCode: mf.rankCode || 'chiefdom',
+      rankTitle: mf.rankTitle || 'Chiefdom',
       balance: fBal,
       taxRate: fTax,
+      maxTaxRate,
+      wealthTaxRate: fWealthTax,
+      maxWealthTaxRate: MAX_FACTION_WEALTH_TAX_PERCENT,
+      seizePercent: FACTION_LEADER_DAILY_SEIZE_PERCENT,
       isLeader: isFactionLeader,
       myTaxExempt: Boolean(Number(meRows[0]?.taxExempt)),
       myDailyTaxPaid: (normalizeUtcDateKey(meRows[0]?.lastTaxDate) === today)
         ? Number(meRows[0]?.dailyTaxPaid || 0)
+        : 0,
+      myDailyWealthTaxPaid: (normalizeUtcDateKey(meRows[0]?.lastWealthTaxDate) === today)
+        ? Number(meRows[0]?.dailyWealthTaxPaid || 0)
         : 0,
       canSeizeToday: isFactionLeader && seizeEval.allowed,
       seizeAmount: seizeEval.amount,
@@ -456,8 +476,8 @@ router.get('/economy/leaderboard', ensureAuth, async (req, res) => {
 
   const [factionRows, unionRows, playerRows] = await Promise.all([
     pool.query(
-      'SELECT f.id, f.name AS slug, f.tag, f.title AS name, f.memberCount, '
-      + 'COALESCE(fe.balance, 0) AS balance, fe.taxRate AS taxRate '
+      'SELECT f.id, f.name AS slug, f.tag, f.title AS name, f.memberCount, f.rankCode, '
+      + 'COALESCE(fe.balance, 0) AS balance, fe.taxRate AS taxRate, fe.wealthTaxRate AS wealthTaxRate '
       + 'FROM Factions f '
       + 'LEFT JOIN FactionEconomy fe ON fe.factionId = f.id '
       + 'ORDER BY COALESCE(fe.balance, 0) DESC, f.memberCount DESC, f.id ASC '
@@ -487,15 +507,20 @@ router.get('/economy/leaderboard', ensureAuth, async (req, res) => {
   ]);
 
   res.json({
-    factions: factionRows.map((row) => ({
-      id: Number(row.id),
-      slug: row.slug || String(row.tag || '').toLowerCase(),
-      tag: row.tag || '',
-      name: row.name || row.tag || '',
-      memberCount: Number(row.memberCount || 0),
-      balance: Number(row.balance || 0),
-      taxRate: resolveEffectiveFactionTaxRate(row.taxRate),
-    })),
+    factions: factionRows.map((row) => {
+      const maxTaxRate = getMaxFactionTaxRateForRank(row.rankCode, row.memberCount);
+      return {
+        id: Number(row.id),
+        slug: row.slug || String(row.tag || '').toLowerCase(),
+        tag: row.tag || '',
+        name: row.name || row.tag || '',
+        memberCount: Number(row.memberCount || 0),
+        balance: Number(row.balance || 0),
+        taxRate: resolveEffectiveFactionTaxRate(row.taxRate, maxTaxRate),
+        wealthTaxRate: resolveEffectiveFactionWealthTaxRate(row.wealthTaxRate),
+        maxTaxRate,
+      };
+    }),
     unions: unionRows.map((row) => ({
       id: Number(row.id),
       name: row.name || '',
@@ -652,22 +677,76 @@ router.post('/economy/donate', ensureAuth, async (req, res) => {
 router.post('/economy/faction/:id/tax-config', ensureAuth, async (req, res) => {
   await ensureEconomyAndWarSchema();
   const factionId = parseId(req.params.id, 'factionId');
-  const rawRate = Number(req.body?.taxRate);
-  failIf(!Number.isFinite(rawRate) || rawRate < 0 || rawRate > 5, 400, 'Tax rate must be between 0% and 5%.');
-  const taxRate = clampFactionTaxRate(rawRate);
+  const hasTaxRate = req.body?.taxRate !== undefined && req.body?.taxRate !== null && req.body?.taxRate !== '';
+  const hasWealthTaxRate = req.body?.wealthTaxRate !== undefined
+    && req.body?.wealthTaxRate !== null
+    && req.body?.wealthTaxRate !== '';
+  failIf(!hasTaxRate && !hasWealthTaxRate, 400, 'Provide an income tax rate or wealth tax rate to update.');
 
-  await runTx(async (conn) => {
+  const out = await runTx(async (conn) => {
     const mem = await getMemberRole(conn, req.user.id, factionId);
     failIf(!mem, 403, 'You do not belong to this faction.');
     const perms = parsePerms(mem.permissions);
     failIf(!mem.isLeader && !perms.manageConfigs, 403, 'Only leaders or config managers can set faction tax.');
-    await conn.query(
-      'INSERT INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?) '
-      + 'ON DUPLICATE KEY UPDATE taxRate = VALUES(taxRate)',
-      [factionId, taxRate],
+
+    const [factionRow] = await conn.query(
+      'SELECT f.rankCode, f.memberCount, rt.title AS rankTitle '
+      + 'FROM Factions f '
+      + 'LEFT JOIN FactionRankThresholds rt ON rt.rankCode = f.rankCode '
+      + 'WHERE f.id = ? LIMIT 1',
+      [factionId],
     );
+    failIf(!factionRow, 404, 'Faction not found.');
+
+    const maxTaxRate = getMaxFactionTaxRateForRank(factionRow.rankCode, factionRow.memberCount);
+    const rankTitle = factionRow.rankTitle || 'Chiefdom';
+
+    await conn.query(
+      'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate, wealthTaxRate) VALUES (?, 0, ?, 0)',
+      [factionId, Math.min(DEFAULT_FACTION_TAX_PERCENT, maxTaxRate)],
+    );
+    const [existing] = await conn.query(
+      'SELECT taxRate, wealthTaxRate FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+      [factionId],
+    );
+
+    let nextTaxRate = resolveEffectiveFactionTaxRate(existing?.taxRate, maxTaxRate);
+    if (hasTaxRate) {
+      const rawRate = Number(req.body.taxRate);
+      failIf(
+        !Number.isFinite(rawRate) || rawRate < 0 || rawRate > maxTaxRate,
+        400,
+        `Income tax rate for ${rankTitle} must be between 0% and ${maxTaxRate}%.`,
+      );
+      nextTaxRate = clampFactionTaxRate(rawRate, maxTaxRate);
+    }
+
+    let nextWealthTaxRate = resolveEffectiveFactionWealthTaxRate(existing?.wealthTaxRate);
+    if (hasWealthTaxRate) {
+      const rawWealthRate = Number(req.body.wealthTaxRate);
+      failIf(
+        !Number.isFinite(rawWealthRate)
+        || rawWealthRate < 0
+        || rawWealthRate > MAX_FACTION_WEALTH_TAX_PERCENT,
+        400,
+        `Wealth tax rate must be between 0% and ${MAX_FACTION_WEALTH_TAX_PERCENT}%.`,
+      );
+      nextWealthTaxRate = clampFactionWealthTaxRate(rawWealthRate);
+    }
+
+    await conn.query(
+      'UPDATE FactionEconomy SET taxRate = ?, wealthTaxRate = ? WHERE factionId = ?',
+      [nextTaxRate, nextWealthTaxRate, factionId],
+    );
+
+    return {
+      taxRate: nextTaxRate,
+      wealthTaxRate: nextWealthTaxRate,
+      maxTaxRate,
+      maxWealthTaxRate: MAX_FACTION_WEALTH_TAX_PERCENT,
+    };
   });
-  res.json({ success: true, taxRate });
+  res.json({ success: true, ...out });
 });
 
 router.post('/economy/faction/:id/member-tax-exempt', ensureAuth, async (req, res) => {
@@ -700,10 +779,11 @@ router.post('/economy/faction/:id/seize', ensureAuth, async (req, res) => {
   const factionId = parseId(req.params.id, 'factionId');
   const uid = Number(req.user.id);
   const today = getUtcDateString();
+  const requestedAmount = req.body?.amount ?? null;
 
   const out = await runTx(async (conn) => {
     const mem = await getMemberRole(conn, uid, factionId);
-    failIf(!mem || !mem.isLeader, 403, 'Only the Faction Leader can seize daily treasury funds.');
+    failIf(!mem || !mem.isLeader, 403, 'Only the Faction Leader can withdraw daily treasury funds.');
     await conn.query(
       'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
       [factionId, DEFAULT_FACTION_TAX_PERCENT],
@@ -717,6 +797,7 @@ router.post('/economy/faction/:id/seize', ensureAuth, async (req, res) => {
       treasuryBalance: Number(row?.balance || 0),
       lastSeizeDate: normalizeUtcDateKey(row?.lastLeaderSeizeDate),
       todayDate: today,
+      requestedAmount,
     });
     failIf(!evalRes.allowed, 409, evalRes.reason);
     await conn.query(
@@ -729,14 +810,14 @@ router.post('/economy/faction/:id/seize', ensureAuth, async (req, res) => {
       actorUserId: uid,
       amount: -evalRes.amount,
       kind: 'leader_seize',
-      note: `Daily 1% seizure by ${req.user.name}`,
+      note: `Daily ${FACTION_LEADER_DAILY_SEIZE_PERCENT}% withdrawal by ${req.user.name}`,
     });
     await creditUserCoins(
       conn,
       uid,
       evalRes.amount,
       'faction_seize',
-      `Daily 1% seizure from faction #${factionId}`,
+      `Daily ${FACTION_LEADER_DAILY_SEIZE_PERCENT}% withdrawal from faction #${factionId}`,
       uid,
     );
     return { seized: evalRes.amount };

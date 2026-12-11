@@ -137,7 +137,15 @@ const Faction = () => {
 
   useEffect(() => {
     const f = factionData?.faction;
-    if (!f || (f.treasuryBalance !== undefined && f.taxRate !== undefined) || !f.sqlFid) {
+    if (!f || !f.sqlFid) {
+      return undefined;
+    }
+    const needsEnrichment = f.naps === undefined
+      || f.alliances === undefined
+      || f.treasuryBalance === undefined
+      || f.taxRate === undefined
+      || f.wealthTaxRate === undefined;
+    if (!needsEnrichment) {
       return undefined;
     }
     let mounted = true;
@@ -148,6 +156,10 @@ const Faction = () => {
           setEconomyFallback({
             treasuryBalance: Number(data.faction.treasuryBalance || 0),
             taxRate: data.faction.taxRate,
+            wealthTaxRate: data.faction.wealthTaxRate,
+            maxTaxRate: data.faction.maxTaxRate,
+            naps: Array.isArray(data.faction.naps) ? data.faction.naps : [],
+            alliances: Array.isArray(data.faction.alliances) ? data.faction.alliances : [],
           });
         }
       })
@@ -832,11 +844,13 @@ const Faction = () => {
       flag: faction.avatarId || faction.flag,
       name: faction.title || faction.name,
       members: faction.members || memberData || [],
-      naps: faction.naps || [],
-      alliances: faction.alliances || [],
+      naps: faction.naps ?? economyFallback?.naps ?? [],
+      alliances: faction.alliances ?? economyFallback?.alliances ?? [],
       todayPixels: faction.dailyTotalPixels ?? faction.todayPixels,
       treasuryBalance: faction.treasuryBalance ?? economyFallback?.treasuryBalance,
       taxRate: faction.taxRate ?? economyFallback?.taxRate,
+      wealthTaxRate: faction.wealthTaxRate ?? economyFallback?.wealthTaxRate,
+      maxTaxRate: faction.maxTaxRate ?? economyFallback?.maxTaxRate,
     };
     const extraActions = (
       <>

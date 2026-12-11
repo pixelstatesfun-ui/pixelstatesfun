@@ -10,12 +10,15 @@ import { ACTIVITY_CELL_SIZE, getActivePixelZones } from '../data/redis/activePix
 import {
   DEFAULT_FACTION_TAX_PERCENT,
   PIXELS_PER_COIN,
+  calculateDailyMemberWealthTax,
   calculatePixelCoinAccrual,
   calculateIncrementalMemberTax,
   calculateUnionDailyDues,
   clampTributeAmount,
+  getMaxFactionTaxRateForRank,
   normalizeUtcDateKey,
   resolveEffectiveFactionTaxRate,
+  resolveEffectiveFactionWealthTaxRate,
 } from '../utils/economyRules.js';
 import { getEnemyTerritoryHitMasks } from './warTerritoryMaskServer.js';
 import {
@@ -70,6 +73,8 @@ export function ensureEconomyAndWarSchema() {
       + 'factionId bigint unsigned NOT NULL,'
       + 'balance bigint NOT NULL DEFAULT 0,'
       + 'taxRate decimal(4,2) NOT NULL DEFAULT 3.00,'
+      + 'wealthTaxRate decimal(4,2) NOT NULL DEFAULT 0.00,'
+      + 'lastWealthTaxDate date DEFAULT NULL,'
       + 'lastLeaderSeizeDate date DEFAULT NULL,'
       + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
       + 'PRIMARY KEY (factionId)'
@@ -79,14 +84,28 @@ export function ensureEconomyAndWarSchema() {
       'ALTER TABLE FactionEconomy ALTER COLUMN taxRate SET DEFAULT 3.00',
     );
     await safeExec(
+      'ALTER TABLE FactionEconomy ADD COLUMN IF NOT EXISTS wealthTaxRate decimal(4,2) NOT NULL DEFAULT 0.00',
+    );
+    await safeExec(
+      'ALTER TABLE FactionEconomy ADD COLUMN IF NOT EXISTS lastWealthTaxDate date DEFAULT NULL',
+    );
+    await safeExec(
       'CREATE TABLE IF NOT EXISTS FactionMemberEconomy ('
       + 'factionId bigint unsigned NOT NULL,'
       + 'userId int unsigned NOT NULL,'
       + 'taxExempt tinyint(1) NOT NULL DEFAULT 0,'
       + 'dailyTaxPaid int NOT NULL DEFAULT 0,'
       + 'lastTaxDate date DEFAULT NULL,'
+      + 'dailyWealthTaxPaid int NOT NULL DEFAULT 0,'
+      + 'lastWealthTaxDate date DEFAULT NULL,'
       + 'PRIMARY KEY (factionId, userId)'
       + ')',
+    );
+    await safeExec(
+      'ALTER TABLE FactionMemberEconomy ADD COLUMN IF NOT EXISTS dailyWealthTaxPaid int NOT NULL DEFAULT 0',
+    );
+    await safeExec(
+      'ALTER TABLE FactionMemberEconomy ADD COLUMN IF NOT EXISTS lastWealthTaxDate date DEFAULT NULL',
     );
     await safeExec(
       'CREATE TABLE IF NOT EXISTS UnionEconomy ('
@@ -1350,6 +1369,122 @@ async function settleSingleUnionDues(unionId, today) {
   }
 }
 
+async function collectSingleMemberWealthTax(factionId, userId, wealthTaxRate, today) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    // Canonical lock order: UserEconomy -> FactionEconomy -> FactionMemberEconomy
+    const uRows = await connection.query(
+      'SELECT balance FROM UserEconomy WHERE userId = ? FOR UPDATE',
+      [userId],
+    );
+    const memberBalance = Math.max(0, Number(uRows[0]?.balance || 0));
+    if (memberBalance <= 0) {
+      await connection.commit();
+      return 0;
+    }
+
+    await connection.query(
+      'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
+      [factionId, DEFAULT_FACTION_TAX_PERCENT],
+    );
+    await connection.query(
+      'SELECT balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+      [factionId],
+    );
+    await connection.query(
+      'INSERT IGNORE INTO FactionMemberEconomy (factionId, userId, taxExempt, dailyTaxPaid, dailyWealthTaxPaid) '
+      + 'VALUES (?, ?, 0, 0, 0)',
+      [factionId, userId],
+    );
+    const mRows = await connection.query(
+      'SELECT taxExempt, DATE_FORMAT(lastWealthTaxDate, \'%Y-%m-%d\') AS lastWealthTaxDate '
+      + 'FROM FactionMemberEconomy WHERE factionId = ? AND userId = ? FOR UPDATE',
+      [factionId, userId],
+    );
+    const lastPaid = normalizeUtcDateKey(mRows[0]?.lastWealthTaxDate);
+    if (lastPaid && lastPaid >= today) {
+      await connection.commit();
+      return 0;
+    }
+    const taxExempt = Boolean(Number(mRows[0]?.taxExempt));
+    const taxDue = calculateDailyMemberWealthTax({
+      memberBalance,
+      wealthTaxRatePercent: wealthTaxRate,
+      taxExempt,
+    });
+
+    if (taxDue > 0) {
+      await connection.query(
+        'UPDATE UserEconomy SET balance = balance - ? WHERE userId = ?',
+        [taxDue, userId],
+      );
+      await recordLedgerEntry(connection, {
+        entityType: 'user',
+        entityId: userId,
+        amount: -taxDue,
+        kind: 'wealth_tax',
+        note: `Daily ${wealthTaxRate}% faction wealth tax (Faction #${factionId})`,
+      });
+      await connection.query(
+        'UPDATE FactionEconomy SET balance = balance + ? WHERE factionId = ?',
+        [taxDue, factionId],
+      );
+      await recordLedgerEntry(connection, {
+        entityType: 'faction',
+        entityId: factionId,
+        actorUserId: userId,
+        amount: taxDue,
+        kind: 'wealth_tax_in',
+        note: `Daily ${wealthTaxRate}% wealth tax from member #${userId}`,
+      });
+    }
+
+    await connection.query(
+      'UPDATE FactionMemberEconomy SET dailyWealthTaxPaid = ?, lastWealthTaxDate = ? '
+      + 'WHERE factionId = ? AND userId = ?',
+      [taxDue, today, factionId, userId],
+    );
+    await connection.commit();
+    return taxDue;
+  } catch {
+    await connection.rollback();
+    return 0;
+  } finally {
+    connection.release();
+  }
+}
+
+async function settleSingleFactionWealthTax(factionId, rawWealthTaxRate, today) {
+  const wealthTaxRate = resolveEffectiveFactionWealthTaxRate(rawWealthTaxRate);
+  if (wealthTaxRate <= 0) return;
+
+  const members = await pool.query(
+    'SELECT uf.uid FROM UserFactions uf '
+    + 'INNER JOIN UserEconomy ue ON ue.userId = uf.uid AND ue.balance > 0 '
+    + 'LEFT JOIN FactionMemberEconomy fme ON fme.factionId = uf.fid AND fme.userId = uf.uid '
+    + 'WHERE uf.fid = ? AND COALESCE(fme.taxExempt, 0) = 0 '
+    + 'AND (fme.lastWealthTaxDate IS NULL OR fme.lastWealthTaxDate < ?) '
+    + 'ORDER BY uf.uid ASC',
+    [factionId, today],
+  );
+
+  await members.reduce(
+    (chain, m) => chain.then(() => collectSingleMemberWealthTax(
+      Number(factionId),
+      Number(m.uid),
+      wealthTaxRate,
+      today,
+    )),
+    Promise.resolve(),
+  );
+
+  await pool.query(
+    'UPDATE FactionEconomy SET lastWealthTaxDate = ? WHERE factionId = ?',
+    [today, factionId],
+  );
+}
+
 export async function settleDailyEconomyDues(force = false) {
   const now = Date.now();
   if (!force && now - lastSettlementCheckMs < 60_000) {
@@ -1390,6 +1525,29 @@ export async function settleDailyEconomyDues(force = false) {
     );
   } catch {
     // Non-fatal union dues settlement error
+  }
+
+  // 3. Settle Faction daily wealth taxes (up to 2%) from members sequentially
+  try {
+    const wealthTaxFactions = await pool.query(
+      'SELECT fe.factionId, fe.wealthTaxRate '
+      + 'FROM FactionEconomy fe '
+      + 'INNER JOIN Factions f ON f.id = fe.factionId '
+      + 'WHERE fe.wealthTaxRate > 0 '
+      + 'AND (fe.lastWealthTaxDate IS NULL OR fe.lastWealthTaxDate < ?) '
+      + 'LIMIT 100',
+      [today],
+    );
+    await wealthTaxFactions.reduce(
+      (chain, row) => chain.then(() => settleSingleFactionWealthTax(
+        row.factionId,
+        row.wealthTaxRate,
+        today,
+      )),
+      Promise.resolve(),
+    );
+  } catch {
+    // Non-fatal wealth tax settlement error
   }
 }
 
@@ -1578,10 +1736,17 @@ async function flushUserPixelCoinAccrual(uid, fid, count) {
           [fid, DEFAULT_FACTION_TAX_PERCENT],
         );
         const fRows = await connection.query(
-          'SELECT taxRate FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+          'SELECT fe.taxRate, f.rankCode, f.memberCount '
+          + 'FROM FactionEconomy fe '
+          + 'LEFT JOIN Factions f ON f.id = fe.factionId '
+          + 'WHERE fe.factionId = ? FOR UPDATE',
           [fid],
         );
-        const taxRate = resolveEffectiveFactionTaxRate(fRows[0]?.taxRate);
+        const maxTaxRate = getMaxFactionTaxRateForRank(
+          fRows[0]?.rankCode,
+          fRows[0]?.memberCount,
+        );
+        const taxRate = resolveEffectiveFactionTaxRate(fRows[0]?.taxRate, maxTaxRate);
         if (taxRate > 0) {
           await connection.query(
             'INSERT IGNORE INTO FactionMemberEconomy (factionId, userId, taxExempt, dailyTaxPaid, lastTaxDate) '
@@ -1602,6 +1767,7 @@ async function flushUserPixelCoinAccrual(uid, fid, count) {
             newCoinsEarned: grossCoins,
             previousDailyTaxPaid: prevDailyTaxPaid,
             taxRatePercent: taxRate,
+            maxTaxRate,
             taxExempt,
           });
           playerNet = split.playerNet;

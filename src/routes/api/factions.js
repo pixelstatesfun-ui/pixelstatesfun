@@ -54,7 +54,9 @@ import {
   COST_UNION_WAR_APPROVAL,
   DEFAULT_FACTION_TAX_PERCENT,
   clampTributeAmount,
+  getMaxFactionTaxRateForRank,
   resolveEffectiveFactionTaxRate,
+  resolveEffectiveFactionWealthTaxRate,
 } from '../../utils/economyRules.js';
 import {
   debitFactionCoins,
@@ -562,7 +564,8 @@ async function getFactionDetails(factionId) {
     + 'channel.type AS channelType, channel.lastMessage AS channelLastTs, '
     + 'CONCAT(factionAvatar.shortId, \':\', factionAvatar.extension) AS factionAvatar, '
     + 'CONCAT(factionBanner.shortId, \':\', factionBanner.extension) AS factionBanner, '
-    + 'COALESCE(fe.balance, 0) AS treasuryBalance, fe.taxRate AS taxRate '
+    + 'COALESCE(fe.balance, 0) AS treasuryBalance, fe.taxRate AS taxRate, '
+    + 'fe.wealthTaxRate AS wealthTaxRate '
     + 'FROM Factions f LEFT JOIN Users owner ON owner.id = f.ownerId '
     + 'LEFT JOIN Profiles ownerProfile ON ownerProfile.uid = owner.id '
     + 'LEFT JOIN Media ownerAvatar ON ownerAvatar.id = ownerProfile.avatar '
@@ -579,6 +582,8 @@ async function getFactionDetails(factionId) {
 
 function serializeFaction(row) {
   const flagUrl = row.flagUrl || null;
+  const memberCount = Number(row.memberCount) || 0;
+  const maxTaxRate = getMaxFactionTaxRateForRank(row.rankCode, memberCount);
   return {
     id: row.id,
     tag: row.tag,
@@ -602,9 +607,11 @@ function serializeFaction(row) {
       type: row.channelType,
       lastTs: row.channelLastTs ? new Date(row.channelLastTs).getTime() : null,
     } : null,
-    memberCount: Number(row.memberCount) || 0,
+    memberCount,
     treasuryBalance: Number(row.treasuryBalance || 0),
-    taxRate: resolveEffectiveFactionTaxRate(row.taxRate),
+    taxRate: resolveEffectiveFactionTaxRate(row.taxRate, maxTaxRate),
+    wealthTaxRate: resolveEffectiveFactionWealthTaxRate(row.wealthTaxRate),
+    maxTaxRate,
     rankCode: row.rankCode || 'chiefdom',
     rankTitle: row.rankTitle || 'Chiefdom',
     isPrivate: Boolean(row.flags & (1 << FACTION_FLAGS.PRIV)),
@@ -771,11 +778,14 @@ router.get('/diplomatic-news', async (req, res) => {
     + 'l.terms, l.createdAt, '
     + 'a.tag AS tagA, a.title AS nameA, '
     + 'b.tag AS tagB, b.title AS nameB, '
-    + 'al.name AS allianceName, al.allianceType '
+    + 'al.name AS allianceName, al.allianceType, '
+    + 'n.status AS napStatus, n.terms AS napTerms, n.territory AS napTerritory, '
+    + 'n.startDate AS napStartDate, n.endDate AS napEndDate, n.decidedAt AS napDecidedAt '
     + 'FROM FactionDiplomacyLogs l '
     + 'INNER JOIN Factions a ON a.id = l.factionA '
     + 'INNER JOIN Factions b ON b.id = l.factionB '
     + 'LEFT JOIN FactionAlliances al ON al.id = l.allianceId '
+    + 'LEFT JOIN FactionNaps n ON n.id = l.napId '
     + 'ORDER BY l.createdAt DESC, l.id DESC LIMIT ?',
     [limit],
   );
@@ -908,6 +918,8 @@ router.get('/:id/profile', async (req, res) => {
       memberCount: faction.memberCount,
       treasuryBalance: faction.treasuryBalance,
       taxRate: faction.taxRate,
+      wealthTaxRate: faction.wealthTaxRate,
+      maxTaxRate: faction.maxTaxRate,
     } });
     return;
   }
@@ -931,20 +943,36 @@ router.get('/:id/profile', async (req, res) => {
     role: member.role,
   }));
   const naps = FACTION_NAPS_ENABLED ? await pool.query(
-    'SELECT n.id, n.status, n.createdAt, other.id AS otherId, other.tag AS otherTag, '
+    'SELECT n.id, n.factionA, n.factionB, n.status, n.terms, n.territory, '
+    + 'n.startDate, n.endDate, n.createdAt, n.decidedAt, '
+    + 'a.tag AS tagA, a.title AS nameA, b.tag AS tagB, b.title AS nameB, '
+    + 'other.id AS otherId, other.tag AS otherTag, '
     + 'other.title AS otherName, other.flagUrl AS otherFlagUrl '
     + 'FROM FactionNaps n INNER JOIN Factions other ON other.id = '
     + 'CASE WHEN n.factionA = ? THEN n.factionB ELSE n.factionA END '
+    + 'INNER JOIN Factions a ON a.id = n.factionA '
+    + 'INNER JOIN Factions b ON b.id = n.factionB '
     + 'WHERE (n.factionA = ? OR n.factionB = ?) AND n.status = \'active\' '
     + 'ORDER BY n.createdAt DESC',
     [factionId, factionId, factionId],
   ) : [];
   faction.naps = naps.map((nap) => ({
-    id: nap.id,
+    id: Number(nap.id),
+    factionA: Number(nap.factionA),
+    factionB: Number(nap.factionB),
+    tagA: nap.tagA,
+    nameA: nap.nameA,
+    tagB: nap.tagB,
+    nameB: nap.nameB,
     status: nap.status,
+    terms: parseJson(nap.terms, []),
+    territory: parseJson(nap.territory, null),
+    startDate: nap.startDate || null,
+    endDate: nap.endDate || null,
     createdAt: nap.createdAt,
+    decidedAt: nap.decidedAt || null,
     otherFaction: {
-      id: nap.otherId,
+      id: Number(nap.otherId),
       tag: nap.otherTag,
       name: nap.otherName,
       flagUrl: nap.otherFlagUrl,
@@ -3156,6 +3184,54 @@ router.get('/naps/template-preview', ensureAuthenticated, async (req, res) => {
   res.send(image);
 });
 
+router.get('/naps/:napId', async (req, res) => {
+  await ensureDiplomacySchema();
+  const napId = parseId(req.params.napId, 'napId');
+  const rows = await pool.query(
+    'SELECT n.id, n.factionA, n.factionB, n.status, n.terms, n.territory, '
+    + 'n.startDate, n.endDate, n.createdAt, n.decidedAt, '
+    + 'a.tag AS tagA, a.title AS nameA, a.flagUrl AS flagUrlA, '
+    + 'b.tag AS tagB, b.title AS nameB, b.flagUrl AS flagUrlB '
+    + 'FROM FactionNaps n '
+    + 'INNER JOIN Factions a ON a.id = n.factionA '
+    + 'INNER JOIN Factions b ON b.id = n.factionB '
+    + 'WHERE n.id = ? LIMIT 1',
+    [napId],
+  );
+  failIf(!rows.length, 404, 'Non-Aggression Pact not found.');
+  const nap = rows[0];
+  res.json({
+    nap: {
+      id: Number(nap.id),
+      status: nap.status,
+      factionA: Number(nap.factionA),
+      factionB: Number(nap.factionB),
+      tagA: nap.tagA,
+      nameA: nap.nameA,
+      tagB: nap.tagB,
+      nameB: nap.nameB,
+      factionAInfo: {
+        id: Number(nap.factionA),
+        tag: nap.tagA,
+        name: nap.nameA,
+        flagUrl: nap.flagUrlA || null,
+      },
+      factionBInfo: {
+        id: Number(nap.factionB),
+        tag: nap.tagB,
+        name: nap.nameB,
+        flagUrl: nap.flagUrlB || null,
+      },
+      terms: parseJson(nap.terms, []),
+      territory: parseJson(nap.territory, null),
+      startDate: nap.startDate || null,
+      endDate: nap.endDate || null,
+      createdAt: nap.createdAt,
+      decidedAt: nap.decidedAt || null,
+    },
+  });
+});
+
 router.patch('/configs/active', ensureAuthenticated, async (req, res) => {
   req.tickRateLimiter?.(1500);
   const factionId = parseId(req.body?.factionId, 'factionId');
@@ -3312,7 +3388,7 @@ router.get('/:id/naps/mine', ensureAuthenticated, async (req, res) => {
     'SELECT n.id, n.factionA, n.factionB, n.requestedBy, n.terms, '
     + 'CASE WHEN n.factionB = ? THEN 1 ELSE 0 END AS incoming, '
     + 'other.id AS otherId, other.tag AS otherTag, other.title AS otherName, '
-    + 'a.tag AS tagA, b.tag AS tagB, '
+    + 'a.tag AS tagA, a.title AS nameA, b.tag AS tagB, b.title AS nameB, '
     + 'other.flagUrl AS otherFlagUrl, n.status, n.createdAt, n.decidedAt, '
     + 'n.startDate, n.endDate, n.territory, n.breakAApproved, n.breakBApproved '
     + 'FROM FactionNaps n INNER JOIN Factions other ON other.id = '
@@ -3324,12 +3400,14 @@ router.get('/:id/naps/mine', ensureAuthenticated, async (req, res) => {
   );
   res.json({
     naps: naps.map((nap) => ({
-      id: nap.id,
+      id: Number(nap.id),
       factionA: Number(nap.factionA),
       factionB: Number(nap.factionB),
       tagA: nap.tagA,
+      nameA: nap.nameA,
       tagB: nap.tagB,
-      otherFaction: { id: nap.otherId, tag: nap.otherTag, name: nap.otherName, flagUrl: nap.otherFlagUrl },
+      nameB: nap.nameB,
+      otherFaction: { id: Number(nap.otherId), tag: nap.otherTag, name: nap.otherName, flagUrl: nap.otherFlagUrl },
       status: nap.status,
       incoming: Number(nap.factionB) === factionId,
       requestedBy: nap.requestedBy,

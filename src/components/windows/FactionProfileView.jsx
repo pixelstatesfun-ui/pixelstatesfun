@@ -8,7 +8,12 @@ import { useState } from 'preact/hooks';
 import { t } from 'ttag';
 import { cdn } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
-import { resolveEffectiveFactionTaxRate } from '../../utils/economyRules.js';
+import {
+  getMaxFactionTaxRateForRank,
+  resolveEffectiveFactionTaxRate,
+  resolveEffectiveFactionWealthTaxRate,
+} from '../../utils/economyRules.js';
+import NapDetailsModal from './NapDetailsModal.jsx';
 import useLink from '../hooks/link.js';
 
 const ROLE_NAMES = {
@@ -47,6 +52,7 @@ const FactionProfileView = ({
   extraActions = null,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [selectedNap, setSelectedNap] = useState(null);
   const link = useLink();
 
   if (!profile) return null;
@@ -174,9 +180,18 @@ const FactionProfileView = ({
             </strong>
           </div>
           <div className="faction-unified-stat faction-unified-stat-tax">
-            <span className="stattext">{t`Tax Rate`}</span>
+            <span className="stattext">{t`Income Tax`}</span>
             <strong className="statvalue">
-              {resolveEffectiveFactionTaxRate(profile.taxRate)}%
+              {resolveEffectiveFactionTaxRate(
+                profile.taxRate,
+                profile.maxTaxRate ?? getMaxFactionTaxRateForRank(profile.rankCode, profile.memberCount),
+              )}%
+            </strong>
+          </div>
+          <div className="faction-unified-stat faction-unified-stat-tax">
+            <span className="stattext">{t`Wealth Tax`}</span>
+            <strong className="statvalue">
+              {resolveEffectiveFactionWealthTaxRate(profile.wealthTaxRate)}%
             </strong>
           </div>
         </div>
@@ -258,30 +273,59 @@ const FactionProfileView = ({
               </button>
             )}
           </div>
-          {profileNaps.map((nap) => (
-            <div className="faction-nap-row" key={nap.id}>
-              <span>
-                [{nap.otherFaction?.tag || nap.targetFactionTag || 'NAP'}]{' '}
-                {nap.otherFaction?.name || nap.targetFactionName || ''}
-              </span>
-              <span className={`faction-nap-status status-${nap.status}`}>
-                {nap.status === 'active' ? t`Active`
-                  : nap.status === 'pending' ? t`Awaiting review`
-                    : nap.status === 'broken' ? t`Terminated` : t`Rejected`}
-              </span>
-              {canManageNaps && onNapAction && (
-                nap.status === 'active' || (nap.status === 'pending' && !nap.incoming)
-              ) && (
+          {profileNaps.map((nap) => {
+            const isOwnParty = Boolean(
+              nap.isOwnFactionParty
+              || sameFaction
+              || (myFaction && (
+                Number(nap.factionA) === Number(myFaction.id)
+                || Number(nap.factionB) === Number(myFaction.id)
+                || Number(nap.otherFaction?.id) === Number(myFaction.id)
+              )),
+            );
+            const canActOnNap = isOwnParty && canManageNaps && onNapAction && (
+              nap.status === 'active' || (nap.status === 'pending' && !nap.incoming)
+            );
+            const partnerTag = nap.otherFaction?.tag || nap.targetFactionTag || 'NAP';
+            const partnerName = nap.otherFaction?.name || nap.targetFactionName || '';
+            return (
+              <div className="faction-nap-row" key={nap.id}>
                 <button
                   type="button"
-                  disabled={busy}
-                  onClick={() => onNapAction(nap)}
+                  className="faction-nap-link-btn"
+                  onClick={() => setSelectedNap(nap)}
+                  title={t`View NAP content`}
                 >
-                  {nap.status === 'pending' ? t`Cancel` : t`Request termination`}
+                  <span>
+                    [{partnerTag}] {partnerName}
+                  </span>
                 </button>
-              )}
-            </div>
-          ))}
+                <div className="faction-nap-row-actions">
+                  <span className={`faction-nap-status status-${nap.status}`}>
+                    {nap.status === 'active' ? t`Active`
+                      : nap.status === 'pending' ? t`Awaiting review`
+                        : nap.status === 'broken' ? t`Terminated` : t`Rejected`}
+                  </span>
+                  <button
+                    type="button"
+                    className="faction-nap-view-btn"
+                    onClick={() => setSelectedNap(nap)}
+                  >
+                    {t`View`}
+                  </button>
+                  {canActOnNap && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onNapAction(nap)}
+                    >
+                      {nap.status === 'pending' ? t`Cancel` : t`Request termination`}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </section>
       )}
 
@@ -322,6 +366,14 @@ const FactionProfileView = ({
       )}
 
       {error && <p className="faction-browser-message" role="status">{error}</p>}
+
+      {selectedNap && (
+        <NapDetailsModal
+          nap={selectedNap}
+          napId={selectedNap.id}
+          onClose={() => setSelectedNap(null)}
+        />
+      )}
     </section>
   );
 };

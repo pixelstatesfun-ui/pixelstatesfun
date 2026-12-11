@@ -7,13 +7,21 @@ import {
   COST_CREATE_UNION,
   COST_UNION_WAR_APPROVAL,
   DEFAULT_FACTION_TAX_PERCENT,
+  DEFAULT_FACTION_WEALTH_TAX_PERCENT,
+  FACTION_LEADER_DAILY_SEIZE_PERCENT,
   MAX_FACTION_TAX_PERCENT,
+  MAX_FACTION_WEALTH_TAX_PERCENT,
   MAX_TRIBUTE_PER_DAY,
   PIXELS_PER_COIN,
   SOUNDTRACK_PLAYLISTS,
   clampFactionTaxRate,
+  clampFactionWealthTaxRate,
+  getMaxFactionTaxRateForRank,
   resolveEffectiveFactionTaxRate,
+  resolveEffectiveFactionWealthTaxRate,
+  resolveFactionRankCode,
   clampTributeAmount,
+  calculateDailyMemberWealthTax,
   calculatePixelCoinAccrual,
   calculateIncrementalMemberTax,
   calculateFactionLeaderSeizure,
@@ -38,7 +46,10 @@ test('economy cost constants match specification', () => {
   assert.equal(COST_CREATE_UNION, 30);
   assert.equal(COST_UNION_WAR_APPROVAL, 180);
   assert.equal(DEFAULT_FACTION_TAX_PERCENT, 3);
-  assert.equal(MAX_FACTION_TAX_PERCENT, 5);
+  assert.equal(MAX_FACTION_TAX_PERCENT, 20);
+  assert.equal(DEFAULT_FACTION_WEALTH_TAX_PERCENT, 0);
+  assert.equal(MAX_FACTION_WEALTH_TAX_PERCENT, 2);
+  assert.equal(FACTION_LEADER_DAILY_SEIZE_PERCENT, 10);
   assert.equal(MAX_TRIBUTE_PER_DAY, 25);
   assert.equal(PIXELS_PER_COIN, 1000);
 });
@@ -67,16 +78,54 @@ test('pixel-to-coin accrual awards 1 coin per 1000 pixels and preserves remainde
   assert.equal(progress, 5);
 });
 
-test('tax rate and tribute amounts clamp strictly within limits and default to 3%', () => {
+test('faction tier tax caps scale from Chiefdom 3% to Princedom 10% and Empire 20%', () => {
+  assert.equal(getMaxFactionTaxRateForRank('chiefdom'), 3);
+  assert.equal(getMaxFactionTaxRateForRank('tribe'), 5);
+  assert.equal(getMaxFactionTaxRateForRank('baronship'), 7);
+  assert.equal(getMaxFactionTaxRateForRank('princedom'), 10);
+  assert.equal(getMaxFactionTaxRateForRank('horde'), 12);
+  assert.equal(getMaxFactionTaxRateForRank('kingdom'), 15);
+  assert.equal(getMaxFactionTaxRateForRank('great-kingdom'), 18);
+  assert.equal(getMaxFactionTaxRateForRank('empire'), 20);
+
+  // Member-count fallback when rankCode is omitted
+  assert.equal(resolveFactionRankCode(null, 1), 'chiefdom');
+  assert.equal(resolveFactionRankCode(null, 5), 'tribe');
+  assert.equal(resolveFactionRankCode(null, 10), 'baronship');
+  assert.equal(resolveFactionRankCode(null, 25), 'princedom');
+  assert.equal(resolveFactionRankCode(null, 50), 'horde');
+  assert.equal(resolveFactionRankCode(null, 100), 'kingdom');
+  assert.equal(resolveFactionRankCode(null, 250), 'great-kingdom');
+  assert.equal(resolveFactionRankCode(null, 500), 'empire');
+  assert.equal(getMaxFactionTaxRateForRank(null, 25), 10);
+  assert.equal(getMaxFactionTaxRateForRank(null, 2), 3);
+});
+
+test('tax rate, wealth tax, and tribute amounts clamp strictly within tier and global limits', () => {
   assert.equal(clampFactionTaxRate(-2), 0);
-  assert.equal(clampFactionTaxRate(3.5), 3.5);
-  assert.equal(clampFactionTaxRate(12), 5);
+  assert.equal(clampFactionTaxRate(3.5, 10), 3.5);
+  assert.equal(clampFactionTaxRate(12, 3), 3);
+  assert.equal(clampFactionTaxRate(12, 10), 10);
+  assert.equal(clampFactionTaxRate(25), 20);
   assert.equal(resolveEffectiveFactionTaxRate(null), 3);
-  assert.equal(resolveEffectiveFactionTaxRate(undefined), 3);
-  assert.equal(resolveEffectiveFactionTaxRate(''), 3);
-  assert.equal(resolveEffectiveFactionTaxRate(0), 0);
-  assert.equal(resolveEffectiveFactionTaxRate('4.5'), 4.5);
-  assert.equal(resolveEffectiveFactionTaxRate(9), 5);
+  assert.equal(resolveEffectiveFactionTaxRate(undefined, 3), 3);
+  assert.equal(resolveEffectiveFactionTaxRate('', 10), 3);
+  assert.equal(resolveEffectiveFactionTaxRate(0, 10), 0);
+  assert.equal(resolveEffectiveFactionTaxRate('8.5', 10), 8.5);
+  assert.equal(resolveEffectiveFactionTaxRate(14, 10), 10);
+
+  assert.equal(clampFactionWealthTaxRate(-1), 0);
+  assert.equal(clampFactionWealthTaxRate(1.5), 1.5);
+  assert.equal(clampFactionWealthTaxRate(5), 2);
+  assert.equal(resolveEffectiveFactionWealthTaxRate(null), 0);
+  assert.equal(resolveEffectiveFactionWealthTaxRate('2'), 2);
+  assert.equal(resolveEffectiveFactionWealthTaxRate(4), 2);
+
+  assert.equal(calculateDailyMemberWealthTax({ memberBalance: 500, wealthTaxRatePercent: 2 }), 10);
+  assert.equal(calculateDailyMemberWealthTax({ memberBalance: 500, wealthTaxRatePercent: 5 }), 10);
+  assert.equal(calculateDailyMemberWealthTax({ memberBalance: 500, wealthTaxRatePercent: 2, taxExempt: true }), 0);
+  assert.equal(calculateDailyMemberWealthTax({ memberBalance: 40, wealthTaxRatePercent: 2 }), 0);
+
   assert.equal(clampTributeAmount(0), 0);
   assert.equal(clampTributeAmount(15), 15);
   assert.equal(clampTributeAmount(100), 25);
@@ -127,14 +176,33 @@ test('incremental member tax caps at taxRate% of daily income and respects tax e
   assert.equal(playerTotal, 38);
 });
 
-test('faction leader daily 1% seizure enforces once-per-day and minimum threshold', () => {
+test('faction leader daily 10% withdrawal enforces once-per-day, minimum threshold, and custom cap', () => {
   const ok = calculateFactionLeaderSeizure({
     treasuryBalance: 1050,
     lastSeizeDate: '2026-11-29',
     todayDate: '2026-11-30',
   });
   assert.equal(ok.allowed, true);
-  assert.equal(ok.amount, 10);
+  assert.equal(ok.amount, 105);
+  assert.equal(ok.maxAmount, 105);
+
+  const partial = calculateFactionLeaderSeizure({
+    treasuryBalance: 1050,
+    lastSeizeDate: null,
+    todayDate: '2026-11-30',
+    requestedAmount: 50,
+  });
+  assert.equal(partial.allowed, true);
+  assert.equal(partial.amount, 50);
+
+  const overCap = calculateFactionLeaderSeizure({
+    treasuryBalance: 1050,
+    lastSeizeDate: null,
+    todayDate: '2026-11-30',
+    requestedAmount: 200,
+  });
+  assert.equal(overCap.allowed, false);
+  assert.equal(overCap.maxAmount, 105);
 
   const already = calculateFactionLeaderSeizure({
     treasuryBalance: 1050,
@@ -144,8 +212,16 @@ test('faction leader daily 1% seizure enforces once-per-day and minimum threshol
   assert.equal(already.allowed, false);
   assert.equal(already.amount, 0);
 
+  const minAllowed = calculateFactionLeaderSeizure({
+    treasuryBalance: 10,
+    lastSeizeDate: null,
+    todayDate: '2026-11-30',
+  });
+  assert.equal(minAllowed.allowed, true);
+  assert.equal(minAllowed.amount, 1);
+
   const tooSmall = calculateFactionLeaderSeizure({
-    treasuryBalance: 99,
+    treasuryBalance: 9,
     lastSeizeDate: null,
     todayDate: '2026-11-30',
   });
