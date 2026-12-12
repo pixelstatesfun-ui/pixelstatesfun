@@ -3,6 +3,7 @@
  */
 
 import { clamp } from '../../core/utils.js';
+import { dedupeRehydratedWindows } from '../../utils/windowLifecycle.js';
 
 const SCREEN_MARGIN_S = 30;
 const SCREEN_MARGIN_EW = 70;
@@ -87,26 +88,28 @@ function correctPositions(state) {
   const newPositions = {};
   for (let i = 0; i < newWindows.length; i += 1) {
     const id = newWindows[i].windowId;
+    const pos = positions[id];
+    if (!pos) continue;
     const {
       xPos,
       yPos,
       width: winWidth,
       height: winHeight,
-    } = positions[id];
+    } = pos;
     const xMin = SCREEN_MARGIN_EW - winWidth;
     if (xPos > xMax || yPos > yMax
       || xPos < xMin || yPos < yMin
       || width > winWidth || height > winHeight) {
       modified = true;
       newPositions[id] = {
+        ...pos,
         xPos: clamp(xPos, xMin, xMax),
         yPos: clamp(yPos, yMin, yMax),
         width: Math.min(winWidth, width - SCREEN_MARGIN_S),
         height: Math.min(winHeight, height - SCREEN_MARGIN_S),
-        z: positions[id].z,
       };
     } else {
-      newPositions[id] = positions[id];
+      newPositions[id] = pos;
     }
   }
 
@@ -642,17 +645,18 @@ export default function windows(
       const args = { ...loadedState.args };
       const positions = { ...loadedState.positions };
 
-      const newWindows = loadedState.windows.filter((win) => {
-        if (win.open && (win.fullscreen || showWindows)) {
-          return true;
-        }
+      const {
+        windows: newWindows,
+        removedIds,
+      } = dedupeRehydratedWindows(loadedState.windows, positions, showWindows);
+      for (let i = 0; i < removedIds.length; i += 1) {
+        const removedId = removedIds[i];
         console.log(
-          `Cleaning up window from previous session: ${win.windowId}`,
+          `Cleaning up window from previous session: ${removedId}`,
         );
-        delete args[win.windowId];
-        delete positions[win.windowId];
-        return false;
-      });
+        delete args[removedId];
+        delete positions[removedId];
+      }
 
       return sortWindows(correctPositions({
         ...loadedState,

@@ -7,6 +7,7 @@
 /* eslint-disable max-len */
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
 import { t } from 'ttag';
 import { useSelector } from '../../store/react-redux/index.js';
 import { api, cdn } from '../../utils/utag.js';
@@ -531,7 +532,7 @@ const NapDetailsModal = ({
     onOpenFaction(fac);
   };
 
-  return (
+  const modalContent = (
     <div
       className="nap-details-backdrop"
       role="presentation"
@@ -699,6 +700,11 @@ const NapDetailsModal = ({
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined' && document.body) {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 };
 
 export default NapDetailsModal;

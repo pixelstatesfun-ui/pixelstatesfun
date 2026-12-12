@@ -3,140 +3,189 @@ msgstr ""
 "Report-Msgid-Bugs-To: admin@pixelplanet.fun\n"
 "PO-Revision-Date: 2026-10-08 07:07+0000\n"
 "Last-Translator: Ngvn <ngvn@noreply.pixelplanet.fun>\n"
-"Language-Team: Vietnamese <https://translate.gs-os.com/projects/ppfun/server/"
-"vi/>\n"
+"Language-Team: Vietnamese "
+"<https://translate.gs-os.com/projects/ppfun/server/vi/>\n"
 "Language: vi\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 2026.5\n"
 
+#: src/canvasesDesc.js:28
 msgid "1bit"
 msgstr "1bit"
 
+#: src/canvasesDesc.js:30
 msgid "2bit"
 msgstr "2bit"
 
+#: src/canvasesDesc.js:24
 msgid "3D Canvas"
 msgstr "Khu vẽ 3D"
 
+#: src/ssr/Globe.jsx:33
 msgid "A 3D globe of our whole map"
 msgstr "Một quả địa cầu 3D cho cả bản đồ của chúng ta"
 
+#: src/canvasesDesc.js:42
 msgid ""
 "A canvas for the most active players from the the previous day. Daily "
 "ranking updates at 00:00 UTC."
 msgstr ""
-"Một khung vẽ cho những người chơi tích cực nhất vào ngày hôm trước. Xếp hạng "
-"hàng ngày được cập nhật mỗi 00:00 UTC."
+"Một khung vẽ cho những người chơi tích cực nhất vào ngày hôm trước. Xếp "
+"hạng hàng ngày được cập nhật mỗi 00:00 UTC."
 
+#: src/routes/api/media.js:362
 msgid "A file was too large"
 msgstr "Tập tin quá lớn"
 
+#: src/routes/oidc/register.js:161
 msgid "Access modtools"
 msgstr "Truy cập công cụ mod"
 
+#: src/routes/oidc/register.js:231
 msgid "Add Application"
 msgstr "Thêm chương trình"
 
+#: src/routes/oidc/register.js:30
 msgid "Add an Application (OIDC Client)"
 msgstr "Thêm chương trình (Máy khách OIDC)"
 
+#: src/routes/oidc/register.js:182
 msgid "Add new application"
 msgstr "Thêm chương trình mới"
 
+#: src/routes/api/auth/resend_verify.js:25
 msgid "An error occured. Please try again later."
 msgstr "Một lỗi đã xuất hiện. Vui lòng thử lại sau giây lát."
 
+#: src/routes/oidc/register.js:110
 msgid "Application changed successfully"
 msgstr "Chương trình đã được thay đổi thành công"
 
+#: src/routes/oidc/register.js:59
 msgid "Application deleted"
 msgstr "Đã xoá chương trình"
 
+#: src/routes/oidc/register.js:112
 msgid "Application successfully added"
 msgstr "Đã thêm chương trình thành công"
 
+#: src/routes/api/factionchange.js:114
+#: src/routes/api/profilechange.js:47
 msgid "Avatar can only be an image"
 msgstr "Ảnh đại diện phải là tệp tin ảnh"
 
+#: src/routes/api/factioncreate.js:94
 msgid "Avatar not given or not an image"
 msgstr "Ảnh đại diện không được cung cấp hoặc không phải một ảnh"
 
+#: src/canvasesDesc.js:41
 msgid "Black and White canvas"
 msgstr "Khung vẽ Đen - Trắng"
 
+#: src/routes/api/factionrolechange.js:43
+#: src/routes/api/factionroledelete.js:33
+#: src/routes/api/factionrolejoin.js:52
 msgid "Can not change a role above your own"
 msgstr "Không thể đổi vai trò cao hơn vai trò của bạn"
 
+#: src/routes/api/factionrolechange.js:48
+#: src/routes/api/factionrolejoin.js:57
 msgid "Can not change a role that is equal to your own"
 msgstr "Không thể đổi vai trò bằng vai trò của bạn"
 
+#: src/routes/api/factionrolechange.js:60
 msgid "Can not change the default setting of this role"
 msgstr "Không thể đổi cài đặt mặc định của vai trò này"
 
+#: src/routes/api/factionrolechange.js:82
 msgid "Can not change the powerlevel of a role equal or above you"
 msgstr "Không thể thay đổi mức quyền hạn của vai trò ngang hàng hoặc trên bạn"
 
+#: src/routes/api/factionrolechange.js:78
 msgid "Can not change the powerlevel of the Sovereign"
 msgstr "Không thể chỉnh mức quyền hạn của vai trò có quyền hạn tối cao"
 
+#: src/core/ChatProvider.js:453
 msgid "Can not chat while being banned"
 msgstr "Không thể trò chuyện khi bị cấm"
 
+#: src/routes/api/factionrolecreate.js:55
 msgid "Can not create a role on the same level as yours"
 msgstr "Không thể tạo vai trò có mức quyền hạn ngang hàng với bạn"
 
+#: src/routes/api/factionrolecreate.js:49
 msgid "Can not create a role with a powerlevel beyond yours"
 msgstr "Không thể tạo vai trò có mức quyền hạn cao hơn bạn"
 
+#: src/routes/api/factionroledelete.js:35
 msgid "Can not delete a role on the same level as yours"
 msgstr "Không thể xóa vai trò có mức quyền hạn ngang hàng với bạn"
 
+#: src/routes/api/factionroledelete.js:27
 msgid "Can not delete this role"
 msgstr "Không thể xoá vai trò này"
 
+#: src/routes/api/factionrolechange.js:88
 msgid "Can not elevate the powerlevel of a role beyond yours"
 msgstr "Không thể tăng mức quyền hạn của vai trò trên bạn"
 
+#: src/routes/api/factionrolechange.js:98
 msgid "Can not elevate the powerlevel of a role to yours"
 msgstr "Không thể tăng mức quyền hạn của một vai trò lên ngang hàng với bạn"
 
+#: src/routes/api/factionrolecreate.js:76
 #, javascript-format
 msgid "Can not have more than ${ MAX_ROLES_PER_FACTION } faction roles"
 msgstr "Không thể có nhiều hơn ${ MAX_ROLES_PER_FACTION } vai trò nhóm"
 
+#: src/routes/api/factioninvitecreate.js:32
 msgid "Can not have more than 20 invites per faction"
 msgstr "Không thể có hơn 20 lời mời mỗi nhóm"
 
+#: src/routes/api/factionkickban.js:47
+#: src/routes/api/factionrolejoin.js:49
+#: src/routes/api/factionroleleave.js:34
 msgid "Can not modify user equal to you or above you"
-msgstr ""
-"Không thể chỉnh sửa người dùng có quyền hạn ngang hàng hoặc cao hơn bạn"
+msgstr "Không thể chỉnh sửa người dùng có quyền hạn ngang hàng hoặc cao hơn bạn"
 
+#: src/routes/api/factionkickban.js:63
+#: src/routes/api/factionleave.js:29
+#: src/routes/api/factionroleleave.js:36
 #. when leaving a faction and you are the last owner
 msgid "Can not orphan a faction"
 msgstr "Không thể kiến nhóm không có người"
 
+#: src/routes/api/media.js:108
 #, javascript-format
 msgid ""
-"Can not upload this many files at once, only 5 are allowed, you have $"
-"{ amountOfFiles }"
+"Can not upload this many files at once, only 5 are allowed, you have ${ "
+"amountOfFiles }"
 msgstr ""
 "Không thể tải lên quá nhiều tệp cùng một lúc, chỉ cho phép tối đa là 5, bạn "
 "hiện cố tải ${ amountOfFiles } tệp"
 
+#: src/routes/api/factionrolechange.js:93
+#: src/routes/api/factionrolecreate.js:52
 msgid "Can only have one Sovereign role"
 msgstr "Chỉ có thể có 1 vai trò với quyền hạn tối cao"
 
+#: src/ssr/modalShell.js:30
+#: src/ssr/shell.js:26
 msgid "Click here"
 msgstr "Nhấn vào đây"
 
+#: src/core/MailProvider.js:72
 msgid "Click to Verify"
 msgstr "Nhấn vào để xác thực"
 
+#: src/routes/oidc/register.js:186
+#: src/routes/oidc/register.js:247
 msgid "Client Name"
 msgstr "Tên máy khách"
 
+#: src/routes/reset_password.js:123
 msgid "Confirm New Password"
 msgstr "Xác nhận mật khẩu mới"
 
@@ -147,45 +196,62 @@ msgstr ""
 "Chiếm đất trên một Trái Đất nhỏ hơn với biển được bảo vệ. Có chia sẻ thời "
 "gian hồi 1 pixel với khung vẽ Trái Đất thường!"
 
+#: src/routes/oidc/register.js:133
 msgid "Consent"
 msgstr "Cho phép"
 
+#: src/canvasesDesc.js:25
 msgid "Coronavirus"
 msgstr "Virus Corona"
 
+#: src/routes/api/factionrolechange.js:148
 msgid "Could not change the flag of this role"
 msgstr "Không thể đổi cờ của vai trò này"
 
+#: src/routes/api/userchange.js:45
+#: src/routes/api/userchange.js:55
 msgid "Could not change this setting. Maybe try again later."
 msgstr "Không thể thay đổi cài đặt này. Vui lòng thử lại sau."
 
+#: src/routes/api/auth/close_session.js:13
+#: src/routes/api/auth/revoke_consent.js:12
 msgid "Could not close this Session."
 msgstr "Không thể đóng phiên này."
 
+#: src/routes/api/auth/remove_tpid.js:18
 msgid "Could not find this login method"
 msgstr "Không thể tìm thấy phương pháp đăng nhập này"
 
+#: src/routes/api/leavechan.js:29
 msgid "Could not leave this channel"
 msgstr "Không thể rời kênh này"
 
+#: src/routes/api/factionchange.js:119
 msgid "Could not set this factions avatar"
 msgstr "Không thể đặt ảnh đại diện cho nhóm này"
 
+#: src/routes/api/profilechange.js:52
 msgid "Could not set your avatar"
 msgstr "Không thể đặt ảnh đại diện của bạn"
 
+#: src/routes/api/profilechange.js:62
 msgid "Could not set your faction role"
 msgstr "Không thể đặt vai trò trong nhóm của bạn"
 
+#: src/routes/api/media.js:366
 msgid "Could not upload all files"
 msgstr "Không thể tải lên mọi tệp tin"
 
+#: src/core/MailProvider.js:163
 msgid "Couldn't find this mail in our database"
 msgstr "Không thể tìm thấy mail này trong cơ sở dữ liệu của chúng tôi"
 
+#: src/routes/oidc/register.js:219
+#: src/routes/oidc/register.js:321
 msgid "Default"
 msgstr "Mặc định"
 
+#: src/routes/oidc/register.js:333
 msgid "Delete Application"
 msgstr "Xoá chương trình"
 
@@ -195,204 +261,261 @@ msgstr "Phần mô tả không thể để trống"
 msgid "Description must be shorter than 1000 characters"
 msgstr "Phần mô tả phải ngắn hơn 1000 ký tự"
 
+#: src/routes/oidc/register.js:193
+#: src/routes/oidc/register.js:255
 msgid "Display name for your OIDC client"
 msgstr "Tên hiển thị cho máy khách OIDC của bạn"
 
+#: src/ssr/Globe.jsx:46
 msgid "Double click on globe to go back."
 msgstr "Nhấn đúp lên quả địa cầu để quay lại."
 
 msgid "E-Mail already in use."
 msgstr "Email đã được sử dụng."
 
+#: src/canvasesDesc.js:22
 msgid "Earth"
 msgstr "Trái đất"
 
+#: src/routes/oidc/register.js:238
 msgid "Edit existing applications"
 msgstr "Xoá chương trình đang tồn tại"
 
+#: src/utils/validation.js:12
 msgid "Email can't be empty."
 msgstr "Không thể để trống phần Email."
 
+#: src/utils/validation.js:14
 msgid "Email can't be longer than 40 characters."
 msgstr "Email nhập vào không được quá 40 ký tự."
 
+#: src/utils/validation.js:15
 msgid "Email should at least contain a dot"
 msgstr "Email phải chứa ít nhất một dấu chấm"
 
+#: src/utils/validation.js:13
 msgid "Email should be at least 5 characters long."
 msgstr "Email phải chứa ít nhất 5 kí tự."
 
+#: src/utils/validation.js:18
 msgid "Email should contain a @"
 msgstr "Email phải chứa một kí tự @"
 
+#: src/middleware/errorPage.js:19
+#: src/routes/oidc/register.js:118
 msgid "Error"
 msgstr "Lỗi"
 
 msgid "Failed to create a new user :("
 msgstr "Thất bại khi tạo người dùng mới :("
 
+#: src/routes/api/media.js:142
 #, javascript-format
 msgid ""
-"File ${ filename } has ${ sizeMB } MB and is too large. It may only be $"
-"{ MAX_FILE_SIZE_MB } MB"
+"File ${ filename } has ${ sizeMB } MB and is too large. It may only be ${ "
+"MAX_FILE_SIZE_MB } MB"
 msgstr ""
-"Tệp tin ${ filename } chứa ${ sizeMB } MB và quá lớn. Nó chỉ có thể chứa $"
-"{ MAX_FILE_SIZE_MB } MB"
+"Tệp tin ${ filename } chứa ${ sizeMB } MB và quá lớn. Nó chỉ có thể chứa ${ "
+"MAX_FILE_SIZE_MB } MB"
 
+#: src/routes/api/media.js:154
 #, javascript-format
 msgid "File ${ filename } has an invalid extension"
 msgstr "Tệp tin ${ filename } chứa phần mở rộng không hợp lệ"
 
+#: src/routes/api/media.js:349
 msgid "File is broken"
 msgstr "Tệp tin đã bị hỏng"
 
+#: src/routes/oidc/register.js:294
 #. 'client_secret' is a technical term and should not be translated
 msgid ""
-"Generate a new client_secret. The old secret will become invalid immediately."
-msgstr ""
-"Tạo một client_secret mới. Cái cũ sẽ ngay lập tức trở nên không hợp lệ."
+"Generate a new client_secret. The old secret will become invalid "
+"immediately."
+msgstr "Tạo một client_secret mới. Cái cũ sẽ ngay lập tức trở nên không hợp lệ."
 
+#: src/routes/oidc/register.js:156
 msgid "Get email address"
 msgstr "Nhận địa chỉ email"
 
+#: src/routes/oidc/register.js:176
 msgid "Get the amount of Pixels placed and ranking"
 msgstr "Nhận số lượng pixel đã được vẽ và bảng xếp hạng"
 
-msgid ""
-"Have fun and don't hesitate to contact us if you encounter any problems :)"
-msgstr ""
-"Chúc vui vẻ và đừng ngại liên hệ chúng tôi nếu bạn gặp phải bất cứ vấn đề :)"
+#: src/core/MailProvider.js:73
+msgid "Have fun and don't hesitate to contact us if you encounter any problems :)"
+msgstr "Chúc vui vẻ và đừng ngại liên hệ chúng tôi nếu bạn gặp phải bất cứ vấn đề :)"
 
+#: src/core/MailProvider.js:137
 msgid "Hello"
 msgstr "Xin chào"
 
+#: src/routes/reset_password.js:113
 #, javascript-format
 msgid "Hello ${ email }, you can set your new password here:"
 msgstr "Xin chào ${ email }, bạn có thể đặt mật khẩu mới ở đây:"
 
+#: src/core/MailProvider.js:71
+#: src/core/MailProvider.js:107
 #, javascript-format
 msgid "Hello ${ name }"
 msgstr "Xin chào ${ name }"
 
 msgid ""
-"If this was you, please ignore this email. If it wasn't you, please go to <a "
-"href=\"https://pixelplanet.fun\">pixelplanet.fun</a> and log-out any session "
-"that you are unaware of under \"Login Methods\" in the User Area and change "
-"your password."
+"If this was you, please ignore this email. If it wasn't you, please go to "
+"<a href=\"https://pixelplanet.fun\">pixelplanet.fun</a> and log-out any "
+"session that you are unaware of under \"Login Methods\" in the User Area "
+"and change your password."
 msgstr ""
 "Nếu đây là bạn, vui lòng bỏ qua tin nhắn này. Nếu không, hãy truy cập <a "
 "href=\"https://pixelplanet.fun\">pixelplanet.fun</a> và đăng xuất mọi phiên "
 "đăng nhập mà bạn không biết ở phần \"Các phương pháp đăng nhập\"ở phần Khu "
 "vực Người dùng và đổi lại mật khẩu của bạn."
 
+#: src/core/MailProvider.js:139
 #, javascript-format
 msgid ""
 "If you did not request this mail, please just ignore it (the ip that "
 "requested this mail was ${ ip })."
 msgstr ""
-"Nếu bạn không yêu cầu mail, vui lòng bỏ qua (ip đã yêu cầu thư này là $"
-"{ ip })."
+"Nếu bạn không yêu cầu mail, vui lòng bỏ qua (ip đã yêu cầu thư này là ${ ip "
+"})."
 
+#: src/utils/validation.js:65
 msgid "Incorrect password"
 msgstr "Không đúng mật khẩu"
 
+#: src/routes/api/media.js:161
+#: src/routes/api/media.js:212
+#: src/routes/api/media.js:339
 msgid "Invalid type of media"
 msgstr "Loại đa phương tiện không hợp lệ"
 
+#: src/routes/reset_password.js:95
 msgid "Invalid url :( Please check your mail again."
 msgstr "Liên kết không hợp lệ :( Vui lòng kiểm tra mail của bạn lần nữa."
 
+#: src/routes/api/modtools.js:600
 msgid "Just admins can do that"
 msgstr "Chỉ những quản trị viên mới được làm vậy"
 
+#: src/routes/api/modtools.js:186
 msgid "Just janny, mod or admin can do that"
 msgstr "Chỉ lao công, mod hoặc quản trị viên mới được làm vậy"
 
 msgid "Just mods and admins can do that"
 msgstr "Chỉ các mod và quản trị viên mới được làm vậy"
 
+#: src/routes/oidc/register.js:141
 msgid "Know that an account exists"
 msgstr "Biết rằng một tài khoản có tồn tại"
 
+#: src/routes/oidc/register.js:129
 #. "scopes" is a technical term and should not be translated
 msgid "List of available scopes"
 msgstr "Danh sách scopes (các scope) có sẵn"
 
+#: src/ssr/Globe.jsx:47
 msgid "Loading..."
 msgstr "Đang tải…"
 
 msgid "Login from new location on PixelPlanet"
 msgstr "Đăng nhập từ vị trí mới trên PixelPlanet"
 
+#: src/routes/oidc/auth.js:79
+#: src/routes/oidc/consent.js:50
 msgid "Login is required"
 msgstr "Yêu cầu đăng nhập"
 
+#: src/routes/api/auth/change_mail.js:34
 msgid "Mail is already in use!"
 msgstr "Email này đã được sử dụng!"
 
+#: src/core/MailProvider.js:147
 msgid "Mail is not configured on the server"
 msgstr "Chức năng gửi email chưa được cấu hình trên máy chủ"
 
+#: src/routes/api/auth/verify.js:15
+#: src/routes/api/auth/verify.js:23
+#: src/routes/api/auth/verify.js:33
 msgid "Mail verification"
 msgstr "Xác thực email"
 
+#: src/routes/api/media.js:336
 msgid "MimeType or extension not known or supported"
 msgstr ""
-"Kiểu phương tiện hoặc phần mở rộng không được biết đến hoặc không được hỗ trợ"
+"Kiểu phương tiện hoặc phần mở rộng không được biết đến hoặc không được hỗ "
+"trợ"
 
+#: src/routes/api/media.js:149
 #, javascript-format
 msgid "Mimetype ${ mimeType } of file ${ filename } is invalid or not allowed"
 msgstr ""
 "Kiểu phương tiện ${ mimeType } hoặc tệp ${ filename } không hợp lệ hoặc "
 "không được cho phép"
 
+#: src/canvasesDesc.js:31
 msgid "Minimap"
 msgstr "Bản đồ mini"
 
+#: src/canvasesDesc.js:40
 msgid "Mirror of PixelCanvas"
 msgstr "Bản sao của PixelCanvas"
 
+#: src/canvasesDesc.js:39
 msgid "Mirror of PixelZone"
 msgstr "Bản sao của PixelZone"
 
+#: src/canvasesDesc.js:23
 msgid "Moon"
 msgstr "Mặt trăng"
 
+#: src/canvasesDesc.js:36
 msgid ""
-"Moon canvas. Safe space for art. No flags or large text (unless part of art) "
-"or art larger than 1.5k x 1.5k pixels."
+"Moon canvas. Safe space for art. No flags or large text (unless part of "
+"art) or art larger than 1.5k x 1.5k pixels."
 msgstr ""
-"Khung vẽ Mặt trăng. Nơi an toàn của các tác phẩm. Không cho phép cờ hoặc chữ "
-"quá lớn (trừ khi đó là một phần của tác phẩm) hoặc tác phẩm lớn hơn 1500 x "
-"1500 pixel."
+"Khung vẽ Mặt trăng. Nơi an toàn của các tác phẩm. Không cho phép cờ hoặc "
+"chữ quá lớn (trừ khi đó là một phần của tác phẩm) hoặc tác phẩm lớn hơn "
+"1500 x 1500 pixel."
 
+#: src/routes/api/factioncreate.js:96
+#: src/routes/api/userchange.js:102
 msgid "Name already in use."
 msgstr "Tên đã được sử dụng."
 
 msgid "Name can only contain the characters: a-z . _ and -"
 msgstr "Tên chỉ có thể chứa các kí tự sau: a-z . _ và -"
 
+#: src/utils/validation.js:25
 msgid "Name can't be empty."
 msgstr "Tên không thể để trống."
 
+#: src/utils/validation.js:36
 msgid "Name contains invalid character like @, /, \\ or #"
 msgstr "Tên chứa các kí tự không hợp lệ như @, /, / hoặc #"
 
+#: src/routes/oidc/register.js:86
 msgid "Name is too long"
 msgstr "Tên quá dài"
 
+#: src/utils/validation.js:26
 msgid "Name must be at least 2 characters long"
 msgstr "Tên phải chứa ít nhất hai kí tự"
 
+#: src/utils/validation.js:27
 msgid "Name must be shorter than 26 characters"
 msgstr "Tên phải ngắn hơn 26 kí tự"
 
+#: src/routes/api/auth/local.js:21
 msgid "Name or Email does not exist!"
 msgstr "Tên hoặc email không tồn tại!"
 
+#: src/routes/reset_password.js:117
 msgid "New Password"
 msgstr "Mật khẩu mới"
 
+#: src/routes/api/factioncreate.js:48
 msgid "No Avatar given"
 msgstr "Không ảnh đại diện nào được cung cấp"
 
@@ -402,61 +525,80 @@ msgstr "Không mã captcha nào được cung cấp"
 msgid "No or invalid fish id."
 msgstr "Fish id không có hoặc không hợp lệ."
 
+#: src/utils/validation.js:76
 msgid "No password given."
 msgstr "Không mật khẩu nào được cung cấp."
 
+#: src/routes/oidc/register.js:77
 #. "redirect_uris" is a technical term and should not be translated
 msgid "No redirect_uris given."
 msgstr "Không redirect_uris nào được cung cấp."
 
+#: src/routes/api/badge.js:20
 msgid "No such badge found"
 msgstr "Không tìm thấy huy hiệu nào như vậy"
 
 msgid "No such fish found"
 msgstr "Không tìm thấy con cá nào như vậy"
 
+#: src/routes/oidc/register.js:204
 msgid "One redirect URIs per line"
 msgstr "Một URI chuyển hướng mỗi dòng"
 
+#: src/routes/oidc/register.js:305
 msgid "One redirect_uri per line"
 msgstr "Một redirect_uri mỗi dòng"
 
+#: src/routes/oidc/register.js:73
 #. "redirect_uris" is a technical term and should not be translated
 msgid "Only five redirect_uris are allowed per client"
 msgstr "Chỉ cho phép 5 redirect_uris mỗi máy khách"
 
+#: src/canvasesDesc.js:43
 msgid "Only four colors. Same rules as moon!"
 msgstr "Chỉ bốn màu. Luật như mặt trăng!"
 
+#: src/routes/oidc/register.js:141
+#: src/routes/oidc/register.js:151
+#: src/routes/oidc/register.js:171
 msgid "OpenID Connect specs"
 msgstr "Thông số kỹ thuật OpenID Connect"
 
+#: src/core/MailProvider.js:72
+#: src/core/MailProvider.js:138
 msgid "Or by copying following url:"
 msgstr "Hoặc bằng cách sao chép liên kết sau đây:"
 
+#: src/canvasesDesc.js:35
 msgid "Our main canvas, a huge map of the world. Place anywhere you like!"
 msgstr ""
 "Khung vẽ chính của chúng tôi, một bản đồ rộng lớn của thế giới. Vẽ bất cứ "
 "đâu bạn muốn!"
 
+#: src/utils/validation.js:78
 msgid "Password must be at least 6 characters long."
 msgstr "Mật khẩu phải chứa ít nhất 6 kí tự."
 
+#: src/utils/validation.js:81
 msgid "Password must be shorter than 60 characters."
 msgstr "Mật khẩu phải ngắn hơn 60 kí tự."
 
+#: src/routes/reset_password.js:78
 msgid "Password successfully changed."
 msgstr "Đã đổi mật khẩu thành công."
 
+#: src/routes/oidc/register.js:134
 msgid "Permission"
 msgstr "Quyền hạn"
 
+#: src/canvasesDesc.js:27
 msgid "PixelCanvas"
 msgstr "PixelCanvas"
 
 msgid "PixelPlanet.Fun 3DGlobe"
 msgstr "Quả địa cầu 3D PixelPlanet.Fun"
 
+#: src/canvasesDesc.js:26
 msgid "PixelZone"
 msgstr "PixelZone"
 
@@ -464,14 +606,15 @@ msgstr "PixelZone"
 msgid ""
 "Pixelplanet fulfills the OpenID Connect (OIDC) specifications. So an "
 "application that supports OIDC could ask for consent and login using "
-"pixelplanet accounts. The required endpoints can be auto-discovered via the $"
-"{ wellKnownUrl } URL."
+"pixelplanet accounts. The required endpoints can be auto-discovered via the "
+"${ wellKnownUrl } URL."
 msgstr ""
 "Pixelplanet tuân thủ tiêu chuẩn OpenID Connect (OIDC). Do đó, các ứng dụng "
 "hỗ trợ OIDC có thể yêu cầu xác thực người dùng và đăng nhập bằng tài khoản "
-"Pixelplanet. Điểm cuối cần thiết có thể được tự động tìm thấy thông qua URL $"
-"{wellKnownUrl}."
+"Pixelplanet. Điểm cuối cần thiết có thể được tự động tìm thấy thông qua URL "
+"${wellKnownUrl}."
 
+#: src/canvasesDesc.js:37
 msgid "Place Voxels on a 3D canvas with others."
 msgstr "Đặt pixel 3D trên một khung vẽ 3D với người khác."
 
@@ -489,53 +632,94 @@ msgstr "Vui lòng sử dụng kênh int"
 msgid "Read Badges and fishes"
 msgstr "Đọc các huy hiệu và cá"
 
+#: src/routes/oidc/register.js:151
 msgid "Read name, username and account age"
 msgstr "Đọc tên, Tên người dùng và tuổi tài khoản"
 
+#: src/routes/oidc/register.js:197
+#: src/routes/oidc/register.js:298
 msgid "Redirect URIs"
 msgstr "URI chuyển hướng"
 
+#: src/routes/oidc/register.js:171
 msgid "Regularly update this data"
 msgstr "Cập nhật dữ liệu này thường xuyên"
 
+#: src/routes/api/media.js:359
 msgid "Request stalled"
 msgstr "Yêu cầu đã bị đình trệ"
 
+#: src/routes/oidc/register.js:290
 #. 'client_secret' is a technical term and should not be translated
 msgid "Reroll client_secret"
 msgstr "Tạo mới client_secret"
 
+#: src/core/MailProvider.js:138
+#: src/routes/reset_password.js:110
+#: src/routes/reset_password.js:112
 msgid "Reset Password"
 msgstr "Đặt lại mật khẩu"
 
+#: src/routes/reset_password.js:25
+#: src/routes/reset_password.js:91
+#: src/routes/reset_password.js:110
 msgid "Reset your password here"
 msgstr "Đặt lại mật khẩu của bạn tại đây"
 
+#: src/routes/api/factionrolechange.js:140
 msgid "Role flag can only be an image"
 msgstr "Cờ vai trò chỉ có thể là hình ảnh"
 
+#: src/routes/api/factionrolechange.js:143
 msgid "Role flag needs to be 16x11"
 msgstr "Cờ vai trò cần có kích thước 16x11"
 
+#: src/routes/api/auth/remove_tpid.js:25
+#: src/routes/api/factionbans.js:30
+#: src/routes/api/factioncreate.js:100
+#: src/routes/api/factioncreate.js:106
+#: src/routes/api/factiondelete.js:30
+#: src/routes/api/factioninvitecreate.js:34
+#: src/routes/api/factioninvitedelete.js:28
+#: src/routes/api/factioninvites.js:28
+#: src/routes/api/factioninviteuse.js:39
+#: src/routes/api/factioninviteuse.js:45
+#: src/routes/api/factionjoin.js:40
+#: src/routes/api/factionkickban.js:65
+#: src/routes/api/factionkickban.js:92
+#: src/routes/api/factionleave.js:31
+#: src/routes/api/factionmembers.js:33
+#: src/routes/api/factionrolecreate.js:79
+#: src/routes/api/factionroledelete.js:37
+#: src/routes/api/factionrolejoin.js:62
+#: src/routes/api/factionroleleave.js:38
+#: src/routes/api/media.js:194
+#: src/routes/api/media.js:355
+#: src/utils/validation.js:67
 msgid "Server Error"
 msgstr "Lỗi hệ thống"
 
+#: src/routes/api/auth/delete_account.js:68
 msgid "Server error while deleting user."
 msgstr "Lỗi máy chủ khi xoá người dùng."
 
+#: src/core/MailProvider.js:108
 msgid "Someone logged into your account from a new location, with the IP:"
 msgstr "Ai đó đã đăng nhập vào tài khoản của bạn ở một vị trí mới, với IP:"
 
+#: src/routes/oidc/register.js:215
 msgid "Space-separated list of available scopes"
 msgstr "Danh sách scopes (các scope) có sẵn được ngăn cách bằng dấu cách"
 
+#: src/routes/oidc/register.js:328
 msgid ""
 "Space-separated list of default scopes, they will be used on requests if no "
 "other scope is given."
 msgstr ""
-"Danh sách scopes (các scope) mặc địch được ngăn cách bằng dấu cách, chúng sẽ "
-"được sử dụng khi không có scope nào được đưa ra."
+"Danh sách scopes (các scope) mặc địch được ngăn cách bằng dấu cách, chúng "
+"sẽ được sử dụng khi không có scope nào được đưa ra."
 
+#: src/routes/oidc/register.js:227
 #. 'scope' is used as a technical term here, do not translate that word
 msgid ""
 "Space-separated list of default scopes, they will be used on requests where "
@@ -544,62 +728,76 @@ msgstr ""
 "Danh sách scopes (các scope) có sẵn được ngăn cách bằng dấu cách, chúng sẽ "
 "được sữ dụng khi không có scope nào được cung cấp."
 
+#: src/routes/oidc/register.js:317
 msgid "Space-separated list of scopes that should be available"
 msgstr ""
 "Danh sách scopes (các scope) có sẵn được ngăn cách bằng dấu cách và nên có "
 "sẵn"
 
+#: src/canvasesDesc.js:38
 msgid "Special canvas to spread awareness of SARS-CoV2 (take the vax)."
-msgstr ""
-"Khung vẽ đặc biệt để nâng cao nhận thức về SARS-CoV-2 (hãy tiêm vắc xin)."
+msgstr "Khung vẽ đặc biệt để nâng cao nhận thức về SARS-CoV-2 (hãy tiêm vắc xin)."
 
+#: src/core/ChatProvider.js:511
 msgid "Stop flooding."
 msgstr "Dừng spam lại."
 
+#: src/routes/reset_password.js:128
 msgid "Submit"
 msgstr "Đăng"
 
+#: src/core/MailProvider.js:74
+#: src/core/MailProvider.js:110
+#: src/core/MailProvider.js:140
 msgid "Thanks"
 msgstr "Cảm ơn"
 
+#: src/utils/media/serverUtils.js:160
 #, javascript-format
 msgid "The file ${ filename } is banned ${ reason }. Ban ID: ${ mbid }"
 msgstr "Tệp tin ${ filename } đã bị cấm ${ reason }. ID lệnh cấm: ${ mbid }"
 
+#: src/routes/api/badge.js:25
 msgid "The user owning this badge is private"
 msgstr "Người dùng sở hữu huy hiệu này hiện đang ở chế độ riêng tư"
 
 msgid "The user owning this fish is private"
 msgstr "Người dùng sở hữu con cá này hiện đang ở chế độ riêng tư"
 
+#: src/middleware/oidc.js:227
+#: src/middleware/oidc.js:250
 msgid "This application is not allowed to login"
 msgstr "Chương trình này không được cho phép để đăng nhập"
 
+#: src/middleware/oidc.js:269
 msgid "This application redirects to an unallowed page"
 msgstr "Chương trình này đang chuyển hướng đến một trang không được cho phép"
 
+#: src/middleware/oidc.js:264
 msgid "This application sent a faulty login request with no redirection"
-msgstr ""
-"Chương trình này đã gửi một yêu cầu đăng nhập lỗi với không có chuyển hướng"
+msgstr "Chương trình này đã gửi một yêu cầu đăng nhập lỗi với không có chuyển hướng"
 
+#: src/middleware/oidc.js:237
 msgid "This application uses a PKCE method we do not support"
 msgstr "Chương trình này sử dụng thủ thuật PKCE mà chúng tôi không hỗ trợ"
 
+#: src/middleware/oidc.js:223
 msgid "This application uses a login method we do not support"
-msgstr ""
-"Chương trình này sử dụng một phương thức đăng nhập mà chúng tôi không hỗ trợ"
+msgstr "Chương trình này sử dụng một phương thức đăng nhập mà chúng tôi không hỗ trợ"
 
+#: src/routes/api/auth/local.js:28
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
-"function below to set a new password. In the future, consider not installing "
-"malware, Thank You."
+"function below to set a new password. In the future, consider not "
+"installing malware, Thank You."
 msgstr ""
 "Email / mật khẩu này đã bị hack và đã rò rỉ. Để bảo vệ tài khoản này, mật "
 "khẩu đã được cài đặt lại. Vui lòng sử dụng chức năng “Quên mật khẩu” bên "
 "dưới để thiết lập một mật khẩu mới. Lần sau, hãy cân nhắc không tải những "
 "phần mềm độc hại, cảm ơn."
 
+#: src/utils/validation.js:63
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
@@ -611,28 +809,48 @@ msgstr ""
 "trang đăng nhập để thiết lập một mật khẩu mới. Lần sau, hãy cân nhắc không "
 "tải những phần mềm độc hại, cảm ơn."
 
+#: src/routes/api/auth/change_mail.js:23
 msgid "This email provider is not allowed"
 msgstr "Nhà cung cấp dịch vụ Email này không được cho phép"
 
+#: src/routes/api/factionbans.js:22
+#: src/routes/api/factioninfo.js:26
+#: src/routes/api/factioninvites.js:20
+#: src/routes/api/factionjoin.js:26
+#: src/routes/api/factionjoin.js:43
+#: src/routes/api/factionkickban.js:60
+#: src/routes/api/factionkickban.js:68
+#: src/routes/api/factionleave.js:26
+#: src/routes/api/factionleave.js:34
+#: src/routes/api/factionmembers.js:24
+#: src/routes/api/factionunban.js:31
 msgid "This faction does not exist"
 msgstr "Nhóm này không tồn tại"
 
+#: src/routes/api/factioninviteuse.js:35
+#: src/routes/api/factionjoin.js:36
 msgid "This faction is full"
 msgstr "Nhóm này đã đầy"
 
+#: src/routes/api/factioninfo.js:30
+#: src/routes/api/factionmembers.js:27
 msgid "This faction is private"
 msgstr "Nhóm này là nhóm riêng tư"
 
+#: src/utils/media/serverUtils.js:162
 #, javascript-format
 msgid "This media is banned ${ reason }. Ban ID: ${ mbid }"
 msgstr "Đa phương tiện này đã bị cấm ${ reason }. ID lệnh cấm: ${ mbid }"
 
+#: src/routes/reset_password.js:48
 msgid "This password-reset link isn't valid anymore :("
 msgstr "Liên kết thiết đặt lại mật khẩu này hiện đã không còn khả dụng :("
 
+#: src/utils/validation.js:60
 msgid "This user has not password set"
 msgstr "Người dùng này chưa đặt mật khẩu"
 
+#: src/routes/api/userinfo.js:26
 msgid "This user is private"
 msgstr "Người dùng riêng tư"
 
@@ -648,47 +866,61 @@ msgstr "Tên hiệu phải dài ít nhất hai kí tự"
 msgid "Title must be shorter than 26 characters"
 msgstr "Tên hiệu phải ngắn hơn 26 kí tự"
 
+#: src/routes/oidc/register.js:67
 #. "redirect_uris" is a technical term and should not be translated
 msgid "Too many or too long redirect_uris"
 msgstr "redirect_uris quá nhiều hoặc quá dài"
 
+#: src/canvasesDesc.js:29
 msgid "Top10"
 msgstr "Top10"
 
 msgid "Unknown Captcha Error"
 msgstr "Lỗi Chaptra không xác định"
 
+#: src/routes/api/media.js:403
+#: src/routes/api/media.js:445
 #, javascript-format
 msgid "Unknown field ${ name } in request"
 msgstr "Yêu cầu chứa trường không xác định ${ name }"
 
+#: src/routes/oidc/register.js:332
 msgid "Update Application"
 msgstr "Cập nhật chương trình"
 
+#: src/routes/oidc/register.js:146
 msgid "User ID and verification level"
 msgstr "ID Người dùng và cấp độ xác thực"
 
+#: src/routes/reset_password.js:68
 msgid "User doesn't exist in our database :("
 msgstr "Tên người dùng không tồn tại ở cơ sở dữ liệu của chúng tôi :("
 
+#: src/routes/api/userchange.js:78
 msgid "Username already in use."
 msgstr "Tên người dùng đã được sử dụng."
 
+#: src/routes/api/userchange.js:66
 msgid "Username can not start with pp_"
 msgstr "Tên người dùng không được bắt đầu bằng pp_"
 
+#: src/utils/validation.js:50
 msgid "Username can only contain the characters: a-z . _ and -"
 msgstr "Tên người dùng chỉ có thể chứa các kí tự sau: a-z . _ và -"
 
+#: src/utils/validation.js:42
 msgid "Username can't be empty."
 msgstr "Tên người dùng không thể để trống."
 
+#: src/utils/validation.js:44
 msgid "Username must be at least 2 characters long"
 msgstr "Tên người dùng phải chứa ít nhất hai kí tự"
 
+#: src/utils/validation.js:47
 msgid "Username must be shorter than 26 characters"
 msgstr "Tên người dùng phải ngắn hơn 26 kí tự"
 
+#: src/core/MailProvider.js:155
 msgid ""
 "We already sent you a mail with instructions. Please wait before requesting "
 "another mail."
@@ -696,73 +928,91 @@ msgstr ""
 "Chúng tôi đã gửi cho bạn một mail với hướng dẫn. Vui lòng đợi trước khi yêu "
 "cầu thêm một mail khác."
 
+#: src/core/MailProvider.js:91
 #, javascript-format
 msgid ""
-"We already sent you a verification mail, you can request another one in $"
-"{ minLeft } minutes."
+"We already sent you a verification mail, you can request another one in ${ "
+"minLeft } minutes."
 msgstr ""
 "Chúng tôi đã gửi cho bạn một email xác thực, bạn có thể yêu cầu một mail "
 "khác sau ${ minLeft } phút."
 
+#: src/routes/api/media.js:115
+#: src/routes/api/media.js:342
 msgid "We currently do not allow file uploads"
 msgstr "Chúng tôi hiện không cho phép tải lên tệp"
 
 #, javascript-format
 msgid "Welcome ${ name } to PixelPlanet, please verify your mail"
-msgstr ""
-"Chào mừng ${ name } đã đến với PixelPlanet, vui lòng xác thực email của bạn"
+msgstr "Chào mừng ${ name } đã đến với PixelPlanet, vui lòng xác thực email của bạn"
 
+#: src/routes/api/userchange.js:64
 msgid "You already chose your username"
 msgstr "Bạn đã chọn tên người dùng của bạn"
 
+#: src/routes/api/userchange.js:90
 msgid "You already have that name."
 msgstr "Bạn đã chọn tên người dùng này."
 
+#: src/routes/api/factioninviteuse.js:33
+#: src/routes/api/factionjoin.js:34
 msgid "You are already part of this faction"
 msgstr "Bạn đã là thành viên của nhóm này"
 
+#: src/routes/api/auth/resend_verify.js:14
 msgid "You are already verified."
 msgstr "Bạn đã xác thực rồi."
 
+#: src/routes/api/factioninviteuse.js:31
+#: src/routes/api/factionjoin.js:32
 msgid "You are banned from this faction"
 msgstr "Bạn đã bị cấm khỏi nhóm này"
 
+#: src/core/ChatProvider.js:463
 #, javascript-format
 msgid "You are muted for another ${ timeMin } minutes"
 msgstr "Bạn hiện bị tắt tiếng trong ${ timeMin } phút tiếp theo"
 
+#: src/core/ChatProvider.js:465
 #, javascript-format
 msgid "You are muted for another ${ ttl } seconds"
 msgstr "Bạn hiện bị tắt tiếng trong ${ ttl } giây tiếp theo"
 
+#: src/routes/api/modtools.js:142
 msgid "You are not allowed to access this page"
 msgstr "Bạn không được phép truy cập trang này"
 
+#: src/routes/api/baninfo.js:14
 msgid "You are not banned"
 msgstr "Bạn không bị cấm"
 
+#: src/middleware/session.js:313
+#: src/routes/api/modtools.js:132
 msgid "You are not logged in"
 msgstr "Bạn không đăng nhập"
 
+#: src/routes/api/auth/verify.js:23
 msgid "You are now verified :)"
 msgstr "Bạn giờ đã được xác thực :)"
 
+#: src/core/ChatProvider.js:458
 msgid "You are permanently muted, join our guilded to appeal the mute"
 msgstr ""
 "Bạn đã bị tắt tiếng vĩnh viễn, hãy xem qua hướng dẫn của chúng tôi để kháng "
 "cáo"
 
+#: src/core/ChatProvider.js:416
 #, javascript-format
 msgid "You are sending messages too fast, you have to wait ${ waitTime }s :("
 msgstr "Bạn đang gửi tin nhắn quá nhanh, bạn phải đợi ${ waitTime }s :("
 
+#: src/core/ChatProvider.js:544
 msgid "You attached too many files"
 msgstr "Bạn đính kèm quá ­nhiều tệp"
 
-msgid ""
-"You can not delete this login method, because you have nothing else left."
-msgstr ""
-"Bạn không thể xoá phương thức đăng nhập này, vỉ bạn không còn cách nào khác."
+#: src/routes/api/auth/remove_tpid.js:22
+msgid "You can not delete this login method, because you have nothing else left."
+msgstr "Bạn không thể xoá phương thức đăng nhập này, vỉ bạn không còn cách nào khác."
 
 msgid "You can not register an account while you are banned"
 msgstr "Bạn không thể đăng kí một tài khoản khi bạn bị cấm"
@@ -770,20 +1020,25 @@ msgstr "Bạn không thể đăng kí một tài khoản khi bạn bị cấm"
 msgid "You can not register an account with a proxy"
 msgstr "Bạn không thể đăng kí một tài khoản khi đang sử dụng proxy"
 
+#: src/core/ChatProvider.js:450
 msgid "You can not send chat messages while using a proxy"
 msgstr "Bạn không thể gửi các tin nhắn chat khi đang sử dụng proxy"
 
+#: src/routes/api/factioncreate.js:91
 #, javascript-format
-msgid ""
-"You can only be owner of ${ MAX_OWNED_FACTIONS_PER_USER } factions in total"
+msgid "You can only be owner of ${ MAX_OWNED_FACTIONS_PER_USER } factions in total"
 msgstr ""
 "Bạn chỉ có thể là chủ sở hữu của tổng cộng ${ MAX_OWNED_FACTIONS_PER_USER } "
 "nhóm"
 
+#: src/routes/api/factioncreate.js:86
+#: src/routes/api/factioninviteuse.js:28
+#: src/routes/api/factionjoin.js:29
 #, javascript-format
 msgid "You can only have ${ MAX_FACTIONS_PER_USER } factions in total"
 msgstr "Bạn chỉ được phép có tổng cộng ${ MAX_FACTIONS_PER_USER } nhóm"
 
+#: src/routes/oidc/register.js:126
 msgid ""
 "You can register your own application here to get the client_id and "
 "client_secret needed to make use of this."
@@ -791,18 +1046,23 @@ msgstr ""
 "Bạn có thể đăng kí chương trình riêng của bạn ở đây để nhận client_id và "
 "client_secret cần thiết để sử dụng cái này."
 
+#: src/core/ChatProvider.js:542
 msgid "You can't send a message this long :("
 msgstr "Bạn không thể gửi một tin nhắn dài như thế :("
 
+#: src/routes/api/media.js:102
 msgid "You did not provide all necessary information"
 msgstr "Bạn đã không cung cấp mọi thông tin cần thiết"
 
+#: src/routes/api/auth/resend_verify.js:21
 msgid ""
-"You do not have any email adress set. Please add one under \"Login Methods\"."
+"You do not have any email adress set. Please add one under \"Login "
+"Methods\"."
 msgstr ""
 "Bạn chưa có bất cứ địa chỉ email nào. Vui lòng thêm một cái dưới phần \"Các "
 "phương thức đăng nhập\"."
 
+#: src/core/ChatProvider.js:420
 msgid "You don't have access to this channel"
 msgstr "Bạn không có quyền truy cập kênh này"
 
@@ -812,100 +1072,122 @@ msgstr "Bạn đã không giải được captcha"
 msgid "You forgot your password for PixelPlanet? Get a new one here"
 msgstr "Bạn đã quên mật khẩu trong PixelPlanet? Tạo cái mới ở đây"
 
+#: src/routes/oidc/register.js:62
 msgid "You have to fill out all fields"
 msgstr "Bạn phải điền đầy đủ tất cả các trường"
 
+#: src/routes/oidc/register.js:33
 msgid "You must be logged in to access this page"
 msgstr "Bạn phải đăng nhập để truy cập trang này"
 
+#: src/routes/api/factioninviteuse.js:37
+#: src/routes/api/factionjoin.js:38
 msgid "You need an invite to join this faction"
 msgstr "Bạn cần một lời mời để tham gia nhóm này"
 
+#: src/routes/oidc/register.js:93
 #. "scope" is a technical term and should not be translated
 msgid "You need to define a valid scope"
 msgstr "Bạn phải xác định một scope phù hợp"
 
+#: src/routes/reset_password.js:29
 msgid "You need to directly access this page in the browser :("
 msgstr "Bạn cần phải trực tiếp truy cập trang này tại trình duyệt :("
 
+#: src/routes/api/media.js:122
+#: src/routes/api/media.js:346
 #, javascript-format
 msgid "You reached your maximum upload quota of ${ MAX_USER_MEDIA_SIZE_MB } MB"
 msgstr "Bạn đã đạt đến hạn mức tải lên tối đa là ${MAX_USER_MEDIA_SIZE_MB} MB"
 
+#: src/core/MailProvider.js:138
 msgid ""
-"You requested to get a new password. You can change your password within the "
-"next 30min here: "
+"You requested to get a new password. You can change your password within "
+"the next 30min here: "
 msgstr ""
 "Bạn đã yêu cầu lấy một mật khẩu mới. Bạn có thể đổi mật khẩu của bạn trong "
 "vòng 30 phút tại đây: "
 
+#: src/routes/reset_password.js:38
 msgid "You sent an empty password or invalid data :("
 msgstr "Bạn đã đặt một mật khẩu trống hoặc dữ liệu không hợp lệ :("
 
 msgid "You took too long, try again"
 msgstr "Bạn mất quá lâu, vui lòng thử lại"
 
+#: src/ssr/redirectionModal.js:16
 msgid "You will be automatically redirected after 15s"
 msgstr "Bạn sẽ được tự động chuyển hướng sau 15 giây"
 
 msgid "Your Browser looks shady"
 msgstr "Trình duyệt của bạn trông đáng ngờ"
 
-msgid ""
-"Your account must be at least two weeks old before you can create a faction"
+msgid "Your account must be at least two weeks old before you can create a faction"
 msgstr ""
 "Tài khoản của bạn phải ít nhất hai tuần tuổi trước khi bạn có thể tạo một "
 "nhóm"
 
+#: src/routes/oidc/register.js:38
 msgid "Your account needs to be verified to access this page"
 msgstr "Tài khoản của bạn phải được xác thực để truy cập trang này"
 
+#: src/core/ChatProvider.js:439
 msgid "Your country is temporary muted from this chat channel"
 msgstr "Quốc gia của bạn hiện đang tạm thời bị tắt tiếng trong kênh chat này"
 
 msgid "Your device looks weird"
 msgstr "Thiết bị của bạn trông kì lạ"
 
+#: src/core/ChatProvider.js:498
 msgid "Your mail has to be verified in order to chat"
 msgstr "Email của bạn phải được xác thực để có thể trò chuyện"
 
+#: src/routes/api/auth/verify.js:33
 msgid ""
-"Your mail verification code is invalid or already expired :(, please request "
-"a new one."
-msgstr ""
-"Mã xác thực của bạn không hợp lệ hoặc đã hết hạn :(, vui lòng tạo cái mới."
+"Your mail verification code is invalid or already expired :(, please "
+"request a new one."
+msgstr "Mã xác thực của bạn không hợp lệ hoặc đã hết hạn :(, vui lòng tạo cái mới."
 
+#: src/routes/reset_password.js:57
 msgid "Your passwords do not match :("
 msgstr "Mật khẩu của bạn không khớp :("
 
+#: src/utils/media/serverUtils.js:150
 #. This media is banned xyz
 msgid "because it is propaganda"
 msgstr "vì đây là tuyên truyền"
 
+#: src/utils/media/serverUtils.js:142
 #. This media is banned xyz
 msgid "for being an attempt to scam people"
 msgstr "vì đây là nỗ lực để lừa đảo người khác"
 
+#: src/utils/media/serverUtils.js:138
 #. This media is banned xyz
 msgid "for being degenerate"
 msgstr "vì là nội dung suy đồi"
 
+#: src/utils/media/serverUtils.js:134
 #. This media is banned xyz
 msgid "for containing CSAM"
 msgstr "vì chứa CSAM"
 
+#: src/utils/media/serverUtils.js:130
 #. This media is banned xyz
 msgid "for containing graphic violence"
 msgstr "vì chứa nội dung bạo lực ghê rợn"
 
+#: src/utils/media/serverUtils.js:154
 #. This media is banned xyz
 msgid "for containing personal information"
 msgstr "vì chứa thông tin cá nhân"
 
+#: src/utils/media/serverUtils.js:146
 #. This media is banned xyz
 msgid "for glorifying terrorism"
 msgstr "vì cổ xuý khủng bố"
 
+#: src/routes/oidc/register.js:83
 #. "redirect_uris" is a technical term and should not be translated
 msgid "redirect_uris does not look legit"
 msgstr "redirect_uris trông không hợp lệ"
@@ -913,6 +1195,7 @@ msgstr "redirect_uris trông không hợp lệ"
 msgid "to go back to pixelplanet"
 msgstr "quay lại pixelplanet"
 
+#: src/core/MailProvider.js:72
 msgid ""
 "welcome to our little community of pixelplacers, to use your account, you "
 "have to verify your mail. You can do that here: "
@@ -920,6 +1203,487 @@ msgstr ""
 "chào mừng đã đến với cộng đồng nhỏ của chúng tôi cho những người hay đặt "
 "pixel ở đây, để sử dụng tài khoản của bạn, bạn cần phải xác thực email của "
 "bạn. Bạn có thể làm thế ở đây: "
+
+#: src/core/ChatProvider.js:230
+msgid "/void and /whenvoid cooldown is 10 seconds. Please do not spam."
+msgstr "Thời gian hồi cho /void và /whenvoid là 10 giây. Vui lòng không spam."
+
+#: src/core/pixelRanks.js:64
+msgid "Amethyst"
+msgstr "Thạch anh tím"
+
+#: src/routes/api/timelapse.js:292
+msgid "Another timelapse is being created. Please try again later"
+msgstr "Một timelapse khác đang được tạo. Vui lòng thử lại sau"
+
+#: src/core/pixelRanks.js:45
+msgid "Army Commander"
+msgstr "Tư lệnh Quân đoàn"
+
+#: src/routes/api/factionchange.js:132
+msgid "Banner can only be an image"
+msgstr "Ảnh bìa chỉ có thể là hình ảnh"
+
+#: src/routes/api/media.js:352
+msgid "Banners must be exactly 1200 by 300 pixels"
+msgstr "Ảnh bìa phải có kích thước chính xác 1200 x 300 pixel"
+
+#: src/core/pixelRanks.js:42
+msgid "Brigade Commander"
+msgstr "Chỉ huy Lữ đoàn"
+
+#: src/core/pixelRanks.js:41
+msgid "Brigadier"
+msgstr "Chuẩn tướng"
+
+#: src/core/pixelRanks.js:60
+msgid "Bronze"
+msgstr "Đồng"
+
+#: src/core/pixelRanks.js:38
+msgid "Captain"
+msgstr "Đại úy"
+
+#: src/routes/api/chatModeration.js:101
+msgid "Chat message not found"
+msgstr "Không tìm thấy tin nhắn trò chuyện"
+
+#: src/routes/api/chatModeration.js:32
+msgid "Chat message not found or not yours"
+msgstr "Không tìm thấy tin nhắn trò chuyện hoặc không phải của bạn"
+
+#: src/core/ChatProvider.js:408
+msgid "Chat spam detected, but the automatic mute failed."
+msgstr "Đã phát hiện spam trò chuyện, nhưng tắt tiếng tự động thất bại."
+
+#: src/routes/api/emojis.js:301
+msgid "Choose a valid emoji category"
+msgstr "Chọn một danh mục biểu tượng cảm xúc hợp lệ"
+
+#: src/routes/api/profilechange.js:115
+msgid "Choose one profile banner"
+msgstr "Chọn một ảnh bìa hồ sơ"
+
+#: src/core/pixelRanks.js:40
+msgid "Colonel"
+msgstr "Đại tá"
+
+#: src/canvasesDesc.js:45
+msgid ""
+"Conquer land on a smaller 16384 × 16384 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+"Chinh phục đất liền trên trái đất nhỏ hơn 16384 × 16384 có đại dương được "
+"bảo vệ. Dùng chung thời gian hồi với khung vẽ trái đất!"
+
+#: src/canvasesDesc.js:44
+msgid ""
+"Conquer land on a smaller 8192 × 8192 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+"Chinh phục đất liền trên trái đất nhỏ hơn 8192 × 8192 có đại dương được bảo "
+"vệ. Dùng chung thời gian hồi với khung vẽ trái đất!"
+
+#: src/core/pixelRanks.js:50
+msgid "Consul"
+msgstr "Lãnh sự"
+
+#: src/core/pixelRanks.js:34
+msgid "Corporal"
+msgstr "Hạ sĩ"
+
+#: src/core/pixelRanks.js:44
+msgid "Corps Commander"
+msgstr "Tư lệnh Binh đoàn"
+
+#: src/routes/api/chatModeration.js:56
+#: src/routes/api/chatModeration.js:78
+msgid "Could not clear chat messages"
+msgstr "Không thể xóa các tin nhắn trò chuyện"
+
+#: src/routes/api/timelapse.js:488
+msgid "Could not create the timelapse"
+msgstr "Không thể tạo video tua nhanh"
+
+#: src/routes/api/chatModeration.js:27
+#: src/routes/api/chatModeration.js:97
+msgid "Could not delete chat message"
+msgstr "Không thể xóa tin nhắn trò chuyện"
+
+#: src/routes/api/emojis.js:279
+msgid "Could not move the selected emojis"
+msgstr "Không thể di chuyển các biểu tượng cảm xúc đã chọn"
+
+#: src/core/ChatProvider.js:485
+msgid "Could not retrieve the next Void time right now."
+msgstr "Hiện không thể lấy thời gian Hư không tiếp theo."
+
+#: src/routes/api/factioncreate.js:109
+msgid "Could not save faction banner."
+msgstr "Không thể lưu ảnh bìa nhóm."
+
+#: src/routes/api/emojis.js:372
+msgid "Could not save the uploaded image"
+msgstr "Không thể lưu hình ảnh đã tải lên"
+
+#: src/routes/api/factionchange.js:137
+msgid "Could not set this faction banner"
+msgstr "Không thể đặt ảnh bìa nhóm này"
+
+#: src/routes/api/profilechange.js:156
+msgid "Could not update your VIP profile settings"
+msgstr "Không thể cập nhật cài đặt hồ sơ VIP của bạn"
+
+#: src/routes/api/profilechange.js:102
+msgid "Custom banners must be images exactly 1200 by 300 pixels"
+msgstr "Ảnh bìa tùy chỉnh phải là hình ảnh chính xác 1200 x 300 pixel"
+
+#: src/utils/validation.js:169
+msgid "Description cannot be longer than 500 characters."
+msgstr "Mô tả không được dài quá 500 ký tự."
+
+#: src/core/pixelRanks.js:43
+msgid "Division Commander"
+msgstr "Tư lệnh Sư đoàn"
+
+#: src/core/pixelRanks.js:55
+msgid "Emperor"
+msgstr "Emperor"
+
+#: src/routes/api/profilechange.js:142
+msgid "Emperor is required to customize a nickname gradient"
+msgstr "Cần Hoàng đế để tùy chỉnh dải màu biệt danh"
+
+#: src/routes/api/media.js:45
+#: src/routes/api/media.js:284
+msgid "Emperor is required to upload a profile banner"
+msgstr "Cần Hoàng đế để tải lên ảnh bìa hồ sơ"
+
+#: src/routes/api/profilechange.js:120
+msgid "Emperor is required to use a custom nickname color"
+msgstr "Cần Hoàng đế để sử dụng màu biệt danh tùy chỉnh"
+
+#: src/routes/api/profilechange.js:91
+msgid "Emperor is required to use a custom profile banner"
+msgstr "Cần Hoàng đế để sử dụng ảnh bìa hồ sơ tùy chỉnh"
+
+#: src/routes/api/modtools.js:492
+msgid "Enter a valid target and a message of 500 characters or less"
+msgstr "Nhập mục tiêu hợp lệ và tin nhắn tối đa 500 ký tự"
+
+#: src/routes/api/factioncreate.js:61
+msgid "Faction avatar must be a valid image."
+msgstr "Ảnh đại diện nhóm phải là hình ảnh hợp lệ."
+
+#: src/routes/api/factioncreate.js:62
+msgid "Faction banner must be a valid image."
+msgstr "Ảnh bìa nhóm phải là hình ảnh hợp lệ."
+
+#: src/routes/api/profilechange.js:34
+msgid "Flags are assigned automatically"
+msgstr "Cờ được tự động gán"
+
+#: src/core/MailProvider.js:136
+msgid "Forgot your PixelStates password? Reset it here"
+msgstr "Quên mật khẩu PixelStates của bạn? Đặt lại tại đây"
+
+#: src/core/pixelRanks.js:46
+msgid "General"
+msgstr "Chung"
+
+#: src/core/pixelRanks.js:62
+msgid "Gold"
+msgstr "Vàng"
+
+#: src/core/pixelRanks.js:52
+msgid "Guardian"
+msgstr "Vệ binh"
+
+#: src/core/MailProvider.js:109
+#, javascript-format
+msgid ""
+"If this was you, please ignore this email. If it wasn't you, go to <a "
+"href=\"${ host }\">PixelStates</a>, log out of any unfamiliar session under "
+"\"Login Methods\" in the User Area, and change your password."
+msgstr ""
+"Nếu đó là bạn, vui lòng bỏ qua email này. Nếu không phải bạn, hãy truy cập "
+"<a href=\"${ host }\">PixelStates</a>, đăng xuất khỏi mọi phiên lạ trong "
+"mục \"Phương thức đăng nhập\" ở Khu vực người dùng và đổi mật khẩu."
+
+#: src/routes/api/emojis.js:321
+msgid "Images must be GIF, WebP, or PNG and no larger than 512 × 512"
+msgstr "Hình ảnh phải là GIF, WebP hoặc PNG và không lớn hơn 512 × 512"
+
+#: src/routes/api/profilechange.js:134
+msgid "Invalid avatar glow for your VIP tier"
+msgstr "Hào quang ảnh đại diện không hợp lệ cho hạng VIP của bạn"
+
+#: src/routes/api/chatModeration.js:22
+#: src/routes/api/chatModeration.js:91
+msgid "Invalid chat message ID"
+msgstr "ID tin nhắn trò chuyện không hợp lệ"
+
+#: src/routes/api/emojis.js:243
+msgid "Invalid emoji selection or category"
+msgstr "Lựa chọn hoặc danh mục biểu tượng cảm xúc không hợp lệ"
+
+#: src/routes/api/profilechange.js:145
+msgid "Invalid nickname gradient colors"
+msgstr "Màu dải biệt danh không hợp lệ"
+
+#: src/routes/api/profilechange.js:82
+#: src/routes/api/profilechange.js:94
+msgid "Invalid profile banner"
+msgstr "Ảnh bìa hồ sơ không hợp lệ"
+
+#: src/routes/api/chatModeration.js:73
+msgid "Invalid public chat channel"
+msgstr "Kênh trò chuyện công khai không hợp lệ"
+
+#: src/routes/api/timelapse.js:207
+#: src/routes/api/timelapse.js:500
+msgid "Invalid timelapse request"
+msgstr "Yêu cầu timelapse không hợp lệ"
+
+#: src/routes/api/timelapse.js:242
+msgid "Invalid timelapse settings"
+msgstr "Cài đặt timelapse không hợp lệ"
+
+#: src/routes/api/chatModeration.js:51
+msgid "Invalid user ID"
+msgstr "ID người dùng không hợp lệ"
+
+#: src/routes/api/modtools.js:269
+msgid "Just Trial Mods, mods and admins can do that"
+msgstr "Chỉ Mod thử việc, mod và quản trị viên mới có thể làm điều đó"
+
+#: src/core/pixelRanks.js:53
+msgid "Keeper"
+msgstr "Người canh giữ"
+
+#: src/core/pixelRanks.js:48
+msgid "Legate"
+msgstr "Đặc sứ"
+
+#: src/core/pixelRanks.js:56
+msgid "Legend"
+msgstr "Huyền thoại"
+
+#: src/core/pixelRanks.js:37
+msgid "Lieutenant"
+msgstr "Trung úy"
+
+#: src/core/MailProvider.js:106
+msgid "Login from a new location on PixelStates"
+msgstr "Đăng nhập từ vị trí mới trên PixelStates"
+
+#: src/core/pixelRanks.js:39
+msgid "Major"
+msgstr "Thiếu tá"
+
+#: src/core/pixelRanks.js:47
+msgid "Marshal"
+msgstr "Thống chế"
+
+#: src/canvasesDesc.js:32
+msgid "Micromap"
+msgstr "Bản đồ thu nhỏ"
+
+#: src/utils/validation.js:139
+msgid "Name cannot be longer than 32 characters."
+msgstr "Tên không được dài quá 32 ký tự."
+
+#: src/utils/validation.js:142
+msgid "Name contains invalid characters."
+msgstr "Tên chứa ký tự không hợp lệ."
+
+#: src/utils/validation.js:136
+msgid "Name must be at least 2 characters long."
+msgstr "Tên phải có ít nhất 2 ký tự."
+
+#: src/routes/api/profilechange.js:123
+msgid "Nickname color must be a six-digit HEX color"
+msgstr "Màu biệt danh phải là mã màu HEX sáu chữ số"
+
+#: src/routes/api/factioncreate.js:51
+msgid "No Banner given"
+msgstr "Chưa cung cấp ảnh bìa"
+
+#: src/routes/api/timelapse.js:333
+msgid "No historical backups are available for these dates"
+msgstr "Không có bản sao lưu lịch sử nào cho các ngày này"
+
+#: src/routes/api/badge.js:16
+msgid "No or invalid badge id."
+msgstr "Thiếu hoặc sai ID huy hiệu."
+
+#: src/routes/api/emojis.js:251
+msgid "One or more emojis no longer exist"
+msgstr "Một hoặc nhiều biểu tượng cảm xúc không còn tồn tại"
+
+#: src/routes/api/emojis.js:288
+msgid "Only administrators can add chat emojis"
+msgstr "Chỉ quản trị viên mới có thể thêm biểu tượng cảm xúc trò chuyện"
+
+#: src/routes/api/emojis.js:230
+msgid "Only administrators can manage chat emojis"
+msgstr "Chỉ quản trị viên mới có thể quản lý biểu tượng cảm xúc trò chuyện"
+
+#: src/core/pixelRanks.js:54
+msgid "Overlord"
+msgstr "Chúa tể"
+
+#: src/ssr/Globe.jsx:32
+msgid "PixelStates 3D Globe"
+msgstr "Quả cầu 3D PixelStates"
+
+#: src/routes/oidc/register.js:125
+#, javascript-format
+msgid ""
+"PixelStates fulfills the OpenID Connect (OIDC) specifications. So an "
+"application that supports OIDC could ask for consent and log in using "
+"PixelStates accounts. The required endpoints can be auto-discovered via the "
+"${ wellKnownUrl } URL."
+msgstr ""
+"PixelStates tuân thủ đặc tả OpenID Connect (OIDC). Do đó, ứng dụng hỗ trợ "
+"OIDC có thể yêu cầu chấp thuận và đăng nhập bằng tài khoản PixelStates. Các "
+"điểm cuối cần thiết có thể được tự động khám phá qua URL ${ wellKnownUrl }."
+
+#: src/ssr/mainHTML.js:86
+msgid "Place pixels together on the PixelStates canvas."
+msgstr "Cùng nhau đặt pixel trên khung vẽ PixelStates."
+
+#: src/routes/api/timelapse.js:280
+msgid "Please wait before creating another timelapse"
+msgstr "Vui lòng đợi trước khi tạo timelapse khác"
+
+#: src/core/pixelRanks.js:51
+msgid "Praetor"
+msgstr "Pháp quan"
+
+#: src/core/pixelRanks.js:33
+msgid "Private (military rank)"
+msgstr "Binh nhì (cấp bậc quân sự)"
+
+#: src/routes/oidc/register.js:166
+msgid "Read badges"
+msgstr "Đọc huy hiệu"
+
+#: src/core/pixelRanks.js:32
+msgid "Recruit"
+msgstr "Tân binh"
+
+#: src/core/pixelRanks.js:35
+msgid "Sergeant"
+msgstr "Trung sĩ"
+
+#: src/core/pixelRanks.js:36
+msgid "Sergeant Major"
+msgstr "Thượng sĩ"
+
+#: src/core/pixelRanks.js:61
+msgid "Silver"
+msgstr "Bạc"
+
+#: src/routes/api/factioncreate.js:98
+msgid "Tag already in use."
+msgstr "Thẻ đã được sử dụng."
+
+#: src/utils/validation.js:152
+msgid "Tag cannot be longer than 6 characters."
+msgstr "Thẻ không được dài quá 6 ký tự."
+
+#: src/utils/validation.js:149
+msgid "Tag must be at least 2 characters long."
+msgstr "Thẻ phải dài ít nhất 2 ký tự."
+
+#: src/routes/api/timelapse.js:255
+msgid "The date range or selected area exceeds the timelapse limits"
+msgstr "Khoảng ngày hoặc vùng đã chọn vượt quá giới hạn timelapse"
+
+#: src/routes/api/timelapse.js:443
+msgid "The generated video exceeds the 20 MB limit"
+msgstr "Video được tạo vượt quá giới hạn 20 MB"
+
+#: src/routes/api/emojis.js:310
+msgid "The uploaded file is not a supported image"
+msgstr "Tệp tải lên không phải hình ảnh được hỗ trợ"
+
+#: src/routes/api/timelapse.js:487
+msgid "Timelapse generation timed out"
+msgstr "Quá thời gian tạo timelapse"
+
+#: src/routes/api/timelapse.js:505
+#: src/routes/api/timelapse.js:510
+msgid "Timelapse progress not found"
+msgstr "Không tìm thấy tiến độ timelapse"
+
+#: src/routes/api/timelapse.js:221
+msgid "Timelapses are not available"
+msgstr "Timelapse không khả dụng"
+
+#: src/routes/api/timelapse.js:264
+msgid "Timelapses unlock after placing 300,000 pixels"
+msgstr "Timelapse mở khóa sau khi đặt 300.000 pixel"
+
+#: src/utils/validation.js:162
+msgid "Title cannot be longer than 48 characters."
+msgstr "Tiêu đề không được dài quá 48 ký tự."
+
+#: src/utils/validation.js:159
+msgid "Title must be at least 2 characters long."
+msgstr "Tiêu đề phải dài ít nhất 2 ký tự."
+
+#: src/routes/api/timelapse.js:345
+msgid "Too many frames. Increase frame skip or shorten the date range"
+msgstr "Quá nhiều khung hình. Tăng bước nhảy khung hình hoặc rút ngắn khoảng ngày"
+
+#: src/core/pixelRanks.js:49
+msgid "Tribune"
+msgstr "Quan bảo dân"
+
+#: src/core/pixelRanks.js:63
+msgid "Turquoise"
+msgstr "Ngọc lam"
+
+#: src/routes/api/profilechange.js:131
+msgid "VIP is required to customize an avatar glow"
+msgstr "Cần VIP để tùy chỉnh hào quang ảnh đại diện"
+
+#: src/routes/api/profilechange.js:79
+msgid "VIP is required to select a profile banner"
+msgstr "Cần VIP để chọn ảnh bìa hồ sơ"
+
+#: src/core/MailProvider.js:70
+#, javascript-format
+msgid "Welcome ${ name } to PixelStates, please verify your email"
+msgstr "Chào mừng ${ name } đến với PixelStates, vui lòng xác minh email của bạn"
+
+#: src/core/ChatProvider.js:385
+msgid "You are muted for another 15 minutes for spamming chat."
+msgstr "Bạn bị tắt tiếng thêm 15 phút vì spam trò chuyện."
+
+#: src/routes/api/chatModeration.js:43
+msgid "You are not allowed to delete chat messages"
+msgstr "Bạn không được phép xóa tin nhắn trò chuyện"
+
+#: src/core/ChatProvider.js:411
+msgid "You have been muted for 15 minutes for spamming chat."
+msgstr "Bạn đã bị tắt tiếng 15 phút vì spam trò chuyện."
+
+#: src/routes/api/chatModeration.js:17
+#: src/routes/api/timelapse.js:217
+msgid "You must be logged in"
+msgstr "Bạn phải đăng nhập"
+
+#: src/routes/api/factioncreate.js:37
+msgid "You need at least 50,000 placed pixels to create a faction."
+msgstr "Bạn cần đặt ít nhất 50.000 pixel để tạo một nhóm."
+
+#: src/ssr/modalShell.js:30
+#: src/ssr/shell.js:26
+msgid "to go back to PixelStates"
+msgstr "để quay lại PixelStates"
 
 #~ msgid "Please refresh the website"
 #~ msgstr "Vui lòng tải lại trang"

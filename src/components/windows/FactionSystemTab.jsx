@@ -154,9 +154,6 @@ const FactionSystemTab = ({
   const [napTerms, setNapTerms] = useState([]);
   const [napTerritory, setNapTerritory] = useState(null);
   const [inspectingNap, setInspectingNap] = useState(null);
-  const [peaceTarget, setPeaceTarget] = useState('');
-  const [peaceTerms, setPeaceTerms] = useState('');
-  const [peaceConditions, setPeaceConditions] = useState([]);
   const [warTarget, setWarTarget] = useState('');
   const [allianceName, setAllianceName] = useState('');
   const [allianceTag, setAllianceTag] = useState('');
@@ -365,7 +362,6 @@ const FactionSystemTab = ({
 
   useEffect(() => {
     setNapTarget('');
-    setPeaceTarget('');
     setWarTarget('');
   }, [faction.id]);
 
@@ -524,14 +520,6 @@ const FactionSystemTab = ({
     || viewFaction.myRole === 'owner'
     || viewFaction.myRole === 'leader';
   const templates = data.templates || [];
-  const peaceTargets = (data.wars || []).map((war) => {
-    const isFactionA = Number(war.factionA) === Number(faction.id);
-    return {
-      id: isFactionA ? war.factionB : war.factionA,
-      tag: isFactionA ? war.tagB : war.tagA,
-      name: isFactionA ? (war.nameB || war.tagB) : (war.nameA || war.tagA),
-    };
-  });
   const getPactsForFaction = (targetId) => {
     if (!targetId) return [];
     const numId = Number(targetId);
@@ -848,7 +836,7 @@ const FactionSystemTab = ({
 
           {(diplomacySection === 'all' || diplomacySection === 'wars') && (
             <section className="faction-system-section">
-              <h3>{t`Wars & Peace Treaties`}</h3>
+              <h3>{t`Wars`}</h3>
               <h4>{t`Active wars`}</h4>
               {(data.wars || []).length ? (
                 <ul className="diplomacy-wars-list">
@@ -864,38 +852,6 @@ const FactionSystemTab = ({
                   ))}
                 </ul>
               ) : <p>{t`There are no active wars involving this faction.`}</p>}
-
-              {Array.isArray(data.treaties) && data.treaties.length > 0 && (
-                <div className="diplomacy-signed-treaties">
-                  <h4>{t`Signed Peace Treaties`}</h4>
-                  {data.treaties.map((treaty) => (
-                    <article key={treaty.id} className="faction-alliance-card diplomacy-record-card">
-                      <div className="diplomacy-record-head">
-                        <strong>
-                          [{treaty.tagA}] 🕊 [{treaty.tagB}]
-                        </strong>
-                        <small>{new Date(treaty.createdAt).toLocaleDateString()}</small>
-                      </div>
-                      {treaty.notes && <p>{treaty.notes}</p>}
-                      {Array.isArray(treaty.terms) && treaty.terms.length > 0 && (
-                        <ul className="faction-treaty-terms">
-                          {treaty.terms.map((term, idx) => (
-                            <li key={`${treaty.id}-t-${idx}`}>
-                              <strong>{NAP_TERM_LABELS[term.type] || t`Clause`}</strong>
-                              {': '}{formatTreatyTermSummary(term)}
-                              {term.forcesCoalitionDissolution && (
-                                <span className="treaty-term-warning-badge">
-                                  {t`Coalition Dissolved`}
-                                </span>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              )}
 
               {leader && (
                 <form
@@ -946,95 +902,6 @@ const FactionSystemTab = ({
                   </button>
                 </form>
               )}
-
-              {leader && (() => {
-                const activeCoalitionsLead = (data.allAlliances || []).filter(
-                  (a) => a.allianceType === 'coalition'
-                    && Number(a.founderFactionId || a.leaderFactionId) === Number(faction.id),
-                );
-                const ledCoalitionAgainstTarget = activeCoalitionsLead.find(
-                  (c) => Number(c.targetFactionId) === Number(peaceTarget),
-                );
-                const ledCoalitionName = ledCoalitionAgainstTarget?.name || '';
-                return (
-                  <form
-                    className="client-form diplomacy-composer-form"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      if (ledCoalitionAgainstTarget) {
-                        submitJson('/diplomacy/coalition-peace/propose', 'POST', {
-                          factionId: faction.id,
-                          allianceId: ledCoalitionAgainstTarget.id,
-                          terms: peaceConditions,
-                          notes: peaceTerms,
-                        }).then((ok) => {
-                          if (ok) {
-                            setPeaceTarget('');
-                            setPeaceTerms('');
-                            setPeaceConditions([]);
-                            setMessage(t`Coalition-Wide Peace proposal sent to all coalition members for approval.`);
-                          }
-                        });
-                        return;
-                      }
-                      submitJson('/diplomacy/peace', 'POST', {
-                        factionId: faction.id,
-                        targetFactionId: Number(peaceTarget),
-                        terms: peaceConditions,
-                        notes: peaceTerms,
-                      }).then((ok) => {
-                        if (ok) {
-                          setPeaceTarget('');
-                          setPeaceTerms('');
-                          setPeaceConditions([]);
-                        }
-                      });
-                    }}
-                  >
-                    <h4>
-                      {ledCoalitionAgainstTarget
-                        ? t`Propose Coalition-Wide Peace Treaty`
-                        : t`Draft Peace Treaty (Multi-Condition)`}
-                    </h4>
-                    <FactionTargetPicker
-                      factionId={faction.id}
-                      label={t`Target faction`}
-                      value={peaceTarget}
-                      onChange={setPeaceTarget}
-                      additionalTargets={peaceTargets}
-                    />
-                    {ledCoalitionAgainstTarget && (
-                      <div className="coalition-peace-notice" role="note">
-                        <strong>{t`Coalition Leader Rule:`}</strong>{' '}
-                        {t`As Coalition Leader of "${ledCoalitionName}", you cannot sign a separate peace. Proposing peace below sends it to all Coalition members — unanimous approval is required (or kick dissenters and re-propose in Alliances).`}
-                      </div>
-                    )}
-                    <TreatyTermsBuilder
-                      terms={peaceConditions}
-                      onChange={setPeaceConditions}
-                      targetFactionId={peaceTarget ? Number(peaceTarget) : null}
-                      targetPacts={getPactsForFaction(peaceTarget)}
-                    />
-                    <label>
-                      {t`Additional treaty preamble / notes`}:
-                      <textarea
-                        value={peaceTerms}
-                        placeholder={t`Optional summary or border notes...`}
-                        onInput={(event) => setPeaceTerms(event.currentTarget.value)}
-                      />
-                    </label>
-                    <button
-                      type="submit"
-                      className="faction-btn primary"
-                      disabled={!peaceTarget || (!peaceConditions.length && !peaceTerms.trim())}
-                    >
-                      {ledCoalitionAgainstTarget
-                        ? t`Propose Coalition-Wide Peace`
-                        : t`Sign peace treaty`}
-                    </button>
-                  </form>
-                );
-              })()}
             </section>
           )}
         </div>

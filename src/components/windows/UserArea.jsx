@@ -82,6 +82,11 @@ const UserArea = () => {
     setArgs: setModtoolsArgs,
     setTitle: ignoreEmbeddedTitle,
   }), [modtoolsTab, setModtoolsArgs, ignoreEmbeddedTitle]);
+  const factionsContext = useMemo(() => ({
+    args: {},
+    setArgs: () => undefined,
+    setTitle: ignoreEmbeddedTitle,
+  }), [ignoreEmbeddedTitle]);
 
   const dispatch = useDispatch();
   useEffect(() => {
@@ -426,7 +431,9 @@ const UserArea = () => {
 
       {activeTab === 'factions' && (
         <section className="userarea-panel">
-          <MyFactions />
+          <WindowContext.Provider value={factionsContext}>
+            <MyFactions embedded />
+          </WindowContext.Provider>
         </section>
       )}
 

@@ -5,142 +5,191 @@ msgstr ""
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-04-29 22:09+0000\n"
 "Last-Translator: hjik <goi89ma@noreply.pixelplanet.fun>\n"
-"Language-Team: Russian <https://translate.gs-os.com/projects/ppfun/server/ru/"
-">\n"
+"Language-Team: Russian "
+"<https://translate.gs-os.com/projects/ppfun/server/ru/>\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 "X-Generator: Weblate 5.15.2\n"
 
+#: src/canvasesDesc.js:28
 msgid "1bit"
 msgstr "1бит"
 
+#: src/canvasesDesc.js:30
 msgid "2bit"
 msgstr "2бит"
 
+#: src/canvasesDesc.js:24
 msgid "3D Canvas"
 msgstr "3D полотно"
 
+#: src/ssr/Globe.jsx:33
 msgid "A 3D globe of our whole map"
 msgstr "3D-глобус всей нашей карты"
 
+#: src/canvasesDesc.js:42
 msgid ""
 "A canvas for the most active players from the the previous day. Daily "
 "ranking updates at 00:00 UTC."
 msgstr ""
-"Полотно для самых активных игроков за предыдущий день. Ежедневное обновление "
-"рейтинга в 00:00 UTC."
+"Полотно для самых активных игроков за предыдущий день. Ежедневное "
+"обновление рейтинга в 00:00 UTC."
 
+#: src/routes/api/media.js:362
 msgid "A file was too large"
 msgstr "Файл слишком большой"
 
+#: src/routes/oidc/register.js:161
 msgid "Access modtools"
 msgstr "Доступ к инструментам модератора"
 
+#: src/routes/oidc/register.js:231
 msgid "Add Application"
 msgstr "Добавить приложение"
 
+#: src/routes/oidc/register.js:30
 msgid "Add an Application (OIDC Client)"
 msgstr "Добавить приложение (OIDC клиент)"
 
+#: src/routes/oidc/register.js:182
 msgid "Add new application"
 msgstr "Добавить новое приложение"
 
+#: src/routes/api/auth/resend_verify.js:25
 msgid "An error occured. Please try again later."
 msgstr "Произошла ошибка. Пожалуйста, повторите попытку позже."
 
+#: src/routes/oidc/register.js:110
 msgid "Application changed successfully"
 msgstr "Приложение успешно изменено"
 
+#: src/routes/oidc/register.js:59
 msgid "Application deleted"
 msgstr "Приложение удалено"
 
+#: src/routes/oidc/register.js:112
 msgid "Application successfully added"
 msgstr "Приложение успешно добавлено"
 
+#: src/routes/api/factionchange.js:114
+#: src/routes/api/profilechange.js:47
 msgid "Avatar can only be an image"
 msgstr "Аватаром может быть только изображение"
 
+#: src/routes/api/factioncreate.js:94
 msgid "Avatar not given or not an image"
 msgstr "Аватар не указан или не является изображением"
 
+#: src/canvasesDesc.js:41
 msgid "Black and White canvas"
 msgstr "Чёрно-белое полотно"
 
+#: src/routes/api/factionrolechange.js:43
+#: src/routes/api/factionroledelete.js:33
+#: src/routes/api/factionrolejoin.js:52
 msgid "Can not change a role above your own"
 msgstr "Нельзя изменить роль, которая выше вашей"
 
+#: src/routes/api/factionrolechange.js:48
+#: src/routes/api/factionrolejoin.js:57
 msgid "Can not change a role that is equal to your own"
 msgstr "Нельзя изменить роль, равную вашей"
 
+#: src/routes/api/factionrolechange.js:60
 msgid "Can not change the default setting of this role"
 msgstr "Нельзя изменить настройки по умолчанию для этой роли"
 
+#: src/routes/api/factionrolechange.js:82
 msgid "Can not change the powerlevel of a role equal or above you"
-msgstr ""
-"У роли нельзя изменить уровень полномочий, равный или превышающий вашему"
+msgstr "У роли нельзя изменить уровень полномочий, равный или превышающий вашему"
 
+#: src/routes/api/factionrolechange.js:78
 msgid "Can not change the powerlevel of the Sovereign"
 msgstr "Нельзя изменить уровень полномочий роли лидера"
 
+#: src/core/ChatProvider.js:453
 msgid "Can not chat while being banned"
 msgstr "Нельзя писать в чат находясь в бане"
 
+#: src/routes/api/factionrolecreate.js:55
 msgid "Can not create a role on the same level as yours"
 msgstr "Нельзя создать роль того же уровня, что и ваша"
 
+#: src/routes/api/factionrolecreate.js:49
 msgid "Can not create a role with a powerlevel beyond yours"
 msgstr "Нельзя создать роль с уровнем полномочий выше вашего"
 
+#: src/routes/api/factionroledelete.js:35
 msgid "Can not delete a role on the same level as yours"
 msgstr "Нельзя удалить роль того же уровня, что и ваша"
 
+#: src/routes/api/factionroledelete.js:27
 msgid "Can not delete this role"
 msgstr "Нельзя удалить эту роль"
 
+#: src/routes/api/factionrolechange.js:88
 msgid "Can not elevate the powerlevel of a role beyond yours"
 msgstr "Нельзя повысить уровень роли выше вашего"
 
+#: src/routes/api/factionrolechange.js:98
 msgid "Can not elevate the powerlevel of a role to yours"
 msgstr "Нельзя повысить уровень полномочий роли до вашего"
 
+#: src/routes/api/factionrolecreate.js:76
 #, javascript-format
 msgid "Can not have more than ${ MAX_ROLES_PER_FACTION } faction roles"
 msgstr "В фракции может быть не более ${ MAX_ROLES_PER_FACTION } ролей"
 
+#: src/routes/api/factioninvitecreate.js:32
 msgid "Can not have more than 20 invites per faction"
 msgstr "Нельзя иметь более 20 приглашений во фракции"
 
+#: src/routes/api/factionkickban.js:47
+#: src/routes/api/factionrolejoin.js:49
+#: src/routes/api/factionroleleave.js:34
 msgid "Can not modify user equal to you or above you"
 msgstr "Нельзя изменять пользователя, который равен вам или выше вас"
 
+#: src/routes/api/factionkickban.js:63
+#: src/routes/api/factionleave.js:29
+#: src/routes/api/factionroleleave.js:36
 #. when leaving a faction and you are the last owner
 msgid "Can not orphan a faction"
 msgstr "Нельзя бросить фракцию без лидера"
 
+#: src/routes/api/media.js:108
 #, javascript-format
 msgid ""
-"Can not upload this many files at once, only 5 are allowed, you have $"
-"{ amountOfFiles }"
+"Can not upload this many files at once, only 5 are allowed, you have ${ "
+"amountOfFiles }"
 msgstr ""
-"Нельзя загрузить столько файлов одновременно, разрешено только 5. У вас $"
-"{ amountOfFiles }"
+"Нельзя загрузить столько файлов одновременно, разрешено только 5. У вас ${ "
+"amountOfFiles }"
 
+#: src/routes/api/factionrolechange.js:93
+#: src/routes/api/factionrolecreate.js:52
 msgid "Can only have one Sovereign role"
 msgstr "Можно иметь только одну роль лидера"
 
+#: src/ssr/modalShell.js:30
+#: src/ssr/shell.js:26
 msgid "Click here"
 msgstr "Нажмите здесь"
 
+#: src/core/MailProvider.js:72
 msgid "Click to Verify"
 msgstr "Нажмите для подтверждения"
 
+#: src/routes/oidc/register.js:186
+#: src/routes/oidc/register.js:247
 msgid "Client Name"
 msgstr "Имя клиента"
 
+#: src/routes/reset_password.js:123
 msgid "Confirm New Password"
 msgstr "Подтвердите новый пароль"
 
@@ -151,45 +200,62 @@ msgstr ""
 "Завоевывайте земли на меньшем полотне земли с океаном под защитой. Время "
 "восстановления связано с земным полотном!"
 
+#: src/routes/oidc/register.js:133
 msgid "Consent"
 msgstr "Согласие"
 
+#: src/canvasesDesc.js:25
 msgid "Coronavirus"
 msgstr "Коронавирус"
 
+#: src/routes/api/factionrolechange.js:148
 msgid "Could not change the flag of this role"
 msgstr "Не удалось изменить флаг этой роли"
 
+#: src/routes/api/userchange.js:45
+#: src/routes/api/userchange.js:55
 msgid "Could not change this setting. Maybe try again later."
 msgstr "Не удалось изменить эту настройку. Попробуйте позже."
 
+#: src/routes/api/auth/close_session.js:13
+#: src/routes/api/auth/revoke_consent.js:12
 msgid "Could not close this Session."
 msgstr "Не удалось закрыть эту сессию."
 
+#: src/routes/api/auth/remove_tpid.js:18
 msgid "Could not find this login method"
 msgstr "Не удалось найти этот способ входа"
 
+#: src/routes/api/leavechan.js:29
 msgid "Could not leave this channel"
 msgstr "Не удалось покинуть канал"
 
+#: src/routes/api/factionchange.js:119
 msgid "Could not set this factions avatar"
 msgstr "Не удалось установить аватар этой фракции"
 
+#: src/routes/api/profilechange.js:52
 msgid "Could not set your avatar"
 msgstr "Не удалось установить ваш аватар"
 
+#: src/routes/api/profilechange.js:62
 msgid "Could not set your faction role"
 msgstr "Не удалось установить роль вашей фракции"
 
+#: src/routes/api/media.js:366
 msgid "Could not upload all files"
 msgstr "Не удалось загрузить все файлы"
 
+#: src/core/MailProvider.js:163
 msgid "Couldn't find this mail in our database"
 msgstr "Не удалось найти эту почту в нашей базе данных"
 
+#: src/routes/oidc/register.js:219
+#: src/routes/oidc/register.js:321
 msgid "Default"
 msgstr "По умолчанию"
 
+#: src/routes/oidc/register.js:333
 msgid "Delete Application"
 msgstr "Удалить приложение"
 
@@ -199,98 +265,122 @@ msgstr "Описание не может быть пустым"
 msgid "Description must be shorter than 1000 characters"
 msgstr "Описание должно быть короче 1000 символов"
 
+#: src/routes/oidc/register.js:193
+#: src/routes/oidc/register.js:255
 msgid "Display name for your OIDC client"
 msgstr "Отображаемое имя для вашего OIDC клиента"
 
+#: src/ssr/Globe.jsx:46
 msgid "Double click on globe to go back."
 msgstr "Дважды щелкните по глобусу, чтобы вернуться."
 
 msgid "E-Mail already in use."
 msgstr "Эта электронная почта уже используется."
 
+#: src/canvasesDesc.js:22
 msgid "Earth"
 msgstr "Земля"
 
+#: src/routes/oidc/register.js:238
 msgid "Edit existing applications"
 msgstr "Изменить существующие приложения"
 
+#: src/utils/validation.js:12
 msgid "Email can't be empty."
 msgstr "Необходимо указать адрес электронной почты."
 
+#: src/utils/validation.js:14
 msgid "Email can't be longer than 40 characters."
 msgstr "Электронная почта не может быть длиннее 40 символов."
 
+#: src/utils/validation.js:15
 msgid "Email should at least contain a dot"
 msgstr "Электронная почта должна содержать точку"
 
+#: src/utils/validation.js:13
 msgid "Email should be at least 5 characters long."
 msgstr "Электронная почта должна состоять не менее чем из 5 символов."
 
+#: src/utils/validation.js:18
 msgid "Email should contain a @"
 msgstr "Электронная почта должна содержать @"
 
+#: src/middleware/errorPage.js:19
+#: src/routes/oidc/register.js:118
 msgid "Error"
 msgstr "Ошибка"
 
 msgid "Failed to create a new user :("
 msgstr "Не удалось создать нового пользователя:("
 
+#: src/routes/api/media.js:142
 #, javascript-format
 msgid ""
-"File ${ filename } has ${ sizeMB } MB and is too large. It may only be $"
-"{ MAX_FILE_SIZE_MB } MB"
+"File ${ filename } has ${ sizeMB } MB and is too large. It may only be ${ "
+"MAX_FILE_SIZE_MB } MB"
 msgstr ""
 "Файл ${ filename } имеет размер ${ sizeMB } МБ и слишком велик. Он не может "
 "превышать ${ MAX_FILE_SIZE_MB } МБ"
 
+#: src/routes/api/media.js:154
 #, javascript-format
 msgid "File ${ filename } has an invalid extension"
 msgstr "Файл ${ filename } имеет недопустимое расширение"
 
+#: src/routes/api/media.js:349
 msgid "File is broken"
 msgstr "Файл поврежден"
 
+#: src/routes/oidc/register.js:294
 #. 'client_secret' is a technical term and should not be translated
 msgid ""
-"Generate a new client_secret. The old secret will become invalid immediately."
+"Generate a new client_secret. The old secret will become invalid "
+"immediately."
 msgstr ""
 "Сгенерировать новый client_secret. Старый ключ мгновенно станет "
 "недействительным."
 
+#: src/routes/oidc/register.js:156
 msgid "Get email address"
 msgstr "Получить адрес электронной почты"
 
+#: src/routes/oidc/register.js:176
 msgid "Get the amount of Pixels placed and ranking"
 msgstr "Получить количество размещенных пикселей и рейтинг"
 
-msgid ""
-"Have fun and don't hesitate to contact us if you encounter any problems :)"
+#: src/core/MailProvider.js:73
+msgid "Have fun and don't hesitate to contact us if you encounter any problems :)"
 msgstr ""
 "Получайте удовольствие и не стесняйтесь обращаться к нам, если у вас "
 "возникнут какие-либо проблемы :)"
 
+#: src/core/MailProvider.js:137
 msgid "Hello"
 msgstr "Привет"
 
+#: src/routes/reset_password.js:113
 #, javascript-format
 msgid "Hello ${ email }, you can set your new password here:"
 msgstr "Здравствуйте, ${ email }, вы можете ввести новый пароль здесь:"
 
+#: src/core/MailProvider.js:71
+#: src/core/MailProvider.js:107
 #, javascript-format
 msgid "Hello ${ name }"
 msgstr "Привет, ${ name }"
 
 msgid ""
-"If this was you, please ignore this email. If it wasn't you, please go to <a "
-"href=\"https://pixelplanet.fun\">pixelplanet.fun</a> and log-out any session "
-"that you are unaware of under \"Login Methods\" in the User Area and change "
-"your password."
+"If this was you, please ignore this email. If it wasn't you, please go to "
+"<a href=\"https://pixelplanet.fun\">pixelplanet.fun</a> and log-out any "
+"session that you are unaware of under \"Login Methods\" in the User Area "
+"and change your password."
 msgstr ""
 "Если это были вы, проигнорируйте это сообщение. Если это были не вы, "
 "перейдите на <a href=\"https://pixelplanet.fun\">pixelplanet.fun</a> и "
 "завершите любые сессии, о которых вы не знаете и измените свой пароль в "
 "разделе «Способы входа» в Личном кабинете."
 
+#: src/core/MailProvider.js:139
 #, javascript-format
 msgid ""
 "If you did not request this mail, please just ignore it (the ip that "
@@ -299,104 +389,137 @@ msgstr ""
 "Если вы не запрашивали это письмо, просто проигнорируйте его (IP-адрес, "
 "который запрашивал это письмо: ${ ip })."
 
+#: src/utils/validation.js:65
 msgid "Incorrect password"
 msgstr "Неверный пароль"
 
+#: src/routes/api/media.js:161
+#: src/routes/api/media.js:212
+#: src/routes/api/media.js:339
 msgid "Invalid type of media"
 msgstr "Некорректный тип медиафайла"
 
+#: src/routes/reset_password.js:95
 msgid "Invalid url :( Please check your mail again."
 msgstr "Неверный адрес :( Пожалуйста, проверьте свою почту еще раз."
 
+#: src/routes/api/modtools.js:600
 msgid "Just admins can do that"
 msgstr "Это могут делать только администраторы"
 
+#: src/routes/api/modtools.js:186
 msgid "Just janny, mod or admin can do that"
 msgstr "Это могут делать только мини-модераторы, модераторы или администраторы"
 
 msgid "Just mods and admins can do that"
 msgstr "Это могут делать только модераторы и администраторы"
 
+#: src/routes/oidc/register.js:141
 msgid "Know that an account exists"
 msgstr "Знать, что аккаунт существует"
 
+#: src/routes/oidc/register.js:129
 #. "scopes" is a technical term and should not be translated
 msgid "List of available scopes"
 msgstr "Список доступных прав доступа"
 
+#: src/ssr/Globe.jsx:47
 msgid "Loading..."
 msgstr "Загрузка..."
 
 msgid "Login from new location on PixelPlanet"
 msgstr "Вход из нового места на PixelPlanet"
 
+#: src/routes/oidc/auth.js:79
+#: src/routes/oidc/consent.js:50
 msgid "Login is required"
 msgstr "Необходим вход"
 
+#: src/routes/api/auth/change_mail.js:34
 msgid "Mail is already in use!"
 msgstr "Почта уже используется!"
 
+#: src/core/MailProvider.js:147
 msgid "Mail is not configured on the server"
 msgstr "Почта не настроена на сервере"
 
+#: src/routes/api/auth/verify.js:15
+#: src/routes/api/auth/verify.js:23
+#: src/routes/api/auth/verify.js:33
 msgid "Mail verification"
 msgstr "Подтверждение почты"
 
+#: src/routes/api/media.js:336
 msgid "MimeType or extension not known or supported"
 msgstr "MIME-тип или расширение неизвестны или не поддерживаются"
 
+#: src/routes/api/media.js:149
 #, javascript-format
 msgid "Mimetype ${ mimeType } of file ${ filename } is invalid or not allowed"
-msgstr ""
-"MIME-тип ${ mimeType } или файл ${ filename } некорректен или не разрешен"
+msgstr "MIME-тип ${ mimeType } или файл ${ filename } некорректен или не разрешен"
 
+#: src/canvasesDesc.js:31
 msgid "Minimap"
 msgstr "Миникарта"
 
+#: src/canvasesDesc.js:40
 msgid "Mirror of PixelCanvas"
 msgstr "Зеркало PixelCanvas"
 
+#: src/canvasesDesc.js:39
 msgid "Mirror of PixelZone"
 msgstr "Зеркало PixelZone"
 
+#: src/canvasesDesc.js:23
 msgid "Moon"
 msgstr "Луна"
 
+#: src/canvasesDesc.js:36
 msgid ""
-"Moon canvas. Safe space for art. No flags or large text (unless part of art) "
-"or art larger than 1.5k x 1.5k pixels."
+"Moon canvas. Safe space for art. No flags or large text (unless part of "
+"art) or art larger than 1.5k x 1.5k pixels."
 msgstr ""
 "Полотно луны. Безопасное место для рисунков. Никаких флагов и крупного "
-"текста (если только это не часть рисунка) или изображений размером более 1,5 "
-"х 1,5 тысячи пикселей."
+"текста (если только это не часть рисунка) или изображений размером более "
+"1,5 х 1,5 тысячи пикселей."
 
+#: src/routes/api/factioncreate.js:96
+#: src/routes/api/userchange.js:102
 msgid "Name already in use."
 msgstr "Ник уже используется."
 
 msgid "Name can only contain the characters: a-z . _ and -"
 msgstr "Имя может содержать только символы: a-z . _ и -"
 
+#: src/utils/validation.js:25
 msgid "Name can't be empty."
 msgstr "Имя не может быть пустым."
 
+#: src/utils/validation.js:36
 msgid "Name contains invalid character like @, /, \\ or #"
 msgstr "Имя содержит недопустимые символы, такие как @, /, \\ или #"
 
+#: src/routes/oidc/register.js:86
 msgid "Name is too long"
 msgstr "Ник слишком длинный"
 
+#: src/utils/validation.js:26
 msgid "Name must be at least 2 characters long"
 msgstr "Имя должно состоять не менее чем из 2 символов"
 
+#: src/utils/validation.js:27
 msgid "Name must be shorter than 26 characters"
 msgstr "Имя должно быть короче 26 символов"
 
+#: src/routes/api/auth/local.js:21
 msgid "Name or Email does not exist!"
 msgstr "Ник или почта не существуют!"
 
+#: src/routes/reset_password.js:117
 msgid "New Password"
 msgstr "Новый пароль"
 
+#: src/routes/api/factioncreate.js:48
 msgid "No Avatar given"
 msgstr "Аватар не указан"
 
@@ -406,61 +529,80 @@ msgstr "Капча не введена"
 msgid "No or invalid fish id."
 msgstr "Не найден или указан некорректный ID рыбы."
 
+#: src/utils/validation.js:76
 msgid "No password given."
 msgstr "Пароль не указан."
 
+#: src/routes/oidc/register.js:77
 #. "redirect_uris" is a technical term and should not be translated
 msgid "No redirect_uris given."
 msgstr "Не указаны redirect_uris."
 
+#: src/routes/api/badge.js:20
 msgid "No such badge found"
 msgstr "Такой значок не найден"
 
 msgid "No such fish found"
 msgstr "Такая рыба не найдена"
 
+#: src/routes/oidc/register.js:204
 msgid "One redirect URIs per line"
 msgstr "Один URI переадресации на строку"
 
+#: src/routes/oidc/register.js:305
 msgid "One redirect_uri per line"
 msgstr "Один redirect_uri на строку"
 
+#: src/routes/oidc/register.js:73
 #. "redirect_uris" is a technical term and should not be translated
 msgid "Only five redirect_uris are allowed per client"
 msgstr "Максимум пять redirect_uris для одного клиента"
 
+#: src/canvasesDesc.js:43
 msgid "Only four colors. Same rules as moon!"
 msgstr "Только четыре цвета. Правила такие же как и на полотне луны!"
 
+#: src/routes/oidc/register.js:141
+#: src/routes/oidc/register.js:151
+#: src/routes/oidc/register.js:171
 msgid "OpenID Connect specs"
 msgstr "Характеристики OpenID Connect"
 
+#: src/core/MailProvider.js:72
+#: src/core/MailProvider.js:138
 msgid "Or by copying following url:"
 msgstr "Или скопировав следующий URL:"
 
+#: src/canvasesDesc.js:35
 msgid "Our main canvas, a huge map of the world. Place anywhere you like!"
 msgstr ""
 "Наше главное полотно - огромная карта мира, вы можете ставить пиксели где "
 "хотите!"
 
+#: src/utils/validation.js:78
 msgid "Password must be at least 6 characters long."
 msgstr "Пароль должен содержать как минимум 6 символов."
 
+#: src/utils/validation.js:81
 msgid "Password must be shorter than 60 characters."
 msgstr "Пароль должен быть короче 60 символов."
 
+#: src/routes/reset_password.js:78
 msgid "Password successfully changed."
 msgstr "Пароль успешно изменен."
 
+#: src/routes/oidc/register.js:134
 msgid "Permission"
 msgstr "Разрешение"
 
+#: src/canvasesDesc.js:27
 msgid "PixelCanvas"
 msgstr "PixelCanvas"
 
 msgid "PixelPlanet.Fun 3DGlobe"
 msgstr "PixelPlanet.Fun 3D-глобус"
 
+#: src/canvasesDesc.js:26
 msgid "PixelZone"
 msgstr "PixelZone"
 
@@ -468,14 +610,15 @@ msgstr "PixelZone"
 msgid ""
 "Pixelplanet fulfills the OpenID Connect (OIDC) specifications. So an "
 "application that supports OIDC could ask for consent and login using "
-"pixelplanet accounts. The required endpoints can be auto-discovered via the $"
-"{ wellKnownUrl } URL."
+"pixelplanet accounts. The required endpoints can be auto-discovered via the "
+"${ wellKnownUrl } URL."
 msgstr ""
 "PixelPlanet соответствует спецификациям OpenID Connect (OIDC). Так, "
-"приложение, поддерживающее OIDC, может запросить согласие и войти в систему, "
-"используя аккаунты pixelplanet. Необходимые конечные точки можно "
+"приложение, поддерживающее OIDC, может запросить согласие и войти в "
+"систему, используя аккаунты pixelplanet. Необходимые конечные точки можно "
 "автоматически обнаружить по URL ${ wellKnownUrl }."
 
+#: src/canvasesDesc.js:37
 msgid "Place Voxels on a 3D canvas with others."
 msgstr "Размещайте воксели на 3D полотне вместе с другими игроками."
 
@@ -491,46 +634,86 @@ msgstr "Пожалуйста, используйте канал int"
 msgid "Read Badges and fishes"
 msgstr "Просматривать значки и рыб"
 
+#: src/routes/oidc/register.js:151
 msgid "Read name, username and account age"
 msgstr "Просматривать ник, имя пользователя и время создания аккаунта"
 
+#: src/routes/oidc/register.js:197
+#: src/routes/oidc/register.js:298
 msgid "Redirect URIs"
 msgstr "URI переадресации"
 
+#: src/routes/oidc/register.js:171
 msgid "Regularly update this data"
 msgstr "Регулярно обновлять эти данные"
 
+#: src/routes/api/media.js:359
 msgid "Request stalled"
 msgstr "Запрос приостановлен"
 
+#: src/routes/oidc/register.js:290
 #. 'client_secret' is a technical term and should not be translated
 msgid "Reroll client_secret"
 msgstr "Пересоздать client_secret"
 
+#: src/core/MailProvider.js:138
+#: src/routes/reset_password.js:110
+#: src/routes/reset_password.js:112
 msgid "Reset Password"
 msgstr "Сбросить пароль"
 
+#: src/routes/reset_password.js:25
+#: src/routes/reset_password.js:91
+#: src/routes/reset_password.js:110
 msgid "Reset your password here"
 msgstr "Сбросьте пароль здесь"
 
+#: src/routes/api/factionrolechange.js:140
 msgid "Role flag can only be an image"
 msgstr "Флаг роли может быть только изображением"
 
+#: src/routes/api/factionrolechange.js:143
 msgid "Role flag needs to be 16x11"
 msgstr "Флаг роли должен быть размером 16x11"
 
+#: src/routes/api/auth/remove_tpid.js:25
+#: src/routes/api/factionbans.js:30
+#: src/routes/api/factioncreate.js:100
+#: src/routes/api/factioncreate.js:106
+#: src/routes/api/factiondelete.js:30
+#: src/routes/api/factioninvitecreate.js:34
+#: src/routes/api/factioninvitedelete.js:28
+#: src/routes/api/factioninvites.js:28
+#: src/routes/api/factioninviteuse.js:39
+#: src/routes/api/factioninviteuse.js:45
+#: src/routes/api/factionjoin.js:40
+#: src/routes/api/factionkickban.js:65
+#: src/routes/api/factionkickban.js:92
+#: src/routes/api/factionleave.js:31
+#: src/routes/api/factionmembers.js:33
+#: src/routes/api/factionrolecreate.js:79
+#: src/routes/api/factionroledelete.js:37
+#: src/routes/api/factionrolejoin.js:62
+#: src/routes/api/factionroleleave.js:38
+#: src/routes/api/media.js:194
+#: src/routes/api/media.js:355
+#: src/utils/validation.js:67
 msgid "Server Error"
 msgstr "Ошибка сервера"
 
+#: src/routes/api/auth/delete_account.js:68
 msgid "Server error while deleting user."
 msgstr "Ошибка сервера при удалении пользователя."
 
+#: src/core/MailProvider.js:108
 msgid "Someone logged into your account from a new location, with the IP:"
 msgstr "Кто то вошёл в ваш аккаунт из нового местоположения, IP:"
 
+#: src/routes/oidc/register.js:215
 msgid "Space-separated list of available scopes"
 msgstr "Список доступных прав доступа (разделенных пробелами)"
 
+#: src/routes/oidc/register.js:328
 msgid ""
 "Space-separated list of default scopes, they will be used on requests if no "
 "other scope is given."
@@ -538,6 +721,7 @@ msgstr ""
 "Список прав доступа по умолчанию (разделенных пробелами), которые будут "
 "использоваться в запросах, если не указаны другие права."
 
+#: src/routes/oidc/register.js:227
 #. 'scope' is used as a technical term here, do not translate that word
 msgid ""
 "Space-separated list of default scopes, they will be used on requests where "
@@ -546,60 +730,76 @@ msgstr ""
 "Список прав доступа по умолчанию (разделенных пробелами), которые будут "
 "использоваться в запросах, для которых не указаны другие права."
 
+#: src/routes/oidc/register.js:317
 msgid "Space-separated list of scopes that should be available"
 msgstr "Список доступных прав доступа (разделенные пробелами)"
 
+#: src/canvasesDesc.js:38
 msgid "Special canvas to spread awareness of SARS-CoV2 (take the vax)."
 msgstr ""
 "Специальное полотно для распространения осведомленности о SARS-CoV2 "
 "(вакцинируйтесь)."
 
+#: src/core/ChatProvider.js:511
 msgid "Stop flooding."
 msgstr "Перестаньте флудить."
 
+#: src/routes/reset_password.js:128
 msgid "Submit"
 msgstr "Отправить"
 
+#: src/core/MailProvider.js:74
+#: src/core/MailProvider.js:110
+#: src/core/MailProvider.js:140
 msgid "Thanks"
 msgstr "Спасибо"
 
+#: src/utils/media/serverUtils.js:160
 #, javascript-format
 msgid "The file ${ filename } is banned ${ reason }. Ban ID: ${ mbid }"
 msgstr "Файл ${ filename } забанен по причине ${ reason }. ID бана: ${ mbid }"
 
+#: src/routes/api/badge.js:25
 msgid "The user owning this badge is private"
 msgstr "Профиль пользователя c этим значком приватный"
 
 msgid "The user owning this fish is private"
 msgstr "Профиль пользователя c этой рыбой приватный"
 
+#: src/middleware/oidc.js:227
+#: src/middleware/oidc.js:250
 msgid "This application is not allowed to login"
 msgstr "Этому приложению не разрешен вход"
 
+#: src/middleware/oidc.js:269
 msgid "This application redirects to an unallowed page"
 msgstr "Это приложение переадресует на неразрешённую страницу"
 
+#: src/middleware/oidc.js:264
 msgid "This application sent a faulty login request with no redirection"
-msgstr ""
-"Приложение отправило некорректный запрос аутентификации без переадресации"
+msgstr "Приложение отправило некорректный запрос аутентификации без переадресации"
 
+#: src/middleware/oidc.js:237
 msgid "This application uses a PKCE method we do not support"
 msgstr "Это приложение использует метод PKCE, который мы не поддерживаем"
 
+#: src/middleware/oidc.js:223
 msgid "This application uses a login method we do not support"
 msgstr "Это приложение использует способ входа, который мы не поддерживаем"
 
+#: src/routes/api/auth/local.js:28
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
-"function below to set a new password. In the future, consider not installing "
-"malware, Thank You."
+"function below to set a new password. In the future, consider not "
+"installing malware, Thank You."
 msgstr ""
 "Эта комбинация почта/пароль стала частью утечки данных. Чтобы защитить этот "
 "аккаунт, пароль был сброшен. Пожалуйста, воспользуетесь кнопкой \"Забыли "
-"пароль\", чтобы установить новый пароль. В будущем подумайте о том, чтобы не "
-"устанавливать вредоносное ПО. Спасибо."
+"пароль\", чтобы установить новый пароль. В будущем подумайте о том, чтобы "
+"не устанавливать вредоносное ПО. Спасибо."
 
+#: src/utils/validation.js:63
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
@@ -611,28 +811,48 @@ msgstr ""
 "пароль\" на странице входа, чтобы установить новый пароль. В будущем "
 "подумайте о том, чтобы не устанавливать вредоносное ПО. Спасибо."
 
+#: src/routes/api/auth/change_mail.js:23
 msgid "This email provider is not allowed"
 msgstr "Этот провайдер электронной почты не разрешен"
 
+#: src/routes/api/factionbans.js:22
+#: src/routes/api/factioninfo.js:26
+#: src/routes/api/factioninvites.js:20
+#: src/routes/api/factionjoin.js:26
+#: src/routes/api/factionjoin.js:43
+#: src/routes/api/factionkickban.js:60
+#: src/routes/api/factionkickban.js:68
+#: src/routes/api/factionleave.js:26
+#: src/routes/api/factionleave.js:34
+#: src/routes/api/factionmembers.js:24
+#: src/routes/api/factionunban.js:31
 msgid "This faction does not exist"
 msgstr "Этой фракции не существует"
 
+#: src/routes/api/factioninviteuse.js:35
+#: src/routes/api/factionjoin.js:36
 msgid "This faction is full"
 msgstr "Эта фракция полна"
 
+#: src/routes/api/factioninfo.js:30
+#: src/routes/api/factionmembers.js:27
 msgid "This faction is private"
 msgstr "Это приватная фракция"
 
+#: src/utils/media/serverUtils.js:162
 #, javascript-format
 msgid "This media is banned ${ reason }. Ban ID: ${ mbid }"
 msgstr "Этот медиафайл забанен по причине ${ reason }. ID бана: ${ mbid }"
 
+#: src/routes/reset_password.js:48
 msgid "This password-reset link isn't valid anymore :("
 msgstr "Эта ссылка для сброса пароля больше недействительна :("
 
+#: src/utils/validation.js:60
 msgid "This user has not password set"
 msgstr "У этого пользователя не установлен пароль"
 
+#: src/routes/api/userinfo.js:26
 msgid "This user is private"
 msgstr "Это приватный пользователь"
 
@@ -648,47 +868,61 @@ msgstr "Название должно содержать не менее 2 си�
 msgid "Title must be shorter than 26 characters"
 msgstr "Название должно быть короче 26 символов"
 
+#: src/routes/oidc/register.js:67
 #. "redirect_uris" is a technical term and should not be translated
 msgid "Too many or too long redirect_uris"
 msgstr "Слишком много или слишком длинное redirect_uris"
 
+#: src/canvasesDesc.js:29
 msgid "Top10"
 msgstr "Топ-10"
 
 msgid "Unknown Captcha Error"
 msgstr "Неизвестная ошибка капчи"
 
+#: src/routes/api/media.js:403
+#: src/routes/api/media.js:445
 #, javascript-format
 msgid "Unknown field ${ name } in request"
 msgstr "Неизвестное поле ${ name } в запросе"
 
+#: src/routes/oidc/register.js:332
 msgid "Update Application"
 msgstr "Обновить приложение"
 
+#: src/routes/oidc/register.js:146
 msgid "User ID and verification level"
 msgstr "ID пользователя и уровень подтверждения"
 
+#: src/routes/reset_password.js:68
 msgid "User doesn't exist in our database :("
 msgstr "Пользователь не существует в нашей базе данных :("
 
+#: src/routes/api/userchange.js:78
 msgid "Username already in use."
 msgstr "Это имя пользователя уже используется."
 
+#: src/routes/api/userchange.js:66
 msgid "Username can not start with pp_"
 msgstr "Имя пользователя не может начинаться с pp_"
 
+#: src/utils/validation.js:50
 msgid "Username can only contain the characters: a-z . _ and -"
 msgstr "Имя пользователя может содержать только a-z . _ и -"
 
+#: src/utils/validation.js:42
 msgid "Username can't be empty."
 msgstr "Имя пользователя не может быть пустым."
 
+#: src/utils/validation.js:44
 msgid "Username must be at least 2 characters long"
 msgstr "Имя пользователя должно быть не менее двух символов"
 
+#: src/utils/validation.js:47
 msgid "Username must be shorter than 26 characters"
 msgstr "Имя пользователя должно быть короче 26 символов"
 
+#: src/core/MailProvider.js:155
 msgid ""
 "We already sent you a mail with instructions. Please wait before requesting "
 "another mail."
@@ -696,71 +930,92 @@ msgstr ""
 "Мы уже отправили вам письмо с инструкциями. Пожалуйста, подождите, прежде "
 "чем запрашивать другое письмо."
 
+#: src/core/MailProvider.js:91
 #, javascript-format
 msgid ""
-"We already sent you a verification mail, you can request another one in $"
-"{ minLeft } minutes."
+"We already sent you a verification mail, you can request another one in ${ "
+"minLeft } minutes."
 msgstr ""
 "Мы уже отправили вам письмо с подтверждением, вы можете запросить еще одно "
 "через ${ minLeft } минут."
 
+#: src/routes/api/media.js:115
+#: src/routes/api/media.js:342
 msgid "We currently do not allow file uploads"
 msgstr "В настоящее время загрузка файлов недоступна"
 
 #, javascript-format
 msgid "Welcome ${ name } to PixelPlanet, please verify your mail"
 msgstr ""
-"Добро пожаловать ${ name } на PixelPlanet, пожалуйста, подтвердите свою почту"
+"Добро пожаловать ${ name } на PixelPlanet, пожалуйста, подтвердите свою "
+"почту"
 
+#: src/routes/api/userchange.js:64
 msgid "You already chose your username"
 msgstr "Вы уже выбрали имя пользователя"
 
+#: src/routes/api/userchange.js:90
 msgid "You already have that name."
 msgstr "У вас уже есть это имя."
 
+#: src/routes/api/factioninviteuse.js:33
+#: src/routes/api/factionjoin.js:34
 msgid "You are already part of this faction"
 msgstr "Вы уже состоите в этой фракции"
 
+#: src/routes/api/auth/resend_verify.js:14
 msgid "You are already verified."
 msgstr "Вы уже верифицированы."
 
+#: src/routes/api/factioninviteuse.js:31
+#: src/routes/api/factionjoin.js:32
 msgid "You are banned from this faction"
 msgstr "Вы забанены в этой фракции"
 
+#: src/core/ChatProvider.js:463
 #, javascript-format
 msgid "You are muted for another ${ timeMin } minutes"
 msgstr "Вы в муте еще на ${ timeMin } минут"
 
+#: src/core/ChatProvider.js:465
 #, javascript-format
 msgid "You are muted for another ${ ttl } seconds"
 msgstr "Вы в муте еще на ${ ttl } секунд"
 
+#: src/routes/api/modtools.js:142
 msgid "You are not allowed to access this page"
 msgstr "У вас нет доступа к этой странице"
 
+#: src/routes/api/baninfo.js:14
 msgid "You are not banned"
 msgstr "Вы не забанены"
 
+#: src/middleware/session.js:313
+#: src/routes/api/modtools.js:132
 msgid "You are not logged in"
 msgstr "Вы не авторизованы"
 
+#: src/routes/api/auth/verify.js:23
 msgid "You are now verified :)"
 msgstr "Вы прошли проверку :)"
 
+#: src/core/ChatProvider.js:458
 msgid "You are permanently muted, join our guilded to appeal the mute"
 msgstr "Вы в муте навсегда, заходите в Guilded, чтобы обжаловать мут"
 
+#: src/core/ChatProvider.js:416
 #, javascript-format
 msgid "You are sending messages too fast, you have to wait ${ waitTime }s :("
 msgstr ""
-"Вы отправляете сообщения слишком быстро, вам нужно подождать ${ waitTime }с :"
-"("
+"Вы отправляете сообщения слишком быстро, вам нужно подождать ${ waitTime }с "
+":("
 
+#: src/core/ChatProvider.js:544
 msgid "You attached too many files"
 msgstr "Вы прикрепили слишком много файлов"
 
-msgid ""
-"You can not delete this login method, because you have nothing else left."
+#: src/routes/api/auth/remove_tpid.js:22
+msgid "You can not delete this login method, because you have nothing else left."
 msgstr "Вы не можете удалить этот способ входа, потому что он единственный."
 
 msgid "You can not register an account while you are banned"
@@ -769,38 +1024,47 @@ msgstr "Вы не можете создать аккаунт пока наход
 msgid "You can not register an account with a proxy"
 msgstr "Вы не можете создать аккаунт используя прокси"
 
+#: src/core/ChatProvider.js:450
 msgid "You can not send chat messages while using a proxy"
 msgstr "Вы не можете отправлять сообщения в чат, используя прокси"
 
+#: src/routes/api/factioncreate.js:91
 #, javascript-format
-msgid ""
-"You can only be owner of ${ MAX_OWNED_FACTIONS_PER_USER } factions in total"
-msgstr ""
-"Вы можете быть владельцем не более ${ MAX_OWNED_FACTIONS_PER_USER } фракций"
+msgid "You can only be owner of ${ MAX_OWNED_FACTIONS_PER_USER } factions in total"
+msgstr "Вы можете быть владельцем не более ${ MAX_OWNED_FACTIONS_PER_USER } фракций"
 
+#: src/routes/api/factioncreate.js:86
+#: src/routes/api/factioninviteuse.js:28
+#: src/routes/api/factionjoin.js:29
 #, javascript-format
 msgid "You can only have ${ MAX_FACTIONS_PER_USER } factions in total"
 msgstr "У вас может быть только ${ MAX_FACTIONS_PER_USER } фракций"
 
+#: src/routes/oidc/register.js:126
 msgid ""
 "You can register your own application here to get the client_id and "
 "client_secret needed to make use of this."
 msgstr ""
-"Вы можете зарегистрировать свое приложение здесь, чтобы получить client_id и "
-"client_secret, которые понадобятся вам для работы с ним."
+"Вы можете зарегистрировать свое приложение здесь, чтобы получить client_id "
+"и client_secret, которые понадобятся вам для работы с ним."
 
+#: src/core/ChatProvider.js:542
 msgid "You can't send a message this long :("
 msgstr "Вы не можете отправить сообщение такой длины :("
 
+#: src/routes/api/media.js:102
 msgid "You did not provide all necessary information"
 msgstr "Вы предоставили не всю нужную информацию"
 
+#: src/routes/api/auth/resend_verify.js:21
 msgid ""
-"You do not have any email adress set. Please add one under \"Login Methods\"."
+"You do not have any email adress set. Please add one under \"Login "
+"Methods\"."
 msgstr ""
 "У вас не установлен адрес электронной почты. Пожалуйста, добавьте его в "
 "разделе \"Способы входа\"."
 
+#: src/core/ChatProvider.js:420
 msgid "You don't have access to this channel"
 msgstr "У вас нет доступа к этому каналу"
 
@@ -810,102 +1074,124 @@ msgstr "Вы неправильно решили капчу"
 msgid "You forgot your password for PixelPlanet? Get a new one here"
 msgstr "Вы забыли пароль от PixelPlanet? Получите новый здесь"
 
+#: src/routes/oidc/register.js:62
 msgid "You have to fill out all fields"
 msgstr "Вы должны заполнить все поля"
 
+#: src/routes/oidc/register.js:33
 msgid "You must be logged in to access this page"
 msgstr "Вы должны войти в аккаунт для доступа к этой странице"
 
+#: src/routes/api/factioninviteuse.js:37
+#: src/routes/api/factionjoin.js:38
 msgid "You need an invite to join this faction"
 msgstr "Чтобы вступить в эту фракцию, вам нужно приглашение"
 
+#: src/routes/oidc/register.js:93
 #. "scope" is a technical term and should not be translated
 msgid "You need to define a valid scope"
 msgstr "Необходимо указать допустимые права доступа"
 
+#: src/routes/reset_password.js:29
 msgid "You need to directly access this page in the browser :("
 msgstr "Вам нужен прямой доступ к этой странице в браузере :("
 
+#: src/routes/api/media.js:122
+#: src/routes/api/media.js:346
 #, javascript-format
 msgid "You reached your maximum upload quota of ${ MAX_USER_MEDIA_SIZE_MB } MB"
 msgstr ""
-"Вы достигли максимальной квоты на загрузку, равной $"
-"{ MAX_USER_MEDIA_SIZE_MB } МБ"
+"Вы достигли максимальной квоты на загрузку, равной ${ "
+"MAX_USER_MEDIA_SIZE_MB } МБ"
 
+#: src/core/MailProvider.js:138
 msgid ""
-"You requested to get a new password. You can change your password within the "
-"next 30min here: "
+"You requested to get a new password. You can change your password within "
+"the next 30min here: "
 msgstr ""
 "Вы запросили новый пароль. Вы можете изменить свой пароль в течение "
 "следующих 30 минут здесь: "
 
+#: src/routes/reset_password.js:38
 msgid "You sent an empty password or invalid data :("
 msgstr "Вы отправили пустой пароль или неверные данные :("
 
 msgid "You took too long, try again"
 msgstr "Время ожидания слишком большое, попробуйте еще раз"
 
+#: src/ssr/redirectionModal.js:16
 msgid "You will be automatically redirected after 15s"
 msgstr "Вы будете автоматически перенаправлены через 15 секунд"
 
 msgid "Your Browser looks shady"
 msgstr "Ваш браузер выглядит подозрительно"
 
-msgid ""
-"Your account must be at least two weeks old before you can create a faction"
-msgstr ""
-"Чтобы создать фракцию, ваш аккаунт должен существовать не менее двух недель"
+msgid "Your account must be at least two weeks old before you can create a faction"
+msgstr "Чтобы создать фракцию, ваш аккаунт должен существовать не менее двух недель"
 
+#: src/routes/oidc/register.js:38
 msgid "Your account needs to be verified to access this page"
 msgstr "Ваш аккаунт должен быть верифицирован для доступа к этой странице"
 
+#: src/core/ChatProvider.js:439
 msgid "Your country is temporary muted from this chat channel"
 msgstr "Ваша страна временно в муте в этом канале"
 
 msgid "Your device looks weird"
 msgstr "Ваше устройство подозрительное"
 
+#: src/core/ChatProvider.js:498
 msgid "Your mail has to be verified in order to chat"
 msgstr "Ваша почта должна быть подтверждена, чтобы общаться в чате"
 
+#: src/routes/api/auth/verify.js:33
 msgid ""
-"Your mail verification code is invalid or already expired :(, please request "
-"a new one."
+"Your mail verification code is invalid or already expired :(, please "
+"request a new one."
 msgstr ""
 "Ваш код проверки почты недействителен или срок его действия уже истек :(, "
 "запросите новый."
 
+#: src/routes/reset_password.js:57
 msgid "Your passwords do not match :("
 msgstr "Ваши пароли не совпадают :("
 
+#: src/utils/media/serverUtils.js:150
 #. This media is banned xyz
 msgid "because it is propaganda"
 msgstr "потому что это пропаганда"
 
+#: src/utils/media/serverUtils.js:142
 #. This media is banned xyz
 msgid "for being an attempt to scam people"
 msgstr "за попытку обмана людей"
 
+#: src/utils/media/serverUtils.js:138
 #. This media is banned xyz
 msgid "for being degenerate"
 msgstr "за тупость"
 
+#: src/utils/media/serverUtils.js:134
 #. This media is banned xyz
 msgid "for containing CSAM"
 msgstr "за материалы, содержащие сцены сексуального насилия над детьми"
 
+#: src/utils/media/serverUtils.js:130
 #. This media is banned xyz
 msgid "for containing graphic violence"
 msgstr "за наличие насилия"
 
+#: src/utils/media/serverUtils.js:154
 #. This media is banned xyz
 msgid "for containing personal information"
 msgstr "за содержание личной информации"
 
+#: src/utils/media/serverUtils.js:146
 #. This media is banned xyz
 msgid "for glorifying terrorism"
 msgstr "за оправдание терроризма"
 
+#: src/routes/oidc/register.js:83
 #. "redirect_uris" is a technical term and should not be translated
 msgid "redirect_uris does not look legit"
 msgstr "redirect_uris выглядят подозрительно"
@@ -913,6 +1199,7 @@ msgstr "redirect_uris выглядят подозрительно"
 msgid "to go back to pixelplanet"
 msgstr ", чтобы вернуться на pixelplanet"
 
+#: src/core/MailProvider.js:72
 msgid ""
 "welcome to our little community of pixelplacers, to use your account, you "
 "have to verify your mail. You can do that here: "
@@ -920,6 +1207,492 @@ msgstr ""
 "добро пожаловать в наше маленькое сообщество тех, кто ставит пиксели, чтобы "
 "использовать свою учетную запись, вы должны подтвердить свою почту. Вы "
 "можете сделать это здесь: "
+
+#: src/core/ChatProvider.js:230
+msgid "/void and /whenvoid cooldown is 10 seconds. Please do not spam."
+msgstr "Перезарядка /void и /whenvoid — 10 секунд. Пожалуйста, не спамьте."
+
+#: src/core/pixelRanks.js:64
+msgid "Amethyst"
+msgstr "Аметист"
+
+#: src/routes/api/timelapse.js:292
+msgid "Another timelapse is being created. Please try again later"
+msgstr "Создаётся другой таймлапс. Пожалуйста, повторите попытку позже"
+
+#: src/core/pixelRanks.js:45
+msgid "Army Commander"
+msgstr "Командующий армией"
+
+#: src/routes/api/factionchange.js:132
+msgid "Banner can only be an image"
+msgstr "Баннер может быть только изображением"
+
+#: src/routes/api/media.js:352
+msgid "Banners must be exactly 1200 by 300 pixels"
+msgstr "Баннеры должны быть размером ровно 1200 на 300 пикселей"
+
+#: src/core/pixelRanks.js:42
+msgid "Brigade Commander"
+msgstr "Командир бригады"
+
+#: src/core/pixelRanks.js:41
+msgid "Brigadier"
+msgstr "Бригадир"
+
+#: src/core/pixelRanks.js:60
+msgid "Bronze"
+msgstr "Бронза"
+
+#: src/core/pixelRanks.js:38
+msgid "Captain"
+msgstr "Капитан"
+
+#: src/routes/api/chatModeration.js:101
+msgid "Chat message not found"
+msgstr "Сообщение чата не найдено"
+
+#: src/routes/api/chatModeration.js:32
+msgid "Chat message not found or not yours"
+msgstr "Сообщение чата не найдено или не принадлежит вам"
+
+#: src/core/ChatProvider.js:408
+msgid "Chat spam detected, but the automatic mute failed."
+msgstr "Обнаружен спам в чате, но автоматический мут не сработал."
+
+#: src/routes/api/emojis.js:301
+msgid "Choose a valid emoji category"
+msgstr "Выберите допустимую категорию эмодзи"
+
+#: src/routes/api/profilechange.js:115
+msgid "Choose one profile banner"
+msgstr "Выберите один баннер профиля"
+
+#: src/core/pixelRanks.js:40
+msgid "Colonel"
+msgstr "Полковник"
+
+#: src/canvasesDesc.js:45
+msgid ""
+"Conquer land on a smaller 16384 × 16384 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+"Завоёвывайте земли на меньшей Земле 16384 × 16384 с защищённым океаном. "
+"Общая перезарядка с полотном Земли!"
+
+#: src/canvasesDesc.js:44
+msgid ""
+"Conquer land on a smaller 8192 × 8192 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+"Завоёвывайте земли на меньшей Земле 8192 × 8192 с защищённым океаном. Общая "
+"перезарядка с полотном Земли!"
+
+#: src/core/pixelRanks.js:50
+msgid "Consul"
+msgstr "Консул"
+
+#: src/core/pixelRanks.js:34
+msgid "Corporal"
+msgstr "Ефрейтор"
+
+#: src/core/pixelRanks.js:44
+msgid "Corps Commander"
+msgstr "Командир корпуса"
+
+#: src/routes/api/chatModeration.js:56
+#: src/routes/api/chatModeration.js:78
+msgid "Could not clear chat messages"
+msgstr "Не удалось очистить сообщения чата"
+
+#: src/routes/api/timelapse.js:488
+msgid "Could not create the timelapse"
+msgstr "Не удалось создать таймлапс"
+
+#: src/routes/api/chatModeration.js:27
+#: src/routes/api/chatModeration.js:97
+msgid "Could not delete chat message"
+msgstr "Не удалось удалить сообщение чата"
+
+#: src/routes/api/emojis.js:279
+msgid "Could not move the selected emojis"
+msgstr "Не удалось переместить выбранные эмодзи"
+
+#: src/core/ChatProvider.js:485
+msgid "Could not retrieve the next Void time right now."
+msgstr "Сейчас не удалось получить время следующей Пустоты."
+
+#: src/routes/api/factioncreate.js:109
+msgid "Could not save faction banner."
+msgstr "Не удалось сохранить баннер фракции."
+
+#: src/routes/api/emojis.js:372
+msgid "Could not save the uploaded image"
+msgstr "Не удалось сохранить загруженное изображение"
+
+#: src/routes/api/factionchange.js:137
+msgid "Could not set this faction banner"
+msgstr "Не удалось установить этот баннер фракции"
+
+#: src/routes/api/profilechange.js:156
+msgid "Could not update your VIP profile settings"
+msgstr "Не удалось обновить ваши настройки профиля VIP"
+
+#: src/routes/api/profilechange.js:102
+msgid "Custom banners must be images exactly 1200 by 300 pixels"
+msgstr ""
+"Пользовательские баннеры должны быть изображениями ровно 1200 на 300 "
+"пикселей"
+
+#: src/utils/validation.js:169
+msgid "Description cannot be longer than 500 characters."
+msgstr "Описание не может быть длиннее 500 символов."
+
+#: src/core/pixelRanks.js:43
+msgid "Division Commander"
+msgstr "Командир дивизии"
+
+#: src/core/pixelRanks.js:55
+msgid "Emperor"
+msgstr "Император"
+
+#: src/routes/api/profilechange.js:142
+msgid "Emperor is required to customize a nickname gradient"
+msgstr "Для настройки градиента никнейма требуется Император"
+
+#: src/routes/api/media.js:45
+#: src/routes/api/media.js:284
+msgid "Emperor is required to upload a profile banner"
+msgstr "Для загрузки баннера профиля требуется Император"
+
+#: src/routes/api/profilechange.js:120
+msgid "Emperor is required to use a custom nickname color"
+msgstr "Для использования своего цвета никнейма требуется Император"
+
+#: src/routes/api/profilechange.js:91
+msgid "Emperor is required to use a custom profile banner"
+msgstr "Для использования своего баннера профиля требуется Император"
+
+#: src/routes/api/modtools.js:492
+msgid "Enter a valid target and a message of 500 characters or less"
+msgstr "Укажите корректную цель и сообщение длиной не более 500 символов"
+
+#: src/routes/api/factioncreate.js:61
+msgid "Faction avatar must be a valid image."
+msgstr "Аватар фракции должен быть допустимым изображением."
+
+#: src/routes/api/factioncreate.js:62
+msgid "Faction banner must be a valid image."
+msgstr "Баннер фракции должен быть допустимым изображением."
+
+#: src/routes/api/profilechange.js:34
+msgid "Flags are assigned automatically"
+msgstr "Флаги назначаются автоматически"
+
+#: src/core/MailProvider.js:136
+msgid "Forgot your PixelStates password? Reset it here"
+msgstr "Забыли пароль PixelStates? Сбросьте его здесь"
+
+#: src/core/pixelRanks.js:46
+msgid "General"
+msgstr "Генерал"
+
+#: src/core/pixelRanks.js:62
+msgid "Gold"
+msgstr "Золото"
+
+#: src/core/pixelRanks.js:52
+msgid "Guardian"
+msgstr "Хранитель"
+
+#: src/core/MailProvider.js:109
+#, javascript-format
+msgid ""
+"If this was you, please ignore this email. If it wasn't you, go to <a "
+"href=\"${ host }\">PixelStates</a>, log out of any unfamiliar session under "
+"\"Login Methods\" in the User Area, and change your password."
+msgstr ""
+"Если это были вы, проигнорируйте это письмо. Если это были не вы, перейдите "
+"на <a href=\"${ host }\">PixelStates</a>, выйдите из незнакомых сессий в "
+"разделе «Способы входа» в Личном кабинете и смените пароль."
+
+#: src/routes/api/emojis.js:321
+msgid "Images must be GIF, WebP, or PNG and no larger than 512 × 512"
+msgstr ""
+"Изображения должны быть в формате GIF, WebP или PNG и размером не более 512 "
+"× 512"
+
+#: src/routes/api/profilechange.js:134
+msgid "Invalid avatar glow for your VIP tier"
+msgstr "Недопустимое свечение аватара для вашего уровня VIP"
+
+#: src/routes/api/chatModeration.js:22
+#: src/routes/api/chatModeration.js:91
+msgid "Invalid chat message ID"
+msgstr "Недопустимый ID сообщения чата"
+
+#: src/routes/api/emojis.js:243
+msgid "Invalid emoji selection or category"
+msgstr "Недопустимый выбор эмодзи или категории"
+
+#: src/routes/api/profilechange.js:145
+msgid "Invalid nickname gradient colors"
+msgstr "Недопустимые цвета градиента никнейма"
+
+#: src/routes/api/profilechange.js:82
+#: src/routes/api/profilechange.js:94
+msgid "Invalid profile banner"
+msgstr "Недопустимый баннер профиля"
+
+#: src/routes/api/chatModeration.js:73
+msgid "Invalid public chat channel"
+msgstr "Недопустимый публичный канал чата"
+
+#: src/routes/api/timelapse.js:207
+#: src/routes/api/timelapse.js:500
+msgid "Invalid timelapse request"
+msgstr "Недопустимый запрос таймлапса"
+
+#: src/routes/api/timelapse.js:242
+msgid "Invalid timelapse settings"
+msgstr "Недопустимые настройки таймлапса"
+
+#: src/routes/api/chatModeration.js:51
+msgid "Invalid user ID"
+msgstr "Недопустимый ID пользователя"
+
+#: src/routes/api/modtools.js:269
+msgid "Just Trial Mods, mods and admins can do that"
+msgstr "Это могут делать только испытательные моды, модераторы и администраторы"
+
+#: src/core/pixelRanks.js:53
+msgid "Keeper"
+msgstr "Страж"
+
+#: src/core/pixelRanks.js:48
+msgid "Legate"
+msgstr "Легат"
+
+#: src/core/pixelRanks.js:56
+msgid "Legend"
+msgstr "Легенда"
+
+#: src/core/pixelRanks.js:37
+msgid "Lieutenant"
+msgstr "Лейтенант"
+
+#: src/core/MailProvider.js:106
+msgid "Login from a new location on PixelStates"
+msgstr "Вход из нового места на PixelStates"
+
+#: src/core/pixelRanks.js:39
+msgid "Major"
+msgstr "Майор"
+
+#: src/core/pixelRanks.js:47
+msgid "Marshal"
+msgstr "Маршал"
+
+#: src/canvasesDesc.js:32
+msgid "Micromap"
+msgstr "Микрокарта"
+
+#: src/utils/validation.js:139
+msgid "Name cannot be longer than 32 characters."
+msgstr "Название не может быть длиннее 32 символов."
+
+#: src/utils/validation.js:142
+msgid "Name contains invalid characters."
+msgstr "Название содержит недопустимые символы."
+
+#: src/utils/validation.js:136
+msgid "Name must be at least 2 characters long."
+msgstr "Название должно содержать не менее 2 символов."
+
+#: src/routes/api/profilechange.js:123
+msgid "Nickname color must be a six-digit HEX color"
+msgstr "Цвет никнейма должен быть шестизначным HEX-цветом"
+
+#: src/routes/api/factioncreate.js:51
+msgid "No Banner given"
+msgstr "Баннер не указан"
+
+#: src/routes/api/timelapse.js:333
+msgid "No historical backups are available for these dates"
+msgstr "Для этих дат нет исторических резервных копий"
+
+#: src/routes/api/badge.js:16
+msgid "No or invalid badge id."
+msgstr "Отсутствует или недопустимый ID значка."
+
+#: src/routes/api/emojis.js:251
+msgid "One or more emojis no longer exist"
+msgstr "Один или несколько эмодзи больше не существуют"
+
+#: src/routes/api/emojis.js:288
+msgid "Only administrators can add chat emojis"
+msgstr "Только администраторы могут добавлять эмодзи в чат"
+
+#: src/routes/api/emojis.js:230
+msgid "Only administrators can manage chat emojis"
+msgstr "Только администраторы могут управлять эмодзи чата"
+
+#: src/core/pixelRanks.js:54
+msgid "Overlord"
+msgstr "Повелитель"
+
+#: src/ssr/Globe.jsx:32
+msgid "PixelStates 3D Globe"
+msgstr "PixelStates 3D Глобус"
+
+#: src/routes/oidc/register.js:125
+#, javascript-format
+msgid ""
+"PixelStates fulfills the OpenID Connect (OIDC) specifications. So an "
+"application that supports OIDC could ask for consent and log in using "
+"PixelStates accounts. The required endpoints can be auto-discovered via the "
+"${ wellKnownUrl } URL."
+msgstr ""
+"PixelStates соответствует спецификации OpenID Connect (OIDC). Поэтому "
+"приложения с поддержкой OIDC могут запрашивать согласие и выполнять вход "
+"через аккаунты PixelStates. Необходимые конечные точки можно обнаружить "
+"автоматически по URL ${ wellKnownUrl }."
+
+#: src/ssr/mainHTML.js:86
+msgid "Place pixels together on the PixelStates canvas."
+msgstr "Размещайте пиксели вместе на полотне PixelStates."
+
+#: src/routes/api/timelapse.js:280
+msgid "Please wait before creating another timelapse"
+msgstr "Подождите перед созданием следующего таймлапса"
+
+#: src/core/pixelRanks.js:51
+msgid "Praetor"
+msgstr "Претор"
+
+#: src/core/pixelRanks.js:33
+msgid "Private (military rank)"
+msgstr "Рядовой"
+
+#: src/routes/oidc/register.js:166
+msgid "Read badges"
+msgstr "Чтение значков"
+
+#: src/core/pixelRanks.js:32
+msgid "Recruit"
+msgstr "Новобранец"
+
+#: src/core/pixelRanks.js:35
+msgid "Sergeant"
+msgstr "Сержант"
+
+#: src/core/pixelRanks.js:36
+msgid "Sergeant Major"
+msgstr "Старший сержант"
+
+#: src/core/pixelRanks.js:61
+msgid "Silver"
+msgstr "Серебро"
+
+#: src/routes/api/factioncreate.js:98
+msgid "Tag already in use."
+msgstr "Тег уже используется."
+
+#: src/utils/validation.js:152
+msgid "Tag cannot be longer than 6 characters."
+msgstr "Тег не может быть длиннее 6 символов."
+
+#: src/utils/validation.js:149
+msgid "Tag must be at least 2 characters long."
+msgstr "Тег должен содержать не менее 2 символов."
+
+#: src/routes/api/timelapse.js:255
+msgid "The date range or selected area exceeds the timelapse limits"
+msgstr "Диапазон дат или выбранная область превышает лимиты таймлапса"
+
+#: src/routes/api/timelapse.js:443
+msgid "The generated video exceeds the 20 MB limit"
+msgstr "Созданное видео превышает лимит в 20 МБ"
+
+#: src/routes/api/emojis.js:310
+msgid "The uploaded file is not a supported image"
+msgstr "Загруженный файл не является поддерживаемым изображением"
+
+#: src/routes/api/timelapse.js:487
+msgid "Timelapse generation timed out"
+msgstr "Превышено время ожидания создания таймлапса"
+
+#: src/routes/api/timelapse.js:505
+#: src/routes/api/timelapse.js:510
+msgid "Timelapse progress not found"
+msgstr "Прогресс таймлапса не найден"
+
+#: src/routes/api/timelapse.js:221
+msgid "Timelapses are not available"
+msgstr "Таймлапсы недоступны"
+
+#: src/routes/api/timelapse.js:264
+msgid "Timelapses unlock after placing 300,000 pixels"
+msgstr "Таймлапсы открываются после размещения 300 000 пикселей"
+
+#: src/utils/validation.js:162
+msgid "Title cannot be longer than 48 characters."
+msgstr "Заголовок не может быть длиннее 48 символов."
+
+#: src/utils/validation.js:159
+msgid "Title must be at least 2 characters long."
+msgstr "Заголовок должен содержать не менее 2 символов."
+
+#: src/routes/api/timelapse.js:345
+msgid "Too many frames. Increase frame skip or shorten the date range"
+msgstr "Слишком много кадров. Увеличьте пропуск кадров или сократите диапазон дат"
+
+#: src/core/pixelRanks.js:49
+msgid "Tribune"
+msgstr "Трибун"
+
+#: src/core/pixelRanks.js:63
+msgid "Turquoise"
+msgstr "Бирюза"
+
+#: src/routes/api/profilechange.js:131
+msgid "VIP is required to customize an avatar glow"
+msgstr "Для настройки свечения аватара требуется VIP"
+
+#: src/routes/api/profilechange.js:79
+msgid "VIP is required to select a profile banner"
+msgstr "Для выбора баннера профиля требуется VIP"
+
+#: src/core/MailProvider.js:70
+#, javascript-format
+msgid "Welcome ${ name } to PixelStates, please verify your email"
+msgstr "Добро пожаловать в PixelStates, ${ name }! Пожалуйста, подтвердите ваш email"
+
+#: src/core/ChatProvider.js:385
+msgid "You are muted for another 15 minutes for spamming chat."
+msgstr "Вы заглушены ещё на 15 минут за спам в чате."
+
+#: src/routes/api/chatModeration.js:43
+msgid "You are not allowed to delete chat messages"
+msgstr "Вам не разрешено удалять сообщения чата"
+
+#: src/core/ChatProvider.js:411
+msgid "You have been muted for 15 minutes for spamming chat."
+msgstr "Вы заглушены на 15 минут за спам в чате."
+
+#: src/routes/api/chatModeration.js:17
+#: src/routes/api/timelapse.js:217
+msgid "You must be logged in"
+msgstr "Необходимо войти в систему"
+
+#: src/routes/api/factioncreate.js:37
+msgid "You need at least 50,000 placed pixels to create a faction."
+msgstr "Чтобы создать фракцию, нужно разместить не менее 50 000 пикселей."
+
+#: src/ssr/modalShell.js:30
+#: src/ssr/shell.js:26
+msgid "to go back to PixelStates"
+msgstr "чтобы вернуться в PixelStates"
 
 #~ msgid "Please refresh the website"
 #~ msgstr "Пожалуйста, обновите страницу"
@@ -946,14 +1719,13 @@ msgstr ""
 #~ msgid ""
 #~ "Pixelplanet fulfills the OpenID Connect (OIDC) specifications. So an "
 #~ "application that supports OIDC could ask for consent and login using "
-#~ "pixelplanet accounts. The required endpoints can be auto-discovered via "
-#~ "the ${ wellKnownUrl } URL.</a>"
+#~ "pixelplanet accounts. The required endpoints can be auto-discovered via the "
+#~ "${ wellKnownUrl } URL.</a>"
 #~ msgstr ""
-#~ "Pixelplanet поддерживает спецификацию OpenID Connect (OIDC). Таким "
-#~ "образом, приложение, поддерживающее OIDC, может запрашивать согласие и "
-#~ "вход в систему с использованием учетной записи Pixelplanet. Необходимые "
-#~ "конечные точки могут быть автоматически обнаружены через URL-адрес $"
-#~ "{wellKnownUrl}."
+#~ "Pixelplanet поддерживает спецификацию OpenID Connect (OIDC). Таким образом, "
+#~ "приложение, поддерживающее OIDC, может запрашивать согласие и вход в "
+#~ "систему с использованием учетной записи Pixelplanet. Необходимые конечные "
+#~ "точки могут быть автоматически обнаружены через URL-адрес ${wellKnownUrl}."
 
 #~ msgid "Userame can't be empty."
 #~ msgstr "Имя пользователя не может быть пустым."
@@ -1031,8 +1803,8 @@ msgstr ""
 #~ msgstr "Тойя"
 
 #~ msgid ""
-#~ "Thoia World Canvas. Advanced fictional worldbuilding and arts. Abandon "
-#~ "the old world and all it entails."
+#~ "Thoia World Canvas. Advanced fictional worldbuilding and arts. Abandon the "
+#~ "old world and all it entails."
 #~ msgstr ""
-#~ "Полотно мира Тойи. Стройте вымышленные миры и рисунки. Оставьте старый "
-#~ "мир и все, что с ним связано."
+#~ "Полотно мира Тойи. Стройте вымышленные миры и рисунки. Оставьте старый мир "
+#~ "и все, что с ним связано."

@@ -5,27 +5,32 @@ msgstr ""
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-04-18 20:25+0000\n"
 "Last-Translator: qaghan <qaghan@noreply.pixelplanet.fun>\n"
-"Language-Team: Turkish <https://translate.gs-os.com/projects/ppfun/server/tr/"
-">\n"
+"Language-Team: Turkish "
+"<https://translate.gs-os.com/projects/ppfun/server/tr/>\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.15.2\n"
 
+#: src/canvasesDesc.js:28
 msgid "1bit"
 msgstr "1bit"
 
+#: src/canvasesDesc.js:30
 msgid "2bit"
 msgstr "2bit"
 
+#: src/canvasesDesc.js:24
 msgid "3D Canvas"
 msgstr "3B Tuval"
 
+#: src/ssr/Globe.jsx:33
 msgid "A 3D globe of our whole map"
 msgstr "Tüm haritamızın 3 boyutlu küresi"
 
+#: src/canvasesDesc.js:42
 msgid ""
 "A canvas for the most active players from the the previous day. Daily "
 "ranking updates at 00:00 UTC."
@@ -33,113 +38,157 @@ msgstr ""
 "Geçen günün en etkin oyuncuları için yapılmış bir tuval. Sıralama her gün "
 "UTC 00.00'da güncellenir."
 
+#: src/routes/api/media.js:362
 msgid "A file was too large"
 msgstr "Bir dosya fazla büyüktü"
 
+#: src/routes/oidc/register.js:161
 msgid "Access modtools"
 msgstr "Moderatör araçlarına eriş"
 
+#: src/routes/oidc/register.js:231
 msgid "Add Application"
 msgstr "Aplikasyon ekle"
 
+#: src/routes/oidc/register.js:30
 msgid "Add an Application (OIDC Client)"
 msgstr "Aplikasyon Ekle (OIDC Client)"
 
+#: src/routes/oidc/register.js:182
 msgid "Add new application"
 msgstr "Yeni bir aplikasyon ekle"
 
+#: src/routes/api/auth/resend_verify.js:25
 msgid "An error occured. Please try again later."
 msgstr "Bİr hata oluştu. Lütfen başka bir zaman deneyin."
 
+#: src/routes/oidc/register.js:110
 msgid "Application changed successfully"
 msgstr "Aplikasyon başarıyla değiştirildi"
 
+#: src/routes/oidc/register.js:59
 msgid "Application deleted"
 msgstr "Aplikasyon silindi"
 
+#: src/routes/oidc/register.js:112
 msgid "Application successfully added"
 msgstr "Aplikasyon başarıyla eklendi"
 
+#: src/routes/api/factionchange.js:114
+#: src/routes/api/profilechange.js:47
 msgid "Avatar can only be an image"
 msgstr "Avatar yalnızca bir görsel olabilir"
 
+#: src/routes/api/factioncreate.js:94
 msgid "Avatar not given or not an image"
 msgstr "Avatar sağlanmadı ya da görsel değil"
 
+#: src/canvasesDesc.js:41
 msgid "Black and White canvas"
 msgstr "Siyah beyaz tuval"
 
+#: src/routes/api/factionrolechange.js:43
+#: src/routes/api/factionroledelete.js:33
+#: src/routes/api/factionrolejoin.js:52
 msgid "Can not change a role above your own"
 msgstr "Kendi rolünden yüksek roller değiştirilemez"
 
+#: src/routes/api/factionrolechange.js:48
+#: src/routes/api/factionrolejoin.js:57
 msgid "Can not change a role that is equal to your own"
 msgstr "Kendi rolüne denk roller değiştirilemez"
 
+#: src/routes/api/factionrolechange.js:60
 msgid "Can not change the default setting of this role"
 msgstr "Bu rolün varsayılan ayarları değiştirilemez"
 
+#: src/routes/api/factionrolechange.js:82
 msgid "Can not change the powerlevel of a role equal or above you"
 msgstr "Kendi rolünden yüksek bir rolün güç düzeyi değiştirilemez"
 
+#: src/routes/api/factionrolechange.js:78
 msgid "Can not change the powerlevel of the Sovereign"
 msgstr "Egemenin güç düzeyi değiştirilemez"
 
+#: src/core/ChatProvider.js:453
 msgid "Can not chat while being banned"
 msgstr "Banın varken konuşamazsın"
 
+#: src/routes/api/factionrolecreate.js:55
 msgid "Can not create a role on the same level as yours"
 msgstr "Kendi rolüne denk bir rol oluşturamazsın"
 
+#: src/routes/api/factionrolecreate.js:49
 msgid "Can not create a role with a powerlevel beyond yours"
 msgstr "Kendi rolünden yüksek güç düzeyinde bir rol oluşturulamaz"
 
+#: src/routes/api/factionroledelete.js:35
 msgid "Can not delete a role on the same level as yours"
 msgstr "Kendi rolüne denk bir rol silinemez"
 
+#: src/routes/api/factionroledelete.js:27
 msgid "Can not delete this role"
 msgstr "Bu rol silinemez"
 
+#: src/routes/api/factionrolechange.js:88
 msgid "Can not elevate the powerlevel of a role beyond yours"
 msgstr "Bir rolün güç düzeyi kendi rolününkini aşacak şekilde değiştirilemez"
 
+#: src/routes/api/factionrolechange.js:98
 msgid "Can not elevate the powerlevel of a role to yours"
-msgstr ""
-"Bir rolün güç düzeyi kendi rolününkine eşit olacak şekilde değiştirilemez"
+msgstr "Bir rolün güç düzeyi kendi rolününkine eşit olacak şekilde değiştirilemez"
 
+#: src/routes/api/factionrolecreate.js:76
 #, javascript-format
 msgid "Can not have more than ${ MAX_ROLES_PER_FACTION } faction roles"
-msgstr ""
+msgstr "${ MAX_ROLES_PER_FACTION } adetten fazla örgüt rolü olamaz"
 
+#: src/routes/api/factioninvitecreate.js:32
 msgid "Can not have more than 20 invites per faction"
 msgstr "Örgüt başı 20'den fazla davet linki bulunamaz"
 
+#: src/routes/api/factionkickban.js:47
+#: src/routes/api/factionrolejoin.js:49
+#: src/routes/api/factionroleleave.js:34
 msgid "Can not modify user equal to you or above you"
 msgstr "Kendine denk veya kendinden yüksek kullanıcılar düzenlenemez"
 
+#: src/routes/api/factionkickban.js:63
+#: src/routes/api/factionleave.js:29
+#: src/routes/api/factionroleleave.js:36
 #. when leaving a faction and you are the last owner
 msgid "Can not orphan a faction"
 msgstr "Örgüt başıboş bırakılamaz"
 
+#: src/routes/api/media.js:108
 #, javascript-format
 msgid ""
-"Can not upload this many files at once, only 5 are allowed, you have $"
-"{ amountOfFiles }"
+"Can not upload this many files at once, only 5 are allowed, you have ${ "
+"amountOfFiles }"
 msgstr ""
-"Aynı anda bu sayıda dosya yüklenilemez, sınır 5'tir, sizdeki ise $"
-"{ amountOfFiles }"
+"Aynı anda bu sayıda dosya yüklenilemez, sınır 5'tir, sizdeki ise ${ "
+"amountOfFiles }"
 
+#: src/routes/api/factionrolechange.js:93
+#: src/routes/api/factionrolecreate.js:52
 msgid "Can only have one Sovereign role"
 msgstr "Yalnız bir Egemen rolü bulunabilir"
 
+#: src/ssr/modalShell.js:30
+#: src/ssr/shell.js:26
 msgid "Click here"
 msgstr "Buraya tıklayarak"
 
+#: src/core/MailProvider.js:72
 msgid "Click to Verify"
 msgstr "Doğrulamak için Tıkla"
 
+#: src/routes/oidc/register.js:186
+#: src/routes/oidc/register.js:247
 msgid "Client Name"
 msgstr "Client Adı"
 
+#: src/routes/reset_password.js:123
 msgid "Confirm New Password"
 msgstr "Yeni Parolayı Onayla"
 
@@ -150,45 +199,62 @@ msgstr ""
 "Okyanusun korunduğu bu küçük dünyada fetihler yapın. Bu tuval Dünya tuvali "
 "ile bekleme süresini paylaşır!"
 
+#: src/routes/oidc/register.js:133
 msgid "Consent"
 msgstr "İzin"
 
+#: src/canvasesDesc.js:25
 msgid "Coronavirus"
 msgstr "Koronavirüs"
 
+#: src/routes/api/factionrolechange.js:148
 msgid "Could not change the flag of this role"
 msgstr "Rol bayrağı değiştirilemedi"
 
+#: src/routes/api/userchange.js:45
+#: src/routes/api/userchange.js:55
 msgid "Could not change this setting. Maybe try again later."
 msgstr "Ayar değiştirilemedi. Belki daha sonra tekrar deneyin."
 
+#: src/routes/api/auth/close_session.js:13
+#: src/routes/api/auth/revoke_consent.js:12
 msgid "Could not close this Session."
 msgstr "Oturum kapatılamadı."
 
+#: src/routes/api/auth/remove_tpid.js:18
 msgid "Could not find this login method"
 msgstr "Giriş yöntemi bulunamadı"
 
+#: src/routes/api/leavechan.js:29
 msgid "Could not leave this channel"
 msgstr "Kanaldan ayrılınamadı"
 
+#: src/routes/api/factionchange.js:119
 msgid "Could not set this factions avatar"
 msgstr "Örgüt avatarı ayarlanamadı"
 
+#: src/routes/api/profilechange.js:52
 msgid "Could not set your avatar"
 msgstr "Avatarınız ayarlanamadı"
 
+#: src/routes/api/profilechange.js:62
 msgid "Could not set your faction role"
 msgstr "Örgüt rolünüz ayarlanamadı"
 
+#: src/routes/api/media.js:366
 msgid "Could not upload all files"
 msgstr "Dosyaların tümü yüklenemedi"
 
+#: src/core/MailProvider.js:163
 msgid "Couldn't find this mail in our database"
 msgstr "Bu e-posta adresini veritabanımızda bulamadık"
 
+#: src/routes/oidc/register.js:219
+#: src/routes/oidc/register.js:321
 msgid "Default"
 msgstr "Varsayılan"
 
+#: src/routes/oidc/register.js:333
 msgid "Delete Application"
 msgstr "Uygulamayı Sil"
 
@@ -198,95 +264,118 @@ msgstr "Açıklama boş bırakılamaz"
 msgid "Description must be shorter than 1000 characters"
 msgstr "Açıklama 1000 karakterden kısa olmalıdır"
 
+#: src/routes/oidc/register.js:193
+#: src/routes/oidc/register.js:255
 msgid "Display name for your OIDC client"
 msgstr "OIDC client'ı için görünen ad"
 
+#: src/ssr/Globe.jsx:46
 msgid "Double click on globe to go back."
 msgstr "Küreye çift tıklayarak geri dönün."
 
 msgid "E-Mail already in use."
 msgstr "Bu e-posta adresi kullanılıyor."
 
+#: src/canvasesDesc.js:22
 msgid "Earth"
 msgstr "Dünya"
 
+#: src/routes/oidc/register.js:238
 msgid "Edit existing applications"
 msgstr "Var olan uygulamaları düzenle"
 
+#: src/utils/validation.js:12
 msgid "Email can't be empty."
 msgstr "E-posta adresi boş olamaz."
 
+#: src/utils/validation.js:14
 msgid "Email can't be longer than 40 characters."
 msgstr "E-postanız 40 karakterden uzun olamaz."
 
+#: src/utils/validation.js:15
 msgid "Email should at least contain a dot"
 msgstr "E-postanız en az bir nokta içermelidir"
 
+#: src/utils/validation.js:13
 msgid "Email should be at least 5 characters long."
 msgstr "E-postanız en az 5 karakterden oluşmalıdır."
 
+#: src/utils/validation.js:18
 msgid "Email should contain a @"
 msgstr "E-postanız @ içermelidir"
 
+#: src/middleware/errorPage.js:19
+#: src/routes/oidc/register.js:118
 msgid "Error"
 msgstr "Hata"
 
 msgid "Failed to create a new user :("
 msgstr "Yeni kullanıcı oluşturulamadı :("
 
+#: src/routes/api/media.js:142
 #, javascript-format
 msgid ""
-"File ${ filename } has ${ sizeMB } MB and is too large. It may only be $"
-"{ MAX_FILE_SIZE_MB } MB"
+"File ${ filename } has ${ sizeMB } MB and is too large. It may only be ${ "
+"MAX_FILE_SIZE_MB } MB"
 msgstr ""
-"Dosya ${ filename } ${ sizeMB } MB boyutunda ve fazla büyük. En fazla $"
-"{ MAX_FILE_SIZE_MB } MB olabilir"
+"Dosya ${ filename } ${ sizeMB } MB boyutunda ve fazla büyük. En fazla ${ "
+"MAX_FILE_SIZE_MB } MB olabilir"
 
+#: src/routes/api/media.js:154
 #, javascript-format
 msgid "File ${ filename } has an invalid extension"
 msgstr "Dosya ${ filename } geçersiz bir uzantıya sahip"
 
+#: src/routes/api/media.js:349
 msgid "File is broken"
 msgstr "Dosya bozuk"
 
+#: src/routes/oidc/register.js:294
 #. 'client_secret' is a technical term and should not be translated
 msgid ""
-"Generate a new client_secret. The old secret will become invalid immediately."
+"Generate a new client_secret. The old secret will become invalid "
+"immediately."
 msgstr "Yeni bir client_secret oluştur. Eski secret anında geçersiz olacaktır."
 
+#: src/routes/oidc/register.js:156
 msgid "Get email address"
 msgstr "E-posta adresini al"
 
+#: src/routes/oidc/register.js:176
 msgid "Get the amount of Pixels placed and ranking"
 msgstr "Yerleştirilen Pixel sayısını ve sıralamayı al"
 
-msgid ""
-"Have fun and don't hesitate to contact us if you encounter any problems :)"
-msgstr ""
-"Eğlenmene bak ve herhangi bir sıkıntı yaşarsan bize ulaşmaktan çekinme :)"
+#: src/core/MailProvider.js:73
+msgid "Have fun and don't hesitate to contact us if you encounter any problems :)"
+msgstr "Eğlenmene bak ve herhangi bir sıkıntı yaşarsan bize ulaşmaktan çekinme :)"
 
+#: src/core/MailProvider.js:137
 msgid "Hello"
 msgstr "Esenlikler"
 
+#: src/routes/reset_password.js:113
 #, javascript-format
 msgid "Hello ${ email }, you can set your new password here:"
 msgstr "Esenlikler ${ email }, yeni parolanızı buradan ayarlayabilirsiniz:"
 
+#: src/core/MailProvider.js:71
+#: src/core/MailProvider.js:107
 #, javascript-format
 msgid "Hello ${ name }"
 msgstr "Esenlikler ${ name }"
 
 msgid ""
-"If this was you, please ignore this email. If it wasn't you, please go to <a "
-"href=\"https://pixelplanet.fun\">pixelplanet.fun</a> and log-out any session "
-"that you are unaware of under \"Login Methods\" in the User Area and change "
-"your password."
+"If this was you, please ignore this email. If it wasn't you, please go to "
+"<a href=\"https://pixelplanet.fun\">pixelplanet.fun</a> and log-out any "
+"session that you are unaware of under \"Login Methods\" in the User Area "
+"and change your password."
 msgstr ""
 "Eğer bu sizdiyseniz, bu e-postayı görmezden gelin. Eğer değildiyseniz, "
 "lütfen <a href=\"https://pixelplanet.fun\">pixelplanet.fun</a> adresine "
 "gidin ve Kullanıcı Alanı'ndan \"Giril Yöntemleri\" altındaki farkında "
 "olmadığınız oturumlardan çıkın ve ardından parolanızı değiştirin."
 
+#: src/core/MailProvider.js:139
 #, javascript-format
 msgid ""
 "If you did not request this mail, please just ignore it (the ip that "
@@ -295,103 +384,136 @@ msgstr ""
 "Eğer bu e-postayı siz istemediyseniz lütfen görmezden gelin (bunu isteyen "
 "ip: ${ ip })."
 
+#: src/utils/validation.js:65
 msgid "Incorrect password"
-msgstr ""
+msgstr "Hatalı şifre"
 
+#: src/routes/api/media.js:161
+#: src/routes/api/media.js:212
+#: src/routes/api/media.js:339
 msgid "Invalid type of media"
 msgstr "Geçersiz medya türü"
 
+#: src/routes/reset_password.js:95
 msgid "Invalid url :( Please check your mail again."
 msgstr "Geçersiz bağlantı :( Lütfen e-postanızı yeniden kontrol ediniz."
 
+#: src/routes/api/modtools.js:600
 msgid "Just admins can do that"
 msgstr "Bunu yalnızca yöneticiler yapabilir"
 
+#: src/routes/api/modtools.js:186
 msgid "Just janny, mod or admin can do that"
 msgstr "Yalnızca jannyler, modlar ve adminler bunu yapabilir"
 
 msgid "Just mods and admins can do that"
 msgstr "Yalnızca modlar ve adminler bunu yapabilir"
 
+#: src/routes/oidc/register.js:141
 msgid "Know that an account exists"
 msgstr "Hesap varlığından haberdar ol"
 
+#: src/routes/oidc/register.js:129
 #. "scopes" is a technical term and should not be translated
 msgid "List of available scopes"
 msgstr "Mevcut scopes listesi"
 
+#: src/ssr/Globe.jsx:47
 msgid "Loading..."
 msgstr "Yükleniyor..."
 
 msgid "Login from new location on PixelPlanet"
 msgstr "Pixelplanet üzerinde bir konumdan giriş"
 
+#: src/routes/oidc/auth.js:79
+#: src/routes/oidc/consent.js:50
 msgid "Login is required"
 msgstr "Giriş zorunludur"
 
+#: src/routes/api/auth/change_mail.js:34
 msgid "Mail is already in use!"
 msgstr "E-posta adresi zaten kullanmakta!"
 
+#: src/core/MailProvider.js:147
 msgid "Mail is not configured on the server"
 msgstr "E-posta sunucuda yapılandırılmamış"
 
+#: src/routes/api/auth/verify.js:15
+#: src/routes/api/auth/verify.js:23
+#: src/routes/api/auth/verify.js:33
 msgid "Mail verification"
 msgstr "E-posta adresi doğrulaması"
 
+#: src/routes/api/media.js:336
 msgid "MimeType or extension not known or supported"
 msgstr "MimeType veya uzantı bilinmiyor veya desteklenmiyor"
 
+#: src/routes/api/media.js:149
 #, javascript-format
 msgid "Mimetype ${ mimeType } of file ${ filename } is invalid or not allowed"
 msgstr "${ filename } dosyasının ${ mimeType } mimetype'ı geçersiz veya yasak"
 
+#: src/canvasesDesc.js:31
 msgid "Minimap"
 msgstr "Küçük Harita"
 
+#: src/canvasesDesc.js:40
 msgid "Mirror of PixelCanvas"
 msgstr "PixelCanvas'ın aynası"
 
+#: src/canvasesDesc.js:39
 msgid "Mirror of PixelZone"
 msgstr "PixelZone'un aynası"
 
+#: src/canvasesDesc.js:23
 msgid "Moon"
 msgstr "Ay"
 
+#: src/canvasesDesc.js:36
 msgid ""
-"Moon canvas. Safe space for art. No flags or large text (unless part of art) "
-"or art larger than 1.5k x 1.5k pixels."
+"Moon canvas. Safe space for art. No flags or large text (unless part of "
+"art) or art larger than 1.5k x 1.5k pixels."
 msgstr ""
 "Ay tuvali. Eserler için güvenilir bir yer. Bayraklar, büyük yazılar veya "
 "1500x1500'den büyük eserler yasaktır."
 
+#: src/routes/api/factioncreate.js:96
+#: src/routes/api/userchange.js:102
 msgid "Name already in use."
 msgstr "Ad zaten kullanılmakta."
 
 msgid "Name can only contain the characters: a-z . _ and -"
 msgstr "Ad yalnızca bu karakterleri içerebilir: a-z . _ ve -"
 
+#: src/utils/validation.js:25
 msgid "Name can't be empty."
 msgstr "Kullanıcı adınız boş olamaz."
 
+#: src/utils/validation.js:36
 msgid "Name contains invalid character like @, /, \\ or #"
-msgstr ""
-"Kullanıcı adınız @, /, \\ veya # gibi geçersiz karakterler bulunduruyor"
+msgstr "Kullanıcı adınız @, /, \\ veya # gibi geçersiz karakterler bulunduruyor"
 
+#: src/routes/oidc/register.js:86
 msgid "Name is too long"
 msgstr "Ad fazla uzun"
 
+#: src/utils/validation.js:26
 msgid "Name must be at least 2 characters long"
 msgstr "Kullanıcı adınız en az 2 karakterden oluşmalıdır"
 
+#: src/utils/validation.js:27
 msgid "Name must be shorter than 26 characters"
 msgstr "Kullanıcı adınız 26 karakterden az olmalıdır"
 
+#: src/routes/api/auth/local.js:21
 msgid "Name or Email does not exist!"
 msgstr "Ad veya E-posta yok!"
 
+#: src/routes/reset_password.js:117
 msgid "New Password"
 msgstr "Yeni Parola"
 
+#: src/routes/api/factioncreate.js:48
 msgid "No Avatar given"
 msgstr "Herhangi bir Avatar verilmedi"
 
@@ -401,60 +523,78 @@ msgstr "Captcha girilmedi"
 msgid "No or invalid fish id."
 msgstr "Balık id'si boş veya geçersiz."
 
+#: src/utils/validation.js:76
 msgid "No password given."
 msgstr "Bir parola girilmedi."
 
+#: src/routes/oidc/register.js:77
 #. "redirect_uris" is a technical term and should not be translated
 msgid "No redirect_uris given."
 msgstr "Herhangi bir redirect_uri verilmedi."
 
+#: src/routes/api/badge.js:20
 msgid "No such badge found"
 msgstr "Rozet bulunamadı"
 
 msgid "No such fish found"
 msgstr "Balık bulunamadı"
 
+#: src/routes/oidc/register.js:204
 msgid "One redirect URIs per line"
 msgstr "Satır başına bir redirect URI"
 
+#: src/routes/oidc/register.js:305
 msgid "One redirect_uri per line"
 msgstr "Satır başına bir redirect_uri"
 
+#: src/routes/oidc/register.js:73
 #. "redirect_uris" is a technical term and should not be translated
 msgid "Only five redirect_uris are allowed per client"
 msgstr "Client başına yalnızca beş redirect_uri'a izin verilir"
 
+#: src/canvasesDesc.js:43
 msgid "Only four colors. Same rules as moon!"
 msgstr "Yalnızca dört renk. Ay ile aynı kurallar!"
 
+#: src/routes/oidc/register.js:141
+#: src/routes/oidc/register.js:151
+#: src/routes/oidc/register.js:171
 msgid "OpenID Connect specs"
 msgstr "OpenID Connect spesifikasyonu"
 
+#: src/core/MailProvider.js:72
+#: src/core/MailProvider.js:138
 msgid "Or by copying following url:"
 msgstr "Veya bağlantıyı kopyalayarak:"
 
+#: src/canvasesDesc.js:35
 msgid "Our main canvas, a huge map of the world. Place anywhere you like!"
-msgstr ""
-"Ana tuvalimiz, devasa bir dünya haritası. İstediğin yere piksel atabilirsin!"
+msgstr "Ana tuvalimiz, devasa bir dünya haritası. İstediğin yere piksel atabilirsin!"
 
+#: src/utils/validation.js:78
 msgid "Password must be at least 6 characters long."
 msgstr "Parolanız en az 6 karakterden oluşmalıdır."
 
+#: src/utils/validation.js:81
 msgid "Password must be shorter than 60 characters."
 msgstr "Parolanız 60 karakterden kısa olmalıdır."
 
+#: src/routes/reset_password.js:78
 msgid "Password successfully changed."
 msgstr "Parolanız başarıyla değiştirildi."
 
+#: src/routes/oidc/register.js:134
 msgid "Permission"
 msgstr "İzin"
 
+#: src/canvasesDesc.js:27
 msgid "PixelCanvas"
 msgstr "PixelCanvas"
 
 msgid "PixelPlanet.Fun 3DGlobe"
 msgstr "PixelPlanet.Fun 3BKüre"
 
+#: src/canvasesDesc.js:26
 msgid "PixelZone"
 msgstr "PixelZone"
 
@@ -462,20 +602,20 @@ msgstr "PixelZone"
 msgid ""
 "Pixelplanet fulfills the OpenID Connect (OIDC) specifications. So an "
 "application that supports OIDC could ask for consent and login using "
-"pixelplanet accounts. The required endpoints can be auto-discovered via the $"
-"{ wellKnownUrl } URL."
+"pixelplanet accounts. The required endpoints can be auto-discovered via the "
+"${ wellKnownUrl } URL."
 msgstr ""
 "Pixelplanet OpenID Connect (OIDC) spesifikasyonlarına uymaktadır. Yani OIDC "
 "destekleyen bir uygulama pixelplanet hesapları ile izin alabilmektedir ve "
-"giriş yapabilmektedir. Gerekli endpointler ${ wellKnownUrl } URL'i ile auto-"
-"discover edilebilmektedir."
+"giriş yapabilmektedir. Gerekli endpointler ${ wellKnownUrl } URL'i ile "
+"auto-discover edilebilmektedir."
 
+#: src/canvasesDesc.js:37
 msgid "Place Voxels on a 3D canvas with others."
 msgstr "3B bir tuvalde diğer oyuncularla küpler yerleştirin."
 
 msgid "Place color pixels on an map styled canvas with other players online"
-msgstr ""
-"Diğer oyuncularla beraber harita tarzı tuvallerde renkli pikseller atın"
+msgstr "Diğer oyuncularla beraber harita tarzı tuvallerde renkli pikseller atın"
 
 msgid "Please try again."
 msgstr "Lütfen tekrar deneyin."
@@ -486,46 +626,86 @@ msgstr "Lütfen int kanalını kullanın"
 msgid "Read Badges and fishes"
 msgstr "Rozetleri ve balıkları gör"
 
+#: src/routes/oidc/register.js:151
 msgid "Read name, username and account age"
 msgstr "Ad, kullanıcı adı ve hesap yaşını gör"
 
+#: src/routes/oidc/register.js:197
+#: src/routes/oidc/register.js:298
 msgid "Redirect URIs"
 msgstr "Redirect URI'ları"
 
+#: src/routes/oidc/register.js:171
 msgid "Regularly update this data"
 msgstr "Düzenli olarak bu veriyi güncelle"
 
+#: src/routes/api/media.js:359
 msgid "Request stalled"
 msgstr "İstek duraksadı"
 
+#: src/routes/oidc/register.js:290
 #. 'client_secret' is a technical term and should not be translated
 msgid "Reroll client_secret"
 msgstr "client_secret tekrar oluştur"
 
+#: src/core/MailProvider.js:138
+#: src/routes/reset_password.js:110
+#: src/routes/reset_password.js:112
 msgid "Reset Password"
 msgstr "Parolayı Sıfırla"
 
+#: src/routes/reset_password.js:25
+#: src/routes/reset_password.js:91
+#: src/routes/reset_password.js:110
 msgid "Reset your password here"
 msgstr "Parolanızı buradan sıfırlayabilirsiniz"
 
+#: src/routes/api/factionrolechange.js:140
 msgid "Role flag can only be an image"
 msgstr "Rol bayrağı yalnızca görsel olabilmektedir"
 
+#: src/routes/api/factionrolechange.js:143
 msgid "Role flag needs to be 16x11"
 msgstr "Rol bayrağı 16x11 olmak zorundadır"
 
+#: src/routes/api/auth/remove_tpid.js:25
+#: src/routes/api/factionbans.js:30
+#: src/routes/api/factioncreate.js:100
+#: src/routes/api/factioncreate.js:106
+#: src/routes/api/factiondelete.js:30
+#: src/routes/api/factioninvitecreate.js:34
+#: src/routes/api/factioninvitedelete.js:28
+#: src/routes/api/factioninvites.js:28
+#: src/routes/api/factioninviteuse.js:39
+#: src/routes/api/factioninviteuse.js:45
+#: src/routes/api/factionjoin.js:40
+#: src/routes/api/factionkickban.js:65
+#: src/routes/api/factionkickban.js:92
+#: src/routes/api/factionleave.js:31
+#: src/routes/api/factionmembers.js:33
+#: src/routes/api/factionrolecreate.js:79
+#: src/routes/api/factionroledelete.js:37
+#: src/routes/api/factionrolejoin.js:62
+#: src/routes/api/factionroleleave.js:38
+#: src/routes/api/media.js:194
+#: src/routes/api/media.js:355
+#: src/utils/validation.js:67
 msgid "Server Error"
 msgstr "Sunucu Hatası"
 
+#: src/routes/api/auth/delete_account.js:68
 msgid "Server error while deleting user."
 msgstr "Kullanıcı silerken sunucu hatası."
 
+#: src/core/MailProvider.js:108
 msgid "Someone logged into your account from a new location, with the IP:"
 msgstr "Birisi hesabınıza bu IP adresi ile yeni bir konumdan giriş yaptı:"
 
+#: src/routes/oidc/register.js:215
 msgid "Space-separated list of available scopes"
 msgstr "Mevcut scope'ların boşluklarla ayrılmış listesi"
 
+#: src/routes/oidc/register.js:328
 msgid ""
 "Space-separated list of default scopes, they will be used on requests if no "
 "other scope is given."
@@ -533,6 +713,7 @@ msgstr ""
 "Varsayılan scope'ların boşluklarla ayrılmış listesi, bunlar yalnızca başka "
 "herhangi bir scope verilmediyse isteklerde kullanılacaktır."
 
+#: src/routes/oidc/register.js:227
 #. 'scope' is used as a technical term here, do not translate that word
 msgid ""
 "Space-separated list of default scopes, they will be used on requests where "
@@ -541,58 +722,74 @@ msgstr ""
 "Varsayılan scope'ların boşluklarla ayrılmış listesi, bunlar yalnızca başka "
 "herhangi bir scope verilmediği zaman isteklerde kullanılacaktır."
 
+#: src/routes/oidc/register.js:317
 msgid "Space-separated list of scopes that should be available"
 msgstr "Mevcut olması gereken scope'ların boşluklarla ayrılmış listesi"
 
+#: src/canvasesDesc.js:38
 msgid "Special canvas to spread awareness of SARS-CoV2 (take the vax)."
 msgstr "Koronavirüs farkındalığını yaymak için özel olarak yapılan tuval."
 
+#: src/core/ChatProvider.js:511
 msgid "Stop flooding."
 msgstr "Flood yapmayı bırak."
 
+#: src/routes/reset_password.js:128
 msgid "Submit"
 msgstr "Gönder"
 
+#: src/core/MailProvider.js:74
+#: src/core/MailProvider.js:110
+#: src/core/MailProvider.js:140
 msgid "Thanks"
 msgstr "Sağ olun"
 
+#: src/utils/media/serverUtils.js:160
 #, javascript-format
 msgid "The file ${ filename } is banned ${ reason }. Ban ID: ${ mbid }"
-msgstr ""
-"Dosya ${ filename }, ${ reason } nedeni ile yasaklandı. Ban ID'si: ${ mbid }"
+msgstr "Dosya ${ filename }, ${ reason } nedeni ile yasaklandı. Ban ID'si: ${ mbid }"
 
+#: src/routes/api/badge.js:25
 msgid "The user owning this badge is private"
 msgstr "Bu rozetin sahibi olan hesap gizlidir"
 
 msgid "The user owning this fish is private"
 msgstr "Bu balığın sahibi olan hesap gizlidir"
 
+#: src/middleware/oidc.js:227
+#: src/middleware/oidc.js:250
 msgid "This application is not allowed to login"
 msgstr "Bu uygulamanın giriş yapmasına izin verilmemektedir"
 
+#: src/middleware/oidc.js:269
 msgid "This application redirects to an unallowed page"
 msgstr "Bu uygulama izin verilmeyen bir sayfaya yönlendirmektedir"
 
+#: src/middleware/oidc.js:264
 msgid "This application sent a faulty login request with no redirection"
 msgstr "Bu uygulama yönlendirmesi olmayan bozuk bir istekte bulundu"
 
+#: src/middleware/oidc.js:237
 msgid "This application uses a PKCE method we do not support"
 msgstr "Bu uygulama bizim desteklemediğimiz bir PKCE yöntemi kullanmaktadır"
 
+#: src/middleware/oidc.js:223
 msgid "This application uses a login method we do not support"
 msgstr "Bu uygulama bizim desteklemediğimiz bir giriş yöntemi kullanmaktadır"
 
+#: src/routes/api/auth/local.js:28
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
-"function below to set a new password. In the future, consider not installing "
-"malware, Thank You."
+"function below to set a new password. In the future, consider not "
+"installing malware, Thank You."
 msgstr ""
 "Bu e-posta / parola kombinasyonu hacklenmiştir ve sızdırılmıştır. Hesabı "
 "koruyabilmek için parola sıfırlanmıştır. Lütfen aşağıdaki \"Parolamı "
 "unuttum\" tuşu ile yeni bir parola ayarlayın. Bundan sonrası için kötü "
 "amaçlı yazılım kurmamayı bir düşünün, teşekkürler."
 
+#: src/utils/validation.js:63
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
@@ -601,31 +798,51 @@ msgid ""
 msgstr ""
 "Bu e-posta / parola kombinasyonu hacklenmiştir ve sızdırılmıştır. Hesabı "
 "koruyabilmek için parola sıfırlanmıştır. Lütfen giriş sayfasındaki "
-"\"Parolamı unuttum\" tuşu ile yeni bir parola ayarlayın. Bundan sonrası için "
-"kötü amaçlı yazılım kurmamayı bir düşünün, teşekkürler."
+"\"Parolamı unuttum\" tuşu ile yeni bir parola ayarlayın. Bundan sonrası "
+"için kötü amaçlı yazılım kurmamayı bir düşünün, teşekkürler."
 
+#: src/routes/api/auth/change_mail.js:23
 msgid "This email provider is not allowed"
 msgstr "Bu e-posta sağlayıcısına izin verilmiyor"
 
+#: src/routes/api/factionbans.js:22
+#: src/routes/api/factioninfo.js:26
+#: src/routes/api/factioninvites.js:20
+#: src/routes/api/factionjoin.js:26
+#: src/routes/api/factionjoin.js:43
+#: src/routes/api/factionkickban.js:60
+#: src/routes/api/factionkickban.js:68
+#: src/routes/api/factionleave.js:26
+#: src/routes/api/factionleave.js:34
+#: src/routes/api/factionmembers.js:24
+#: src/routes/api/factionunban.js:31
 msgid "This faction does not exist"
 msgstr "Böyle bir örgüt yok"
 
+#: src/routes/api/factioninviteuse.js:35
+#: src/routes/api/factionjoin.js:36
 msgid "This faction is full"
 msgstr "Bu örgüt dolu"
 
+#: src/routes/api/factioninfo.js:30
+#: src/routes/api/factionmembers.js:27
 msgid "This faction is private"
 msgstr "Bu örgüt gizlidir"
 
+#: src/utils/media/serverUtils.js:162
 #, javascript-format
 msgid "This media is banned ${ reason }. Ban ID: ${ mbid }"
 msgstr "Bu medya ${ reason } nedeniyle yasaklanmıştır. Ban ID'si: ${ mbid }"
 
+#: src/routes/reset_password.js:48
 msgid "This password-reset link isn't valid anymore :("
 msgstr "Bu parola değiştirme bağlantısı artık geçerli değil :("
 
+#: src/utils/validation.js:60
 msgid "This user has not password set"
-msgstr ""
+msgstr "Bu kullanıcının ayarlanmış şifresi yok"
 
+#: src/routes/api/userinfo.js:26
 msgid "This user is private"
 msgstr "Bu kullanıcı gizlidir"
 
@@ -641,47 +858,61 @@ msgstr "Başlık en az 2 karakter uzunluğunda olmalıdır"
 msgid "Title must be shorter than 26 characters"
 msgstr "Başlık 26 karakterden kısa olmalıdır"
 
+#: src/routes/oidc/register.js:67
 #. "redirect_uris" is a technical term and should not be translated
 msgid "Too many or too long redirect_uris"
 msgstr "Fazla sayıda veya fazla uzun redirect_uri"
 
+#: src/canvasesDesc.js:29
 msgid "Top10"
 msgstr "Top10"
 
 msgid "Unknown Captcha Error"
 msgstr "Bilinmeyen Captcha Hatası"
 
+#: src/routes/api/media.js:403
+#: src/routes/api/media.js:445
 #, javascript-format
 msgid "Unknown field ${ name } in request"
 msgstr "İstekte bilinmeyen alan ${ name }"
 
+#: src/routes/oidc/register.js:332
 msgid "Update Application"
 msgstr "Uygulamayı Güncelle"
 
+#: src/routes/oidc/register.js:146
 msgid "User ID and verification level"
 msgstr "Kullanıcı ID'si ve doğrulama düzeyi"
 
+#: src/routes/reset_password.js:68
 msgid "User doesn't exist in our database :("
 msgstr "Kullanıcı, veritabanımızda bulunamadı :("
 
+#: src/routes/api/userchange.js:78
 msgid "Username already in use."
 msgstr "Bu kullanıcı adı kullanılıyor."
 
+#: src/routes/api/userchange.js:66
 msgid "Username can not start with pp_"
 msgstr "Kullanıcı adı pp_ ile başlayamaz"
 
+#: src/utils/validation.js:50
 msgid "Username can only contain the characters: a-z . _ and -"
 msgstr "Kullanıcı adı yalnızca a-z . _ ve - karakterleri barındırabilir"
 
+#: src/utils/validation.js:42
 msgid "Username can't be empty."
 msgstr "Kullanıcı adı boş bırakılamaz."
 
+#: src/utils/validation.js:44
 msgid "Username must be at least 2 characters long"
 msgstr "Kullanıcı adı en az 2 karakter uzunluğunda olmalıdır"
 
+#: src/utils/validation.js:47
 msgid "Username must be shorter than 26 characters"
 msgstr "Kullanıcı adı 26 karakterden kısa olmalıdır"
 
+#: src/core/MailProvider.js:155
 msgid ""
 "We already sent you a mail with instructions. Please wait before requesting "
 "another mail."
@@ -689,70 +920,88 @@ msgstr ""
 "Halihazırda talimatlar içeren bir posta gönderildi. Lütfen başka bir posta "
 "talep etmeden önce bekle."
 
+#: src/core/MailProvider.js:91
 #, javascript-format
 msgid ""
-"We already sent you a verification mail, you can request another one in $"
-"{ minLeft } minutes."
+"We already sent you a verification mail, you can request another one in ${ "
+"minLeft } minutes."
 msgstr ""
 "Size önceden bir doğrulama e-postası yolladık, ${ minLeft } dakika sonra "
 "yenisini isteyebilirsiniz."
 
+#: src/routes/api/media.js:115
+#: src/routes/api/media.js:342
 msgid "We currently do not allow file uploads"
 msgstr "Şu anda dosya yüklemelerine izin vermemekteyiz"
 
 #, javascript-format
 msgid "Welcome ${ name } to PixelPlanet, please verify your mail"
-msgstr ""
-"PixelPlanet'e hoş geldiniz ${ name }, lütfen e-posta adresinizi doğrulayın"
+msgstr "PixelPlanet'e hoş geldiniz ${ name }, lütfen e-posta adresinizi doğrulayın"
 
+#: src/routes/api/userchange.js:64
 msgid "You already chose your username"
 msgstr "Kullanıcı adınızı çoktan seçtiniz"
 
+#: src/routes/api/userchange.js:90
 msgid "You already have that name."
 msgstr "Bu ada zaten sahipsiniz."
 
+#: src/routes/api/factioninviteuse.js:33
+#: src/routes/api/factionjoin.js:34
 msgid "You are already part of this faction"
 msgstr "Bu örgütün zaten üyesisiniz"
 
+#: src/routes/api/auth/resend_verify.js:14
 msgid "You are already verified."
 msgstr "Zaten doğrulanmışsınız."
 
+#: src/routes/api/factioninviteuse.js:31
+#: src/routes/api/factionjoin.js:32
 msgid "You are banned from this faction"
 msgstr "Bu örgütten yasaklandınız"
 
+#: src/core/ChatProvider.js:463
 #, javascript-format
 msgid "You are muted for another ${ timeMin } minutes"
 msgstr "${ timeMin } dakikalığına susturuldunuz"
 
+#: src/core/ChatProvider.js:465
 #, javascript-format
 msgid "You are muted for another ${ ttl } seconds"
 msgstr "${ ttl } saniyeliğine susturuldunuz"
 
+#: src/routes/api/modtools.js:142
 msgid "You are not allowed to access this page"
 msgstr "Bu sayfaya erişiminiz yok"
 
+#: src/routes/api/baninfo.js:14
 msgid "You are not banned"
 msgstr "Yasaklı değilsiniz"
 
+#: src/middleware/session.js:313
+#: src/routes/api/modtools.js:132
 msgid "You are not logged in"
 msgstr "Giriş yapmadınız"
 
+#: src/routes/api/auth/verify.js:23
 msgid "You are now verified :)"
 msgstr "Artık hesabın doğrulandı :)"
 
+#: src/core/ChatProvider.js:458
 msgid "You are permanently muted, join our guilded to appeal the mute"
-msgstr ""
-"Kalıcı olarak susturuldunuz, kaldırtılması için Guilded sunucumuza katılın"
+msgstr "Kalıcı olarak susturuldunuz, kaldırtılması için Guilded sunucumuza katılın"
 
+#: src/core/ChatProvider.js:416
 #, javascript-format
 msgid "You are sending messages too fast, you have to wait ${ waitTime }s :("
 msgstr "Çok hızlı ileti yolluyorsunuz, ${ waitTime }s beklemeniz gerekiyor :("
 
+#: src/core/ChatProvider.js:544
 msgid "You attached too many files"
 msgstr "Çok fazla dosya eklediniz"
 
-msgid ""
-"You can not delete this login method, because you have nothing else left."
+#: src/routes/api/auth/remove_tpid.js:22
+msgid "You can not delete this login method, because you have nothing else left."
 msgstr "Bu giriş yöntemini silemezsiniz çünkü elinizde tek kalandır."
 
 msgid "You can not register an account while you are banned"
@@ -761,37 +1010,47 @@ msgstr "Yasaklıyken yeni bir hesap kayıt edemezsiniz"
 msgid "You can not register an account with a proxy"
 msgstr "Bir vekil sunucuna bağlıyken yeni bir hesap kaydedemezsiniz"
 
+#: src/core/ChatProvider.js:450
 msgid "You can not send chat messages while using a proxy"
 msgstr "Proxy kullanırken sohbete ileti yollayamazsın"
 
+#: src/routes/api/factioncreate.js:91
 #, javascript-format
-msgid ""
-"You can only be owner of ${ MAX_OWNED_FACTIONS_PER_USER } factions in total"
+msgid "You can only be owner of ${ MAX_OWNED_FACTIONS_PER_USER } factions in total"
 msgstr "En fazla ${ MAX_OWNED_FACTIONS_PER_USER } örgütün lideri olabilirsiniz"
 
+#: src/routes/api/factioncreate.js:86
+#: src/routes/api/factioninviteuse.js:28
+#: src/routes/api/factionjoin.js:29
 #, javascript-format
 msgid "You can only have ${ MAX_FACTIONS_PER_USER } factions in total"
 msgstr "En fazla ${ MAX_FACTIONS_PER_USER } örgütte olabilirsiniz"
 
+#: src/routes/oidc/register.js:126
 msgid ""
 "You can register your own application here to get the client_id and "
 "client_secret needed to make use of this."
 msgstr ""
-"Burada kendi uygulamanızı kaydederek uygulamanız için gerekli olan client_id "
-"ve client_secret değerlerini alabilirsiniz."
+"Burada kendi uygulamanızı kaydederek uygulamanız için gerekli olan "
+"client_id ve client_secret değerlerini alabilirsiniz."
 
+#: src/core/ChatProvider.js:542
 msgid "You can't send a message this long :("
 msgstr "Bunca uzun bir ileti yollayamazsın :("
 
+#: src/routes/api/media.js:102
 msgid "You did not provide all necessary information"
 msgstr "Gerekli tüm bilgileri vermediniz"
 
+#: src/routes/api/auth/resend_verify.js:21
 msgid ""
-"You do not have any email adress set. Please add one under \"Login Methods\"."
+"You do not have any email adress set. Please add one under \"Login "
+"Methods\"."
 msgstr ""
 "Bir e-posta adresiniz bulunmamaktadır. Lütfen \"Giriş Yöntemleri\" altında "
 "bir tane ekleyin."
 
+#: src/core/ChatProvider.js:420
 msgid "You don't have access to this channel"
 msgstr "Bu kanala erişiminiz yok"
 
@@ -801,100 +1060,122 @@ msgstr "Doğrulamayı yanlış çözdünüz"
 msgid "You forgot your password for PixelPlanet? Get a new one here"
 msgstr "PixelPlanet parolanı unuttun mu? Buradan yenisini al"
 
+#: src/routes/oidc/register.js:62
 msgid "You have to fill out all fields"
 msgstr "Tüm alanları doldurmalısınız"
 
+#: src/routes/oidc/register.js:33
 msgid "You must be logged in to access this page"
 msgstr "Bu sayfaya erişebilmek için giriş yapmış olmanız gerekmektedir"
 
+#: src/routes/api/factioninviteuse.js:37
+#: src/routes/api/factionjoin.js:38
 msgid "You need an invite to join this faction"
 msgstr "Bu örgüte katılabilmek için davete ihtiyacınız vardır"
 
+#: src/routes/oidc/register.js:93
 #. "scope" is a technical term and should not be translated
 msgid "You need to define a valid scope"
 msgstr "Geçerli bir scope tanımlamanız gerekmektedir"
 
+#: src/routes/reset_password.js:29
 msgid "You need to directly access this page in the browser :("
 msgstr "Bu sayfaya tarayıcınızdan direkt olarak erişmeniz gerekmektedir :("
 
+#: src/routes/api/media.js:122
+#: src/routes/api/media.js:346
 #, javascript-format
 msgid "You reached your maximum upload quota of ${ MAX_USER_MEDIA_SIZE_MB } MB"
 msgstr "Maksimum yükleme kotanız ${ MAX_USER_MEDIA_SIZE_MB } MB'a ulaştınız"
 
+#: src/core/MailProvider.js:138
 msgid ""
-"You requested to get a new password. You can change your password within the "
-"next 30min here: "
+"You requested to get a new password. You can change your password within "
+"the next 30min here: "
 msgstr ""
 "Yeni parola isteğinde bulundunuz. Parolanızı 30 dakika içinde buradan "
 "değiştirebilirsiniz: "
 
+#: src/routes/reset_password.js:38
 msgid "You sent an empty password or invalid data :("
 msgstr "Boş parola ya da geçersiz veri yolladınız :("
 
 msgid "You took too long, try again"
 msgstr "İşiniz fazla uzun sürdü, tekrar deneyin"
 
+#: src/ssr/redirectionModal.js:16
 msgid "You will be automatically redirected after 15s"
 msgstr "15 saniye içerisinde otomatik olarak yönlendirileceksin"
 
 msgid "Your Browser looks shady"
 msgstr "Tarayıcınız şüpheli duruyor"
 
-msgid ""
-"Your account must be at least two weeks old before you can create a faction"
+msgid "Your account must be at least two weeks old before you can create a faction"
 msgstr "Örgüt oluşturabilmek için hesabınız en az iki haftalık olmalıdır"
 
+#: src/routes/oidc/register.js:38
 msgid "Your account needs to be verified to access this page"
-msgstr ""
-"Bu sayfaya erişebilmek için hesabınızın doğrulanmış olması gerekmektedir"
+msgstr "Bu sayfaya erişebilmek için hesabınızın doğrulanmış olması gerekmektedir"
 
+#: src/core/ChatProvider.js:439
 msgid "Your country is temporary muted from this chat channel"
 msgstr "Ülkeniz geçici olarak susturuldu"
 
 msgid "Your device looks weird"
 msgstr ""
 
+#: src/core/ChatProvider.js:498
 msgid "Your mail has to be verified in order to chat"
 msgstr "Sohbet edebilmek için e-posta adresinizi onaylamanız gerekiyor"
 
+#: src/routes/api/auth/verify.js:33
 msgid ""
-"Your mail verification code is invalid or already expired :(, please request "
-"a new one."
+"Your mail verification code is invalid or already expired :(, please "
+"request a new one."
 msgstr ""
 "Doğrulama kodunuz geçersiz ya da kodunuzun süresi geçmiş :(, lütfen yeniden "
 "istekte bulunun."
 
+#: src/routes/reset_password.js:57
 msgid "Your passwords do not match :("
 msgstr "Parolalarınız uyuşmuyor :("
 
+#: src/utils/media/serverUtils.js:150
 #. This media is banned xyz
 msgid "because it is propaganda"
 msgstr "çünkü propagandadır"
 
+#: src/utils/media/serverUtils.js:142
 #. This media is banned xyz
 msgid "for being an attempt to scam people"
 msgstr "çünkü insanları dolandırma çabasıdır"
 
+#: src/utils/media/serverUtils.js:138
 #. This media is banned xyz
 msgid "for being degenerate"
 msgstr "çünkü dejeneredir"
 
+#: src/utils/media/serverUtils.js:134
 #. This media is banned xyz
 msgid "for containing CSAM"
 msgstr "çünkü çocuk pornosu içermektedir"
 
+#: src/utils/media/serverUtils.js:130
 #. This media is banned xyz
 msgid "for containing graphic violence"
 msgstr "çünkü şiddet görüntüsü içermektedir"
 
+#: src/utils/media/serverUtils.js:154
 #. This media is banned xyz
 msgid "for containing personal information"
 msgstr "çünkü kişisel bilgi içermektedir"
 
+#: src/utils/media/serverUtils.js:146
 #. This media is banned xyz
 msgid "for glorifying terrorism"
 msgstr "çünkü terörü yüceltmektedir"
 
+#: src/routes/oidc/register.js:83
 #. "redirect_uris" is a technical term and should not be translated
 msgid "redirect_uris does not look legit"
 msgstr "redirect_uri geçerli durmuyor"
@@ -902,12 +1183,499 @@ msgstr "redirect_uri geçerli durmuyor"
 msgid "to go back to pixelplanet"
 msgstr "pixelplanet'e dönün"
 
+#: src/core/MailProvider.js:72
 msgid ""
 "welcome to our little community of pixelplacers, to use your account, you "
 "have to verify your mail. You can do that here: "
 msgstr ""
 "piksel atanlardan oluşan bu küçük topluluğumuza hoş geldiniz, hesabınızı "
-"kullanabilmek için e-posta adresini doğrulayın. Bunu buradan yapabilirsiniz: "
+"kullanabilmek için e-posta adresini doğrulayın. Bunu buradan "
+"yapabilirsiniz: "
+
+#: src/core/ChatProvider.js:230
+msgid "/void and /whenvoid cooldown is 10 seconds. Please do not spam."
+msgstr "/void ve /whenvoid bekleme süresi 10 saniyedir. Lütfen spam yapmayın."
+
+#: src/core/pixelRanks.js:64
+msgid "Amethyst"
+msgstr "Ametist"
+
+#: src/routes/api/timelapse.js:292
+msgid "Another timelapse is being created. Please try again later"
+msgstr ""
+"Başka bir hızlandırılmış video oluşturuluyor. Lütfen daha sonra tekrar "
+"deneyin"
+
+#: src/core/pixelRanks.js:45
+msgid "Army Commander"
+msgstr "Ordu Komutanı"
+
+#: src/routes/api/factionchange.js:132
+msgid "Banner can only be an image"
+msgstr "Afiş yalnızca bir görsel olabilir"
+
+#: src/routes/api/media.js:352
+msgid "Banners must be exactly 1200 by 300 pixels"
+msgstr "Afişler tam olarak 1200 × 300 piksel olmalıdır"
+
+#: src/core/pixelRanks.js:42
+msgid "Brigade Commander"
+msgstr "Tugay Komutanı"
+
+#: src/core/pixelRanks.js:41
+msgid "Brigadier"
+msgstr "Tuğgeneral"
+
+#: src/core/pixelRanks.js:60
+msgid "Bronze"
+msgstr "Bronz"
+
+#: src/core/pixelRanks.js:38
+msgid "Captain"
+msgstr "Yüzbaşı"
+
+#: src/routes/api/chatModeration.js:101
+msgid "Chat message not found"
+msgstr "Sohbet mesajı bulunamadı"
+
+#: src/routes/api/chatModeration.js:32
+msgid "Chat message not found or not yours"
+msgstr "Sohbet mesajı bulunamadı veya size ait değil"
+
+#: src/core/ChatProvider.js:408
+msgid "Chat spam detected, but the automatic mute failed."
+msgstr "Sohbet spamı algılandı ancak otomatik susturma başarısız oldu."
+
+#: src/routes/api/emojis.js:301
+msgid "Choose a valid emoji category"
+msgstr "Geçerli bir emoji kategorisi seçin"
+
+#: src/routes/api/profilechange.js:115
+msgid "Choose one profile banner"
+msgstr "Bir profil afişi seçin"
+
+#: src/core/pixelRanks.js:40
+msgid "Colonel"
+msgstr "Albay"
+
+#: src/canvasesDesc.js:45
+msgid ""
+"Conquer land on a smaller 16384 × 16384 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+"Korumalı okyanuslu daha küçük 16384 × 16384 dünyada toprak fethedin. Dünya "
+"tuvaliyle aynı bekleme süresini paylaşır!"
+
+#: src/canvasesDesc.js:44
+msgid ""
+"Conquer land on a smaller 8192 × 8192 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+"Korumalı okyanuslu daha küçük 8192 × 8192 dünyada toprak fethedin. Dünya "
+"tuvaliyle aynı bekleme süresini paylaşır!"
+
+#: src/core/pixelRanks.js:50
+msgid "Consul"
+msgstr "Konsül"
+
+#: src/core/pixelRanks.js:34
+msgid "Corporal"
+msgstr "Onbaşı"
+
+#: src/core/pixelRanks.js:44
+msgid "Corps Commander"
+msgstr "Kolordu Komutanı"
+
+#: src/routes/api/chatModeration.js:56
+#: src/routes/api/chatModeration.js:78
+msgid "Could not clear chat messages"
+msgstr "Sohbet mesajları temizlenemedi"
+
+#: src/routes/api/timelapse.js:488
+msgid "Could not create the timelapse"
+msgstr "Hızlandırılmış video oluşturulamadı"
+
+#: src/routes/api/chatModeration.js:27
+#: src/routes/api/chatModeration.js:97
+msgid "Could not delete chat message"
+msgstr "Sohbet mesajı silinemedi"
+
+#: src/routes/api/emojis.js:279
+msgid "Could not move the selected emojis"
+msgstr "Seçilen emojiler taşınamadı"
+
+#: src/core/ChatProvider.js:485
+msgid "Could not retrieve the next Void time right now."
+msgstr "Bir sonraki Boşluk zamanı şu anda alınamıyor."
+
+#: src/routes/api/factioncreate.js:109
+msgid "Could not save faction banner."
+msgstr "Örgüt afişi kaydedilemedi."
+
+#: src/routes/api/emojis.js:372
+msgid "Could not save the uploaded image"
+msgstr "Yüklenen görsel kaydedilemedi"
+
+#: src/routes/api/factionchange.js:137
+msgid "Could not set this faction banner"
+msgstr "Bu örgüt afişi ayarlanamadı"
+
+#: src/routes/api/profilechange.js:156
+msgid "Could not update your VIP profile settings"
+msgstr "VIP profil ayarlarınız güncellenemedi"
+
+#: src/routes/api/profilechange.js:102
+msgid "Custom banners must be images exactly 1200 by 300 pixels"
+msgstr "Özel afişler tam olarak 1200 × 300 piksel görseller olmalıdır"
+
+#: src/utils/validation.js:169
+msgid "Description cannot be longer than 500 characters."
+msgstr "Açıklama 500 karakterden uzun olamaz."
+
+#: src/core/pixelRanks.js:43
+msgid "Division Commander"
+msgstr "Tümen Komutanı"
+
+#: src/core/pixelRanks.js:55
+msgid "Emperor"
+msgstr "Emperor"
+
+#: src/routes/api/profilechange.js:142
+msgid "Emperor is required to customize a nickname gradient"
+msgstr "Takma ad gradyanını özelleştirmek için İmparator gereklidir"
+
+#: src/routes/api/media.js:45
+#: src/routes/api/media.js:284
+msgid "Emperor is required to upload a profile banner"
+msgstr "Profil afişi yüklemek için İmparator gereklidir"
+
+#: src/routes/api/profilechange.js:120
+msgid "Emperor is required to use a custom nickname color"
+msgstr "Özel takma ad rengi kullanmak için İmparator gereklidir"
+
+#: src/routes/api/profilechange.js:91
+msgid "Emperor is required to use a custom profile banner"
+msgstr "Özel profil afişi kullanmak için İmparator gereklidir"
+
+#: src/routes/api/modtools.js:492
+msgid "Enter a valid target and a message of 500 characters or less"
+msgstr "Geçerli bir hedef ve 500 karakter veya daha kısa bir mesaj girin"
+
+#: src/routes/api/factioncreate.js:61
+msgid "Faction avatar must be a valid image."
+msgstr "Örgüt avatarı geçerli bir görsel olmalıdır."
+
+#: src/routes/api/factioncreate.js:62
+msgid "Faction banner must be a valid image."
+msgstr "Örgüt afişi geçerli bir görsel olmalıdır."
+
+#: src/routes/api/profilechange.js:34
+msgid "Flags are assigned automatically"
+msgstr "Bayraklar otomatik olarak atanır"
+
+#: src/core/MailProvider.js:136
+msgid "Forgot your PixelStates password? Reset it here"
+msgstr "PixelStates şifrenizi mi unuttunuz? Buradan sıfırlayın"
+
+#: src/core/pixelRanks.js:46
+msgid "General"
+msgstr "Genel"
+
+#: src/core/pixelRanks.js:62
+msgid "Gold"
+msgstr "Altın"
+
+#: src/core/pixelRanks.js:52
+msgid "Guardian"
+msgstr "Muhafız"
+
+#: src/core/MailProvider.js:109
+#, javascript-format
+msgid ""
+"If this was you, please ignore this email. If it wasn't you, go to <a "
+"href=\"${ host }\">PixelStates</a>, log out of any unfamiliar session under "
+"\"Login Methods\" in the User Area, and change your password."
+msgstr ""
+"Bu işlemi siz yaptıysanız lütfen bu e-postayı dikkate almayın. Siz "
+"yapmadıysanız <a href=\"${ host }\">PixelStates</a> adresine gidin, "
+"Kullanıcı Alanındaki \"Giriş Yöntemleri\" altında tanımadığınız oturumları "
+"kapatın ve şifrenizi değiştirin."
+
+#: src/routes/api/emojis.js:321
+msgid "Images must be GIF, WebP, or PNG and no larger than 512 × 512"
+msgstr "Görseller GIF, WebP veya PNG olmalı ve 512 × 512'den büyük olmamalıdır"
+
+#: src/routes/api/profilechange.js:134
+msgid "Invalid avatar glow for your VIP tier"
+msgstr "VIP kademeniz için geçersiz avatar parıltısı"
+
+#: src/routes/api/chatModeration.js:22
+#: src/routes/api/chatModeration.js:91
+msgid "Invalid chat message ID"
+msgstr "Geçersiz sohbet mesajı kimliği"
+
+#: src/routes/api/emojis.js:243
+msgid "Invalid emoji selection or category"
+msgstr "Geçersiz emoji seçimi veya kategorisi"
+
+#: src/routes/api/profilechange.js:145
+msgid "Invalid nickname gradient colors"
+msgstr "Geçersiz takma ad gradyan renkleri"
+
+#: src/routes/api/profilechange.js:82
+#: src/routes/api/profilechange.js:94
+msgid "Invalid profile banner"
+msgstr "Geçersiz profil afişi"
+
+#: src/routes/api/chatModeration.js:73
+msgid "Invalid public chat channel"
+msgstr "Geçersiz herkese açık sohbet kanalı"
+
+#: src/routes/api/timelapse.js:207
+#: src/routes/api/timelapse.js:500
+msgid "Invalid timelapse request"
+msgstr "Geçersiz hızlandırılmış video isteği"
+
+#: src/routes/api/timelapse.js:242
+msgid "Invalid timelapse settings"
+msgstr "Geçersiz hızlandırılmış video ayarları"
+
+#: src/routes/api/chatModeration.js:51
+msgid "Invalid user ID"
+msgstr "Geçersiz kullanıcı kimliği"
+
+#: src/routes/api/modtools.js:269
+msgid "Just Trial Mods, mods and admins can do that"
+msgstr "Bunu yalnızca Deneme Modları, modlar ve yöneticiler yapabilir"
+
+#: src/core/pixelRanks.js:53
+msgid "Keeper"
+msgstr "Bekçi"
+
+#: src/core/pixelRanks.js:48
+msgid "Legate"
+msgstr "Elçi"
+
+#: src/core/pixelRanks.js:56
+msgid "Legend"
+msgstr "Efsane"
+
+#: src/core/pixelRanks.js:37
+msgid "Lieutenant"
+msgstr "Teğmen"
+
+#: src/core/MailProvider.js:106
+msgid "Login from a new location on PixelStates"
+msgstr "PixelStates üzerinde yeni bir konumdan giriş"
+
+#: src/core/pixelRanks.js:39
+msgid "Major"
+msgstr "Binbaşı"
+
+#: src/core/pixelRanks.js:47
+msgid "Marshal"
+msgstr "Mareşal"
+
+#: src/canvasesDesc.js:32
+msgid "Micromap"
+msgstr "Mikroharita"
+
+#: src/utils/validation.js:139
+msgid "Name cannot be longer than 32 characters."
+msgstr "Ad 32 karakterden uzun olamaz."
+
+#: src/utils/validation.js:142
+msgid "Name contains invalid characters."
+msgstr "Ad geçersiz karakterler içeriyor."
+
+#: src/utils/validation.js:136
+msgid "Name must be at least 2 characters long."
+msgstr "Ad en az 2 karakter olmalıdır."
+
+#: src/routes/api/profilechange.js:123
+msgid "Nickname color must be a six-digit HEX color"
+msgstr "Takma ad rengi altı basamaklı bir HEX renk olmalıdır"
+
+#: src/routes/api/factioncreate.js:51
+msgid "No Banner given"
+msgstr "Afiş verilmedi"
+
+#: src/routes/api/timelapse.js:333
+msgid "No historical backups are available for these dates"
+msgstr "Bu tarihler için geçmiş yedeği mevcut değil"
+
+#: src/routes/api/badge.js:16
+msgid "No or invalid badge id."
+msgstr "Rozet kimliği yok veya geçersiz."
+
+#: src/routes/api/emojis.js:251
+msgid "One or more emojis no longer exist"
+msgstr "Bir veya daha fazla emoji artık mevcut değil"
+
+#: src/routes/api/emojis.js:288
+msgid "Only administrators can add chat emojis"
+msgstr "Sohbet emojilerini yalnızca yöneticiler ekleyebilir"
+
+#: src/routes/api/emojis.js:230
+msgid "Only administrators can manage chat emojis"
+msgstr "Sohbet emojilerini yalnızca yöneticiler yönetebilir"
+
+#: src/core/pixelRanks.js:54
+msgid "Overlord"
+msgstr "Hükümdar"
+
+#: src/ssr/Globe.jsx:32
+msgid "PixelStates 3D Globe"
+msgstr "PixelStates 3D Küre"
+
+#: src/routes/oidc/register.js:125
+#, javascript-format
+msgid ""
+"PixelStates fulfills the OpenID Connect (OIDC) specifications. So an "
+"application that supports OIDC could ask for consent and log in using "
+"PixelStates accounts. The required endpoints can be auto-discovered via the "
+"${ wellKnownUrl } URL."
+msgstr ""
+"PixelStates, OpenID Connect (OIDC) spesifikasyonlarını karşılar. "
+"Dolayısıyla OIDC destekleyen bir uygulama onay isteyebilir ve PixelStates "
+"hesaplarını kullanarak giriş yapabilir. Gerekli uç noktalar ${ wellKnownUrl "
+"} URL'si üzerinden otomatik olarak keşfedilebilir."
+
+#: src/ssr/mainHTML.js:86
+msgid "Place pixels together on the PixelStates canvas."
+msgstr "PixelStates tuvalinde birlikte piksel yerleştirin."
+
+#: src/routes/api/timelapse.js:280
+msgid "Please wait before creating another timelapse"
+msgstr "Başka bir hızlandırılmış video oluşturmadan önce lütfen bekleyin"
+
+#: src/core/pixelRanks.js:51
+msgid "Praetor"
+msgstr "Praetor"
+
+#: src/core/pixelRanks.js:33
+msgid "Private (military rank)"
+msgstr "Er (askeri rütbe)"
+
+#: src/routes/oidc/register.js:166
+msgid "Read badges"
+msgstr "Rozetleri oku"
+
+#: src/core/pixelRanks.js:32
+msgid "Recruit"
+msgstr "Acemi"
+
+#: src/core/pixelRanks.js:35
+msgid "Sergeant"
+msgstr "Çavuş"
+
+#: src/core/pixelRanks.js:36
+msgid "Sergeant Major"
+msgstr "Başçavuş"
+
+#: src/core/pixelRanks.js:61
+msgid "Silver"
+msgstr "Gümüş"
+
+#: src/routes/api/factioncreate.js:98
+msgid "Tag already in use."
+msgstr "Etiket zaten kullanımda."
+
+#: src/utils/validation.js:152
+msgid "Tag cannot be longer than 6 characters."
+msgstr "Etiket 6 karakterden uzun olamaz."
+
+#: src/utils/validation.js:149
+msgid "Tag must be at least 2 characters long."
+msgstr "Etiket en az 2 karakter uzunluğunda olmalıdır."
+
+#: src/routes/api/timelapse.js:255
+msgid "The date range or selected area exceeds the timelapse limits"
+msgstr "Tarih aralığı veya seçilen alan hızlandırılmış video sınırlarını aşıyor"
+
+#: src/routes/api/timelapse.js:443
+msgid "The generated video exceeds the 20 MB limit"
+msgstr "Oluşturulan video 20 MB sınırını aşıyor"
+
+#: src/routes/api/emojis.js:310
+msgid "The uploaded file is not a supported image"
+msgstr "Yüklenen dosya desteklenen bir görsel değil"
+
+#: src/routes/api/timelapse.js:487
+msgid "Timelapse generation timed out"
+msgstr "Hızlandırılmış video oluşturma zaman aşımına uğradı"
+
+#: src/routes/api/timelapse.js:505
+#: src/routes/api/timelapse.js:510
+msgid "Timelapse progress not found"
+msgstr "Hızlandırılmış video ilerlemesi bulunamadı"
+
+#: src/routes/api/timelapse.js:221
+msgid "Timelapses are not available"
+msgstr "Hızlandırılmış videolar kullanılamıyor"
+
+#: src/routes/api/timelapse.js:264
+msgid "Timelapses unlock after placing 300,000 pixels"
+msgstr "Hızlandırılmış videolar 300.000 piksel yerleştirdikten sonra açılır"
+
+#: src/utils/validation.js:162
+msgid "Title cannot be longer than 48 characters."
+msgstr "Başlık 48 karakterden uzun olamaz."
+
+#: src/utils/validation.js:159
+msgid "Title must be at least 2 characters long."
+msgstr "Başlık en az 2 karakter uzunluğunda olmalıdır."
+
+#: src/routes/api/timelapse.js:345
+msgid "Too many frames. Increase frame skip or shorten the date range"
+msgstr "Çok fazla kare. Kare atlamayı artırın veya tarih aralığını kısaltın"
+
+#: src/core/pixelRanks.js:49
+msgid "Tribune"
+msgstr "Tribün"
+
+#: src/core/pixelRanks.js:63
+msgid "Turquoise"
+msgstr "Turkuaz"
+
+#: src/routes/api/profilechange.js:131
+msgid "VIP is required to customize an avatar glow"
+msgstr "Avatar parıltısını özelleştirmek için VIP gereklidir"
+
+#: src/routes/api/profilechange.js:79
+msgid "VIP is required to select a profile banner"
+msgstr "Profil afişi seçmek için VIP gereklidir"
+
+#: src/core/MailProvider.js:70
+#, javascript-format
+msgid "Welcome ${ name } to PixelStates, please verify your email"
+msgstr "PixelStates'e hoş geldin ${ name }, lütfen e-postanı doğrula"
+
+#: src/core/ChatProvider.js:385
+msgid "You are muted for another 15 minutes for spamming chat."
+msgstr "Sohbet spamı nedeniyle 15 dakika daha susturuldunuz."
+
+#: src/routes/api/chatModeration.js:43
+msgid "You are not allowed to delete chat messages"
+msgstr "Sohbet mesajlarını silme izniniz yok"
+
+#: src/core/ChatProvider.js:411
+msgid "You have been muted for 15 minutes for spamming chat."
+msgstr "Sohbet spamı nedeniyle 15 dakika susturuldunuz."
+
+#: src/routes/api/chatModeration.js:17
+#: src/routes/api/timelapse.js:217
+msgid "You must be logged in"
+msgstr "Giriş yapmalısınız"
+
+#: src/routes/api/factioncreate.js:37
+msgid "You need at least 50,000 placed pixels to create a faction."
+msgstr "Örgüt oluşturmak için en az 50.000 yerleştirilmiş piksele ihtiyacınız var."
+
+#: src/ssr/modalShell.js:30
+#: src/ssr/shell.js:26
+msgid "to go back to PixelStates"
+msgstr "PixelStates'e geri dönmek için"
 
 #~ msgid "Please refresh the website"
 #~ msgstr "Lütfen sayfayı yenileyin"
@@ -978,8 +1746,8 @@ msgstr ""
 #~ msgstr "Olamaz! Spam koruması seni susturdu"
 
 #~ msgid ""
-#~ "This passwort reset link is wrong or already expired, please request a "
-#~ "new one (Note: you can use those links just once)"
+#~ "This passwort reset link is wrong or already expired, please request a new "
+#~ "one (Note: you can use those links just once)"
 #~ msgstr ""
 #~ "Bu parola değiştirme bağlantısı yanlış veya çoktan sona erdi, lütfen yeni "
 #~ "bir talepte bulun (Not: bu bağlantıları tek seferlik kullanabilirsin)"

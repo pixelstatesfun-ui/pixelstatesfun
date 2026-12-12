@@ -5,27 +5,32 @@ msgstr ""
 "POT-Creation-Date: \n"
 "PO-Revision-Date: 2026-05-03 06:30+0000\n"
 "Last-Translator: TheCat13 <thecat13@noreply.pixelplanet.fun>\n"
-"Language-Team: Catalan <https://translate.gs-os.com/projects/ppfun/server/ca/"
-">\n"
+"Language-Team: Catalan "
+"<https://translate.gs-os.com/projects/ppfun/server/ca/>\n"
 "Language: ca\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.15.2\n"
 
+#: src/canvasesDesc.js:28
 msgid "1bit"
 msgstr "1bit"
 
+#: src/canvasesDesc.js:30
 msgid "2bit"
 msgstr "2bit"
 
+#: src/canvasesDesc.js:24
 msgid "3D Canvas"
 msgstr "Llenç 3D"
 
+#: src/ssr/Globe.jsx:33
 msgid "A 3D globe of our whole map"
 msgstr "Un globus 3D del nostre mapa sencer"
 
+#: src/canvasesDesc.js:42
 msgid ""
 "A canvas for the most active players from the the previous day. Daily "
 "ranking updates at 00:00 UTC."
@@ -33,112 +38,157 @@ msgstr ""
 "Un llenç per als jugadors més actius del dia anterior. La classificació "
 "diària s'actualitza a les 00:00 UTC."
 
+#: src/routes/api/media.js:362
 msgid "A file was too large"
 msgstr "Un fitxer era massa gran"
 
+#: src/routes/oidc/register.js:161
 msgid "Access modtools"
 msgstr "Accedeix a les eines de moderador"
 
+#: src/routes/oidc/register.js:231
 msgid "Add Application"
 msgstr "Afegeix l'Aplicació"
 
+#: src/routes/oidc/register.js:30
 msgid "Add an Application (OIDC Client)"
 msgstr "Afegeix una Aplicació (Client OIDC)"
 
+#: src/routes/oidc/register.js:182
 msgid "Add new application"
 msgstr "Afegeix una aplicació nova"
 
+#: src/routes/api/auth/resend_verify.js:25
 msgid "An error occured. Please try again later."
 msgstr "S'ha produït un error. Si us plau, torna-ho a intentar més tard."
 
+#: src/routes/oidc/register.js:110
 msgid "Application changed successfully"
 msgstr "L'aplicació s'ha canviat amb èxit"
 
+#: src/routes/oidc/register.js:59
 msgid "Application deleted"
 msgstr "L'aplicació s'ha suprimit"
 
+#: src/routes/oidc/register.js:112
 msgid "Application successfully added"
 msgstr "L'aplicació s'ha afegit amb èxit"
 
+#: src/routes/api/factionchange.js:114
+#: src/routes/api/profilechange.js:47
 msgid "Avatar can only be an image"
 msgstr "L'avatar ha de ser una imatge"
 
+#: src/routes/api/factioncreate.js:94
 msgid "Avatar not given or not an image"
 msgstr "L'avatar no ha estat proporcionat o no és una imatge"
 
+#: src/canvasesDesc.js:41
 msgid "Black and White canvas"
 msgstr "Llenç en Blanc i Negre"
 
+#: src/routes/api/factionrolechange.js:43
+#: src/routes/api/factionroledelete.js:33
+#: src/routes/api/factionrolejoin.js:52
 msgid "Can not change a role above your own"
 msgstr "No pots canviar un rol superior al teu"
 
+#: src/routes/api/factionrolechange.js:48
+#: src/routes/api/factionrolejoin.js:57
 msgid "Can not change a role that is equal to your own"
 msgstr "No pots canviar un rol igual al teu"
 
+#: src/routes/api/factionrolechange.js:60
 msgid "Can not change the default setting of this role"
 msgstr "No pots canviar la configuració predeterminada d'aquest rol"
 
+#: src/routes/api/factionrolechange.js:82
 msgid "Can not change the powerlevel of a role equal or above you"
 msgstr "No pots canviar el nivell de poder d'un rol igual o superior al teu"
 
+#: src/routes/api/factionrolechange.js:78
 msgid "Can not change the powerlevel of the Sovereign"
 msgstr "No pots canviar el nivell de poder del Sobirà"
 
+#: src/core/ChatProvider.js:453
 msgid "Can not chat while being banned"
 msgstr "No pots xatejar mentre estàs banejat"
 
+#: src/routes/api/factionrolecreate.js:55
 msgid "Can not create a role on the same level as yours"
 msgstr "No pots crear un rol amb el mateix nivell que el teu"
 
+#: src/routes/api/factionrolecreate.js:49
 msgid "Can not create a role with a powerlevel beyond yours"
 msgstr "No pots crear un rol amb més nivell que el teu"
 
+#: src/routes/api/factionroledelete.js:35
 msgid "Can not delete a role on the same level as yours"
 msgstr "No pots suprimir un rol amb el mateix nivell que el teu"
 
+#: src/routes/api/factionroledelete.js:27
 msgid "Can not delete this role"
 msgstr "No pots suprimir aquest rol"
 
+#: src/routes/api/factionrolechange.js:88
 msgid "Can not elevate the powerlevel of a role beyond yours"
 msgstr "No pots elevar el nivell de poder d'un rol més enllà del teu"
 
+#: src/routes/api/factionrolechange.js:98
 msgid "Can not elevate the powerlevel of a role to yours"
 msgstr "No pots elevar el nivell de poder d'un rol al teu"
 
+#: src/routes/api/factionrolecreate.js:76
 #, javascript-format
 msgid "Can not have more than ${ MAX_ROLES_PER_FACTION } faction roles"
 msgstr "No es poden tenir més de ${ MAX_ROLES_PER_FACTION } rols de facció"
 
+#: src/routes/api/factioninvitecreate.js:32
 msgid "Can not have more than 20 invites per faction"
 msgstr "No es poden tenir més de 20 invitacions per facció"
 
+#: src/routes/api/factionkickban.js:47
+#: src/routes/api/factionrolejoin.js:49
+#: src/routes/api/factionroleleave.js:34
 msgid "Can not modify user equal to you or above you"
 msgstr "No pots modificar un usuari igual o superior a tu"
 
+#: src/routes/api/factionkickban.js:63
+#: src/routes/api/factionleave.js:29
+#: src/routes/api/factionroleleave.js:36
 #. when leaving a faction and you are the last owner
 msgid "Can not orphan a faction"
 msgstr "No es pot deixar una facció orfe"
 
+#: src/routes/api/media.js:108
 #, javascript-format
 msgid ""
-"Can not upload this many files at once, only 5 are allowed, you have $"
-"{ amountOfFiles }"
+"Can not upload this many files at once, only 5 are allowed, you have ${ "
+"amountOfFiles }"
 msgstr ""
-"No es poden pujar tants fitxers alhora, només se'n permeten 5, tens $"
-"{ amountOfFiles }"
+"No es poden pujar tants fitxers alhora, només se'n permeten 5, tens ${ "
+"amountOfFiles }"
 
+#: src/routes/api/factionrolechange.js:93
+#: src/routes/api/factionrolecreate.js:52
 msgid "Can only have one Sovereign role"
 msgstr "Només es pot tenir un rol Sobirà"
 
+#: src/ssr/modalShell.js:30
+#: src/ssr/shell.js:26
 msgid "Click here"
 msgstr "Clica aquí"
 
+#: src/core/MailProvider.js:72
 msgid "Click to Verify"
 msgstr "Clica per Verificar"
 
+#: src/routes/oidc/register.js:186
+#: src/routes/oidc/register.js:247
 msgid "Client Name"
 msgstr "Nom de Client"
 
+#: src/routes/reset_password.js:123
 msgid "Confirm New Password"
 msgstr "Confirma la Contrasenya Nova"
 
@@ -149,47 +199,64 @@ msgstr ""
 "Conquereix territori en una Terra més petita amb els oceans protegits. "
 "Comparteix refredament amb el llenç de la Terra!"
 
+#: src/routes/oidc/register.js:133
 msgid "Consent"
 msgstr "Consentiment"
 
+#: src/canvasesDesc.js:25
 msgid "Coronavirus"
 msgstr "Coronavirus"
 
+#: src/routes/api/factionrolechange.js:148
 msgid "Could not change the flag of this role"
 msgstr "No s'ha pogut canviar la bandera d'aquest rol"
 
+#: src/routes/api/userchange.js:45
+#: src/routes/api/userchange.js:55
 msgid "Could not change this setting. Maybe try again later."
 msgstr ""
 "No s'ha pogut canviar aquesta configuració. Potser torna a provar-ho més "
 "tard."
 
+#: src/routes/api/auth/close_session.js:13
+#: src/routes/api/auth/revoke_consent.js:12
 msgid "Could not close this Session."
 msgstr "No s'ha pogut tancar aquesta Sessió."
 
+#: src/routes/api/auth/remove_tpid.js:18
 msgid "Could not find this login method"
 msgstr "No s'ha pogut trobar aquest mètode d'inici de sessió"
 
+#: src/routes/api/leavechan.js:29
 msgid "Could not leave this channel"
 msgstr "No s'ha pogut sortir d'aquest canal"
 
+#: src/routes/api/factionchange.js:119
 msgid "Could not set this factions avatar"
 msgstr "No s'ha pogut establir l'avatar d'aquesta facció"
 
+#: src/routes/api/profilechange.js:52
 msgid "Could not set your avatar"
 msgstr "No s'ha pogut establir el teu avatar"
 
+#: src/routes/api/profilechange.js:62
 msgid "Could not set your faction role"
 msgstr "No s'ha pogut establir el teu rol de facció"
 
+#: src/routes/api/media.js:366
 msgid "Could not upload all files"
 msgstr "No s'han pogut pujar tots els fitxers"
 
+#: src/core/MailProvider.js:163
 msgid "Couldn't find this mail in our database"
 msgstr "No hem pogut trobar aquest correu electrònic a la nostra base de dades"
 
+#: src/routes/oidc/register.js:219
+#: src/routes/oidc/register.js:321
 msgid "Default"
 msgstr "Per defecte"
 
+#: src/routes/oidc/register.js:333
 msgid "Delete Application"
 msgstr "Suprimeix l'Aplicació"
 
@@ -199,97 +266,120 @@ msgstr "La descripció no pot estar buida"
 msgid "Description must be shorter than 1000 characters"
 msgstr "La descripció ha de tenir menys de 1000 caràcters"
 
+#: src/routes/oidc/register.js:193
+#: src/routes/oidc/register.js:255
 msgid "Display name for your OIDC client"
 msgstr "Nom de visualització pel teu client OIDC"
 
+#: src/ssr/Globe.jsx:46
 msgid "Double click on globe to go back."
 msgstr "Fes doble clic al globus per tornar i aterrar on pitgis."
 
 msgid "E-Mail already in use."
 msgstr "El correu electrònic ja està en ús."
 
+#: src/canvasesDesc.js:22
 msgid "Earth"
 msgstr "Terra"
 
+#: src/routes/oidc/register.js:238
 msgid "Edit existing applications"
 msgstr "Edita aplicacions ja existents"
 
+#: src/utils/validation.js:12
 msgid "Email can't be empty."
 msgstr "Has d'omplir el correu electrònic."
 
+#: src/utils/validation.js:14
 msgid "Email can't be longer than 40 characters."
 msgstr "El correu electrònic no pot contenir més de 40 caràcters."
 
+#: src/utils/validation.js:15
 msgid "Email should at least contain a dot"
 msgstr "El correu electrònic ha de contenir com a mínim un punt"
 
+#: src/utils/validation.js:13
 msgid "Email should be at least 5 characters long."
 msgstr "El correu electrònic ha de comptar, com a mínim, amb 5 caràcters."
 
+#: src/utils/validation.js:18
 msgid "Email should contain a @"
 msgstr "El correu electrònic ha de contenir una @"
 
+#: src/middleware/errorPage.js:19
+#: src/routes/oidc/register.js:118
 msgid "Error"
 msgstr "Error"
 
 msgid "Failed to create a new user :("
 msgstr "No s'ha pogut crear un usuari nou :("
 
+#: src/routes/api/media.js:142
 #, javascript-format
 msgid ""
-"File ${ filename } has ${ sizeMB } MB and is too large. It may only be $"
-"{ MAX_FILE_SIZE_MB } MB"
+"File ${ filename } has ${ sizeMB } MB and is too large. It may only be ${ "
+"MAX_FILE_SIZE_MB } MB"
 msgstr ""
 "El fitxer ${ filename } té ${ sizeMB } MB i és massa gran. Només pot ser "
 "fins a ${ MAX_FILE_SIZE_MB } MB"
 
+#: src/routes/api/media.js:154
 #, javascript-format
 msgid "File ${ filename } has an invalid extension"
 msgstr "El fitxer ${ filename } té una extensió invàlida"
 
+#: src/routes/api/media.js:349
 msgid "File is broken"
 msgstr "El fitxer està trencat"
 
+#: src/routes/oidc/register.js:294
 #. 'client_secret' is a technical term and should not be translated
 msgid ""
-"Generate a new client_secret. The old secret will become invalid immediately."
+"Generate a new client_secret. The old secret will become invalid "
+"immediately."
 msgstr ""
 "Genera un nou client_secret. El secret antic esdevindrà invàlid "
 "immediatament."
 
+#: src/routes/oidc/register.js:156
 msgid "Get email address"
 msgstr "Obtén l'adreça de correu electrònic"
 
+#: src/routes/oidc/register.js:176
 msgid "Get the amount of Pixels placed and ranking"
 msgstr "Obtén la quantitat de Píxels col·locats i la classificació"
 
-msgid ""
-"Have fun and don't hesitate to contact us if you encounter any problems :)"
-msgstr ""
-"Diverteix-te i no dubtis de contactar amb nosaltres si tens cap problema :)"
+#: src/core/MailProvider.js:73
+msgid "Have fun and don't hesitate to contact us if you encounter any problems :)"
+msgstr "Diverteix-te i no dubtis de contactar amb nosaltres si tens cap problema :)"
 
+#: src/core/MailProvider.js:137
 msgid "Hello"
 msgstr "Hola"
 
+#: src/routes/reset_password.js:113
 #, javascript-format
 msgid "Hello ${ email }, you can set your new password here:"
 msgstr "Hola ${ email }, pots establir la teva contrasenya nova aquí:"
 
+#: src/core/MailProvider.js:71
+#: src/core/MailProvider.js:107
 #, javascript-format
 msgid "Hello ${ name }"
 msgstr "Hola ${ name }"
 
 msgid ""
-"If this was you, please ignore this email. If it wasn't you, please go to <a "
-"href=\"https://pixelplanet.fun\">pixelplanet.fun</a> and log-out any session "
-"that you are unaware of under \"Login Methods\" in the User Area and change "
-"your password."
+"If this was you, please ignore this email. If it wasn't you, please go to "
+"<a href=\"https://pixelplanet.fun\">pixelplanet.fun</a> and log-out any "
+"session that you are unaware of under \"Login Methods\" in the User Area "
+"and change your password."
 msgstr ""
 "Si has estat tu, ignora aquest correu. Si no has estat tu, ves a <a "
 "href=\"https://pixelplanet.fun\">pixelplanet.fun</a> i tanca qualsevol "
 "sessió que desconeguis a \"Mètodes d'inici de sessió\" a l'Àrea d'Usuari i "
 "canvia la contrasenya."
 
+#: src/core/MailProvider.js:139
 #, javascript-format
 msgid ""
 "If you did not request this mail, please just ignore it (the ip that "
@@ -298,106 +388,139 @@ msgstr ""
 "Si no has sol·licitat aquest correu electrònic, si us plau ignora'l (la IP "
 "que va sol·licitar aquest correu era ${ ip })."
 
+#: src/utils/validation.js:65
 msgid "Incorrect password"
 msgstr "Contrasenya incorrecta"
 
+#: src/routes/api/media.js:161
+#: src/routes/api/media.js:212
+#: src/routes/api/media.js:339
 msgid "Invalid type of media"
 msgstr "Tipus de fitxer multimèdia invàlid"
 
+#: src/routes/reset_password.js:95
 msgid "Invalid url :( Please check your mail again."
-msgstr ""
-"URL invàlida :( Si us plau, comprova el teu correu electrònic un altre cop."
+msgstr "URL invàlida :( Si us plau, comprova el teu correu electrònic un altre cop."
 
+#: src/routes/api/modtools.js:600
 msgid "Just admins can do that"
 msgstr "Només els administradors poden fer això"
 
+#: src/routes/api/modtools.js:186
 msgid "Just janny, mod or admin can do that"
 msgstr "Només els janny, mods i admins poden fer-ho"
 
 msgid "Just mods and admins can do that"
 msgstr "Només els mods i admins poden fer-ho"
 
+#: src/routes/oidc/register.js:141
 msgid "Know that an account exists"
 msgstr "Saber que un compte existeix"
 
+#: src/routes/oidc/register.js:129
 #. "scopes" is a technical term and should not be translated
 msgid "List of available scopes"
 msgstr "Llista de scopes disponibles"
 
+#: src/ssr/Globe.jsx:47
 msgid "Loading..."
 msgstr "Carregant..."
 
 msgid "Login from new location on PixelPlanet"
 msgstr "Inicia la sessió des d'una nova ubicació a PixelPlanet"
 
+#: src/routes/oidc/auth.js:79
+#: src/routes/oidc/consent.js:50
 msgid "Login is required"
 msgstr "Cal iniciar sessió"
 
+#: src/routes/api/auth/change_mail.js:34
 msgid "Mail is already in use!"
 msgstr "Aquest correu ja està en ús!"
 
+#: src/core/MailProvider.js:147
 msgid "Mail is not configured on the server"
 msgstr "Aquest correu no està configurat al servidor"
 
+#: src/routes/api/auth/verify.js:15
+#: src/routes/api/auth/verify.js:23
+#: src/routes/api/auth/verify.js:33
 msgid "Mail verification"
 msgstr "Verificació del correu electrònic"
 
+#: src/routes/api/media.js:336
 msgid "MimeType or extension not known or supported"
 msgstr "Tipus MIME o extensió no conegut/da o no compatible"
 
+#: src/routes/api/media.js:149
 #, javascript-format
 msgid "Mimetype ${ mimeType } of file ${ filename } is invalid or not allowed"
 msgstr ""
 "El tipus MIME ${ mimeType } del fitxer ${ filename } és invàlid o no està "
 "permès"
 
+#: src/canvasesDesc.js:31
 msgid "Minimap"
 msgstr "Minimapa"
 
+#: src/canvasesDesc.js:40
 msgid "Mirror of PixelCanvas"
 msgstr "Mirall de PixelCanvas"
 
+#: src/canvasesDesc.js:39
 msgid "Mirror of PixelZone"
 msgstr "Mirall de PixelZone"
 
+#: src/canvasesDesc.js:23
 msgid "Moon"
 msgstr "Lluna"
 
+#: src/canvasesDesc.js:36
 msgid ""
-"Moon canvas. Safe space for art. No flags or large text (unless part of art) "
-"or art larger than 1.5k x 1.5k pixels."
+"Moon canvas. Safe space for art. No flags or large text (unless part of "
+"art) or art larger than 1.5k x 1.5k pixels."
 msgstr ""
-"Llenç de la Lluna. Espai segur per a l'art. No es poden fer banderes ni text "
-"gran (tret que siguin part d'un art) ni imatges superiors a 1,5k x 1,5k "
-"píxels."
+"Llenç de la Lluna. Espai segur per a l'art. No es poden fer banderes ni "
+"text gran (tret que siguin part d'un art) ni imatges superiors a 1,5k x "
+"1,5k píxels."
 
+#: src/routes/api/factioncreate.js:96
+#: src/routes/api/userchange.js:102
 msgid "Name already in use."
 msgstr "Aquest nom ja està en ús."
 
 msgid "Name can only contain the characters: a-z . _ and -"
 msgstr "El nom només pot contenir els caràcters: a-z . _ i -"
 
+#: src/utils/validation.js:25
 msgid "Name can't be empty."
 msgstr "El nom és obligatori."
 
+#: src/utils/validation.js:36
 msgid "Name contains invalid character like @, /, \\ or #"
 msgstr "El nom conté caràcters invalids com:  @   /   \\   #"
 
+#: src/routes/oidc/register.js:86
 msgid "Name is too long"
 msgstr "El nom és massa llarg"
 
+#: src/utils/validation.js:26
 msgid "Name must be at least 2 characters long"
 msgstr "El nom ha de ser com a mínim de 2 caràcters"
 
+#: src/utils/validation.js:27
 msgid "Name must be shorter than 26 characters"
 msgstr "El nom no pot tenir més de 26 caràcters"
 
+#: src/routes/api/auth/local.js:21
 msgid "Name or Email does not exist!"
 msgstr "El Nom o Correu no existeix!"
 
+#: src/routes/reset_password.js:117
 msgid "New Password"
 msgstr "Contrasenya nova"
 
+#: src/routes/api/factioncreate.js:48
 msgid "No Avatar given"
 msgstr "No s'ha proporcionat cap Avatar"
 
@@ -407,61 +530,80 @@ msgstr "No s'ha rebut el captcha"
 msgid "No or invalid fish id."
 msgstr "No hi ha id de peix o és invàlid."
 
+#: src/utils/validation.js:76
 msgid "No password given."
 msgstr "No s'ha escrit una contrasenya."
 
+#: src/routes/oidc/register.js:77
 #. "redirect_uris" is a technical term and should not be translated
 msgid "No redirect_uris given."
 msgstr "No s'ha proporcionat cap redirect_uris."
 
+#: src/routes/api/badge.js:20
 msgid "No such badge found"
 msgstr "No s'ha trobat aquesta insígnia"
 
 msgid "No such fish found"
 msgstr "No s'ha trobat aquest peix"
 
+#: src/routes/oidc/register.js:204
 msgid "One redirect URIs per line"
 msgstr "Un redirect URIs per línia"
 
+#: src/routes/oidc/register.js:305
 msgid "One redirect_uri per line"
 msgstr "Un redirect_uri per línia"
 
+#: src/routes/oidc/register.js:73
 #. "redirect_uris" is a technical term and should not be translated
 msgid "Only five redirect_uris are allowed per client"
 msgstr "Només es permeten cinc redirect_uris per client"
 
+#: src/canvasesDesc.js:43
 msgid "Only four colors. Same rules as moon!"
 msgstr "Només quatre colors. Les mateixes regles que a la lluna!"
 
+#: src/routes/oidc/register.js:141
+#: src/routes/oidc/register.js:151
+#: src/routes/oidc/register.js:171
 msgid "OpenID Connect specs"
 msgstr "Especificacions d'OpenID Connect"
 
+#: src/core/MailProvider.js:72
+#: src/core/MailProvider.js:138
 msgid "Or by copying following url:"
 msgstr "O copiant la següent URL:"
 
+#: src/canvasesDesc.js:35
 msgid "Our main canvas, a huge map of the world. Place anywhere you like!"
 msgstr ""
 "El nostre llenç principal, un enorme mapa del món. Col·loca per allà on "
 "vulguis!"
 
+#: src/utils/validation.js:78
 msgid "Password must be at least 6 characters long."
 msgstr "La contrasenya ha de tenir 6 caràcters com a mínim."
 
+#: src/utils/validation.js:81
 msgid "Password must be shorter than 60 characters."
 msgstr "La contrasenya ha de tenir menys de 60 caràcters."
 
+#: src/routes/reset_password.js:78
 msgid "Password successfully changed."
 msgstr "La contrasenya ha sigut reemplaçada amb èxit."
 
+#: src/routes/oidc/register.js:134
 msgid "Permission"
 msgstr "Permís"
 
+#: src/canvasesDesc.js:27
 msgid "PixelCanvas"
 msgstr "PixelCanvas"
 
 msgid "PixelPlanet.Fun 3DGlobe"
 msgstr "Globus 3D de PixelPlanet.Fun"
 
+#: src/canvasesDesc.js:26
 msgid "PixelZone"
 msgstr "PixelZone"
 
@@ -469,20 +611,20 @@ msgstr "PixelZone"
 msgid ""
 "Pixelplanet fulfills the OpenID Connect (OIDC) specifications. So an "
 "application that supports OIDC could ask for consent and login using "
-"pixelplanet accounts. The required endpoints can be auto-discovered via the $"
-"{ wellKnownUrl } URL."
+"pixelplanet accounts. The required endpoints can be auto-discovered via the "
+"${ wellKnownUrl } URL."
 msgstr ""
 "Pixelplanet compleix les especificacions OpenID Connect (OIDC). Per tant, "
 "una aplicació que admeti OIDC podria demanar consentiment i iniciar sessió "
 "utilitzant comptes de pixelplanet. Els punts finals requerits es poden "
 "descobrir automàticament a través de l'URL ${ wellKnownUrl }."
 
+#: src/canvasesDesc.js:37
 msgid "Place Voxels on a 3D canvas with others."
 msgstr "Col·loca Voxels en un llenç 3D amb altres jugadors."
 
 msgid "Place color pixels on an map styled canvas with other players online"
-msgstr ""
-"Pinta amb píxels de colors en un gran llenç amb altres jugadors en línia"
+msgstr "Pinta amb píxels de colors en un gran llenç amb altres jugadors en línia"
 
 msgid "Please try again."
 msgstr "Sisplau torna a intentar-ho."
@@ -493,47 +635,86 @@ msgstr "Si us plau, utilitza el canal \"int\""
 msgid "Read Badges and fishes"
 msgstr "Llegeix Insígnies i peixos"
 
+#: src/routes/oidc/register.js:151
 msgid "Read name, username and account age"
 msgstr "Llegeix el nom, el nom d'usuari i l'edat del compte"
 
+#: src/routes/oidc/register.js:197
+#: src/routes/oidc/register.js:298
 msgid "Redirect URIs"
 msgstr "Redirect URIs"
 
+#: src/routes/oidc/register.js:171
 msgid "Regularly update this data"
 msgstr "Actualitza aquestes dades regularment"
 
+#: src/routes/api/media.js:359
 msgid "Request stalled"
 msgstr "Sol·licitud estancada"
 
+#: src/routes/oidc/register.js:290
 #. 'client_secret' is a technical term and should not be translated
 msgid "Reroll client_secret"
-msgstr ""
+msgstr "Regenera client_secret"
 
+#: src/core/MailProvider.js:138
+#: src/routes/reset_password.js:110
+#: src/routes/reset_password.js:112
 msgid "Reset Password"
 msgstr "Restablir la contrasenya"
 
+#: src/routes/reset_password.js:25
+#: src/routes/reset_password.js:91
+#: src/routes/reset_password.js:110
 msgid "Reset your password here"
 msgstr "Restableix la teva contrasenya aquí"
 
+#: src/routes/api/factionrolechange.js:140
 msgid "Role flag can only be an image"
 msgstr "La bandera de rol ha de ser una imatge"
 
+#: src/routes/api/factionrolechange.js:143
 msgid "Role flag needs to be 16x11"
 msgstr "La bandera del rol ha de ser de 16x11"
 
+#: src/routes/api/auth/remove_tpid.js:25
+#: src/routes/api/factionbans.js:30
+#: src/routes/api/factioncreate.js:100
+#: src/routes/api/factioncreate.js:106
+#: src/routes/api/factiondelete.js:30
+#: src/routes/api/factioninvitecreate.js:34
+#: src/routes/api/factioninvitedelete.js:28
+#: src/routes/api/factioninvites.js:28
+#: src/routes/api/factioninviteuse.js:39
+#: src/routes/api/factioninviteuse.js:45
+#: src/routes/api/factionjoin.js:40
+#: src/routes/api/factionkickban.js:65
+#: src/routes/api/factionkickban.js:92
+#: src/routes/api/factionleave.js:31
+#: src/routes/api/factionmembers.js:33
+#: src/routes/api/factionrolecreate.js:79
+#: src/routes/api/factionroledelete.js:37
+#: src/routes/api/factionrolejoin.js:62
+#: src/routes/api/factionroleleave.js:38
+#: src/routes/api/media.js:194
+#: src/routes/api/media.js:355
+#: src/utils/validation.js:67
 msgid "Server Error"
 msgstr "Error del Servidor"
 
+#: src/routes/api/auth/delete_account.js:68
 msgid "Server error while deleting user."
 msgstr "Error del servidor en suprimir l'usuari."
 
+#: src/core/MailProvider.js:108
 msgid "Someone logged into your account from a new location, with the IP:"
-msgstr ""
-"Algú ha iniciat la sessió al teu compte des d'una nova ubicació, amb la IP:"
+msgstr "Algú ha iniciat la sessió al teu compte des d'una nova ubicació, amb la IP:"
 
+#: src/routes/oidc/register.js:215
 msgid "Space-separated list of available scopes"
 msgstr "Llista separada per espais dels scopes disponibles"
 
+#: src/routes/oidc/register.js:328
 msgid ""
 "Space-separated list of default scopes, they will be used on requests if no "
 "other scope is given."
@@ -541,6 +722,7 @@ msgstr ""
 "Llista separada per espais dels scopes predeterminats, s'utilitzaran en "
 "sol·licituds si no es proporciona cap altre scope."
 
+#: src/routes/oidc/register.js:227
 #. 'scope' is used as a technical term here, do not translate that word
 msgid ""
 "Space-separated list of default scopes, they will be used on requests where "
@@ -549,62 +731,79 @@ msgstr ""
 "Llista separada per espais dels scopes predeterminats, s'utilitzaran en "
 "sol·licituds on no es proporciona cap altre scope."
 
+#: src/routes/oidc/register.js:317
 msgid "Space-separated list of scopes that should be available"
 msgstr "Llista separada per espais dels scopes que haurien d'estar disponibles"
 
+#: src/canvasesDesc.js:38
 msgid "Special canvas to spread awareness of SARS-CoV2 (take the vax)."
 msgstr "Llenç especial per conscienciar sobre el SARS-CoV-2 (vacuna't)."
 
+#: src/core/ChatProvider.js:511
 msgid "Stop flooding."
 msgstr "Calma't una mica."
 
+#: src/routes/reset_password.js:128
 msgid "Submit"
 msgstr "Envia"
 
+#: src/core/MailProvider.js:74
+#: src/core/MailProvider.js:110
+#: src/core/MailProvider.js:140
 msgid "Thanks"
 msgstr "Gràcies"
 
+#: src/utils/media/serverUtils.js:160
 #, javascript-format
 msgid "The file ${ filename } is banned ${ reason }. Ban ID: ${ mbid }"
 msgstr ""
-"El fitxer ${ filename } està prohibit ${ reason }. ID de prohibició: $"
-"{ mbid }"
+"El fitxer ${ filename } està prohibit ${ reason }. ID de prohibició: ${ "
+"mbid }"
 
+#: src/routes/api/badge.js:25
 msgid "The user owning this badge is private"
 msgstr "L'usuari propietari d'aquesta insígnia és privat"
 
 msgid "The user owning this fish is private"
 msgstr "L'usuari propietari d'aquest peix és privat"
 
+#: src/middleware/oidc.js:227
+#: src/middleware/oidc.js:250
 msgid "This application is not allowed to login"
 msgstr "Aquesta aplicació no té permís per iniciar sessió"
 
+#: src/middleware/oidc.js:269
 msgid "This application redirects to an unallowed page"
 msgstr "Aquesta aplicació redirigeix a una pàgina no autoritzada"
 
+#: src/middleware/oidc.js:264
 msgid "This application sent a faulty login request with no redirection"
 msgstr ""
 "Aquesta aplicació ha enviat una sol·licitud d'inici de sessió defectuosa "
 "sense cap redirecció"
 
+#: src/middleware/oidc.js:237
 msgid "This application uses a PKCE method we do not support"
 msgstr "Aquesta aplicació utilitza un mètode PKCE que no admetem"
 
+#: src/middleware/oidc.js:223
 msgid "This application uses a login method we do not support"
 msgstr "Aquesta aplicació utilitza un mètode d'inici de sessió que no admetem"
 
+#: src/routes/api/auth/local.js:28
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
-"function below to set a new password. In the future, consider not installing "
-"malware, Thank You."
+"function below to set a new password. In the future, consider not "
+"installing malware, Thank You."
 msgstr ""
 "Aquesta combinació de correu electrònic / contrasenya ha estat piratejada i "
 "filtrada. Per protegir aquest compte, s'ha restablert la contrasenya. "
-"Sisplau, utilitza la funció \"He oblidat la meva contrasenya\" a continuació "
-"per establir una nova contrasenya. En el futur, considera no instal·lar "
-"malware, gràcies."
+"Sisplau, utilitza la funció \"He oblidat la meva contrasenya\" a "
+"continuació per establir una nova contrasenya. En el futur, considera no "
+"instal·lar malware, gràcies."
 
+#: src/utils/validation.js:63
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
@@ -617,29 +816,50 @@ msgstr ""
 "d'inici de sessió per establir una nova contrasenya. En el futur, considera "
 "no instal·lar malware, gràcies."
 
+#: src/routes/api/auth/change_mail.js:23
 msgid "This email provider is not allowed"
 msgstr "Aquest proveïdor de correu electrònic no està permès"
 
+#: src/routes/api/factionbans.js:22
+#: src/routes/api/factioninfo.js:26
+#: src/routes/api/factioninvites.js:20
+#: src/routes/api/factionjoin.js:26
+#: src/routes/api/factionjoin.js:43
+#: src/routes/api/factionkickban.js:60
+#: src/routes/api/factionkickban.js:68
+#: src/routes/api/factionleave.js:26
+#: src/routes/api/factionleave.js:34
+#: src/routes/api/factionmembers.js:24
+#: src/routes/api/factionunban.js:31
 msgid "This faction does not exist"
 msgstr "Aquesta facció no existeix"
 
+#: src/routes/api/factioninviteuse.js:35
+#: src/routes/api/factionjoin.js:36
 msgid "This faction is full"
 msgstr "Aquesta facció està plena"
 
+#: src/routes/api/factioninfo.js:30
+#: src/routes/api/factionmembers.js:27
 msgid "This faction is private"
 msgstr "Aquesta facció és privada"
 
+#: src/utils/media/serverUtils.js:162
 #, javascript-format
 msgid "This media is banned ${ reason }. Ban ID: ${ mbid }"
 msgstr ""
-"Aquest tipus de fitxer està prohibit ${ reason }. ID de prohibició: ${ mbid }"
+"Aquest tipus de fitxer està prohibit ${ reason }. ID de prohibició: ${ mbid "
+"}"
 
+#: src/routes/reset_password.js:48
 msgid "This password-reset link isn't valid anymore :("
 msgstr "Aquest enllaç per restablir la contrasenya ja no és vàlid :("
 
+#: src/utils/validation.js:60
 msgid "This user has not password set"
 msgstr "Aquest usuari no té contrasenya"
 
+#: src/routes/api/userinfo.js:26
 msgid "This user is private"
 msgstr "Aquest usuari és privat"
 
@@ -655,47 +875,61 @@ msgstr "El títol ha de tenir 2 caràcters com a mínim"
 msgid "Title must be shorter than 26 characters"
 msgstr "El títol ha de tenir menys de 26 caràcters"
 
+#: src/routes/oidc/register.js:67
 #. "redirect_uris" is a technical term and should not be translated
 msgid "Too many or too long redirect_uris"
 msgstr "Hi ha massa redirect_uris o són massa llargs"
 
+#: src/canvasesDesc.js:29
 msgid "Top10"
 msgstr "Top10"
 
 msgid "Unknown Captcha Error"
 msgstr "Error Desconegut del Captcha"
 
+#: src/routes/api/media.js:403
+#: src/routes/api/media.js:445
 #, javascript-format
 msgid "Unknown field ${ name } in request"
 msgstr "Camp desconegut ${ name } a la petició"
 
+#: src/routes/oidc/register.js:332
 msgid "Update Application"
 msgstr "Actualitza l'Aplicació"
 
+#: src/routes/oidc/register.js:146
 msgid "User ID and verification level"
 msgstr "ID d'usuari i nivell de verificació"
 
+#: src/routes/reset_password.js:68
 msgid "User doesn't exist in our database :("
 msgstr "L'usuari no existeix a la nostra base de dades :("
 
+#: src/routes/api/userchange.js:78
 msgid "Username already in use."
 msgstr "El nom d'usuari ja està en ús."
 
+#: src/routes/api/userchange.js:66
 msgid "Username can not start with pp_"
 msgstr "El nom d'usuari no pot començar amb pp_"
 
+#: src/utils/validation.js:50
 msgid "Username can only contain the characters: a-z . _ and -"
 msgstr "El nom d'usuari només pot contenir els caràcters: a-z . _ i -"
 
+#: src/utils/validation.js:42
 msgid "Username can't be empty."
 msgstr "El nom d'usuari és obligatori."
 
+#: src/utils/validation.js:44
 msgid "Username must be at least 2 characters long"
 msgstr "El nom d'usuari ha de contenir 2 caràcters com a mínim"
 
+#: src/utils/validation.js:47
 msgid "Username must be shorter than 26 characters"
 msgstr "El nom d'usuari ha de tenir menys de 26 caràcters"
 
+#: src/core/MailProvider.js:155
 msgid ""
 "We already sent you a mail with instructions. Please wait before requesting "
 "another mail."
@@ -703,14 +937,17 @@ msgstr ""
 "Ja t'hem enviat un correu electrònic amb les instruccions. Si us plau, "
 "espera abans de sol·licitar un altre correu."
 
+#: src/core/MailProvider.js:91
 #, javascript-format
 msgid ""
-"We already sent you a verification mail, you can request another one in $"
-"{ minLeft } minutes."
+"We already sent you a verification mail, you can request another one in ${ "
+"minLeft } minutes."
 msgstr ""
-"Ja t'hem enviat un correu electrònic de verificació abans. Pots sol·licitar-"
-"ne un altre en ${ minLeft } minuts."
+"Ja t'hem enviat un correu electrònic de verificació abans. Pots "
+"sol·licitar-ne un altre en ${ minLeft } minuts."
 
+#: src/routes/api/media.js:115
+#: src/routes/api/media.js:342
 msgid "We currently do not allow file uploads"
 msgstr "Actualment no permetem pujar fitxers"
 
@@ -720,57 +957,75 @@ msgstr ""
 "Benvingut ${ name } a PixelPlanet, si us plau verifica el teu correu "
 "electrònic"
 
+#: src/routes/api/userchange.js:64
 msgid "You already chose your username"
 msgstr "Ja has triat el teu nom d'usuari"
 
+#: src/routes/api/userchange.js:90
 msgid "You already have that name."
 msgstr "Ja tens aquest nom."
 
+#: src/routes/api/factioninviteuse.js:33
+#: src/routes/api/factionjoin.js:34
 msgid "You are already part of this faction"
 msgstr "Ja ets part d'aquesta facció"
 
+#: src/routes/api/auth/resend_verify.js:14
 msgid "You are already verified."
 msgstr "Ja estàs verificat."
 
+#: src/routes/api/factioninviteuse.js:31
+#: src/routes/api/factionjoin.js:32
 msgid "You are banned from this faction"
 msgstr "Estàs banejat d'aquesta facció"
 
+#: src/core/ChatProvider.js:463
 #, javascript-format
 msgid "You are muted for another ${ timeMin } minutes"
 msgstr "Estàs silenciat ${ timeMin } minuts més"
 
-#, fuzzy, javascript-format
+#: src/core/ChatProvider.js:465
+#, javascript-format
 msgid "You are muted for another ${ ttl } seconds"
-msgstr "Estàs silenciat ${ ttl } segons més"
+msgstr "Estàs silenciat durant ${ ttl } segons més"
 
+#: src/routes/api/modtools.js:142
 msgid "You are not allowed to access this page"
 msgstr "No tens permís per accedir a aquesta pàgina"
 
+#: src/routes/api/baninfo.js:14
 msgid "You are not banned"
 msgstr "No estàs banejat"
 
+#: src/middleware/session.js:313
+#: src/routes/api/modtools.js:132
 msgid "You are not logged in"
 msgstr "No has iniciat sessió"
 
+#: src/routes/api/auth/verify.js:23
 msgid "You are now verified :)"
 msgstr "Ja estàs verificat :)"
 
+#: src/core/ChatProvider.js:458
 msgid "You are permanently muted, join our guilded to appeal the mute"
 msgstr ""
 "Estàs permanentment silenciat, uneix-te al nostre Guilded per apel·lar el "
 "mute"
 
+#: src/core/ChatProvider.js:416
 #, javascript-format
 msgid "You are sending messages too fast, you have to wait ${ waitTime }s :("
 msgstr "Estàs enviant missatges massa ràpid, has d'esperar ${ waitTime }s :("
 
+#: src/core/ChatProvider.js:544
 msgid "You attached too many files"
 msgstr "Has adjuntat masses fitxers"
 
-msgid ""
-"You can not delete this login method, because you have nothing else left."
+#: src/routes/api/auth/remove_tpid.js:22
+msgid "You can not delete this login method, because you have nothing else left."
 msgstr ""
-"No pots suprimir aquest mètode d'inici de sessió, perquè no et queda res més."
+"No pots suprimir aquest mètode d'inici de sessió, perquè no et queda res "
+"més."
 
 msgid "You can not register an account while you are banned"
 msgstr "No pots registrar un compte mentre estiguis banejat"
@@ -778,20 +1033,25 @@ msgstr "No pots registrar un compte mentre estiguis banejat"
 msgid "You can not register an account with a proxy"
 msgstr "No pots registrar un compte amb un proxy"
 
+#: src/core/ChatProvider.js:450
 msgid "You can not send chat messages while using a proxy"
 msgstr "No pots enviar missatges al xat mentre estiguis utilitzant “proxys”"
 
+#: src/routes/api/factioncreate.js:91
 #, javascript-format
-msgid ""
-"You can only be owner of ${ MAX_OWNED_FACTIONS_PER_USER } factions in total"
+msgid "You can only be owner of ${ MAX_OWNED_FACTIONS_PER_USER } factions in total"
 msgstr ""
 "Només pots ser propietari de ${ MAX_OWNED_FACTIONS_PER_USER } faccions en "
 "total"
 
+#: src/routes/api/factioncreate.js:86
+#: src/routes/api/factioninviteuse.js:28
+#: src/routes/api/factionjoin.js:29
 #, javascript-format
 msgid "You can only have ${ MAX_FACTIONS_PER_USER } factions in total"
 msgstr "Només pots tenir ${ MAX_FACTIONS_PER_USER } faccions en total"
 
+#: src/routes/oidc/register.js:126
 msgid ""
 "You can register your own application here to get the client_id and "
 "client_secret needed to make use of this."
@@ -799,18 +1059,23 @@ msgstr ""
 "Pots registrar la teva pròpia aplicació aquí per obtenir el client_id i el "
 "client_secret necessaris per fer-ne ús."
 
+#: src/core/ChatProvider.js:542
 msgid "You can't send a message this long :("
 msgstr "No pots enviar un missatge tan llarg :("
 
+#: src/routes/api/media.js:102
 msgid "You did not provide all necessary information"
 msgstr "No has proporcionat tota la informació necessària"
 
+#: src/routes/api/auth/resend_verify.js:21
 msgid ""
-"You do not have any email adress set. Please add one under \"Login Methods\"."
+"You do not have any email adress set. Please add one under \"Login "
+"Methods\"."
 msgstr ""
 "No tens cap adreça de correu electrònic establerta. Afegeix-ne una a "
 "«Mètodes d'Inici de Sessió»."
 
+#: src/core/ChatProvider.js:420
 msgid "You don't have access to this channel"
 msgstr "No tens accés a aquest canal"
 
@@ -820,102 +1085,124 @@ msgstr "Has fallat el captcha"
 msgid "You forgot your password for PixelPlanet? Get a new one here"
 msgstr "Has oblidat la teva contrasenya de PixelPlanet? Obtén una de nova aquí"
 
+#: src/routes/oidc/register.js:62
 msgid "You have to fill out all fields"
 msgstr "Has d'omplir tots els camps"
 
+#: src/routes/oidc/register.js:33
 msgid "You must be logged in to access this page"
 msgstr "Has d'iniciar sessió per accedir a aquesta pàgina"
 
+#: src/routes/api/factioninviteuse.js:37
+#: src/routes/api/factionjoin.js:38
 msgid "You need an invite to join this faction"
 msgstr "Necessites una invitació per unir-te a aquesta facció"
 
+#: src/routes/oidc/register.js:93
 #. "scope" is a technical term and should not be translated
 msgid "You need to define a valid scope"
 msgstr "Has de definir un scope vàlid"
 
+#: src/routes/reset_password.js:29
 msgid "You need to directly access this page in the browser :("
 msgstr "Has d'accedir directament a aquesta pàgina en el navegador :("
 
+#: src/routes/api/media.js:122
+#: src/routes/api/media.js:346
 #, javascript-format
 msgid "You reached your maximum upload quota of ${ MAX_USER_MEDIA_SIZE_MB } MB"
-msgstr ""
-"Has arribat a la quota màxima de pujades de ${ MAX_USER_MEDIA_SIZE_MB } MB"
+msgstr "Has arribat a la quota màxima de pujades de ${ MAX_USER_MEDIA_SIZE_MB } MB"
 
+#: src/core/MailProvider.js:138
 msgid ""
-"You requested to get a new password. You can change your password within the "
-"next 30min here: "
+"You requested to get a new password. You can change your password within "
+"the next 30min here: "
 msgstr ""
 "Has sol·licitat obtenir una nova contrasenya. Pots canviar la teva "
 "contrasenya durant els propers 30 minuts aquí: "
 
+#: src/routes/reset_password.js:38
 msgid "You sent an empty password or invalid data :("
 msgstr "La contrasenya o dades que has enviat són invàlides :("
 
 msgid "You took too long, try again"
 msgstr "Has trigat massa temps, torna-ho a provar"
 
+#: src/ssr/redirectionModal.js:16
 msgid "You will be automatically redirected after 15s"
 msgstr "Seràs redirigit automàticament al cap de 15 segons"
 
 msgid "Your Browser looks shady"
 msgstr "El teu Navegador sembla sospitós"
 
-msgid ""
-"Your account must be at least two weeks old before you can create a faction"
+msgid "Your account must be at least two weeks old before you can create a faction"
 msgstr ""
 "El teu compte ha de tenir almenys dues setmanes abans de poder crear una "
 "facció"
 
+#: src/routes/oidc/register.js:38
 msgid "Your account needs to be verified to access this page"
 msgstr "Cal verificar el teu compte per accedir a aquesta pàgina"
 
+#: src/core/ChatProvider.js:439
 msgid "Your country is temporary muted from this chat channel"
 msgstr "El teu país està silenciat temporalment en aquest canal de xat"
 
 msgid "Your device looks weird"
 msgstr "El teu dispositiu sembla estrany"
 
+#: src/core/ChatProvider.js:498
 msgid "Your mail has to be verified in order to chat"
 msgstr "S'ha de verificar el correu electrònic per poder xatejar"
 
+#: src/routes/api/auth/verify.js:33
 msgid ""
-"Your mail verification code is invalid or already expired :(, please request "
-"a new one."
+"Your mail verification code is invalid or already expired :(, please "
+"request a new one."
 msgstr ""
-"El codi de verificació del correu electrònic no és vàlid o ja ha caducat :"
-"( si us plau sol·licita'n un de nou."
+"El codi de verificació del correu electrònic no és vàlid o ja ha caducat :( "
+"si us plau sol·licita'n un de nou."
 
+#: src/routes/reset_password.js:57
 msgid "Your passwords do not match :("
 msgstr "Les contrasenyes no coincideixen :("
 
+#: src/utils/media/serverUtils.js:150
 #. This media is banned xyz
 msgid "because it is propaganda"
 msgstr "perquè és propaganda"
 
+#: src/utils/media/serverUtils.js:142
 #. This media is banned xyz
 msgid "for being an attempt to scam people"
 msgstr "per ser un intent d'estafar la gent"
 
+#: src/utils/media/serverUtils.js:138
 #. This media is banned xyz
 msgid "for being degenerate"
 msgstr "per ser degenerat"
 
+#: src/utils/media/serverUtils.js:134
 #. This media is banned xyz
 msgid "for containing CSAM"
 msgstr "per contenir CSAM"
 
+#: src/utils/media/serverUtils.js:130
 #. This media is banned xyz
 msgid "for containing graphic violence"
 msgstr "per contenir violència gràfica"
 
+#: src/utils/media/serverUtils.js:154
 #. This media is banned xyz
 msgid "for containing personal information"
 msgstr "per contenir informació personal"
 
+#: src/utils/media/serverUtils.js:146
 #. This media is banned xyz
 msgid "for glorifying terrorism"
 msgstr "per glorificar el terrorisme"
 
+#: src/routes/oidc/register.js:83
 #. "redirect_uris" is a technical term and should not be translated
 msgid "redirect_uris does not look legit"
 msgstr "els redirect_uris no semblen legítims"
@@ -923,13 +1210,500 @@ msgstr "els redirect_uris no semblen legítims"
 msgid "to go back to pixelplanet"
 msgstr "per tornar a PixelPlanet"
 
+#: src/core/MailProvider.js:72
 msgid ""
 "welcome to our little community of pixelplacers, to use your account, you "
 "have to verify your mail. You can do that here: "
 msgstr ""
 "benvingut a la nostra petita comunitat de col·locadors de píxels. Per "
-"utilizar el teu compte, has de verificar el teu correu electrònic. Pots fer-"
-"ho aquí: "
+"utilizar el teu compte, has de verificar el teu correu electrònic. Pots "
+"fer-ho aquí: "
+
+#: src/core/ChatProvider.js:230
+msgid "/void and /whenvoid cooldown is 10 seconds. Please do not spam."
+msgstr "El refredament de /void i /whenvoid és de 10 segons. No facis spam."
+
+#: src/core/pixelRanks.js:64
+msgid "Amethyst"
+msgstr "Ametista"
+
+#: src/routes/api/timelapse.js:292
+msgid "Another timelapse is being created. Please try again later"
+msgstr "Ja s'està creant un altre timelapse. Torna-ho a provar més tard"
+
+#: src/core/pixelRanks.js:45
+msgid "Army Commander"
+msgstr "Comandant d'Exèrcit"
+
+#: src/routes/api/factionchange.js:132
+msgid "Banner can only be an image"
+msgstr "El bàner només pot ser una imatge"
+
+#: src/routes/api/media.js:352
+msgid "Banners must be exactly 1200 by 300 pixels"
+msgstr "Els bàners han de fer exactament 1200 per 300 píxels"
+
+#: src/core/pixelRanks.js:42
+msgid "Brigade Commander"
+msgstr "Comandant de Brigada"
+
+#: src/core/pixelRanks.js:41
+msgid "Brigadier"
+msgstr "Brigadier"
+
+#: src/core/pixelRanks.js:60
+msgid "Bronze"
+msgstr "Bronze"
+
+#: src/core/pixelRanks.js:38
+msgid "Captain"
+msgstr "Capità"
+
+#: src/routes/api/chatModeration.js:101
+msgid "Chat message not found"
+msgstr "Missatge de xat no trobat"
+
+#: src/routes/api/chatModeration.js:32
+msgid "Chat message not found or not yours"
+msgstr "Missatge de xat no trobat o no és teu"
+
+#: src/core/ChatProvider.js:408
+msgid "Chat spam detected, but the automatic mute failed."
+msgstr "S'ha detectat spam al xat, però el silenciament automàtic ha fallat."
+
+#: src/routes/api/emojis.js:301
+msgid "Choose a valid emoji category"
+msgstr "Tria una categoria d'emoji vàlida"
+
+#: src/routes/api/profilechange.js:115
+msgid "Choose one profile banner"
+msgstr "Tria un bàner de perfil"
+
+#: src/core/pixelRanks.js:40
+msgid "Colonel"
+msgstr "Coronel"
+
+#: src/canvasesDesc.js:45
+msgid ""
+"Conquer land on a smaller 16384 × 16384 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+"Conquereix terres en una terra més petita de 16384 × 16384 amb oceà "
+"protegit. Comparteix refredament amb el llenç de la terra!"
+
+#: src/canvasesDesc.js:44
+msgid ""
+"Conquer land on a smaller 8192 × 8192 earth with protected ocean. Shares "
+"cooldown with earth canvas!"
+msgstr ""
+"Conquereix terres en una terra més petita de 8192 × 8192 amb oceà protegit. "
+"Comparteix refredament amb el llenç de la terra!"
+
+#: src/core/pixelRanks.js:50
+msgid "Consul"
+msgstr "Cònsol"
+
+#: src/core/pixelRanks.js:34
+msgid "Corporal"
+msgstr "Caporal"
+
+#: src/core/pixelRanks.js:44
+msgid "Corps Commander"
+msgstr "Comandant de Cos"
+
+#: src/routes/api/chatModeration.js:56
+#: src/routes/api/chatModeration.js:78
+msgid "Could not clear chat messages"
+msgstr "No s'han pogut esborrar els missatges del xat"
+
+#: src/routes/api/timelapse.js:488
+msgid "Could not create the timelapse"
+msgstr "No s'ha pogut crear el timelapse"
+
+#: src/routes/api/chatModeration.js:27
+#: src/routes/api/chatModeration.js:97
+msgid "Could not delete chat message"
+msgstr "No s'ha pogut eliminar el missatge del xat"
+
+#: src/routes/api/emojis.js:279
+msgid "Could not move the selected emojis"
+msgstr "No s'han pogut moure els emojis seleccionats"
+
+#: src/core/ChatProvider.js:485
+msgid "Could not retrieve the next Void time right now."
+msgstr "No s'ha pogut obtenir l'hora del proper Buit ara mateix."
+
+#: src/routes/api/factioncreate.js:109
+msgid "Could not save faction banner."
+msgstr "No s'ha pogut desar el bàner de la facció."
+
+#: src/routes/api/emojis.js:372
+msgid "Could not save the uploaded image"
+msgstr "No s'ha pogut desar la imatge pujada"
+
+#: src/routes/api/factionchange.js:137
+msgid "Could not set this faction banner"
+msgstr "No s'ha pogut establir aquest bàner de facció"
+
+#: src/routes/api/profilechange.js:156
+msgid "Could not update your VIP profile settings"
+msgstr "No s'ha pogut actualitzar la configuració del perfil VIP"
+
+#: src/routes/api/profilechange.js:102
+msgid "Custom banners must be images exactly 1200 by 300 pixels"
+msgstr ""
+"Els bàners personalitzats han de ser imatges d'exactament 1200 per 300 "
+"píxels"
+
+#: src/utils/validation.js:169
+msgid "Description cannot be longer than 500 characters."
+msgstr "La descripció no pot superar els 500 caràcters."
+
+#: src/core/pixelRanks.js:43
+msgid "Division Commander"
+msgstr "Comandant de Divisió"
+
+#: src/core/pixelRanks.js:55
+msgid "Emperor"
+msgstr "Emperor"
+
+#: src/routes/api/profilechange.js:142
+msgid "Emperor is required to customize a nickname gradient"
+msgstr "Cal Emperador per personalitzar un degradat d'àlies"
+
+#: src/routes/api/media.js:45
+#: src/routes/api/media.js:284
+msgid "Emperor is required to upload a profile banner"
+msgstr "Cal Emperador per pujar un bàner de perfil"
+
+#: src/routes/api/profilechange.js:120
+msgid "Emperor is required to use a custom nickname color"
+msgstr "Cal Emperador per utilitzar un color d'àlies personalitzat"
+
+#: src/routes/api/profilechange.js:91
+msgid "Emperor is required to use a custom profile banner"
+msgstr "Cal Emperador per utilitzar un bàner de perfil personalitzat"
+
+#: src/routes/api/modtools.js:492
+msgid "Enter a valid target and a message of 500 characters or less"
+msgstr "Introdueix un objectiu vàlid i un missatge de 500 caràcters o menys"
+
+#: src/routes/api/factioncreate.js:61
+msgid "Faction avatar must be a valid image."
+msgstr "L'avatar de la facció ha de ser una imatge vàlida."
+
+#: src/routes/api/factioncreate.js:62
+msgid "Faction banner must be a valid image."
+msgstr "El bàner de la facció ha de ser una imatge vàlida."
+
+#: src/routes/api/profilechange.js:34
+msgid "Flags are assigned automatically"
+msgstr "Les banderes s'assignen automàticament"
+
+#: src/core/MailProvider.js:136
+msgid "Forgot your PixelStates password? Reset it here"
+msgstr "Has oblidat la contrasenya de PixelStates? Restableix-la aquí"
+
+#: src/core/pixelRanks.js:46
+msgid "General"
+msgstr "General"
+
+#: src/core/pixelRanks.js:62
+msgid "Gold"
+msgstr "Or"
+
+#: src/core/pixelRanks.js:52
+msgid "Guardian"
+msgstr "Guardià"
+
+#: src/core/MailProvider.js:109
+#, javascript-format
+msgid ""
+"If this was you, please ignore this email. If it wasn't you, go to <a "
+"href=\"${ host }\">PixelStates</a>, log out of any unfamiliar session under "
+"\"Login Methods\" in the User Area, and change your password."
+msgstr ""
+"Si has estat tu, ignora aquest correu. Si no has estat tu, ves a <a "
+"href=\"${ host }\">PixelStates</a>, tanca qualsevol sessió desconeguda a "
+"\"Mètodes d'inici de sessió\" de l'Àrea d'usuari i canvia la contrasenya."
+
+#: src/routes/api/emojis.js:321
+msgid "Images must be GIF, WebP, or PNG and no larger than 512 × 512"
+msgstr "Les imatges han de ser GIF, WebP o PNG i no més grans de 512 × 512"
+
+#: src/routes/api/profilechange.js:134
+msgid "Invalid avatar glow for your VIP tier"
+msgstr "Resplendor d'avatar no vàlida per al teu nivell VIP"
+
+#: src/routes/api/chatModeration.js:22
+#: src/routes/api/chatModeration.js:91
+msgid "Invalid chat message ID"
+msgstr "ID de missatge de xat no vàlid"
+
+#: src/routes/api/emojis.js:243
+msgid "Invalid emoji selection or category"
+msgstr "Selecció o categoria d'emoji no vàlida"
+
+#: src/routes/api/profilechange.js:145
+msgid "Invalid nickname gradient colors"
+msgstr "Colors de degradat d'àlies no vàlids"
+
+#: src/routes/api/profilechange.js:82
+#: src/routes/api/profilechange.js:94
+msgid "Invalid profile banner"
+msgstr "Bàner de perfil no vàlid"
+
+#: src/routes/api/chatModeration.js:73
+msgid "Invalid public chat channel"
+msgstr "Canal de xat públic no vàlid"
+
+#: src/routes/api/timelapse.js:207
+#: src/routes/api/timelapse.js:500
+msgid "Invalid timelapse request"
+msgstr "Sol·licitud de timelapse no vàlida"
+
+#: src/routes/api/timelapse.js:242
+msgid "Invalid timelapse settings"
+msgstr "Configuració de timelapse no vàlida"
+
+#: src/routes/api/chatModeration.js:51
+msgid "Invalid user ID"
+msgstr "ID d'usuari no vàlid"
+
+#: src/routes/api/modtools.js:269
+msgid "Just Trial Mods, mods and admins can do that"
+msgstr "Només els mods en proves, moderadors i administradors poden fer això"
+
+#: src/core/pixelRanks.js:53
+msgid "Keeper"
+msgstr "Custodi"
+
+#: src/core/pixelRanks.js:48
+msgid "Legate"
+msgstr "Legat"
+
+#: src/core/pixelRanks.js:56
+msgid "Legend"
+msgstr "Llegenda"
+
+#: src/core/pixelRanks.js:37
+msgid "Lieutenant"
+msgstr "Tinent"
+
+#: src/core/MailProvider.js:106
+msgid "Login from a new location on PixelStates"
+msgstr "Inici de sessió des d'una ubicació nova a PixelStates"
+
+#: src/core/pixelRanks.js:39
+msgid "Major"
+msgstr "Major"
+
+#: src/core/pixelRanks.js:47
+msgid "Marshal"
+msgstr "Mariscal"
+
+#: src/canvasesDesc.js:32
+msgid "Micromap"
+msgstr "Micromapa"
+
+#: src/utils/validation.js:139
+msgid "Name cannot be longer than 32 characters."
+msgstr "El nom no pot tenir més de 32 caràcters."
+
+#: src/utils/validation.js:142
+msgid "Name contains invalid characters."
+msgstr "El nom conté caràcters no vàlids."
+
+#: src/utils/validation.js:136
+msgid "Name must be at least 2 characters long."
+msgstr "El nom ha de tenir almenys 2 caràcters."
+
+#: src/routes/api/profilechange.js:123
+msgid "Nickname color must be a six-digit HEX color"
+msgstr "El color de l'àlies ha de ser un color HEX de sis dígits"
+
+#: src/routes/api/factioncreate.js:51
+msgid "No Banner given"
+msgstr "No s'ha proporcionat cap bàner"
+
+#: src/routes/api/timelapse.js:333
+msgid "No historical backups are available for these dates"
+msgstr "No hi ha còpies de seguretat històriques disponibles per a aquestes dates"
+
+#: src/routes/api/badge.js:16
+msgid "No or invalid badge id."
+msgstr "ID d'insígnia absent o no vàlid."
+
+#: src/routes/api/emojis.js:251
+msgid "One or more emojis no longer exist"
+msgstr "Un o més emojis ja no existeixen"
+
+#: src/routes/api/emojis.js:288
+msgid "Only administrators can add chat emojis"
+msgstr "Només els administradors poden afegir emojis al xat"
+
+#: src/routes/api/emojis.js:230
+msgid "Only administrators can manage chat emojis"
+msgstr "Només els administradors poden gestionar emojis del xat"
+
+#: src/core/pixelRanks.js:54
+msgid "Overlord"
+msgstr "Sobirà"
+
+#: src/ssr/Globe.jsx:32
+msgid "PixelStates 3D Globe"
+msgstr "Globus 3D de PixelStates"
+
+#: src/routes/oidc/register.js:125
+#, javascript-format
+msgid ""
+"PixelStates fulfills the OpenID Connect (OIDC) specifications. So an "
+"application that supports OIDC could ask for consent and log in using "
+"PixelStates accounts. The required endpoints can be auto-discovered via the "
+"${ wellKnownUrl } URL."
+msgstr ""
+"PixelStates compleix les especificacions OpenID Connect (OIDC). Així, una "
+"aplicació compatible amb OIDC pot demanar consentiment i iniciar sessió amb "
+"comptes de PixelStates. Els punts finals necessaris es poden descobrir "
+"automàticament mitjançant l'URL ${ wellKnownUrl }."
+
+#: src/ssr/mainHTML.js:86
+msgid "Place pixels together on the PixelStates canvas."
+msgstr "Col·loca píxels junts al llenç de PixelStates."
+
+#: src/routes/api/timelapse.js:280
+msgid "Please wait before creating another timelapse"
+msgstr "Espera abans de crear un altre timelapse"
+
+#: src/core/pixelRanks.js:51
+msgid "Praetor"
+msgstr "Pretor"
+
+#: src/core/pixelRanks.js:33
+msgid "Private (military rank)"
+msgstr "Soldat (rang militar)"
+
+#: src/routes/oidc/register.js:166
+msgid "Read badges"
+msgstr "Llegeix insígnies"
+
+#: src/core/pixelRanks.js:32
+msgid "Recruit"
+msgstr "Recluta"
+
+#: src/core/pixelRanks.js:35
+msgid "Sergeant"
+msgstr "Sergent"
+
+#: src/core/pixelRanks.js:36
+msgid "Sergeant Major"
+msgstr "Sergent major"
+
+#: src/core/pixelRanks.js:61
+msgid "Silver"
+msgstr "Plata"
+
+#: src/routes/api/factioncreate.js:98
+msgid "Tag already in use."
+msgstr "L'etiqueta ja està en ús."
+
+#: src/utils/validation.js:152
+msgid "Tag cannot be longer than 6 characters."
+msgstr "L'etiqueta no pot tenir més de 6 caràcters."
+
+#: src/utils/validation.js:149
+msgid "Tag must be at least 2 characters long."
+msgstr "L'etiqueta ha de tenir almenys 2 caràcters."
+
+#: src/routes/api/timelapse.js:255
+msgid "The date range or selected area exceeds the timelapse limits"
+msgstr "L'interval de dates o l'àrea seleccionada supera els límits del timelapse"
+
+#: src/routes/api/timelapse.js:443
+msgid "The generated video exceeds the 20 MB limit"
+msgstr "El vídeo generat supera el límit de 20 MB"
+
+#: src/routes/api/emojis.js:310
+msgid "The uploaded file is not a supported image"
+msgstr "El fitxer pujat no és una imatge compatible"
+
+#: src/routes/api/timelapse.js:487
+msgid "Timelapse generation timed out"
+msgstr "S'ha esgotat el temps de generació del timelapse"
+
+#: src/routes/api/timelapse.js:505
+#: src/routes/api/timelapse.js:510
+msgid "Timelapse progress not found"
+msgstr "No s'ha trobat el progrés del timelapse"
+
+#: src/routes/api/timelapse.js:221
+msgid "Timelapses are not available"
+msgstr "Els timelapses no estan disponibles"
+
+#: src/routes/api/timelapse.js:264
+msgid "Timelapses unlock after placing 300,000 pixels"
+msgstr "Els timelapses es desbloquegen després de col·locar 300.000 píxels"
+
+#: src/utils/validation.js:162
+msgid "Title cannot be longer than 48 characters."
+msgstr "El títol no pot tenir més de 48 caràcters."
+
+#: src/utils/validation.js:159
+msgid "Title must be at least 2 characters long."
+msgstr "El títol ha de tenir almenys 2 caràcters."
+
+#: src/routes/api/timelapse.js:345
+msgid "Too many frames. Increase frame skip or shorten the date range"
+msgstr ""
+"Massa fotogrames. Augmenta el salt de fotogrames o escurça l'interval de "
+"dates"
+
+#: src/core/pixelRanks.js:49
+msgid "Tribune"
+msgstr "Tribú"
+
+#: src/core/pixelRanks.js:63
+msgid "Turquoise"
+msgstr "Turquesa"
+
+#: src/routes/api/profilechange.js:131
+msgid "VIP is required to customize an avatar glow"
+msgstr "Cal VIP per personalitzar la resplendor de l'avatar"
+
+#: src/routes/api/profilechange.js:79
+msgid "VIP is required to select a profile banner"
+msgstr "Cal VIP per seleccionar un bàner de perfil"
+
+#: src/core/MailProvider.js:70
+#, javascript-format
+msgid "Welcome ${ name } to PixelStates, please verify your email"
+msgstr "Benvingut a PixelStates, ${ name }, verifica el teu correu electrònic"
+
+#: src/core/ChatProvider.js:385
+msgid "You are muted for another 15 minutes for spamming chat."
+msgstr "Estàs silenciat durant 15 minuts més per fer spam al xat."
+
+#: src/routes/api/chatModeration.js:43
+msgid "You are not allowed to delete chat messages"
+msgstr "No tens permís per eliminar missatges del xat"
+
+#: src/core/ChatProvider.js:411
+msgid "You have been muted for 15 minutes for spamming chat."
+msgstr "Has estat silenciat durant 15 minuts per fer spam al xat."
+
+#: src/routes/api/chatModeration.js:17
+#: src/routes/api/timelapse.js:217
+msgid "You must be logged in"
+msgstr "Has d'iniciar sessió"
+
+#: src/routes/api/factioncreate.js:37
+msgid "You need at least 50,000 placed pixels to create a faction."
+msgstr "Necessites almenys 50.000 píxels col·locats per crear una facció."
+
+#: src/ssr/modalShell.js:30
+#: src/ssr/shell.js:26
+msgid "to go back to PixelStates"
+msgstr "per tornar a PixelStates"
 
 #~ msgid "Incorrect password!"
 #~ msgstr "Contrasenya incorrecta!"
@@ -986,8 +1760,8 @@ msgstr ""
 #~ msgstr "Oh no! La protecció contra l'spam ha decidit silenciar-te"
 
 #~ msgid ""
-#~ "This passwort reset link is wrong or already expired, please request a "
-#~ "new one (Note: you can use those links just once)"
+#~ "This passwort reset link is wrong or already expired, please request a new "
+#~ "one (Note: you can use those links just once)"
 #~ msgstr ""
 #~ "Aquest enllaç de restabliment de la contrasenya és incorrecte o ja ha "
 #~ "caducat, si us plau sol·licita'n un de nou (nota: només pots utilitzar "

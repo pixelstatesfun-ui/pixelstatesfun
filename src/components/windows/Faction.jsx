@@ -994,7 +994,7 @@ const Faction = () => {
               const { roles: memberRolesIds } = member;
               return (
                 <div
-                  key={`edit-${faction.name}`}
+                  key={uid}
                 >
                   {item}
                   <div className="factionlist-edit">
