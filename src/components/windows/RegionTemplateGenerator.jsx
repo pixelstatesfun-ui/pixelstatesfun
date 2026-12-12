@@ -13,6 +13,9 @@ import fileDownload from 'js-file-download';
 import { t } from 'ttag';
 
 import {
+  REGION_MAP_SIZE,
+  SUPPORTED_MAP_SIZES,
+  normalizeMapSize,
   GAME_SEA_COLOR_HEX,
   MARITIME_MODES,
   BORDER_STYLES,
@@ -50,6 +53,10 @@ import {
   computeFlagImageDrawRect,
   fillStripedFlagBuffer,
   buildSafeTemplateFilename,
+  reprojectRegionEntry,
+  makeNamespacedRegionId,
+  upsertRegionsIntoBasket,
+  removeRegionFromBasket,
   DEFAULT_OPEN_SECTIONS,
   toggleCollapsibleSection,
 } from '../../utils/regionTemplateEngine.js';
@@ -76,14 +83,15 @@ const landmaskTileCache = new Map();
 const geoBoundariesSubRegionCache = new Map();
 const overpassSubRegionCache = new Map();
 
-async function fetchGeoBoundariesDataset(iso3, admLevel) {
+async function fetchGeoBoundariesDataset(iso3, admLevel, mapSize = REGION_MAP_SIZE) {
   const safeIso3 = String(iso3 || '').trim().toUpperCase();
   const safeAdm = String(admLevel || '').trim().toUpperCase();
+  const safeMapSize = normalizeMapSize(mapSize);
   if (!/^[A-Z]{3}$/.test(safeIso3) || !/^ADM[1-3]$/.test(safeAdm)) {
     return null;
   }
 
-  const cacheKey = `${safeIso3}:${safeAdm}`;
+  const cacheKey = `${safeIso3}:${safeAdm}:${safeMapSize}`;
   if (geoBoundariesSubRegionCache.has(cacheKey)) {
     return geoBoundariesSubRegionCache.get(cacheKey);
   }
@@ -112,7 +120,7 @@ async function fetchGeoBoundariesDataset(iso3, admLevel) {
       if (!gjResp.ok) return null;
 
       const geojson = await gjResp.json();
-      const parsed = extractGeoJsonSubRegions(geojson);
+      const parsed = extractGeoJsonSubRegions(geojson, safeMapSize);
       if (parsed.length > 0) {
         geoBoundariesSubRegionCache.set(cacheKey, parsed);
       }
@@ -153,8 +161,13 @@ function loadCorsTileImage(url) {
   return promise;
 }
 
-async function fetchLandmaskImageData(bounds, onProgress, isCancelled) {
-  const plan = computeLandmaskTilePlan(bounds, 160);
+async function fetchLandmaskImageData(
+  bounds,
+  onProgress,
+  isCancelled,
+  mapSize = REGION_MAP_SIZE,
+) {
+  const plan = computeLandmaskTilePlan(bounds, 160, normalizeMapSize(mapSize));
   const { tiles } = plan;
   const total = tiles.length;
   let completed = 0;
@@ -456,6 +469,9 @@ function RegionTemplateGenerator() {
   const [selectedResultIdx, setSelectedResultIdx] = useState(-1);
   const [geoDragActive, setGeoDragActive] = useState(false);
 
+  // Target map resolution (65536 = Earth, 16384 = Medium Earth, 8192 = Mini Earth)
+  const [mapSize, setMapSize] = useState(REGION_MAP_SIZE);
+
   // Main country & active boundary state
   const [selectedOsm, setSelectedOsm] = useState({
     type: null,
@@ -468,6 +484,8 @@ function RegionTemplateGenerator() {
     name: '',
     polygons: [],
     bounds: null,
+    rawGeometry: null,
+    mapSize: REGION_MAP_SIZE,
   });
   const [activeBoundary, setActiveBoundary] = useState({
     name: '',
@@ -475,8 +493,13 @@ function RegionTemplateGenerator() {
     bounds: null,
     isIsolated: false,
     isolatedRegionIds: null,
+    isBasket: false,
+    rawGeometry: null,
+    mapSize: REGION_MAP_SIZE,
   });
   const [combinedMainRegions, setCombinedMainRegions] = useState([]);
+  // Persistent cross-country / multi-search region basket (survives new searches!)
+  const [regionBasket, setRegionBasket] = useState([]);
 
   // Overpass internal sub-regions & city label typography
   const [adminLevel, setAdminLevel] = useState('4');
@@ -587,7 +610,10 @@ function RegionTemplateGenerator() {
 
   // Keep latest config accessible for async triggers without stale closures
   const latestRef = useRef({
+    mapSize,
+    mainBoundary,
     activeBoundary,
+    regionBasket,
     exportBounds,
     viewTransform,
     subRegions,
@@ -630,7 +656,10 @@ function RegionTemplateGenerator() {
 
   useEffect(() => {
     latestRef.current = {
+      mapSize,
+      mainBoundary,
       activeBoundary,
+      regionBasket,
       exportBounds,
       viewTransform,
       subRegions,
@@ -711,7 +740,9 @@ function RegionTemplateGenerator() {
   const generateTemplate = useCallback(async (overrides = {}) => {
     const cfg = { ...latestRef.current, ...overrides };
     const {
+      mapSize: activeMapSize,
       activeBoundary: active,
+      regionBasket: activeBasket,
       subRegions: subs,
       highlightedSubRegionId: hlId,
       showInternalBorders: drawIntBorders,
@@ -811,6 +842,7 @@ function RegionTemplateGenerator() {
             }
           },
           isCancelled,
+          activeMapSize,
         );
 
         if (isCancelled()) return;
@@ -905,7 +937,10 @@ function RegionTemplateGenerator() {
         }
       }
 
-      const visibleSubInfo = getVisibleSubRegionsForBoundary(subs, active);
+      const effectiveSubs = active.isBasket && Array.isArray(activeBasket) && activeBasket.length > 0
+        ? activeBasket
+        : subs;
+      const visibleSubInfo = getVisibleSubRegionsForBoundary(effectiveSubs, active);
       const visibleSubs = visibleSubInfo.regions;
 
       // Highlighted sub-region fill overlay
@@ -1219,6 +1254,7 @@ function RegionTemplateGenerator() {
     polygons,
     isIsolated = false,
     isolatedRegionIds = null,
+    extraMeta = {},
   ) => {
     const bounds = computePolygonBounds(polygons);
     if (bounds.width <= 0 || bounds.height <= 0 || !Number.isFinite(bounds.width)) {
@@ -1230,6 +1266,9 @@ function RegionTemplateGenerator() {
       bounds,
       isIsolated,
       isolatedRegionIds,
+      isBasket: Boolean(extraMeta.isBasket),
+      rawGeometry: extraMeta.rawGeometry || null,
+      mapSize: normalizeMapSize(extraMeta.mapSize || latestRef.current.mapSize),
     };
     setActiveBoundary(nextActive);
     setExportBounds(bounds);
@@ -1245,8 +1284,13 @@ function RegionTemplateGenerator() {
     return nextActive;
   }, [showNotice]);
 
-  const featureToCombinedEntry = useCallback((feature, fallbackName = 'region') => {
-    const polygons = extractPolygonsFromGeometry(feature.geometry);
+  const featureToCombinedEntry = useCallback((
+    feature,
+    fallbackName = 'region',
+    targetMapSize = null,
+  ) => {
+    const effectiveMapSize = normalizeMapSize(targetMapSize || latestRef.current.mapSize);
+    const polygons = extractPolygonsFromGeometry(feature.geometry, effectiveMapSize);
     const props = feature.properties || {};
     const osmMeta = extractOsmMetadataFromFeature(feature);
     const name = getFeatureDisplayName(feature, fallbackName);
@@ -1254,14 +1298,18 @@ function RegionTemplateGenerator() {
     const rings = polygons.map((p) => p.outer).filter((r) => r.length >= 3);
     const osmKey = props.osm_type && props.osm_id
       ? `${props.osm_type}-${props.osm_id}`
-      : `feat-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      : makeNamespacedRegionId('search', name);
+    const countryName = props.address?.country || '';
     return {
       id: osmKey,
       name,
+      sourceLabel: countryName && countryName !== name ? countryName : '',
       polygons,
       ways: rings,
       rings,
       bounds,
+      rawGeometry: feature.geometry,
+      mapSize: effectiveMapSize,
       center: [
         Math.round((bounds.minX + bounds.maxX) / 2),
         Math.round((bounds.minY + bounds.maxY) / 2),
@@ -1274,12 +1322,18 @@ function RegionTemplateGenerator() {
     };
   }, []);
 
-  const loadFeatureAsMain = useCallback((feature, fallbackName = 'region') => {
+  const loadFeatureAsMain = useCallback((feature, fallbackName = 'region', options = {}) => {
+    const { preserveBasket = false } = options;
     const entry = featureToCombinedEntry(feature, fallbackName);
     const { name, polygons, bounds } = entry;
 
-    setMainBoundary({ name, polygons, bounds });
-    setCombinedMainRegions([entry]);
+    setMainBoundary({
+      name,
+      polygons,
+      bounds,
+      rawGeometry: entry.rawGeometry,
+      mapSize: entry.mapSize,
+    });
     setSelectedOsm({
       type: entry.osmType,
       id: entry.osmId,
@@ -1294,58 +1348,68 @@ function RegionTemplateGenerator() {
     setSelectedSubRegionIds([]);
     setHighlightedSubRegionId(null);
 
-    const nextActive = applyActiveBoundary(name, polygons, false, null);
+    if (preserveBasket) {
+      return { name, entry, nextActive: null };
+    }
+
+    setCombinedMainRegions([entry]);
+    const nextActive = applyActiveBoundary(name, polygons, false, null, {
+      isBasket: false,
+      rawGeometry: entry.rawGeometry,
+      mapSize: entry.mapSize,
+    });
     return {
       name,
+      entry,
       nextActive,
     };
   }, [featureToCombinedEntry, applyActiveBoundary]);
 
-  const applyCombinedMainList = useCallback(async (nextList, noticeMsg = null) => {
-    const combined = buildCombinedRegionsBoundary(nextList);
+  const applyRegionBasket = useCallback(async (nextBasket, noticeMsg = null, targetMapSize = null) => {
+    const effectiveMapSize = normalizeMapSize(targetMapSize || latestRef.current.mapSize);
+    setRegionBasket(nextBasket);
+    setCombinedMainRegions(nextBasket);
+
+    if (!nextBasket.length) {
+      const mainB = latestRef.current.mainBoundary;
+      if (mainB && mainB.polygons?.length) {
+        const nextActive = applyActiveBoundary(mainB.name, mainB.polygons, false, null, {
+          isBasket: false,
+          rawGeometry: mainB.rawGeometry || null,
+          mapSize: effectiveMapSize,
+        });
+        if (noticeMsg) showNotice(noticeMsg, 'info');
+        await generateTemplate({
+          activeBoundary: nextActive,
+          regionBasket: [],
+          mapSize: effectiveMapSize,
+          highlightedSubRegionId: null,
+        });
+      } else if (noticeMsg) {
+        showNotice(noticeMsg, 'info');
+      }
+      return;
+    }
+
+    const combined = buildCombinedRegionsBoundary(nextBasket);
     if (!combined) return;
-    setCombinedMainRegions(nextList);
-    setMainBoundary({
-      name: combined.name,
-      polygons: combined.polygons,
-      bounds: combined.bounds,
-    });
-    const first = nextList[0];
-    setSelectedOsm(
-      nextList.length === 1 && first
-        ? {
-            type: first.osmType,
-            id: first.osmId,
-            countryIso3: first.countryIso3 || null,
-            isCountry: Boolean(first.isCountry),
-            adminLevel: first.adminLevel ?? null,
-          }
-        : {
-            type: null,
-            id: null,
-            countryIso3: null,
-            isCountry: false,
-            adminLevel: null,
-          },
-    );
-
-    const nextSubs = nextList.length > 1 ? nextList : [];
-    setSubRegions(nextSubs);
-    setSelectedSubRegionIds([]);
-    setHighlightedSubRegionId(null);
-
     const nextActive = applyActiveBoundary(
       combined.name,
       combined.polygons,
-      false,
-      null,
+      true,
+      combined.regionIds,
+      {
+        isBasket: true,
+        mapSize: effectiveMapSize,
+      },
     );
     if (noticeMsg) {
       showNotice(noticeMsg, 'success');
     }
     await generateTemplate({
       activeBoundary: nextActive,
-      subRegions: nextSubs,
+      regionBasket: nextBasket,
+      mapSize: effectiveMapSize,
       highlightedSubRegionId: null,
     });
   }, [applyActiveBoundary, showNotice, generateTemplate]);
@@ -1356,7 +1420,16 @@ function RegionTemplateGenerator() {
     if (!feat) return;
     setSelectedResultIdx(idx);
 
+    const hasPinnedBasket = latestRef.current.regionBasket.length > 0;
     try {
+      if (hasPinnedBasket) {
+        const { name } = loadFeatureAsMain(feat, 'region', { preserveBasket: true });
+        showNotice(
+          t`Browsing "${name}". Press + Add to combine it with your selected regions, or fetch its internal borders.`,
+          'info',
+        );
+        return;
+      }
       const { name, nextActive } = loadFeatureAsMain(feat);
       showNotice(t`Selected boundary: ${name}`, 'success');
       await generateTemplate({
@@ -1374,42 +1447,173 @@ function RegionTemplateGenerator() {
     if (!feat) return;
     try {
       const entry = featureToCombinedEntry(feat);
-      const exists = combinedMainRegions.some(
-        (r) => r.id === entry.id || r.name === entry.name,
-      );
-      if (exists) {
+      const currentBasket = latestRef.current.regionBasket;
+      const { basket: nextBasket, addedCount } = upsertRegionsIntoBasket(currentBasket, [entry]);
+      if (!addedCount) {
         const dupName = entry.name;
         showNotice(t`"${dupName}" is already added.`, 'info');
         return;
       }
-      const nextList = [...combinedMainRegions, entry];
       const addedName = entry.name;
-      const totalCount = nextList.length;
-      await applyCombinedMainList(
-        nextList,
-        t`Added "${addedName}" (${totalCount} regions combined).`,
+      const totalCount = nextBasket.length;
+      await applyRegionBasket(
+        nextBasket,
+        totalCount === 1
+          ? t`Added "${addedName}". Search another region and press + Add to combine them.`
+          : t`Added "${addedName}" (${totalCount} regions combined).`,
       );
     } catch (err) {
       showNotice(err.message || t`Failed to load boundary.`, 'error');
     }
-  }, [
-    searchResults,
-    featureToCombinedEntry,
-    combinedMainRegions,
-    applyCombinedMainList,
-    showNotice,
-  ]);
+  }, [searchResults, featureToCombinedEntry, applyRegionBasket, showNotice]);
 
-  const removeCombinedMainRegion = useCallback(async (regionId) => {
-    const nextList = combinedMainRegions.filter((r) => r.id !== regionId);
-    if (!nextList.length) return;
-    const removed = combinedMainRegions.find((r) => r.id === regionId);
-    const removedName = removed ? removed.name : '';
-    await applyCombinedMainList(
-      nextList,
-      t`Removed "${removedName}" from combined regions.`,
+  const addActiveRegionToBasket = useCallback(async () => {
+    const active = latestRef.current.activeBoundary;
+    if (!active || !active.polygons?.length) return;
+    const baseEntry = combinedMainRegions[0] || {
+      id: makeNamespacedRegionId(selectedOsm.countryIso3 || 'main', active.name || 'region'),
+      name: active.name || t`Region`,
+      polygons: active.polygons,
+      ways: active.polygons.map((p) => p.outer).filter((r) => r.length >= 3),
+      rings: active.polygons.map((p) => p.outer).filter((r) => r.length >= 3),
+      bounds: active.bounds,
+      rawGeometry: active.rawGeometry || mainBoundary.rawGeometry || null,
+      mapSize: latestRef.current.mapSize,
+      center: active.bounds
+        ? [
+            Math.round((active.bounds.minX + active.bounds.maxX) / 2),
+            Math.round((active.bounds.minY + active.bounds.maxY) / 2),
+          ]
+        : [0, 0],
+    };
+    const { basket: nextBasket, addedCount } = upsertRegionsIntoBasket(
+      latestRef.current.regionBasket,
+      [baseEntry],
     );
-  }, [combinedMainRegions, applyCombinedMainList]);
+    if (!addedCount) {
+      showNotice(t`"${baseEntry.name}" is already in the combined list.`, 'info');
+      return;
+    }
+    await applyRegionBasket(
+      nextBasket,
+      t`Pinned "${baseEntry.name}". You can now search another country or region without losing it.`,
+    );
+  }, [combinedMainRegions, selectedOsm, mainBoundary, applyRegionBasket, showNotice]);
+
+  const addSubRegionsToBasket = useCallback(async (regionsToAdd) => {
+    const list = (Array.isArray(regionsToAdd) ? regionsToAdd : [regionsToAdd]).filter(Boolean);
+    if (!list.length) return;
+    const sourceTag = selectedOsm.countryIso3 || mainBoundary.name || 'sub';
+    const sourceLabel = mainBoundary.name || selectedOsm.countryIso3 || '';
+    const effectiveMapSize = normalizeMapSize(latestRef.current.mapSize);
+
+    const prepared = list.map((reg) => {
+      const namespacedId = reg.basketKey || makeNamespacedRegionId(sourceTag, reg.id);
+      return {
+        ...reg,
+        id: namespacedId,
+        sourceLabel: reg.sourceLabel || sourceLabel,
+        mapSize: normalizeMapSize(reg.mapSize || effectiveMapSize),
+      };
+    });
+
+    const { basket: nextBasket, addedCount } = upsertRegionsIntoBasket(
+      latestRef.current.regionBasket,
+      prepared,
+    );
+    if (!addedCount) {
+      showNotice(t`Selected region(s) are already in the combined template.`, 'info');
+      return;
+    }
+    const totalCount = nextBasket.length;
+    await applyRegionBasket(
+      nextBasket,
+      t`Added ${addedCount} region(s) to combined template (${totalCount} total).`,
+    );
+  }, [selectedOsm, mainBoundary, applyRegionBasket, showNotice]);
+
+  const removeRegionFromCombinedBasket = useCallback(async (regionId) => {
+    const currentBasket = latestRef.current.regionBasket;
+    const removed = currentBasket.find((r) => String(r.id) === String(regionId));
+    const removedName = removed ? removed.name : '';
+    const nextBasket = removeRegionFromBasket(currentBasket, regionId);
+    await applyRegionBasket(
+      nextBasket,
+      nextBasket.length > 0
+        ? t`Removed "${removedName}" from combined regions.`
+        : t`Cleared combined regions.`,
+    );
+  }, [applyRegionBasket]);
+
+  const clearCombinedBasket = useCallback(async () => {
+    await applyRegionBasket([], t`Cleared combined region selection.`);
+  }, [applyRegionBasket]);
+
+  const handleMapSizeChange = useCallback(async (rawNextSize) => {
+    const nextSize = normalizeMapSize(rawNextSize);
+    const prevSize = normalizeMapSize(latestRef.current.mapSize);
+    if (nextSize === prevSize) return;
+
+    setMapSize(nextSize);
+    const nextSubRegions = latestRef.current.subRegions.map(
+      (reg) => reprojectRegionEntry(reg, nextSize),
+    );
+    setSubRegions(nextSubRegions);
+
+    const prevMain = latestRef.current.mainBoundary;
+    const reprojectedMain = prevMain && prevMain.polygons?.length
+      ? reprojectRegionEntry({ ...prevMain, mapSize: prevMain.mapSize || prevSize }, nextSize)
+      : prevMain;
+    if (reprojectedMain && reprojectedMain.polygons?.length) {
+      setMainBoundary({
+        name: reprojectedMain.name,
+        polygons: reprojectedMain.polygons,
+        bounds: reprojectedMain.bounds,
+        rawGeometry: reprojectedMain.rawGeometry || null,
+        mapSize: nextSize,
+      });
+    }
+
+    const prevBasket = latestRef.current.regionBasket;
+    if (prevBasket.length > 0) {
+      const nextBasket = prevBasket.map(
+        (reg) => reprojectRegionEntry({ ...reg, mapSize: reg.mapSize || prevSize }, nextSize),
+      );
+      await applyRegionBasket(
+        nextBasket,
+        t`Switched map size to ${nextSize}×${nextSize}.`,
+        nextSize,
+      );
+      return;
+    }
+
+    const prevActive = latestRef.current.activeBoundary;
+    if (prevActive && prevActive.polygons?.length) {
+      const reprojectedActive = reprojectRegionEntry(
+        { ...prevActive, mapSize: prevActive.mapSize || prevSize },
+        nextSize,
+      );
+      const nextActive = applyActiveBoundary(
+        reprojectedActive.name,
+        reprojectedActive.polygons,
+        Boolean(prevActive.isIsolated),
+        prevActive.isolatedRegionIds || null,
+        {
+          isBasket: false,
+          rawGeometry: reprojectedActive.rawGeometry || null,
+          mapSize: nextSize,
+        },
+      );
+      showNotice(t`Switched map size to ${nextSize}×${nextSize}.`, 'success');
+      await generateTemplate({
+        mapSize: nextSize,
+        activeBoundary: nextActive,
+        subRegions: nextSubRegions,
+      });
+    } else {
+      showNotice(t`Target map size set to ${nextSize}×${nextSize}.`, 'info');
+    }
+  }, [applyRegionBasket, applyActiveBoundary, generateTemplate, showNotice]);
 
   const isolateSubRegionsList = useCallback((regionsToIsolate) => {
     const combined = buildCombinedRegionsBoundary(regionsToIsolate);
@@ -1428,6 +1632,7 @@ function RegionTemplateGenerator() {
       combined.polygons,
       true,
       combined.regionIds,
+      { isBasket: false, mapSize: latestRef.current.mapSize },
     );
     const isolatedName = combined.name;
     const isolatedCount = combined.regionCount;
@@ -1450,6 +1655,11 @@ function RegionTemplateGenerator() {
       mainBoundary.polygons,
       false,
       null,
+      {
+        isBasket: false,
+        rawGeometry: mainBoundary.rawGeometry || null,
+        mapSize: latestRef.current.mapSize,
+      },
     );
     const mainName = mainBoundary.name;
     showNotice(t`Returned to main boundary: ${mainName}`, 'info');
@@ -1552,21 +1762,31 @@ function RegionTemplateGenerator() {
         return;
       }
 
-      setSubRegions(parsedRegions);
+      const sourceTag = selectedOsm.countryIso3 || mainBoundary.name || 'sub';
+      const sourceLabel = mainBoundary.name || selectedOsm.countryIso3 || '';
+      const taggedRegions = parsedRegions.map((reg) => ({
+        ...reg,
+        basketKey: makeNamespacedRegionId(sourceTag, reg.id),
+        sourceLabel,
+      }));
+      setSubRegions(taggedRegions);
       setSelectedSubRegionIds([]);
       setHighlightedSubRegionId(null);
-      const regionCount = parsedRegions.length;
+      const regionCount = taggedRegions.length;
       showNotice(
         t`Loaded ${regionCount} internal region borders!`,
         'success',
       );
-      await generateTemplate({
-        subRegions: parsedRegions,
-        highlightedSubRegionId: null,
-      });
+      if (!latestRef.current.activeBoundary.isBasket) {
+        await generateTemplate({
+          subRegions: taggedRegions,
+          highlightedSubRegionId: null,
+        });
+      }
     };
 
     try {
+      const effectiveMapSize = normalizeMapSize(latestRef.current.mapSize);
       // 1. Primary fast path: geoBoundaries open CDN (CORS-enabled, ~0.6s, exact ADM1/ADM2)
       const admLevel = hasCountryIso
         ? resolveGeoBoundariesAdmLevel(adminLevel, selectedOsm)
@@ -1579,7 +1799,7 @@ function RegionTemplateGenerator() {
             t`Querying geoBoundaries (${countryIso3} ${admLevel})...`,
           );
         }
-        const gbRegions = await fetchGeoBoundariesDataset(countryIso3, admLevel);
+        const gbRegions = await fetchGeoBoundariesDataset(countryIso3, admLevel, effectiveMapSize);
         if (!mountedRef.current) return;
 
         if (gbRegions && gbRegions.length > 0) {
@@ -1604,7 +1824,7 @@ function RegionTemplateGenerator() {
       }
 
       // 2. Fallback / Level-5 path: Overpass mirrors with full status retry & fast-error retry
-      const overpassCacheKey = `${selectedOsm.id}:${adminLevel}`;
+      const overpassCacheKey = `${selectedOsm.id}:${adminLevel}:${effectiveMapSize}`;
       if (overpassSubRegionCache.has(overpassCacheKey)) {
         await applyLoadedSubRegions(overpassSubRegionCache.get(overpassCacheKey));
         return;
@@ -1663,7 +1883,7 @@ function RegionTemplateGenerator() {
       };
 
       const data = await tryMirror(0, 0);
-      const parsedRegions = parseOverpassSubRegions(data.elements || []);
+      const parsedRegions = parseOverpassSubRegions(data.elements || [], effectiveMapSize);
       if (parsedRegions.length > 0) {
         overpassSubRegionCache.set(overpassCacheKey, parsedRegions);
       }
@@ -1689,21 +1909,28 @@ function RegionTemplateGenerator() {
     reader.onload = async (ev) => {
       try {
         const data = JSON.parse(ev.target.result);
-        const parsedRegions = extractGeoJsonSubRegions(data);
+        const effectiveMapSize = normalizeMapSize(latestRef.current.mapSize);
+        const parsedRegions = extractGeoJsonSubRegions(data, effectiveMapSize);
         if (!parsedRegions.length) {
           throw new Error(t`No polygon features found in file.`);
         }
-        setSubRegions(parsedRegions);
+        const sourceTag = file.name.replace(/\.(geo)?json$/i, '') || 'geojson';
+        const taggedRegions = parsedRegions.map((reg) => ({
+          ...reg,
+          basketKey: makeNamespacedRegionId(sourceTag, reg.id),
+          sourceLabel: sourceTag,
+        }));
+        setSubRegions(taggedRegions);
         setSelectedSubRegionIds([]);
         setHighlightedSubRegionId(null);
-        const regionCount = parsedRegions.length;
+        const regionCount = taggedRegions.length;
         showNotice(
           t`Loaded ${regionCount} internal region borders!`,
           'success',
         );
-        if (latestRef.current.activeBoundary.bounds) {
+        if (latestRef.current.activeBoundary.bounds && !latestRef.current.activeBoundary.isBasket) {
           await generateTemplate({
-            subRegions: parsedRegions,
+            subRegions: taggedRegions,
             highlightedSubRegionId: null,
           });
         }
@@ -1725,12 +1952,14 @@ function RegionTemplateGenerator() {
         const data = JSON.parse(ev.target.result);
         const feat = extractGeoJsonFeature(data);
         const baseName = file.name.replace(/\.(geo)?json$/i, '');
+        setRegionBasket([]);
         const { name, nextActive } = loadFeatureAsMain(feat, baseName);
         setSearchResults([]);
         setSelectedResultIdx(-1);
         showNotice(t`Loaded local GeoJSON: ${name}`, 'success');
         await generateTemplate({
           activeBoundary: nextActive,
+          regionBasket: [],
           subRegions: [],
           highlightedSubRegionId: null,
         });
@@ -2055,6 +2284,7 @@ function RegionTemplateGenerator() {
       activeBoundary.name,
       activeB.minX,
       activeB.minY,
+      mapSize,
     );
     canvas.toBlob((blob) => {
       if (!blob) {
@@ -2064,7 +2294,7 @@ function RegionTemplateGenerator() {
       fileDownload(blob, filename);
       showNotice(t`Downloaded: ${filename}`, 'success');
     }, 'image/png');
-  }, [hasRendered, exportBounds, activeBoundary, showNotice]);
+  }, [hasRendered, exportBounds, activeBoundary, mapSize, showNotice]);
 
   // Global mousemove / mouseup listeners for viewport panning & interactive art dragging/resizing
   useEffect(() => {
@@ -2150,8 +2380,23 @@ function RegionTemplateGenerator() {
         <div className="rtg-title-group">
           <h3 className="rtg-title">{t`Country & Region Template Generator`}</h3>
           <p className="rtg-subtitle">
-            {t`65536×65536 Web Mercator • 1:1 Pixel • Coastline Mask • Overpass Borders`}
+            {mapSize}×{mapSize} {t`Web Mercator • 1:1 Pixel • Coastline Mask • Overpass Borders`}
           </p>
+          <div className="rtg-map-size-bar" role="group" aria-label={t`Target Map Size`}>
+            <span className="rtg-map-size-label">{t`Map Size`}:</span>
+            {SUPPORTED_MAP_SIZES.map((opt) => (
+              <button
+                key={opt.size}
+                type="button"
+                className={`rtg-map-size-btn${mapSize === opt.size ? ' active' : ''}`}
+                title={opt.canvasHint}
+                disabled={isProcessing}
+                onClick={() => handleMapSizeChange(opt.size)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="rtg-metrics-bar">
@@ -2254,7 +2499,9 @@ function RegionTemplateGenerator() {
             {searchResults.length > 0 && (
               <div className="rtg-results-wrap">
                 <div className="rtg-field-hint">
-                  {t`Matching Boundaries (click to select, or + Add to combine):`}
+                  {regionBasket.length > 0
+                    ? t`Your added regions stay selected. Press + Add to combine another region, or click to browse its sub-regions:`
+                    : t`Matching Boundaries (click to select, or press + Add to pin and combine with other searches):`}
                 </div>
                 <div className="rtg-results-list">
                   {searchResults.map((feat, idx) => {
@@ -2263,7 +2510,11 @@ function RegionTemplateGenerator() {
                     const osmBadge = p.osm_type && p.osm_id
                       ? `${p.osm_type}/${p.osm_id}`
                       : 'geojson';
+                    const featKey = p.osm_type && p.osm_id
+                      ? `${p.osm_type}-${p.osm_id}`
+                      : makeNamespacedRegionId('search', getFeatureDisplayName(feat, displayName));
                     const isSelected = idx === selectedResultIdx;
+                    const isInBasket = regionBasket.some((r) => String(r.id) === String(featKey));
                     return (
                       <div key={`${osmBadge}-${idx}`} className="rtg-result-row">
                         <button
@@ -2274,16 +2525,14 @@ function RegionTemplateGenerator() {
                           <span className="rtg-result-name">{displayName}</span>
                           <span className="rtg-result-badge">{osmBadge}</span>
                         </button>
-                        {combinedMainRegions.length > 0 && (
-                          <button
-                            type="button"
-                            className="rtg-btn rtg-btn-xs rtg-btn-secondary rtg-result-add-btn"
-                            title={t`Add this region to the current template`}
-                            onClick={() => addSearchResultToSelection(idx)}
-                          >
-                            {t`+ Add`}
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          className={`rtg-inline-add-btn${isInBasket ? ' added' : ''}`}
+                          title={t`Add this region to the combined template and keep it across searches`}
+                          onClick={() => addSearchResultToSelection(idx)}
+                        >
+                          {isInBasket ? t`✓ Added` : t`+ Add`}
+                        </button>
                       </div>
                     );
                   })}
@@ -2291,23 +2540,56 @@ function RegionTemplateGenerator() {
               </div>
             )}
 
-            {combinedMainRegions.length > 1 && (
-              <div className="rtg-selected-subregions-bar">
-                <div className="rtg-slider-head">
-                  <strong>
-                    {t`Combined Regions`} ({combinedMainRegions.length})
-                  </strong>
+            {regionBasket.length === 0 && activeBoundary.bounds && (() => {
+              const activeRegionName = activeBoundary.name;
+              return (
+                <div className="rtg-basket-panel">
+                  <div className="rtg-basket-head">
+                    <span className="rtg-field-hint">
+                      {t`Want to combine "${activeRegionName}" with another region?`}
+                    </span>
+                    <button
+                      type="button"
+                      className="rtg-inline-add-btn"
+                      onClick={addActiveRegionToBasket}
+                    >
+                      {t`+ Add`}
+                    </button>
+                  </div>
                 </div>
-                <div className="rtg-selected-chips">
-                  {combinedMainRegions.map((reg) => {
+              );
+            })()}
+
+            {regionBasket.length > 0 && (
+              <div className="rtg-basket-panel">
+                <div className="rtg-basket-head">
+                  <span className="rtg-basket-title">
+                    {t`Combined Regions`} ({regionBasket.length})
+                  </span>
+                  <div className="rtg-basket-actions">
+                    <button
+                      type="button"
+                      className="rtg-link-btn rtg-danger-link"
+                      onClick={clearCombinedBasket}
+                    >
+                      {t`Clear`}
+                    </button>
+                  </div>
+                </div>
+                <div className="rtg-basket-chips">
+                  {regionBasket.map((reg) => {
                     const regName = reg.name;
                     return (
-                      <span key={reg.id} className="rtg-font-chip rtg-region-chip">
+                      <span key={reg.id} className="rtg-basket-chip">
                         <span>{regName}</span>
+                        {reg.sourceLabel && reg.sourceLabel !== regName && (
+                          <span className="rtg-basket-chip-source">({reg.sourceLabel})</span>
+                        )}
                         <button
                           type="button"
+                          className="rtg-basket-chip-remove"
                           aria-label={t`Remove ${regName}`}
-                          onClick={() => removeCombinedMainRegion(reg.id)}
+                          onClick={() => removeRegionFromCombinedBasket(reg.id)}
                         >
                           ×
                         </button>
@@ -2537,11 +2819,14 @@ function RegionTemplateGenerator() {
                 highlightedSubRegionId={highlightedSubRegionId}
                 isIsolated={activeBoundary.isIsolated}
                 isolatedRegionIds={activeBoundary.isolatedRegionIds}
+                basketRegionIds={regionBasket.map((r) => r.id)}
                 onToggleSelect={handleToggleSubRegionSelect}
                 onSelectMany={handleSelectManySubRegions}
                 onClearSelection={() => setSelectedSubRegionIds([])}
                 onIsolateSelected={isolateSubRegionsList}
                 onIsolateSingle={(reg) => isolateSubRegionsList([reg])}
+                onAddSelectedToBasket={addSubRegionsToBasket}
+                onAddSingleToBasket={(reg) => addSubRegionsToBasket([reg])}
                 onToggleHighlight={(regId) => {
                   const nextHl = highlightedSubRegionId === regId ? null : regId;
                   setHighlightedSubRegionId(nextHl);

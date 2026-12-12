@@ -140,32 +140,36 @@ const Faction = () => {
     if (!f || !f.sqlFid) {
       return undefined;
     }
+    let mounted = true;
+    const fetchProfileMeta = () => {
+      fetch(api`/api/factions/${f.sqlFid}/profile`, { credentials: 'include' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (mounted && data?.faction) {
+            setEconomyFallback({
+              treasuryBalance: Number(data.faction.treasuryBalance || 0),
+              taxRate: data.faction.taxRate,
+              wealthTaxRate: data.faction.wealthTaxRate,
+              maxTaxRate: data.faction.maxTaxRate,
+              naps: Array.isArray(data.faction.naps) ? data.faction.naps : [],
+              alliances: Array.isArray(data.faction.alliances) ? data.faction.alliances : [],
+            });
+          }
+        })
+        .catch(() => {});
+    };
     const needsEnrichment = f.naps === undefined
       || f.alliances === undefined
       || f.treasuryBalance === undefined
       || f.taxRate === undefined
       || f.wealthTaxRate === undefined;
-    if (!needsEnrichment) {
-      return undefined;
+    if (needsEnrichment) {
+      fetchProfileMeta();
     }
-    let mounted = true;
-    fetch(api`/api/factions/${f.sqlFid}/profile`, { credentials: 'include' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (mounted && data?.faction) {
-          setEconomyFallback({
-            treasuryBalance: Number(data.faction.treasuryBalance || 0),
-            taxRate: data.faction.taxRate,
-            wealthTaxRate: data.faction.wealthTaxRate,
-            maxTaxRate: data.faction.maxTaxRate,
-            naps: Array.isArray(data.faction.naps) ? data.faction.naps : [],
-            alliances: Array.isArray(data.faction.alliances) ? data.faction.alliances : [],
-          });
-        }
-      })
-      .catch(() => {});
+    window.addEventListener('factionnapupdate', fetchProfileMeta);
     return () => {
       mounted = false;
+      window.removeEventListener('factionnapupdate', fetchProfileMeta);
     };
   }, [factionData]);
 

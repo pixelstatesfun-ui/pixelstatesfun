@@ -805,11 +805,14 @@ export function SubRegionSelector({
   highlightedSubRegionId,
   isIsolated,
   isolatedRegionIds,
+  basketRegionIds = [],
   onToggleSelect,
   onSelectMany,
   onClearSelection,
   onIsolateSelected,
   onIsolateSingle,
+  onAddSelectedToBasket = null,
+  onAddSingleToBasket = null,
   onToggleHighlight,
   onClearHighlight,
   onBackToMain,
@@ -818,6 +821,7 @@ export function SubRegionSelector({
 
   const selectedSet = new Set(selectedIds || []);
   const isolatedSet = new Set(isolatedRegionIds || []);
+  const basketSet = new Set((basketRegionIds || []).map(String));
   const filteredRegions = filterSubRegionsByQuery(subRegions, filterQuery);
   const selectedRegions = subRegions.filter((r) => selectedSet.has(r.id));
   const selectedCount = selectedRegions.length;
@@ -876,7 +880,7 @@ export function SubRegionSelector({
         )}
       </div>
 
-      {/* Selected regions chips + batch isolate action */}
+      {/* Selected regions chips + batch combine / isolate actions */}
       {selectedCount > 0 && (
         <div className="rtg-selected-subregions-bar">
           <div className="rtg-selected-chips">
@@ -897,9 +901,19 @@ export function SubRegionSelector({
             })}
           </div>
           <div className="rtg-selected-actions">
+            {onAddSelectedToBasket && (
+              <button
+                type="button"
+                className="rtg-btn rtg-btn-primary rtg-btn-full"
+                title={t`Add selected regions to the persistent combined template (keeps regions from other countries)`}
+                onClick={() => onAddSelectedToBasket(selectedRegions)}
+              >
+                {t`+ Add Selected to Combined (${selectedCount})`}
+              </button>
+            )}
             <button
               type="button"
-              className="rtg-btn rtg-btn-primary rtg-btn-full"
+              className={`rtg-btn ${onAddSelectedToBasket ? 'rtg-btn-secondary' : 'rtg-btn-primary'} rtg-btn-full`}
               onClick={() => onIsolateSelected(selectedRegions)}
             >
               {t`Isolate Selected Regions (${selectedCount})`}
@@ -919,7 +933,7 @@ export function SubRegionSelector({
 
       {selectedCount === 0 && (
         <div className="rtg-field-hint">
-          {t`Check multiple provinces or districts (e.g. Diyarbakır, Şanlıurfa, Mardin) to generate a combined template.`}
+          {t`Check multiple provinces or districts, or press + Add to combine regions across different countries onto one template.`}
         </div>
       )}
 
@@ -933,6 +947,7 @@ export function SubRegionSelector({
           const isHighlighted = highlightedSubRegionId === reg.id;
           const isChecked = selectedSet.has(reg.id);
           const isActiveIsolated = isIsolated && isolatedSet.has(reg.id);
+          const isInBasket = basketSet.has(String(reg.basketKey || reg.id));
           return (
             <div
               key={reg.id}
@@ -953,6 +968,16 @@ export function SubRegionSelector({
                 </span>
               </label>
               <div className="rtg-subregion-actions">
+                {onAddSingleToBasket && (
+                  <button
+                    type="button"
+                    className={`rtg-inline-add-btn${isInBasket ? ' added' : ''}`}
+                    title={t`Add this region to the combined template`}
+                    onClick={() => onAddSingleToBasket(reg)}
+                  >
+                    {isInBasket ? t`✓ Added` : t`+ Add`}
+                  </button>
+                )}
                 <button
                   type="button"
                   className={`rtg-btn rtg-btn-xs${isHighlighted ? ' rtg-btn-primary' : ''}`}

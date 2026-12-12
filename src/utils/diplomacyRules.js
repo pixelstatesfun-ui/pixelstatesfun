@@ -3,6 +3,11 @@
  * Shared across production MariaDB routes, UI helpers, and preview server.
  */
 
+import {
+  getIntersectingTiles,
+  selectTileZoomForSpan,
+} from './canvasSnapshotMath.js';
+
 export const ALLOWED_TREATY_TERM_TYPES = new Set([
   'cease_activity',
   'withdraw_territory',
@@ -19,6 +24,11 @@ export const ALLOWED_TREATY_TERM_TYPES = new Set([
   'no_attack',
   'border_agreement',
 ]);
+
+export const DEFAULT_STANDARD_NAP_TERM = Object.freeze({
+  type: 'no_attack',
+  description: 'Mutual non-aggression pact.',
+});
 
 export function normalizeAllianceType(raw) {
   const value = String(raw || '').trim().toLowerCase();
@@ -283,6 +293,18 @@ export function normalizeTreatyTerms(rawTerms, fallbackNotes = '') {
   return normalized;
 }
 
+/**
+ * Resolves NAP terms so a Non-Aggression Pact is always valid even when no
+ * optional extra clauses (such as cease_activity or tribute) are added.
+ */
+export function resolveNapTerms(rawTerms, fallbackNotes = '') {
+  const normalized = normalizeTreatyTerms(rawTerms, fallbackNotes);
+  if (normalized.length > 0) {
+    return normalized;
+  }
+  return [{ ...DEFAULT_STANDARD_NAP_TERM }];
+}
+
 export function summarizeTreatyTerm(term) {
   if (typeof term === 'string') return { type: 'custom', label: 'Clause', summary: term };
   if (!term || typeof term !== 'object') return null;
@@ -420,7 +442,7 @@ export function formatDiplomaticNewsItem(row) {
       break;
     case 'nap_terminated':
     case 'nap_cancelled':
-      type = 'pact_severed';
+      type = 'nap_terminated';
       headline = `Non-Aggression Pact between ${labelA} and ${labelB} ended`;
       summary = summary || 'Non-Aggression Pact is no longer active.';
       break;
@@ -469,6 +491,7 @@ export function formatDiplomaticNewsItem(row) {
   return {
     id: Number(row.id) || String(row.id),
     type,
+    eventType: row.eventType || null,
     headline,
     summary,
     createdAt: row.createdAt,
@@ -483,6 +506,236 @@ export function formatDiplomaticNewsItem(row) {
     startDate,
     endDate,
     decidedAt,
+  };
+}
+
+/**
+ * Returns true if a diplomatic news record represents a Non-Aggression Pact
+ * (proposed, enacted/signed, rejected, terminated, or linked to a napId),
+ * regardless of whether optional clauses like cease_activity were chosen.
+ */
+export function isNapDiplomaticNewsItem(item) {
+  if (!item || typeof item !== 'object') return false;
+  if (Number(item.napId) > 0) return true;
+  const type = String(item.type || '').toLowerCase();
+  if (type.startsWith('nap_')) {
+    return true;
+  }
+  const eventType = String(item.eventType || '').toLowerCase();
+  return eventType.startsWith('nap_');
+}
+
+/**
+ * Extracts normalized visual territory zones from a NAP's territory payload
+ * (supporting multi-zone proposer/target/ceaseActivity as well as legacy flat
+ * rects/polygons).
+ */
+export function extractNapTerritoryZones(territory, labelA = '', labelB = '') {
+  if (!territory || typeof territory !== 'object') return [];
+  const zones = [];
+  const defaultCanvasId = Number.isFinite(Number(territory.canvasId))
+    ? Number(territory.canvasId)
+    : 0;
+  const proposerZone = territory.proposerZone || territory.myTerritory || null;
+  const targetZone = territory.targetZone || territory.targetTerritory || null;
+  const ceaseZone = territory.ceaseActivityZone || null;
+
+  const hasZoneGeometry = (z) => Boolean(
+    z && typeof z === 'object' && (
+      (Number.isFinite(Number(z.x1)) && Number.isFinite(Number(z.y1))
+        && Number.isFinite(Number(z.x2)) && Number.isFinite(Number(z.y2)))
+      || (Array.isArray(z.polygon) && z.polygon.length >= 3)
+    ),
+  );
+
+  const normalizeZoneObj = (z) => {
+    const cid = Number.isFinite(Number(z.canvasId)) ? Number(z.canvasId) : defaultCanvasId;
+    let x1 = Number(z.x1);
+    let y1 = Number(z.y1);
+    let x2 = Number(z.x2);
+    let y2 = Number(z.y2);
+    if (
+      (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2))
+      && Array.isArray(z.polygon) && z.polygon.length >= 3
+    ) {
+      const xs = z.polygon.map((p) => Number(p[0])).filter(Number.isFinite);
+      const ys = z.polygon.map((p) => Number(p[1])).filter(Number.isFinite);
+      x1 = Math.min(...xs);
+      y1 = Math.min(...ys);
+      x2 = Math.max(...xs);
+      y2 = Math.max(...ys);
+    }
+    return {
+      ...z,
+      canvasId: cid,
+      x1: Math.min(x1, x2),
+      y1: Math.min(y1, y2),
+      x2: Math.max(x1, x2),
+      y2: Math.max(y1, y2),
+    };
+  };
+
+  if (hasZoneGeometry(proposerZone)) {
+    zones.push({
+      key: 'proposer',
+      kind: 'proposer',
+      title: labelA || 'Proposer',
+      shortLabel: labelA || 'Proposer',
+      color: '#2563eb',
+      fill: 'rgba(37, 99, 235, 0.30)',
+      stroke: '#2563eb',
+      badgeBg: '#1d4ed8',
+      dashed: false,
+      zone: normalizeZoneObj(proposerZone),
+    });
+  }
+  if (hasZoneGeometry(targetZone)) {
+    zones.push({
+      key: 'target',
+      kind: 'target',
+      title: labelB || 'Counterparty',
+      shortLabel: labelB || 'Counterparty',
+      color: '#dc2626',
+      fill: 'rgba(220, 38, 38, 0.28)',
+      stroke: '#dc2626',
+      badgeBg: '#b91c1c',
+      dashed: false,
+      zone: normalizeZoneObj(targetZone),
+    });
+  }
+  if (hasZoneGeometry(ceaseZone)) {
+    const party = territory.ceaseActivityParty || ceaseZone.party || 'both';
+    zones.push({
+      key: 'cease',
+      kind: 'cease',
+      party,
+      title: 'Cease-Activity Zone',
+      shortLabel: 'Cease Activity',
+      color: '#d97706',
+      fill: 'rgba(217, 119, 6, 0.28)',
+      stroke: '#d97706',
+      badgeBg: '#b45309',
+      dashed: true,
+      zone: normalizeZoneObj(ceaseZone),
+    });
+  }
+  if (!zones.length && hasZoneGeometry(territory)) {
+    zones.push({
+      key: 'primary',
+      kind: 'proposer',
+      title: 'Protected Territory',
+      shortLabel: 'Protected',
+      color: '#2563eb',
+      fill: 'rgba(37, 99, 235, 0.30)',
+      stroke: '#2563eb',
+      badgeBg: '#1d4ed8',
+      dashed: false,
+      zone: normalizeZoneObj(territory),
+    });
+  }
+  return zones;
+}
+
+/**
+ * Computes a compact, aspect-ratio-preserving map viewport and minimal WebP
+ * tile list covering all NAP territory zones on a canvas.
+ */
+export function computeNapMapViewport(
+  zones = [],
+  canvasSize = 65536,
+  outW = 520,
+  outH = 280,
+) {
+  const list = Array.isArray(zones) ? zones.filter((entry) => entry?.zone) : [];
+  if (!list.length) return null;
+
+  const safeCanvasSize = Math.max(256, Number(canvasSize) || 65536);
+  const half = safeCanvasSize / 2;
+  const widthPx = Math.max(64, Math.round(Number(outW) || 520));
+  const heightPx = Math.max(64, Math.round(Number(outH) || 280));
+  const aspect = widthPx / heightPx;
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  for (const entry of list) {
+    const z = entry.zone;
+    if (Array.isArray(z.polygon) && z.polygon.length >= 3) {
+      for (const pt of z.polygon) {
+        const px = Number(pt?.[0]);
+        const py = Number(pt?.[1]);
+        if (Number.isFinite(px) && Number.isFinite(py)) {
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+        }
+      }
+    }
+    if (Number.isFinite(z.x1) && Number.isFinite(z.x2)) {
+      if (z.x1 < minX) minX = z.x1;
+      if (z.x2 > maxX) maxX = z.x2;
+    }
+    if (Number.isFinite(z.y1) && Number.isFinite(z.y2)) {
+      if (z.y1 < minY) minY = z.y1;
+      if (z.y2 > maxY) maxY = z.y2;
+    }
+  }
+
+  if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null;
+
+  const zoneW = Math.max(1, maxX - minX + 1);
+  const zoneH = Math.max(1, maxY - minY + 1);
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+
+  const paddingFactor = 1.42;
+  let spanW = Math.max(128, zoneW * paddingFactor, zoneH * paddingFactor * aspect);
+  let spanH = spanW / aspect;
+
+  if (spanW > safeCanvasSize) {
+    spanW = safeCanvasSize;
+    spanH = spanW / aspect;
+  }
+  if (spanH > safeCanvasSize) {
+    spanH = safeCanvasSize;
+    spanW = Math.min(safeCanvasSize, spanH * aspect);
+  }
+
+  let viewMinX = centerX - spanW / 2;
+  let viewMinY = centerY - spanH / 2;
+  if (viewMinX < -half) viewMinX = -half;
+  if (viewMinX + spanW > half) viewMinX = Math.max(-half, half - spanW);
+  if (viewMinY < -half) viewMinY = -half;
+  if (viewMinY + spanH > half) viewMinY = Math.max(-half, half - spanH);
+
+  const viewMaxX = viewMinX + spanW;
+  const viewMaxY = viewMinY + spanH;
+
+  const tileZoom = selectTileZoomForSpan(spanW, safeCanvasSize, widthPx);
+  const tiles = getIntersectingTiles(
+    viewMinX,
+    viewMinY,
+    viewMaxX,
+    viewMaxY,
+    safeCanvasSize,
+    tileZoom,
+  );
+
+  return {
+    outW: widthPx,
+    outH: heightPx,
+    canvasSize: safeCanvasSize,
+    viewMinX,
+    viewMinY,
+    viewMaxX,
+    viewMaxY,
+    spanW,
+    spanH,
+    tileZoom,
+    tiles,
   };
 }
 

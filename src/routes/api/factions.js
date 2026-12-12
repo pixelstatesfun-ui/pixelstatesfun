@@ -42,6 +42,7 @@ import {
   normalizeAllianceType,
   normalizeTerritoryPayload,
   normalizeTreatyTerms,
+  resolveNapTerms,
 } from '../../utils/diplomacyRules.js';
 import {
   evaluateFactionKick,
@@ -905,6 +906,42 @@ router.get('/:id/profile', async (req, res) => {
     faction.totalPixels = stats.totalPixels;
     faction.todayPixels = stats.todayPixels;
   }
+  const naps = FACTION_NAPS_ENABLED ? await pool.query(
+    'SELECT n.id, n.factionA, n.factionB, n.status, n.terms, n.territory, '
+    + 'n.startDate, n.endDate, n.createdAt, n.decidedAt, '
+    + 'a.tag AS tagA, a.title AS nameA, b.tag AS tagB, b.title AS nameB, '
+    + 'other.id AS otherId, other.tag AS otherTag, '
+    + 'other.title AS otherName, other.flagUrl AS otherFlagUrl '
+    + 'FROM FactionNaps n INNER JOIN Factions other ON other.id = '
+    + 'CASE WHEN n.factionA = ? THEN n.factionB ELSE n.factionA END '
+    + 'INNER JOIN Factions a ON a.id = n.factionA '
+    + 'INNER JOIN Factions b ON b.id = n.factionB '
+    + 'WHERE (n.factionA = ? OR n.factionB = ?) AND n.status = \'active\' '
+    + 'ORDER BY n.createdAt DESC',
+    [factionId, factionId, factionId],
+  ) : [];
+  const serializedNaps = naps.map((nap) => ({
+    id: Number(nap.id),
+    factionA: Number(nap.factionA),
+    factionB: Number(nap.factionB),
+    tagA: nap.tagA,
+    nameA: nap.nameA,
+    tagB: nap.tagB,
+    nameB: nap.nameB,
+    status: nap.status,
+    terms: parseJson(nap.terms, []),
+    territory: parseJson(nap.territory, null),
+    startDate: nap.startDate || null,
+    endDate: nap.endDate || null,
+    createdAt: nap.createdAt,
+    decidedAt: nap.decidedAt || null,
+    otherFaction: {
+      id: Number(nap.otherId),
+      tag: nap.otherTag,
+      name: nap.otherName,
+      flagUrl: nap.otherFlagUrl,
+    },
+  }));
   if (faction.isPrivate) {
     res.json({ faction: {
       id: faction.id,
@@ -920,6 +957,7 @@ router.get('/:id/profile', async (req, res) => {
       taxRate: faction.taxRate,
       wealthTaxRate: faction.wealthTaxRate,
       maxTaxRate: faction.maxTaxRate,
+      naps: serializedNaps,
     } });
     return;
   }
@@ -942,42 +980,7 @@ router.get('/:id/profile', async (req, res) => {
     memberTag: member.memberTag || null,
     role: member.role,
   }));
-  const naps = FACTION_NAPS_ENABLED ? await pool.query(
-    'SELECT n.id, n.factionA, n.factionB, n.status, n.terms, n.territory, '
-    + 'n.startDate, n.endDate, n.createdAt, n.decidedAt, '
-    + 'a.tag AS tagA, a.title AS nameA, b.tag AS tagB, b.title AS nameB, '
-    + 'other.id AS otherId, other.tag AS otherTag, '
-    + 'other.title AS otherName, other.flagUrl AS otherFlagUrl '
-    + 'FROM FactionNaps n INNER JOIN Factions other ON other.id = '
-    + 'CASE WHEN n.factionA = ? THEN n.factionB ELSE n.factionA END '
-    + 'INNER JOIN Factions a ON a.id = n.factionA '
-    + 'INNER JOIN Factions b ON b.id = n.factionB '
-    + 'WHERE (n.factionA = ? OR n.factionB = ?) AND n.status = \'active\' '
-    + 'ORDER BY n.createdAt DESC',
-    [factionId, factionId, factionId],
-  ) : [];
-  faction.naps = naps.map((nap) => ({
-    id: Number(nap.id),
-    factionA: Number(nap.factionA),
-    factionB: Number(nap.factionB),
-    tagA: nap.tagA,
-    nameA: nap.nameA,
-    tagB: nap.tagB,
-    nameB: nap.nameB,
-    status: nap.status,
-    terms: parseJson(nap.terms, []),
-    territory: parseJson(nap.territory, null),
-    startDate: nap.startDate || null,
-    endDate: nap.endDate || null,
-    createdAt: nap.createdAt,
-    decidedAt: nap.decidedAt || null,
-    otherFaction: {
-      id: Number(nap.otherId),
-      tag: nap.otherTag,
-      name: nap.otherName,
-      flagUrl: nap.otherFlagUrl,
-    },
-  }));
+  faction.naps = serializedNaps;
   const publicAlliances = await pool.query(
     'SELECT a.id, a.name, a.tag, a.allianceType, a.founderFactionId, a.targetFactionId, '
     + 'a.avatarFileName, tf.tag AS targetTag, tf.title AS targetName '
@@ -1103,20 +1106,31 @@ router.get('/:id/naps', ensureAuthenticated, async (req, res) => {
   await getFactionForRequest(req, factionId);
   const rows = await pool.query(
     'SELECT n.id, n.factionA, n.factionB, n.status, n.requestedBy, n.templateId, '
-    + 'n.terms, n.createdAt, n.decidedAt, a.tag AS tagA, a.title AS nameA, '
-    + 'b.tag AS tagB, b.title AS nameB '
+    + 'n.terms, n.territory, n.startDate, n.endDate, n.createdAt, n.decidedAt, '
+    + 'a.tag AS tagA, a.title AS nameA, b.tag AS tagB, b.title AS nameB, '
+    + 'other.id AS otherId, other.tag AS otherTag, '
+    + 'other.title AS otherName, other.flagUrl AS otherFlagUrl '
     + 'FROM FactionNaps n INNER JOIN Factions a ON a.id = n.factionA '
     + 'INNER JOIN Factions b ON b.id = n.factionB '
+    + 'INNER JOIN Factions other ON other.id = CASE WHEN n.factionA = ? THEN n.factionB ELSE n.factionA END '
     + 'WHERE n.factionA = ? OR n.factionB = ? ORDER BY n.createdAt DESC LIMIT 100',
-    [factionId, factionId],
+    [factionId, factionId, factionId],
   );
   res.json({
     naps: rows.map((row) => ({
       ...row,
+      id: Number(row.id),
       factionA: Number(row.factionA),
       factionB: Number(row.factionB),
       incoming: Number(row.factionB) === factionId,
       terms: parseJson(row.terms, []),
+      territory: parseJson(row.territory, null),
+      otherFaction: {
+        id: Number(row.otherId),
+        tag: row.otherTag,
+        name: row.otherName,
+        flagUrl: row.otherFlagUrl,
+      },
     })),
   });
 });
@@ -1211,8 +1225,7 @@ async function proposeNap(req, res) {
       }
     }
 
-    const terms = normalizeTreatyTerms(req.body?.terms);
-    failIf(!terms.length, 400, 'Add at least one NAP or treaty term.');
+    const terms = resolveNapTerms(req.body?.terms);
     const allyIds = [...new Set(terms.filter((term) => term.allyFactionId).map((term) => term.allyFactionId))];
     failIf(allyIds.some((id) => ids.includes(id)), 400, 'A severed ally must be a third faction.');
     if (allyIds.length) {
@@ -4094,7 +4107,7 @@ router.delete('/:id/naps/:napId', async (req, res) => {
     const membership = await requireMembership(req.user.id, factionId, connection);
     requirePermission(membership, 'manageNaps');
     const naps = await connection.query(
-      'SELECT n.id, n.factionA, n.factionB, n.status, n.requestedBy, '
+      'SELECT n.id, n.factionA, n.factionB, n.status, n.requestedBy, n.terms, '
       + 'n.breakAApproved, n.breakBApproved, '
       + 'a.tag AS tagA, b.tag AS tagB FROM FactionNaps n '
       + 'INNER JOIN Factions a ON a.id = n.factionA INNER JOIN Factions b ON b.id = n.factionB '
@@ -4127,6 +4140,11 @@ router.delete('/:id/naps/:napId', async (req, res) => {
         await connection.query(
           'UPDATE FactionNaps SET status = ?, decidedAt = NOW() WHERE id = ?',
           [status, napId],
+        );
+        await connection.query(
+          'INSERT INTO FactionDiplomacyLogs (factionA, factionB, napId, actorId, eventType, terms) '
+          + 'VALUES (?, ?, ?, ?, \'nap_terminated\', ?)',
+          [nap.factionA, nap.factionB, napId, req.user.id, nap.terms || JSON.stringify(resolveNapTerms([]))],
         );
       }
       await writeAudit(

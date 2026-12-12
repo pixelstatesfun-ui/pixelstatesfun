@@ -3,6 +3,7 @@ import { t } from 'ttag';
 import TreatyTermsBuilder, { formatTreatyTermSummary } from './TreatyTermsBuilder.jsx';
 import TerritorySelector from './TerritorySelector.jsx';
 import DiplomaticNews from './DiplomaticNews.jsx';
+import NapDetailsModal from './NapDetailsModal.jsx';
 import MusicBroadcastPanel from '../MusicBroadcastPanel.jsx';
 
 async function factionRequest(path, options = {}) {
@@ -25,11 +26,15 @@ async function factionRequest(path, options = {}) {
 }
 
 const NAP_TERM_LABELS = {
+  'no_attack': t`Non-Aggression`,
+  'protect_area': t`Protected Territory`,
+  'border_agreement': t`Border Agreement`,
   'abandon_territory': t`Abandon territory`,
   'cease_activity': t`Cease activity in territory`,
   'sever_ally': t`Sever relations with an ally`,
   'tribute': t`Daily Tribute`,
   'surrender_restrictions': t`Surrender restrictions`,
+  'custom': t`Treaty Clause`,
 };
 
 const FactionTargetPicker = ({
@@ -148,6 +153,7 @@ const FactionSystemTab = ({
   const [napTemplate, setNapTemplate] = useState('');
   const [napTerms, setNapTerms] = useState([]);
   const [napTerritory, setNapTerritory] = useState(null);
+  const [inspectingNap, setInspectingNap] = useState(null);
   const [peaceTarget, setPeaceTarget] = useState('');
   const [peaceTerms, setPeaceTerms] = useState('');
   const [peaceConditions, setPeaceConditions] = useState([]);
@@ -414,8 +420,8 @@ const FactionSystemTab = ({
       templateId: napTemplate ? Number(napTemplate) : null,
       territory: napTerritory || null,
       terms: napTerms.length ? napTerms : [{
-        type: 'cease_activity',
-        description: t`Mutual non-aggression over protected territory.`,
+        type: 'no_attack',
+        description: t`Mutual non-aggression pact.`,
       }],
     });
     if (ok) {
@@ -668,12 +674,21 @@ const FactionSystemTab = ({
                   </li>
                 ))}
               </ul>
-              <button type="button" onClick={() => handleDecision(nap.id, 'approve')}>
-                {t`Approve`}
-              </button>
-              <button type="button" onClick={() => handleDecision(nap.id, 'reject')}>
-                {t`Reject`}
-              </button>
+              <div className="diplomacy-record-actions">
+                <button
+                  type="button"
+                  className="faction-nap-view-btn"
+                  onClick={() => setInspectingNap(nap)}
+                >
+                  {t`View`}
+                </button>
+                <button type="button" onClick={() => handleDecision(nap.id, 'approve')}>
+                  {t`Approve`}
+                </button>
+                <button type="button" onClick={() => handleDecision(nap.id, 'reject')}>
+                  {t`Reject`}
+                </button>
+              </div>
             </article>
           ))}
           {data.naps?.length === 0 && <p>{t`No NAP proposals.`}</p>}
@@ -750,24 +765,33 @@ const FactionSystemTab = ({
                       );
                     })}
                   </ul>
-                  {nap.status === 'pending' && Boolean(nap.incoming) && (leader || viewFaction.permissions?.manageNaps) && (
-                    <div className="diplomacy-record-actions">
-                      <button
-                        type="button"
-                        className="faction-btn primary sm"
-                        onClick={() => handleDecision(nap.id, 'approve')}
-                      >
-                        {t`Accept & Enact Terms`}
-                      </button>
-                      <button
-                        type="button"
-                        className="faction-btn danger sm"
-                        onClick={() => handleDecision(nap.id, 'reject')}
-                      >
-                        {t`Reject`}
-                      </button>
-                    </div>
-                  )}
+                  <div className="diplomacy-record-actions">
+                    <button
+                      type="button"
+                      className="faction-nap-view-btn"
+                      onClick={() => setInspectingNap(nap)}
+                    >
+                      {t`View`}
+                    </button>
+                    {nap.status === 'pending' && Boolean(nap.incoming) && (leader || viewFaction.permissions?.manageNaps) && (
+                      <>
+                        <button
+                          type="button"
+                          className="faction-btn primary sm"
+                          onClick={() => handleDecision(nap.id, 'approve')}
+                        >
+                          {t`Accept & Enact Terms`}
+                        </button>
+                        <button
+                          type="button"
+                          className="faction-btn danger sm"
+                          onClick={() => handleDecision(nap.id, 'reject')}
+                        >
+                          {t`Reject`}
+                        </button>
+                      </>
+                    )}
+                  </div>
                   {nap.status === 'pending' && !nap.incoming && (
                     <small className="diplomacy-record-pending-note">
                       {t`Sent — awaiting target faction approval.`}
@@ -2306,6 +2330,13 @@ const FactionSystemTab = ({
             ))}
           </ol>
         </div>
+      )}
+      {inspectingNap && (
+        <NapDetailsModal
+          nap={inspectingNap}
+          napId={inspectingNap.id}
+          onClose={() => setInspectingNap(null)}
+        />
       )}
     </div>
   );

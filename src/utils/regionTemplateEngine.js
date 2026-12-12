@@ -6,6 +6,20 @@
 
 export const REGION_MAP_SIZE = 65536;
 
+export const SUPPORTED_MAP_SIZES = Object.freeze([
+  { size: 65536, label: '65536×65536', canvasHint: 'Earth (Canvas #0)' },
+  { size: 16384, label: '16384×16384', canvasHint: 'Medium Earth (Canvas #12)' },
+  { size: 8192, label: '8192×8192', canvasHint: 'Mini Earth (Canvas #11)' },
+]);
+
+export function normalizeMapSize(size) {
+  const num = Number(size);
+  if (num === 8192 || num === 16384 || num === 65536) {
+    return num;
+  }
+  return REGION_MAP_SIZE;
+}
+
 export const GAME_SEA_COLOR_HEX = '#cae3ff';
 export const GAME_SEA_COLOR_RGB = [202, 227, 255];
 
@@ -568,6 +582,7 @@ export function parseOverpassResponseText(text) {
 }
 
 export function parseOverpassSubRegions(elements, mapSize = REGION_MAP_SIZE) {
+  const safeMapSize = normalizeMapSize(mapSize);
   const relations = (elements || []).filter((el) => el && el.type === 'relation');
   const parsedRegions = [];
 
@@ -583,7 +598,7 @@ export function parseOverpassSubRegions(elements, mapSize = REGION_MAP_SIZE) {
         && Array.isArray(member.geometry)
       ) {
         const pts = member.geometry.map(
-          (g) => latLonToXY(g.lat, g.lon, mapSize),
+          (g) => latLonToXY(g.lat, g.lon, safeMapSize),
         );
         if (pts.length >= 2) outerWays.push(pts);
       }
@@ -609,6 +624,7 @@ export function parseOverpassSubRegions(elements, mapSize = REGION_MAP_SIZE) {
         name,
         ways: outerWays,
         rings: assembleOuterRings(outerWays),
+        mapSize: safeMapSize,
         center: [
           Math.round((minX + maxX) / 2),
           Math.round((minY + maxY) / 2),
@@ -626,6 +642,7 @@ export function extractGeoJsonSubRegions(data, mapSize = REGION_MAP_SIZE) {
     throw new Error('Expected a GeoJSON FeatureCollection with polygon sub-regions.');
   }
 
+  const safeMapSize = normalizeMapSize(mapSize);
   const parsedRegions = [];
   let autoId = 1;
 
@@ -635,7 +652,7 @@ export function extractGeoJsonSubRegions(data, mapSize = REGION_MAP_SIZE) {
       && feat.geometry
       && (feat.geometry.type === 'Polygon' || feat.geometry.type === 'MultiPolygon')
     ) {
-      const polys = extractPolygonsFromGeometry(feat.geometry, mapSize);
+      const polys = extractPolygonsFromGeometry(feat.geometry, safeMapSize);
       const rings = polys.map((p) => p.outer).filter((r) => r.length >= 3);
       if (rings.length > 0) {
         const bounds = computePolygonBounds(polys);
@@ -643,8 +660,12 @@ export function extractGeoJsonSubRegions(data, mapSize = REGION_MAP_SIZE) {
         parsedRegions.push({
           id: `geojson-${autoId}`,
           name,
+          polygons: polys,
           ways: rings,
           rings,
+          rawGeometry: feat.geometry,
+          mapSize: safeMapSize,
+          bounds,
           center: [
             Math.round((bounds.minX + bounds.maxX) / 2),
             Math.round((bounds.minY + bounds.maxY) / 2),
@@ -671,15 +692,21 @@ export function computeLandmaskTilePlan(
     maxY,
   } = bounds;
 
-  let zoom = 8;
-  let scale = mapSize / (256 * (2 ** zoom));
+  const safeMapSize = normalizeMapSize(mapSize);
+  const nativeZoom = Math.max(
+    2,
+    Math.min(8, Math.round(Math.log2(Math.max(256, safeMapSize) / 256))),
+  );
+
+  let zoom = nativeZoom;
+  let scale = safeMapSize / (256 * (2 ** zoom));
   let txMin = 0;
   let txMax = 0;
   let tyMin = 0;
   let tyMax = 0;
 
-  for (let z = 8; z >= 3; z -= 1) {
-    const candidateScale = mapSize / (256 * (2 ** z));
+  for (let z = nativeZoom; z >= 2; z -= 1) {
+    const candidateScale = safeMapSize / (256 * (2 ** z));
     const maxIdx = (2 ** z) - 1;
     const cTxMin = Math.max(0, Math.min(maxIdx, Math.floor(minX / (256 * candidateScale))));
     const cTxMax = Math.max(0, Math.min(maxIdx, Math.floor(maxX / (256 * candidateScale))));
@@ -1762,11 +1789,136 @@ export function fillStripedFlagBuffer({
   return normalized;
 }
 
-export function buildSafeTemplateFilename(activeName, minX, minY) {
+export function rescaleProjectedPoints(points, fromMapSize, toMapSize) {
+  const srcSize = normalizeMapSize(fromMapSize);
+  const dstSize = normalizeMapSize(toMapSize);
+  if (!Array.isArray(points)) return [];
+  if (srcSize === dstSize) {
+    return points.map(([x, y]) => [x, y]);
+  }
+  const factor = dstSize / srcSize;
+  return points.map(([x, y]) => [
+    Math.round(Number(x) * factor) + 0,
+    Math.round(Number(y) * factor) + 0,
+  ]);
+}
+
+export function rescaleProjectedPolygons(polygons, fromMapSize, toMapSize) {
+  if (!Array.isArray(polygons)) return [];
+  return polygons
+    .filter((p) => p && Array.isArray(p.outer) && p.outer.length >= 3)
+    .map((p) => ({
+      outer: rescaleProjectedPoints(p.outer, fromMapSize, toMapSize),
+      holes: (p.holes || []).map((hole) => rescaleProjectedPoints(hole, fromMapSize, toMapSize)),
+    }));
+}
+
+export function reprojectRegionEntry(entry, targetMapSize = REGION_MAP_SIZE) {
+  if (!entry || typeof entry !== 'object') return entry;
+  const dstSize = normalizeMapSize(targetMapSize);
+  const srcSize = normalizeMapSize(entry.mapSize || REGION_MAP_SIZE);
+
+  if (entry.rawGeometry && (
+    entry.rawGeometry.type === 'Polygon' || entry.rawGeometry.type === 'MultiPolygon'
+  )) {
+    const polygons = extractPolygonsFromGeometry(entry.rawGeometry, dstSize);
+    const rings = polygons.map((p) => p.outer).filter((r) => r.length >= 3);
+    const bounds = computePolygonBounds(polygons);
+    return {
+      ...entry,
+      polygons,
+      ways: rings,
+      rings,
+      bounds,
+      mapSize: dstSize,
+      center: Number.isFinite(bounds.minX)
+        ? [
+            Math.round((bounds.minX + bounds.maxX) / 2),
+            Math.round((bounds.minY + bounds.maxY) / 2),
+          ]
+        : (entry.center || [0, 0]),
+    };
+  }
+
+  if (srcSize === dstSize) {
+    return { ...entry, mapSize: dstSize };
+  }
+
+  const nextPolys = Array.isArray(entry.polygons) && entry.polygons.length > 0
+    ? rescaleProjectedPolygons(entry.polygons, srcSize, dstSize)
+    : null;
+  const nextRings = nextPolys
+    ? nextPolys.map((p) => p.outer).filter((r) => r.length >= 3)
+    : (entry.rings || []).map((ring) => rescaleProjectedPoints(ring, srcSize, dstSize));
+  const nextWays = Array.isArray(entry.ways) && entry.ways.length > 0
+    ? entry.ways.map((way) => rescaleProjectedPoints(way, srcSize, dstSize))
+    : nextRings;
+  const polysForBounds = nextPolys || nextRings.map((r) => ({ outer: r, holes: [] }));
+  const bounds = computePolygonBounds(polysForBounds);
+
+  return {
+    ...entry,
+    ...(nextPolys ? { polygons: nextPolys } : {}),
+    ways: nextWays,
+    rings: nextRings,
+    bounds,
+    mapSize: dstSize,
+    center: Number.isFinite(bounds.minX)
+      ? [
+          Math.round((bounds.minX + bounds.maxX) / 2),
+          Math.round((bounds.minY + bounds.maxY) / 2),
+        ]
+      : rescaleProjectedPoints([entry.center || [0, 0]], srcSize, dstSize)[0],
+  };
+}
+
+export function makeNamespacedRegionId(sourceKey, rawId) {
+  const cleanSource = normalizeRegionSearchText(sourceKey || 'region')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '') || 'region';
+  return `${cleanSource}:${String(rawId ?? '')}`;
+}
+
+export function upsertRegionsIntoBasket(basket, items) {
+  const current = Array.isArray(basket) ? basket.slice() : [];
+  const incoming = (Array.isArray(items) ? items : [items]).filter(Boolean);
+  const existingKeys = new Set(current.map((item) => String(item.id)));
+  let addedCount = 0;
+
+  for (const item of incoming) {
+    const key = String(item.id);
+    if (!existingKeys.has(key)) {
+      existingKeys.add(key);
+      current.push(item);
+      addedCount += 1;
+    }
+  }
+
+  return {
+    basket: current,
+    addedCount,
+  };
+}
+
+export function removeRegionFromBasket(basket, regionId) {
+  const target = String(regionId);
+  return (Array.isArray(basket) ? basket : []).filter((item) => String(item.id) !== target);
+}
+
+export function buildSafeTemplateFilename(
+  activeName,
+  minX,
+  minY,
+  mapSize = REGION_MAP_SIZE,
+) {
   const safeName = normalizePixelText(activeName)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_|_$/g, '') || 'template';
+  const safeMapSize = normalizeMapSize(mapSize);
+  if (safeMapSize !== REGION_MAP_SIZE) {
+    return `${safeName}_${safeMapSize}_${minX}_${minY}.png`;
+  }
   return `${safeName}_${minX}_${minY}.png`;
 }
 
@@ -1789,4 +1941,5 @@ export function toggleCollapsibleSection(currentState, sectionKey) {
     [sectionKey]: !base[sectionKey],
   };
 }
+
 

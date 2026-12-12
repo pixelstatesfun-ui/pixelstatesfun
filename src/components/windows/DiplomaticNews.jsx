@@ -12,6 +12,7 @@ import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import FactionProfilePanel from './FactionProfilePanel.jsx';
 import NapDetailsModal from './NapDetailsModal.jsx';
 import { resolveFactionProfileTarget } from '../../utils/factionLeaderboard.js';
+import { isNapDiplomaticNewsItem } from '../../utils/diplomacyRules.js';
 
 const NEWS_CATEGORIES = [
   ['all', t`All News`],
@@ -28,6 +29,7 @@ const TYPE_META = {
   'nap_signed': { label: t`NAP Signed`, tone: 'news-tone-treaty' },
   'nap_proposed': { label: t`NAP Proposed`, tone: 'news-tone-treaty' },
   'nap_rejected': { label: t`NAP Rejected`, tone: 'news-tone-war' },
+  'nap_terminated': { label: t`NAP Terminated`, tone: 'news-tone-war' },
   'union_formed': { label: t`Union Formed`, tone: 'news-tone-union' },
   'coalition_formed': { label: t`Coalition Formed`, tone: 'news-tone-coalition' },
   'coalition_dissolved': { label: t`Coalition Dissolved`, tone: 'news-tone-war' },
@@ -49,9 +51,7 @@ function matchesCategory(item, category) {
     return item.type === 'war_declared' || item.type === 'coalition_dissolved' || item.type === 'pact_severed';
   }
   if (category === 'treaty') {
-    return item.type === 'nap_signed'
-      || item.type === 'nap_proposed'
-      || item.type === 'nap_rejected'
+    return isNapDiplomaticNewsItem(item)
       || item.type === 'peace_signed';
   }
   if (category === 'union_coalition') {
@@ -290,12 +290,7 @@ const DiplomaticNews = () => {
           <div className="diplomatic-news-list">
             {visibleItems.map((item) => {
               const meta = TYPE_META[item.type] || { label: t`Dispatch`, tone: 'news-tone-treaty' };
-              const isNapNews = Boolean(
-                item.napId
-                || item.type === 'nap_signed'
-                || item.type === 'nap_proposed'
-                || item.type === 'nap_rejected',
-              );
+              const isNapNews = isNapDiplomaticNewsItem(item);
               const openNap = () => {
                 if (!isNapNews) return;
                 setSelectedNap({

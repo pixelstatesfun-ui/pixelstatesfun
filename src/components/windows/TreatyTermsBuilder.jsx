@@ -166,7 +166,7 @@ const TreatyTermsBuilder = ({
         </ul>
       ) : (
         <p className="faction-empty">
-          {t`Add one or more conditions below (e.g., abandon territory + sever an alliance in the same treaty).`}
+          {t`Optional: add extra conditions below (e.g., cease activity, abandon territory, or sever an alliance). Leave empty for a standard NAP.`}
         </p>
       )}
 

@@ -46,6 +46,7 @@ import FactionSystemTab from './FactionSystemTab.jsx';
 import DiplomaticNews from './DiplomaticNews.jsx';
 import TreatyTermsBuilder, { formatTreatyTermSummary } from './TreatyTermsBuilder.jsx';
 import TerritorySelector from './TerritorySelector.jsx';
+import NapDetailsModal from './NapDetailsModal.jsx';
 import MusicBroadcastPanel from '../MusicBroadcastPanel.jsx';
 import templateLoader from '../../ui/templateLoader.js';
 import { startTemplatePlacement } from '../../ui/TemplatePlacementOverlay.js';
@@ -188,6 +189,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
   const [loadingApplications, setLoadingApplications] = useState(false);
   const [applicationActionId, setApplicationActionId] = useState(null);
   const [napsList, setNapsList] = useState([]);
+  const [inspectingNap, setInspectingNap] = useState(null);
   const [napsEnabled, setNapsEnabled] = useState(false);
   const [showNapReview, setShowNapReview] = useState(false);
   const canReviewNaps = useSelector((state) => state.user.userlvl >= USERLVL.MOD);
@@ -2854,9 +2856,15 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                             </span>
                             {nap.territory ? (
                               <strong style={{ color: '#2563eb' }}>
-                                {[nap.territory.myTerritory, nap.territory.targetTerritory].filter(Boolean)
-                                  .map((area) => `#${area.canvasId} [${area.x1}, ${area.y1}]–[${area.x2}, ${area.y2}]`).join(' / ')
-                                  || `#${nap.territory.canvasId ?? 0} [${nap.territory.x1}, ${nap.territory.y1}]–[${nap.territory.x2}, ${nap.territory.y2}]`}
+                                {[
+                                  nap.territory.proposerZone || nap.territory.myTerritory,
+                                  nap.territory.targetZone || nap.territory.targetTerritory,
+                                  nap.territory.ceaseActivityZone,
+                                ].filter((area) => area && area.x1 !== undefined)
+                                  .map((area) => `#${area.canvasId ?? nap.territory.canvasId ?? 0} [${area.x1}, ${area.y1}]–[${area.x2}, ${area.y2}]`).join(' / ')
+                                  || (nap.territory.x1 !== undefined
+                                    ? `#${nap.territory.canvasId ?? 0} [${nap.territory.x1}, ${nap.territory.y1}]–[${nap.territory.x2}, ${nap.territory.y2}]`
+                                    : `${t`Canvas`} #${nap.territory.canvasId ?? 0}`)}
                                 {nap.territory.mode === 'template_mask' && nap.territory.pixelCount
                                   ? ` · ${t`Template Mask`} (${nap.territory.pixelCount.toLocaleString()} px)`
                                   : nap.territory.polygon?.length
@@ -2894,90 +2902,97 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                           </ul>
                         )}
 
-                        {/* Bottom Actions: Accept | Denied */}
-                        {canManageNaps && (
-                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px', flexWrap: 'wrap' }}>
-                            {isIncoming && isPending && (
-                              <>
-                                <button
-                                  type="button"
-                                  className="faction-btn primary sm"
-                                  onClick={async () => {
-                                    try {
-                                      await requestJson(`/api/factions/naps/${nap.id}/approve`, { method: 'POST', body: '{}' });
-                                      window.dispatchEvent(new Event('factionnapupdate'));
-                                      loadNaps();
-                                    } catch (err) {
-                                      setErrors([err.message]);
-                                    }
-                                  }}
-                                >
-                                  {t`Accept & Enact`}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="faction-btn danger sm"
-                                  onClick={async () => {
-                                    try {
-                                      await requestJson(`/api/factions/naps/${nap.id}/reject`, { method: 'POST', body: '{}' });
-                                      window.dispatchEvent(new Event('factionnapupdate'));
-                                      loadNaps();
-                                    } catch (err) {
-                                      setErrors([err.message]);
-                                    }
-                                  }}
-                                >
-                                  {t`Reject`}
-                                </button>
-                              </>
-                            )}
-                            {isOutgoing && (
+                        {/* Bottom Actions: View + Accept | Denied | Terminate */}
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            className="faction-nap-view-btn"
+                            onClick={() => setInspectingNap(nap)}
+                          >
+                            {t`View`}
+                          </button>
+                          {canManageNaps && isIncoming && isPending && (
+                            <>
                               <button
                                 type="button"
-                                className="faction-btn danger sm"
+                                className="faction-btn primary sm"
                                 onClick={async () => {
-                                  if (!window.confirm(t`Cancel this pending NAP proposal?`)) return;
                                   try {
-                                    await requestJson(`/api/factions/${myFactionDetails.id}/naps/${nap.id}`, {
-                                      method: 'DELETE',
-                                    });
+                                    await requestJson(`/api/factions/naps/${nap.id}/approve`, { method: 'POST', body: '{}' });
+                                    window.dispatchEvent(new Event('factionnapupdate'));
                                     loadNaps();
                                   } catch (err) {
                                     setErrors([err.message]);
                                   }
                                 }}
                               >
-                                {t`Cancel Proposal`}
+                                {t`Accept & Enact`}
                               </button>
-                            )}
+                              <button
+                                type="button"
+                                className="faction-btn danger sm"
+                                onClick={async () => {
+                                  try {
+                                    await requestJson(`/api/factions/naps/${nap.id}/reject`, { method: 'POST', body: '{}' });
+                                    window.dispatchEvent(new Event('factionnapupdate'));
+                                    loadNaps();
+                                  } catch (err) {
+                                    setErrors([err.message]);
+                                  }
+                                }}
+                              >
+                                {t`Reject`}
+                              </button>
+                            </>
+                          )}
+                          {canManageNaps && isOutgoing && (
+                            <button
+                              type="button"
+                              className="faction-btn danger sm"
+                              onClick={async () => {
+                                if (!window.confirm(t`Cancel this pending NAP proposal?`)) return;
+                                try {
+                                  await requestJson(`/api/factions/${myFactionDetails.id}/naps/${nap.id}`, {
+                                    method: 'DELETE',
+                                  });
+                                  window.dispatchEvent(new Event('factionnapupdate'));
+                                  loadNaps();
+                                } catch (err) {
+                                  setErrors([err.message]);
+                                }
+                              }}
+                            >
+                              {t`Cancel Proposal`}
+                            </button>
+                          )}
 
-                            {nap.status === 'active' && (
-                              <button
-                                type="button"
-                                className="faction-btn danger sm"
-                                disabled={myBreakApproval}
-                                onClick={async () => {
-                                  const message = otherBreakApproval
-                                    ? `The other faction has approved ending the NAP with [${nap.otherFaction?.tag}]. Approve termination?`
-                                    : `Request termination of the NAP with [${nap.otherFaction?.tag}]? The other faction must also approve.`;
-                                  if (!window.confirm(message)) return;
-                                  try {
-                                    await requestJson(`/api/factions/${myFactionDetails.id}/naps/${nap.id}`, {
-                                      method: 'DELETE',
-                                    });
-                                    loadNaps();
-                                  } catch (err) {
-                                    setErrors([err.message]);
-                                  }
-                                }}
-                              >
-                                {myBreakApproval
-                                  ? t`Awaiting Other Faction`
-                                  : otherBreakApproval ? t`Approve Termination` : t`Request Termination`}
-                              </button>
-                            )}
-                          </div>
-                        )}
+                          {canManageNaps && nap.status === 'active' && (
+                            <button
+                              type="button"
+                              className="faction-btn danger sm"
+                              disabled={myBreakApproval}
+                              onClick={async () => {
+                                const message = otherBreakApproval
+                                  ? `The other faction has approved ending the NAP with [${nap.otherFaction?.tag}]. Approve termination?`
+                                  : `Request termination of the NAP with [${nap.otherFaction?.tag}]? The other faction must also approve.`;
+                                if (!window.confirm(message)) return;
+                                try {
+                                  await requestJson(`/api/factions/${myFactionDetails.id}/naps/${nap.id}`, {
+                                    method: 'DELETE',
+                                  });
+                                  window.dispatchEvent(new Event('factionnapupdate'));
+                                  loadNaps();
+                                } catch (err) {
+                                  setErrors([err.message]);
+                                }
+                              }}
+                            >
+                              {myBreakApproval
+                                ? t`Awaiting Other Faction`
+                                : otherBreakApproval ? t`Approve Termination` : t`Request Termination`}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -3266,6 +3281,14 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS }) => {
                 </form>
               </div>
             </div>
+          )}
+
+          {inspectingNap && (
+            <NapDetailsModal
+              nap={inspectingNap}
+              napId={inspectingNap.id}
+              onClose={() => setInspectingNap(null)}
+            />
           )}
 
           {showFullscreenTerritoryModal && activeTemplate && typeof document !== 'undefined' && createPortal(

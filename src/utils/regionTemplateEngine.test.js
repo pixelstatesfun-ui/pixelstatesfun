@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   REGION_MAP_SIZE,
+  SUPPORTED_MAP_SIZES,
+  normalizeMapSize,
   GAME_SEA_COLOR_RGB,
   MARITIME_MODES,
   BORDER_STYLES,
@@ -51,6 +53,10 @@ import {
   computeFlagImageDrawRect,
   fillStripedFlagBuffer,
   buildSafeTemplateFilename,
+  reprojectRegionEntry,
+  makeNamespacedRegionId,
+  upsertRegionsIntoBasket,
+  removeRegionFromBasket,
   DEFAULT_OPEN_SECTIONS,
   toggleCollapsibleSection,
 } from './regionTemplateEngine.js';
@@ -913,6 +919,78 @@ test('DEFAULT_OPEN_SECTIONS keeps Search open by default and all other menus clo
   const unknown = toggleCollapsibleSection(closedSearch, 'nonexistent');
   assert.deepEqual(unknown, closedSearch);
 });
+
+test('8192 and 16384 map sizes project accurately and pick native landmask zoom levels', () => {
+  assert.deepEqual(SUPPORTED_MAP_SIZES.map((m) => m.size), [65536, 16384, 8192]);
+  assert.equal(normalizeMapSize(8192), 8192);
+  assert.equal(normalizeMapSize(16384), 16384);
+  assert.equal(normalizeMapSize(65536), 65536);
+  assert.equal(normalizeMapSize(1234), 65536);
+
+  // Origin (0,0) maps to exact midpoint of each map size
+  assert.deepEqual(latLonToXY(0, 0, 8192), [4096, 4096]);
+  assert.deepEqual(latLonToXY(0, 0, 16384), [8192, 8192]);
+
+  // Native zoom for 8192 is z=5 (256 * 2^5 = 8192 -> scale 1), for 16384 is z=6
+  const plan8k = computeLandmaskTilePlan({ minX: 4000, minY: 3000, maxX: 4400, maxY: 3300 }, 160, 8192);
+  assert.equal(plan8k.zoom, 5);
+  assert.equal(plan8k.scale, 1);
+
+  const plan16k = computeLandmaskTilePlan({ minX: 8000, minY: 6000, maxX: 8800, maxY: 6600 }, 160, 16384);
+  assert.equal(plan16k.zoom, 6);
+  assert.equal(plan16k.scale, 1);
+
+  assert.equal(buildSafeTemplateFilename('Türkiye', 100, 200, 65536), 'turkiye_100_200.png');
+  assert.equal(buildSafeTemplateFilename('Türkiye', 100, 200, 16384), 'turkiye_16384_100_200.png');
+  assert.equal(buildSafeTemplateFilename('Türkiye', 100, 200, 8192), 'turkiye_8192_100_200.png');
+});
+
+test('reprojectRegionEntry and cross-country basket helpers combine regions across countries and map sizes', () => {
+  const trGeom = {
+    type: 'Polygon',
+    coordinates: [[[41, 41], [42, 41], [42, 42], [41, 42], [41, 41]]],
+  };
+  const geGeom = {
+    type: 'Polygon',
+    coordinates: [[[42, 41], [43, 41], [43, 42], [42, 42], [42, 41]]],
+  };
+
+  const trRegions = extractGeoJsonSubRegions({
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: { shapeName: 'Artvin' }, geometry: trGeom }],
+  }, 65536);
+  const geRegions = extractGeoJsonSubRegions({
+    type: 'FeatureCollection',
+    features: [{ type: 'Feature', properties: { shapeName: 'Adjara' }, geometry: geGeom }],
+  }, 65536);
+
+  // Namespaced IDs prevent geojson-1 from Türkiye colliding with geojson-1 from Georgia
+  const artvin = { ...trRegions[0], id: makeNamespacedRegionId('TUR', trRegions[0].id), sourceLabel: 'Türkiye' };
+  const adjara = { ...geRegions[0], id: makeNamespacedRegionId('GEO', geRegions[0].id), sourceLabel: 'Georgia' };
+
+  const step1 = upsertRegionsIntoBasket([], [artvin]);
+  assert.equal(step1.addedCount, 1);
+  assert.equal(step1.basket.length, 1);
+
+  const step2 = upsertRegionsIntoBasket(step1.basket, [adjara, artvin]);
+  assert.equal(step2.addedCount, 1);
+  assert.equal(step2.basket.length, 2);
+
+  // Reproject basket from 65536 down to 8192 (factor 1/8)
+  const basket8k = step2.basket.map((entry) => reprojectRegionEntry(entry, 8192));
+  const combined64k = buildCombinedRegionsBoundary(step2.basket);
+  const combined8k = buildCombinedRegionsBoundary(basket8k);
+
+  assert.equal(combined8k.regionCount, 2);
+  assert.equal(combined8k.name, 'Artvin + Adjara');
+  assert.ok(Math.abs(combined8k.bounds.minX - Math.round(combined64k.bounds.minX / 8)) <= 1);
+  assert.ok(Math.abs(combined8k.bounds.maxX - Math.round(combined64k.bounds.maxX / 8)) <= 1);
+
+  const afterRemove = removeRegionFromBasket(basket8k, artvin.id);
+  assert.equal(afterRemove.length, 1);
+  assert.equal(afterRemove[0].name, 'Adjara');
+});
+
 
 
 

@@ -37,8 +37,6 @@ const FactionProfilePanel = ({
   const [loading, setLoading] = useState(true);
   const [myFaction, setMyFaction] = useState(null);
   const [myPermissions, setMyPermissions] = useState(null);
-  const [myTerritory, setMyTerritory] = useState(null);
-  const [targetTerritory, setTargetTerritory] = useState(null);
   const [naps, setNaps] = useState([]);
   const [napsEnabled, setNapsEnabled] = useState(false);
   const [submittedApplications, setSubmittedApplications] = useState({});
@@ -51,8 +49,6 @@ const FactionProfilePanel = ({
     setProfile(null);
     setMyFaction(null);
     setMyPermissions(null);
-    setMyTerritory(null);
-    setTargetTerritory(null);
     setNaps([]);
     setError('');
 
@@ -73,16 +69,14 @@ const FactionProfilePanel = ({
         throw new Error(t`Faction not found.`);
       }
 
-      const [profileResult, napStatusResult, allyTerritory] = await Promise.all([
+      const [profileResult, napStatusResult] = await Promise.all([
         requestJson(`/api/factions/${resolvedId}/profile`),
         requestJson('/api/factions/naps/status').catch(() => ({ enabled: false })),
-        requestJson(`/api/factions/${resolvedId}/territory`).catch(() => null),
       ]);
 
       const enabled = Boolean(napStatusResult?.enabled);
       setNapsEnabled(enabled);
       setProfile(profileResult.faction || null);
-      setTargetTerritory(allyTerritory);
 
       if (!userId) return;
       const mineResult = await requestJson('/api/factions/mine').catch(() => ({ factions: [] }));
@@ -90,15 +84,11 @@ const FactionProfilePanel = ({
       if (!own) return;
       setMyFaction(own);
 
-      const [ownResult, ownTerritoryResult, napResult] = await Promise.all([
+      const [ownResult, napResult] = await Promise.all([
         requestJson(`/api/factions/my?factionId=${own.id}`).catch(() => null),
-        requestJson(`/api/factions/${own.id}/territory`).catch(() => null),
-        enabled
-          ? requestJson(`/api/factions/${own.id}/naps/mine`).catch(() => ({ naps: [] }))
-          : Promise.resolve({ naps: [] }),
+        requestJson(`/api/factions/${own.id}/naps/mine`).catch(() => ({ naps: [] })),
       ]);
       setMyPermissions(ownResult?.faction?.permissions || null);
-      setMyTerritory(ownTerritoryResult);
       setNaps(napResult?.naps || []);
     } catch (requestError) {
       setError(requestError.message || t`Failed to load faction profile.`);
@@ -109,6 +99,14 @@ const FactionProfilePanel = ({
 
   useEffect(() => {
     loadProfile();
+  }, [loadProfile]);
+
+  useEffect(() => {
+    const onNapUpdate = () => {
+      loadProfile();
+    };
+    window.addEventListener('factionnapupdate', onNapUpdate);
+    return () => window.removeEventListener('factionnapupdate', onNapUpdate);
   }, [loadProfile]);
 
   const performNapAction = useCallback(async (nap) => {
@@ -134,7 +132,13 @@ const FactionProfilePanel = ({
     try {
       await requestJson(`/api/factions/${myFaction.id}/naps/request`, {
         method: 'POST',
-        body: JSON.stringify({ otherFactionId: profile.id }),
+        body: JSON.stringify({
+          otherFactionId: profile.id,
+          terms: [{
+            type: 'no_attack',
+            description: t`Mutual non-aggression pact.`,
+          }],
+        }),
       });
       window.dispatchEvent(new Event('factionnapupdate'));
       await loadProfile();
@@ -211,8 +215,7 @@ const FactionProfilePanel = ({
 
   const canManageNaps = Boolean(myPermissions?.manageNaps);
   const sameFaction = Number(myFaction?.id) === Number(profile.id);
-  const canProposeNap = napsEnabled && canManageNaps && !sameFaction
-    && Boolean(myTerritory) && Boolean(targetTerritory);
+  const canProposeNap = napsEnabled && canManageNaps && !sameFaction;
   const profileNaps = mergeFactionProfileNaps(
     profile.naps,
     naps,

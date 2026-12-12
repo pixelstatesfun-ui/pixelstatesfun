@@ -6,8 +6,12 @@ import {
   canFactionJoinOrCreateAlliance,
   normalizeTerritoryPayload,
   normalizeTreatyTerms,
+  resolveNapTerms,
   summarizeTreatyTerm,
   formatDiplomaticNewsItem,
+  isNapDiplomaticNewsItem,
+  extractNapTerritoryZones,
+  computeNapMapViewport,
   mergeFactionProfileNaps,
   isZoneExpanded,
   canDrawOnUnionLayer,
@@ -374,6 +378,80 @@ test('mergeFactionProfileNaps keeps third-party NAPs visible and flags viewer-ow
   assert.equal(sharedPending.isOwnFactionParty, true);
   assert.equal(sharedPending.status, 'pending');
 });
+
+test('resolveNapTerms provides default standard NAP clause when optional terms are omitted', () => {
+  const fromEmpty = resolveNapTerms([]);
+  assert.equal(fromEmpty.length, 1);
+  assert.equal(fromEmpty[0].type, 'no_attack');
+  assert.match(fromEmpty[0].description, /non-aggression/i);
+
+  const fromNull = resolveNapTerms(null);
+  assert.equal(fromNull.length, 1);
+  assert.equal(fromNull[0].type, 'no_attack');
+
+  const explicit = resolveNapTerms([{ type: 'cease_activity', description: 'Stop painting in zone' }]);
+  assert.equal(explicit.length, 1);
+  assert.equal(explicit[0].type, 'cease_activity');
+});
+
+test('isNapDiplomaticNewsItem matches all NAP events even without optional clauses', () => {
+  assert.equal(isNapDiplomaticNewsItem({ type: 'nap_signed' }), true);
+  assert.equal(isNapDiplomaticNewsItem({ type: 'nap_proposed' }), true);
+  assert.equal(isNapDiplomaticNewsItem({ type: 'nap_rejected' }), true);
+  assert.equal(isNapDiplomaticNewsItem({ type: 'nap_terminated' }), true);
+  assert.equal(isNapDiplomaticNewsItem({ eventType: 'nap_approved' }), true);
+  assert.equal(isNapDiplomaticNewsItem({ napId: 42, type: 'custom' }), true);
+  assert.equal(isNapDiplomaticNewsItem({ type: 'war_declared' }), false);
+});
+
+test('extractNapTerritoryZones and computeNapMapViewport frame protected zones for WebP preview', () => {
+  const territory = {
+    canvasId: 12,
+    proposerZone: {
+      canvasId: 12,
+      mode: 'polygon',
+      x1: -200,
+      y1: -100,
+      x2: 50,
+      y2: 120,
+      polygon: [[-200, -100], [50, -100], [50, 120], [-200, 120]],
+    },
+    targetZone: {
+      canvasId: 12,
+      mode: 'rect',
+      x1: 80,
+      y1: -60,
+      x2: 240,
+      y2: 90,
+    },
+    ceaseActivityZone: {
+      canvasId: 12,
+      mode: 'rect',
+      x1: 40,
+      y1: -30,
+      x2: 90,
+      y2: 40,
+    },
+    ceaseActivityParty: 'both',
+  };
+
+  const zones = extractNapTerritoryZones(territory, '[ALP] Alpha', '[BET] Beta');
+  assert.equal(zones.length, 3);
+  assert.equal(zones[0].key, 'proposer');
+  assert.equal(zones[1].key, 'target');
+  assert.equal(zones[2].key, 'cease');
+  assert.equal(zones[2].dashed, true);
+
+  const viewport = computeNapMapViewport(zones, 16384, 520, 280);
+  assert.ok(viewport);
+  assert.ok(viewport.viewMinX <= -200);
+  assert.ok(viewport.viewMaxX >= 240);
+  assert.ok(viewport.viewMinY <= -100);
+  assert.ok(viewport.viewMaxY >= 120);
+  assert.ok(viewport.tiles.length >= 1 && viewport.tiles.length <= 24);
+  assert.equal(computeNapMapViewport([], 65536), null);
+});
+
 
 
 
