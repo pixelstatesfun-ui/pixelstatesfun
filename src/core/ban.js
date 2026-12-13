@@ -26,6 +26,7 @@ import socketEvents from '../socket/socketEvents.js';
 import { MEDIA_BAN_REASONS } from './constants.js';
 
 export { unbanMedia } from '../data/sql/MediaBan.js';
+import { recordAdminLabel } from '../utils/intel/PuChecker.js';
 
 /**
  * notice sockets that users / ips changed
@@ -125,6 +126,7 @@ export async function upsertBan(ipString, uid, reason, duration) {
  */
 export async function whitelist(ipString) {
   const ret = await whitelistQuery(ipString);
+  recordAdminLabel(ipString, 'clean');
   notifyUserIpChanges(ipString);
   return ret;
 }

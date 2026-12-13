@@ -12,9 +12,9 @@ const CONTEXT_KEY = new RegExp(
   + 'iidoruser|identifiers|ulcoor|brcoor|coords|canvasid|channelid|'
   + 'messageid|message|reason|.*id|.*name|.*tag|.*role|.*faction|'
   + 'time|maxrows|'
-  + 'maxentities|clr|colorindex|vip(?:action|target|tier|duration)|'
+  + 'maxentities|clr|colorindex|fromcolor|tocolor|vip(?:action|target|tier|duration)|'
   + 'mediaidormbid|rollbackdate|rollbacktime|protaction|cleaneraction|'
-  + 'quickaction|pastecolor|imageaction|textaction|makemod|remmod|'
+  + 'quickaction|pastecolor|replacecolor|imageaction|textaction|makemod|remmod|'
   + 'managevip|modlist|gamestate|.*whitelist.*)$',
   'i',
 );

@@ -53,6 +53,7 @@ import canvases from './canvases.js';
 import {
   imageABGR2Canvas,
   fillCanvasAreaWithColor,
+  replaceCanvasAreaColor,
   protectCanvasArea,
 } from './Image.js';
 import rollbackCanvasArea from './rollback.js';
@@ -1198,6 +1199,49 @@ export async function executeProtAction(
   ];
 }
 
+/*
+ * Validate canvas and area of an action that changes pixel colors
+ * @return {error: [ret, msg]} or the canvas and its area
+ */
+function parseColorArea(ulcoor, brcoor, canvasid) {
+  if (!canvasid) {
+    return { error: [403, 'canvasid not defined'] };
+  }
+  const canvas = canvases[canvasid];
+  if (!canvas) {
+    return { error: [403, 'Invalid canvas selected'] };
+  }
+  if (canvas.v) {
+    return { error: [403, 'Can not change colors on a 3D canvas'] };
+  }
+  const parseCoords = validateCoorRange(ulcoor, brcoor, canvas.size);
+  if (typeof parseCoords === 'string') {
+    return { error: [403, parseCoords] };
+  }
+  const [x, y, u, v] = parseCoords;
+  const width = u - x + 1;
+  const height = v - y + 1;
+  if (width * height > 10000000) {
+    return {
+      error: [403, 'Can not change colors of more than 10m pixels at once'],
+    };
+  }
+  return {
+    canvas, x, y, width, height,
+  };
+}
+
+/*
+ * @return palette index of a settable color of the canvas, null if invalid
+ */
+function parsePaletteColor(canvas, colorIndex) {
+  const index = Number(colorIndex);
+  const isValid = /^\d+$/.test(String(colorIndex))
+    && index > 0
+    && index < canvas.colors.length;
+  return isValid ? index : null;
+}
+
 export async function executePasteColorAction(
   ulcoor,
   brcoor,
@@ -1205,35 +1249,15 @@ export async function executePasteColorAction(
   canvasid,
   user,
 ) {
-  if (!canvasid) {
-    return [403, 'canvasid not defined'];
+  const {
+    error, canvas, x, y, width, height,
+  } = parseColorArea(ulcoor, brcoor, canvasid);
+  if (error) {
+    return error;
   }
-  const canvas = canvases[canvasid];
-  if (!canvas) {
-    return [403, 'Invalid canvas selected'];
-  }
-  if (canvas.v) {
-    return [403, 'Can not fill color on a 3D canvas'];
-  }
-
-  const parsedColorIndex = Number(colorIndex);
-  if (!/^\d+$/.test(String(colorIndex))
-    || !Number.isInteger(parsedColorIndex)
-    || parsedColorIndex <= 0
-    || parsedColorIndex >= canvas.colors.length
-  ) {
+  const parsedColorIndex = parsePaletteColor(canvas, colorIndex);
+  if (parsedColorIndex === null) {
     return [403, 'Invalid palette color'];
-  }
-
-  const parseCoords = validateCoorRange(ulcoor, brcoor, canvas.size);
-  if (typeof parseCoords === 'string') {
-    return [403, parseCoords];
-  }
-  const [x, y, u, v] = parseCoords;
-  const width = u - x + 1;
-  const height = v - y + 1;
-  if (width * height > 10000000) {
-    return [403, 'Can not paste color into more than 10m pixels at once'];
   }
 
   const pixelsChanged = await fillCanvasAreaWithColor(
@@ -1258,6 +1282,62 @@ export async function executePasteColorAction(
     200,
     `Filled ${width}x${height} area with palette color ${parsedColorIndex}; `
     + `changed ${pixelsChanged} pixels.`,
+  ];
+}
+
+/**
+ * Replace one color by another in an area
+ * @param ulcoor coords of upper-left corner in X_Y format
+ * @param brcoor coords of bottom-right corner in X_Y format
+ * @param fromColor palette index of the color to replace
+ * @param toColor palette index of the new color
+ * @param canvasid numerical canvas id as string
+ * @param user mod user
+ * @return [ret, msg] http status code and message
+ */
+export async function executeReplaceColorAction(
+  ulcoor,
+  brcoor,
+  fromColor,
+  toColor,
+  canvasid,
+  user,
+) {
+  const {
+    error, canvas, x, y, width, height,
+  } = parseColorArea(ulcoor, brcoor, canvasid);
+  if (error) {
+    return error;
+  }
+  const fromIndex = parsePaletteColor(canvas, fromColor);
+  const toIndex = parsePaletteColor(canvas, toColor);
+  if (fromIndex === null || toIndex === null) {
+    return [403, 'Invalid palette color'];
+  }
+
+  const pixelsChanged = await replaceCanvasAreaColor(
+    canvasid,
+    x,
+    y,
+    width,
+    height,
+    fromIndex,
+    toIndex,
+  );
+  await ModtoolsLogger.uploadImage(
+    user,
+    canvas.ident,
+    x,
+    y,
+    width,
+    height,
+    `replace palette index ${fromIndex} with ${toIndex}`,
+    pixelsChanged,
+  );
+  return [
+    200,
+    `Replaced palette color ${fromIndex} with ${toIndex} in ${width}x${height}`
+    + ` area; changed ${pixelsChanged} pixels.`,
   ];
 }
 

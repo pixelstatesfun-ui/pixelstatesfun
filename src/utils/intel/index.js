@@ -23,6 +23,7 @@ import { getIPQSConnectionType } from './risk.js';
 import {
   checkExternalProxyProviders, summarizeProxyVotes,
 } from './ExternalProxyChecks.js';
+import { checkPuChecker, recordTeacherLabel } from './PuChecker.js';
 
 let proxyChecker = () => null;
 let mailChecker = () => null;
@@ -106,10 +107,11 @@ async function getPrimaryProxyData(ipString) {
 }
 
 async function proxyCheckWithStorage(ipString) {
-  const [history, primaryData, externalVotes] = await Promise.all([
+  const [history, primaryData, externalVotes, puVote] = await Promise.all([
     getProxCheckHistory(ipString),
     getPrimaryProxyData(ipString),
     checkExternalProxyProviders(ipString),
+    checkPuChecker(ipString),
   ]);
   const primaryVote = primaryData?.providerVote || {
     name: USE_IPQS_DB ? 'IPQS' : 'ProxyCheck',
@@ -118,7 +120,9 @@ async function proxyCheckWithStorage(ipString) {
     detail: USE_IPQS_DB || (USE_PROXYCHECK && PROXYCHECK_KEY)
       ? 'provider lookup failed' : 'provider is not configured',
   };
-  const votes = [primaryVote, ...externalVotes];
+  const teacherVotes = [primaryVote, ...externalVotes];
+  recordTeacherLabel(ipString, teacherVotes);
+  const votes = puVote ? [...teacherVotes, puVote] : teacherVotes;
   const summary = summarizeProxyVotes(votes);
   const repetition = history?.verdict === summary.verdict
     ? history.repetition + 1 : 0;

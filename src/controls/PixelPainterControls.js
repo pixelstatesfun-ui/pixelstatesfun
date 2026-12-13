@@ -25,6 +25,7 @@ import {
 import { PENCIL_MODE } from '../core/constants.js';
 import templateLoader from '../ui/templateLoader.js';
 import { getActivePixelZoneAt } from '../ui/ActivePixelZones.js';
+import { takeMapPick } from '../ui/mapPick.js';
 import {
   buildFilteredColorBrushStamp,
   buildTiled13x13BrushStamps,
@@ -446,6 +447,10 @@ class PixelPainterControls {
    */
   static placePixel(store, renderer, cell, colorIndex = null) {
     cell = cell.map(Math.floor);
+    // a modtool waits for a clicked pixel instead of a placed one
+    if (takeMapPick(cell)) {
+      return;
+    }
     const state = store.getState();
     if (state.canvas.isHistoricalView) {
       return;

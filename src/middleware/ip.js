@@ -1,6 +1,7 @@
 /*
  * express middlewares for handling ip information
  */
+import { createHash } from 'node:crypto';
 import {
   PROXYCHECK_LOG_ONLY, USE_XREALIP, TIMEBLOCK_IPS,
 } from '../core/config.js';
@@ -16,6 +17,7 @@ import {
   getVisitorIPFromRequest, isCloudflareIP,
 } from '../utils/intel/cloudflare.js';
 import { isConfirmedProxy } from '../utils/intel/risk.js';
+import { observeVisit } from '../utils/intel/PuChecker.js';
 
 const getIPAllowanceQueued = queue(getIPAllowance);
 
@@ -214,6 +216,19 @@ export class IP {
     };
   }
 
+  /* first-party telemetry for PuChecker, identifiers are hashed */
+  #observe() {
+    const headers = this.#req.headers || {};
+    const hash = (str) => createHash('sha256').update(str).digest('hex')
+      .slice(0, 24);
+    const token = /(?:^|;\s*)ppfun\.session=([^;]+)/.exec(headers.cookie || '');
+    observeVisit(
+      this.ipString,
+      token ? hash(token[1]) : '',
+      hash(`${headers['user-agent']}|${headers['accept-language']}`),
+    );
+  }
+
   /**
    * fetch allowance data of ip
    * @param refresh whether we should refetch it, even if we have it already
@@ -221,6 +236,7 @@ export class IP {
    */
   async getAllowance(refresh = false) {
     const currentTs = Date.now();
+    this.#observe();
 
     if (!this.#allowance || refresh
       || this.#allowance.whoisExpiresTs < currentTs

@@ -1924,7 +1924,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
         <h2 className="faction-header-title">{headerTitle}</h2>
         {factionTabs}
         {canReviewNaps && napsEnabled && (
-          <button type="button" onClick={() => setShowNapReview(true)}>{t`Review NAP proposals`}</button>
+          <button type="button" className="faction-review-naps" onClick={() => setShowNapReview(true)}>{t`Review NAP proposals`}</button>
         )}
 
         {errors.map((error) => (

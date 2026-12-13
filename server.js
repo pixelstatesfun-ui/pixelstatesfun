@@ -1837,9 +1837,10 @@ app.get('/', (_req, res) => {
         dark: '/styles/theme-dark.css',
         'dark-round': '/styles/theme-dark-round.css',
         'light-round': '/styles/theme-light-round.css',
-        arkeros: '/styles/theme-arkeros.css',
+        unat: '/styles/theme-arkeros.css',
         'dark-spooky': '/styles/theme-dark-spooky.css',
-        'dark-sstraight': '/styles/theme-dark-sstraight.css',
+        'dark-straight': '/styles/theme-dark-sstraight.css',
+        'midnight': '/styles/theme-midnight.css',
       },
     };
   </script>

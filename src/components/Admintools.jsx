@@ -208,7 +208,7 @@ function Admintools() {
             selectTextAction(sel.options[sel.selectedIndex].value);
           }}
         >
-          {['iidtoip', 'iptoiid', 'markusersashacked', 'announce']
+          {['iidtoip', 'iptoiid', 'markusersashacked']
             .map((opt) => (
               <option
                 key={opt}

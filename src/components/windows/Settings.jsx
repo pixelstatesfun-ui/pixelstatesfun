@@ -191,6 +191,13 @@ const MusicLinkField = ({
 };
 
 const Settings = () => {
+  // Touch-only devices have no physical keyboard: hide key binding settings
+  const touchOnly = typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const visibleCategories = touchOnly
+    ? categories.filter((name) => name !== categories[6])
+    : categories;
   const [category, setCategory] = useState(categories[0]);
   const [search, setSearch] = useState('');
   const [recordingBinding, setRecordingBinding] = useState(null);
@@ -686,7 +693,7 @@ const Settings = () => {
   }
 
   // Key bindings
-  bindings.forEach(([binding, title]) => {
+  (touchOnly ? [] : bindings).forEach(([binding, title]) => {
     items.push({
       cat: categories[6],
       key: `binding-${binding}`,
@@ -763,15 +770,9 @@ const Settings = () => {
         <div
           aria-label={t`Settings categories`}
           role="tablist"
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            gap: 6,
-            padding: '8px 5%',
-          }}
+          className="settings-category-tabs"
         >
-          {categories.map((name) => (
+          {visibleCategories.map((name) => (
             <button
               key={name}
               type="button"

@@ -136,13 +136,22 @@ export async function imageABGR2Canvas(
   return totalPxlCnt;
 }
 
-export async function fillCanvasAreaWithColor(
+/*
+ * Rewrite the color of every pixel of an area, keeping the protection flag
+ * (be aware that this function does no validation of arguments)
+ * @param canvasId numerical ID of canvas
+ * @param x, y, width, height the area
+ * @param getColor function that gets the old color index of a pixel and
+ *   returns the one to set
+ * @return number of changed pixels
+ */
+async function rewriteCanvasAreaColors(
   canvasId,
   x,
   y,
   width,
   height,
-  colorIndex,
+  getColor,
 ) {
   const canvas = canvases[canvasId];
   const canvasMinXY = -(canvas.size / 2);
@@ -174,7 +183,8 @@ export async function fillCanvasAreaWithColor(
       for (let py = startY; py < endY; py += 1) {
         for (let px = startX; px < endX; px += 1) {
           const offset = py * TILE_SIZE + px;
-          const pixel = (chunk[offset] & 0x80) | colorIndex;
+          const pixel = (chunk[offset] & 0x80)
+            | getColor(chunk[offset] & 0x7F);
           if (chunk[offset] !== pixel) {
             chunk[offset] = pixel;
             chunkPixelsChanged += 1;
@@ -189,6 +199,51 @@ export async function fillCanvasAreaWithColor(
     }
   }
   return pixelsChanged;
+}
+
+/*
+ * Set every pixel of an area to one color
+ * (be aware that this function does no validation of arguments)
+ * @param colorIndex palette index of the color
+ * @return number of changed pixels
+ */
+export function fillCanvasAreaWithColor(
+  canvasId,
+  x,
+  y,
+  width,
+  height,
+  colorIndex,
+) {
+  return rewriteCanvasAreaColors(
+    canvasId, x, y, width, height, () => colorIndex,
+  );
+}
+
+/*
+ * Set every pixel of one color in an area to another color
+ * (be aware that this function does no validation of arguments)
+ * @param fromIndex palette index of the color to replace
+ * @param toIndex palette index of the new color
+ * @return number of changed pixels
+ */
+export function replaceCanvasAreaColor(
+  canvasId,
+  x,
+  y,
+  width,
+  height,
+  fromIndex,
+  toIndex,
+) {
+  return rewriteCanvasAreaColors(
+    canvasId,
+    x,
+    y,
+    width,
+    height,
+    (color) => (color === fromIndex ? toIndex : color),
+  );
 }
 
 

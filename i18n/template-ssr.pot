@@ -3,7 +3,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: src/core/ChatProvider.js:230
+#: src/core/ChatProvider.js:231
 msgid "/void and /whenvoid cooldown is 10 seconds. Please do not spam."
 msgstr ""
 
@@ -133,7 +133,7 @@ msgstr ""
 msgid "Can not change the powerlevel of the Sovereign"
 msgstr ""
 
-#: src/core/ChatProvider.js:453
+#: src/core/ChatProvider.js:454
 msgid "Can not chat while being banned"
 msgstr ""
 
@@ -207,7 +207,7 @@ msgstr ""
 msgid "Chat message not found or not yours"
 msgstr ""
 
-#: src/core/ChatProvider.js:408
+#: src/core/ChatProvider.js:409
 msgid "Chat spam detected, but the automatic mute failed."
 msgstr ""
 
@@ -313,7 +313,7 @@ msgstr ""
 msgid "Could not move the selected emojis"
 msgstr ""
 
-#: src/core/ChatProvider.js:485
+#: src/core/ChatProvider.js:486
 msgid "Could not retrieve the next Void time right now."
 msgstr ""
 
@@ -432,7 +432,7 @@ msgstr ""
 msgid "Emperor is required to use a custom profile banner"
 msgstr ""
 
-#: src/routes/api/modtools.js:492
+#: src/routes/api/modtools.js:493
 msgid "Enter a valid target and a message of 500 characters or less"
 msgstr ""
 
@@ -591,15 +591,15 @@ msgstr ""
 msgid "Invalid user ID"
 msgstr ""
 
-#: src/routes/api/modtools.js:269
+#: src/routes/api/modtools.js:270
 msgid "Just Trial Mods, mods and admins can do that"
 msgstr ""
 
-#: src/routes/api/modtools.js:600
+#: src/routes/api/modtools.js:617
 msgid "Just admins can do that"
 msgstr ""
 
-#: src/routes/api/modtools.js:186
+#: src/routes/api/modtools.js:187
 msgid "Just janny, mod or admin can do that"
 msgstr ""
 
@@ -663,7 +663,7 @@ msgstr ""
 msgid "Marshal"
 msgstr ""
 
-#: src/canvasesDesc.js:32
+#: src/canvasesDesc.js:31
 msgid "Micromap"
 msgstr ""
 
@@ -676,7 +676,7 @@ msgstr ""
 msgid "Mimetype ${ mimeType } of file ${ filename } is invalid or not allowed"
 msgstr ""
 
-#: src/canvasesDesc.js:31
+#: src/canvasesDesc.js:32
 msgid "Minimap"
 msgstr ""
 
@@ -1001,7 +1001,7 @@ msgstr ""
 msgid "Special canvas to spread awareness of SARS-CoV2 (take the vax)."
 msgstr ""
 
-#: src/core/ChatProvider.js:511
+#: src/core/ChatProvider.js:512
 msgid "Stop flooding."
 msgstr ""
 
@@ -1271,21 +1271,21 @@ msgstr ""
 msgid "You are banned from this faction"
 msgstr ""
 
-#: src/core/ChatProvider.js:463
+#: src/core/ChatProvider.js:464
 #, javascript-format
 msgid "You are muted for another ${ timeMin } minutes"
 msgstr ""
 
-#: src/core/ChatProvider.js:465
+#: src/core/ChatProvider.js:466
 #, javascript-format
 msgid "You are muted for another ${ ttl } seconds"
 msgstr ""
 
-#: src/core/ChatProvider.js:385
+#: src/core/ChatProvider.js:386
 msgid "You are muted for another 15 minutes for spamming chat."
 msgstr ""
 
-#: src/routes/api/modtools.js:142
+#: src/routes/api/modtools.js:143
 msgid "You are not allowed to access this page"
 msgstr ""
 
@@ -1298,7 +1298,7 @@ msgid "You are not banned"
 msgstr ""
 
 #: src/middleware/session.js:313
-#: src/routes/api/modtools.js:132
+#: src/routes/api/modtools.js:133
 msgid "You are not logged in"
 msgstr ""
 
@@ -1306,16 +1306,16 @@ msgstr ""
 msgid "You are now verified :)"
 msgstr ""
 
-#: src/core/ChatProvider.js:458
+#: src/core/ChatProvider.js:459
 msgid "You are permanently muted, join our guilded to appeal the mute"
 msgstr ""
 
-#: src/core/ChatProvider.js:416
+#: src/core/ChatProvider.js:417
 #, javascript-format
 msgid "You are sending messages too fast, you have to wait ${ waitTime }s :("
 msgstr ""
 
-#: src/core/ChatProvider.js:544
+#: src/core/ChatProvider.js:568
 msgid "You attached too many files"
 msgstr ""
 
@@ -1323,7 +1323,7 @@ msgstr ""
 msgid "You can not delete this login method, because you have nothing else left."
 msgstr ""
 
-#: src/core/ChatProvider.js:450
+#: src/core/ChatProvider.js:451
 msgid "You can not send chat messages while using a proxy"
 msgstr ""
 
@@ -1345,7 +1345,7 @@ msgid ""
 "client_secret needed to make use of this."
 msgstr ""
 
-#: src/core/ChatProvider.js:542
+#: src/core/ChatProvider.js:566
 msgid "You can't send a message this long :("
 msgstr ""
 
@@ -1359,11 +1359,11 @@ msgid ""
 "Methods\"."
 msgstr ""
 
-#: src/core/ChatProvider.js:420
+#: src/core/ChatProvider.js:421
 msgid "You don't have access to this channel"
 msgstr ""
 
-#: src/core/ChatProvider.js:411
+#: src/core/ChatProvider.js:412
 msgid "You have been muted for 15 minutes for spamming chat."
 msgstr ""
 
@@ -1422,11 +1422,11 @@ msgstr ""
 msgid "Your account needs to be verified to access this page"
 msgstr ""
 
-#: src/core/ChatProvider.js:439
+#: src/core/ChatProvider.js:440
 msgid "Your country is temporary muted from this chat channel"
 msgstr ""
 
-#: src/core/ChatProvider.js:498
+#: src/core/ChatProvider.js:499
 msgid "Your mail has to be verified in order to chat"
 msgstr ""
 

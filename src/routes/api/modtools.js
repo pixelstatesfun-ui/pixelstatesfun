@@ -17,6 +17,7 @@ import {
   executeIIDAction,
   executeImageAction,
   executePasteColorAction,
+  executeReplaceColorAction,
   executeProtAction,
   executeRollback,
   executeCleanerAction,
@@ -565,6 +566,22 @@ router.post('/', async (req, res, next) => {
         ulcoor,
         brcoor,
         colorindex,
+        canvasid,
+        req.user,
+      );
+      res.status(ret).send(msg);
+      return;
+    }
+    if (req.body.replacecolor) {
+      if (rejectTrialModAction(req, res, 'canvas wipe')) return;
+      const {
+        ulcoor, brcoor, fromcolor, tocolor, canvasid,
+      } = req.body;
+      const [ret, msg] = await executeReplaceColorAction(
+        ulcoor,
+        brcoor,
+        fromcolor,
+        tocolor,
         canvasid,
         req.user,
       );
