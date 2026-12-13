@@ -34,6 +34,7 @@ import WindowContext from './context/window.js';
 import COMPONENTS from './windows/index.js';
 import popUpTypes from './windows/popUpAvailable.js';
 import { getClosedWindowCleanupMode } from '../utils/windowLifecycle.js';
+import ErrorBoundary from './ErrorBoundary.jsx';
 
 /*
  * disabled for id and dispatch
@@ -356,9 +357,11 @@ const Window = ({ id }) => {
         key="content"
       >
         <WindowContext.Provider value={contextData}>
-          <Suspense fallback={<div className="content">{t`Loading...`}</div>}>
-            <Content />
-          </Suspense>
+          <ErrorBoundary resetKey={`${id}:${windowType}`}>
+            <Suspense fallback={<div className="content">{t`Loading...`}</div>}>
+              <Content />
+            </Suspense>
+          </ErrorBoundary>
         </WindowContext.Provider>
       </div>
     </div>

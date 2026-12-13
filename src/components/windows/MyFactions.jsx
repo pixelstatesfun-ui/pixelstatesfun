@@ -48,6 +48,7 @@ import TreatyTermsBuilder, { formatTreatyTermSummary } from './TreatyTermsBuilde
 import TerritorySelector from './TerritorySelector.jsx';
 import NapDetailsModal from './NapDetailsModal.jsx';
 import MusicBroadcastPanel from '../MusicBroadcastPanel.jsx';
+import ErrorBoundary from '../ErrorBoundary.jsx';
 import templateLoader from '../../ui/templateLoader.js';
 import { startTemplatePlacement } from '../../ui/TemplatePlacementOverlay.js';
 import { toggleOVEnabled } from '../../store/actions/templates.js';
@@ -61,6 +62,10 @@ import {
   getMenuHeaderKey,
 } from '../../utils/diplomacyMenu.js';
 import { evaluateFactionKick } from '../../utils/factionKickRules.js';
+import {
+  resolveFactionManagementAccess,
+  resolveEffectiveFactionSubTab,
+} from '../../utils/factionConfigAccess.js';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -126,7 +131,7 @@ async function requestJson(route, options = {}) {
 }
 
 function resolveAvatarUrl(avatarVal) {
-  if (!avatarVal) return null;
+  if (typeof avatarVal !== 'string' || !avatarVal) return null;
   if (avatarVal.startsWith('/') || avatarVal.startsWith('http')) return avatarVal;
   const [url] = getUrlsFromMediaIdAndName(avatarVal, 'avatar');
   return url ? cdn`${url}` : null;
@@ -845,7 +850,11 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
 
   useEffect(() => {
     templateImgRef.current = null;
-    if ((!showNewNapModal && !showFullscreenTerritoryModal) || !editorTemplate?.templateUrl) {
+    if (
+      (!showNewNapModal && !showFullscreenTerritoryModal)
+      || typeof editorTemplate?.templateUrl !== 'string'
+      || !editorTemplate.templateUrl
+    ) {
       const canvas = lassoCanvasRef.current;
       if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
       return () => {};
@@ -1403,7 +1412,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   }, [userTemplatesList, factionTemplateTitle]);
 
   const handleInstallToMyTemplates = async () => {
-    if (!activeTemplate?.templateUrl) return;
+    if (typeof activeTemplate?.templateUrl !== 'string' || !activeTemplate.templateUrl) return;
     setInstallingTemplate(true);
     setInstallSuccessMessage('');
     try {
@@ -1588,8 +1597,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
     }
   }, [submitting, dispatch, loadMyFaction]);
 
-  const incomingNapCount = napsList.filter(
-    (n) => n.status === 'pending' && Boolean(n.incoming),
+  const safeNapsList = Array.isArray(napsList) ? napsList : EMPTY_ARRAY;
+  const safeMembersList = Array.isArray(membersList) ? membersList : EMPTY_ARRAY;
+  const safeApplicationsList = Array.isArray(applicationsList) ? applicationsList : EMPTY_ARRAY;
+  const safeErrors = Array.isArray(errors) ? errors : EMPTY_ARRAY;
+
+  const incomingNapCount = safeNapsList.filter(
+    (n) => n && n.status === 'pending' && Boolean(n.incoming),
   ).length;
 
   const headerKey = getMenuHeaderKey(menuConfig.mode, page);
@@ -1687,22 +1701,47 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   const memberCount = myFactionDetails?.memberCount || 1;
   const createdDate = myFactionDetails?.createdAt;
   const descriptionText = myFactionDetails?.description || '';
-  const isOwner = myFactionDetails?.role === 'owner' || myFactionDetails?.ownerId === currentUserId;
-  const canManageAppearance = isOwner
-    || !!myFactionDetails?.permissions?.manageFactionAppearance;
-  const canManageTemplates = isOwner || !!myFactionDetails?.permissions?.manageTemplates;
-  const canManageNaps = isOwner || !!myFactionDetails?.permissions?.manageNaps;
-  const canManageConfigs = isOwner || !!myFactionDetails?.permissions?.manageConfigs;
-  const canManageRanks = isOwner || !!myFactionDetails?.permissions?.manageRanks;
-  const canManageApplications = isOwner
-    || !!myFactionDetails?.permissions?.manageApplications;
-  const canManageMembers = isOwner || !!myFactionDetails?.permissions?.manageMembers;
+  const factionAccess = resolveFactionManagementAccess(myFactionDetails, currentUserId);
+  const {
+    isOwner,
+    isLeader,
+    canManageAppearance,
+    canManageTemplates,
+    canManageNaps,
+    canManageRanks,
+    canManageApplications,
+    canManageMembers,
+    canEditBasicSettings,
+    canEditTaxPolicy,
+    canAccessConfigTab,
+  } = factionAccess;
+  const effectiveSubTab = resolveEffectiveFactionSubTab(subTab, factionAccess);
+
+  const effectiveMaxTax = factionEconomy?.faction?.maxTaxRate
+    ?? myFactionDetails?.maxTaxRate
+    ?? getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, memberCount);
+  const effectiveRankTitle = factionEconomy?.faction?.rankTitle
+    || myFactionDetails?.rankTitle
+    || t`Chiefdom`;
+  const currentIncomeTax = resolveEffectiveFactionTaxRate(
+    factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate,
+    effectiveMaxTax,
+  );
+  const currentWealthTax = resolveEffectiveFactionWealthTaxRate(
+    factionEconomy?.faction?.wealthTaxRate ?? myFactionDetails?.wealthTaxRate,
+  );
+  const tributesReceiving = Array.isArray(factionEconomy?.faction?.tributesReceiving)
+    ? factionEconomy.faction.tributesReceiving
+    : EMPTY_ARRAY;
+  const tributesPaying = Array.isArray(factionEconomy?.faction?.tributesPaying)
+    ? factionEconomy.faction.tributesPaying
+    : EMPTY_ARRAY;
 
   const isDedicatedDiplomacyPage = page === 'diplomacy';
   const effectiveDiplomacyTab = getEffectiveDiplomacyTab(isDedicatedDiplomacyPage, diplomacyTab);
   const showDiplomacyHub = shouldRenderDiplomacyHub(
     isDedicatedDiplomacyPage,
-    subTab,
+    effectiveSubTab,
     Boolean(myFactionDetails),
   );
 
@@ -1737,63 +1776,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
     </nav>
   );
 
-  const renderMainBody = () => {
-    if (showNapReview && canReviewNaps && napsEnabled) {
-      return (
-        <>
-          <button type="button" onClick={() => setShowNapReview(false)}>{t`Back`}</button>
-          <FactionSystemTab tab="napReview" />
-        </>
-      );
-    }
-
-    if (!fetched) {
-      return <h3>{t`Loading...`}</h3>;
-    }
-
-    if (!isDiplomacyMode && page === 'directory') {
-      return (
-        <>
-          <h2 className="faction-header-title">{headerTitle}</h2>
-          {factionTabs}
-          <FactionBrowser />
-        </>
-      );
-    }
-
-    if (page === 'news') {
-      return (
-        <>
-          <h2 className="faction-header-title">{headerTitle}</h2>
-          {factionTabs}
-          <DiplomaticNews />
-        </>
-      );
-    }
-
-    if (!isDiplomacyMode && page === 'stats') {
-      return (
-        <>
-          <h2 className="faction-header-title">{headerTitle}</h2>
-          {factionTabs}
-          <FactionStatisticsView
-            factionRanking={factionRanking}
-            dailyFactionRanking={dailyFactionRanking}
-          />
-        </>
-      );
-    }
-
-    if (page === 'create') {
-      return (
-        <>
-          <h2 className="faction-header-title">{headerTitle}</h2>
-          {factionTabs}
-          <p className="faction-requirement">
-            {t`Creating a faction requires at least 50,000 placed pixels.`}
-            {` ${totalPixels.toLocaleString()} / 50,000`}
-          </p>
-          <form onSubmit={submitCreateFaction} className="client-form">
+  const renderCreatePage = () => (
+    <div key="page-create">
+      <p className="faction-requirement">
+        {t`Creating a faction requires at least 50,000 placed pixels.`}
+        {` ${Number(totalPixels || 0).toLocaleString()} / 50,000`}
+      </p>
+      <form onSubmit={submitCreateFaction} className="client-form">
             <div className="form-group">
               <label>{t`Name`}:
                 <input
@@ -1893,7 +1882,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
               <small>{t`Let people join this faction without needing an invite.`}</small>
             </div>
 
-            {errors.map((error) => (
+            {safeErrors.map((error) => (
               <p key={error} className="errormessage">
                 <span>{t`Error`}</span>:&nbsp;{error}</p>
             ))}
@@ -1915,108 +1904,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
               </button>
             </div>
           </form>
-        </>
-      );
-    }
+    </div>
+  );
 
-    return (
-      <>
-        <h2 className="faction-header-title">{headerTitle}</h2>
-        {factionTabs}
-        {canReviewNaps && napsEnabled && (
-          <button type="button" className="faction-review-naps" onClick={() => setShowNapReview(true)}>{t`Review NAP proposals`}</button>
-        )}
-
-        {errors.map((error) => (
-          <p key={error} className="errormessage">
-            <span>{t`Error`}</span>:&nbsp;{error}
-          </p>
-        ))}
-
-        {myFactionDetails ? (
-          <div className="my-faction-container">
-            {!isDedicatedDiplomacyPage && (
-              <nav className="faction-subtabs">
-                <button
-                  type="button"
-                  className={subTab === 'home' ? 'active' : ''}
-                  onClick={() => setSubTab('home')}
-                >
-                  {t`Home`}
-                </button>
-                <button
-                  type="button"
-                  className={subTab === 'members' ? 'active' : ''}
-                  onClick={() => setSubTab('members')}
-                >
-                  {t`Members`}
-                </button>
-                {canManageApplications && (
-                  <button
-                    type="button"
-                    className={subTab === 'notifications' ? 'active' : ''}
-                    onClick={() => setSubTab('notifications')}
-                  >
-                    {t`Notifications`}
-                    {applicationsList.length > 0
-                      ? ` (${applicationsList.length})` : ''}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={subTab === 'stats' ? 'active' : ''}
-                  onClick={() => setSubTab('stats')}
-                >
-                  {t`Stats`}
-                </button>
-                <button
-                  type="button"
-                  className={subTab === 'templates' ? 'active' : ''}
-                  onClick={() => setSubTab('templates')}
-                >
-                  {t`Templates`}
-                </button>
-                {(isOwner || canManageConfigs || canManageTemplates || canManageNaps) && (
-                  <button
-                    type="button"
-                    className={subTab === 'config' ? 'active' : ''}
-                    onClick={() => setSubTab('config')}
-                  >
-                    {t`Config`}
-                  </button>
-                )}
-              </nav>
-            )}
-
-            {showDiplomacyHub && (
-              <div className="faction-diplomacy-hub">
-                {diplomacySubtabsNav}
-
-                {effectiveDiplomacyTab === 'wars' && (
-                  warsStatusLoaded && !warsEnabled ? (
-                    <div className="faction-nap-warning" role="status" style={{ textAlign: 'center', padding: '24px' }}>
-                      <strong className="faction-badge faction-badge-soon">{t`SOON`}</strong>
-                      <p>{t`Wars are currently disabled on this server.`}</p>
-                    </div>
-                  ) : (
-                    <FactionSystemTab
-                      faction={myFactionDetails}
-                      tab="diplomacy"
-                      diplomacySection="wars"
-                    />
-                  )
-                )}
-                {effectiveDiplomacyTab === 'alliances' && (
-                  <FactionSystemTab
-                    faction={myFactionDetails}
-                    tab="alliances"
-                  />
-                )}
-              </div>
-            )}
-
-            {!isDedicatedDiplomacyPage && subTab === 'home' && (
-              <div className="faction-home-card faction-home-profile-card">
+  const renderMyFactionPanel = () => {
+    if (!isDedicatedDiplomacyPage && effectiveSubTab === 'home') {
+      return (
+        <div key="subpanel-home" className="faction-home-card faction-home-profile-card">
                 <div
                   className="faction-home-card-banner"
                   style={bannerUrl ? { backgroundImage: `url("${bannerUrl}")` } : undefined}
@@ -2118,28 +2012,12 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     {Number(factionEconomy?.faction?.balance ?? myFactionDetails?.treasuryBalance ?? 0).toLocaleString()}{' '}
                     {t`coins`}
                   </div>
-                  {(() => {
-                    const homeMaxTax = factionEconomy?.faction?.maxTaxRate
-                      ?? myFactionDetails?.maxTaxRate
-                      ?? getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, memberCount);
-                    const homeTaxRate = resolveEffectiveFactionTaxRate(
-                      factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate,
-                      homeMaxTax,
-                    );
-                    const homeWealthTax = resolveEffectiveFactionWealthTaxRate(
-                      factionEconomy?.faction?.wealthTaxRate ?? myFactionDetails?.wealthTaxRate,
-                    );
-                    return (
-                      <>
-                        <div className="faction-home-stat">
-                          {t`Income Tax`}: {homeTaxRate}% ({t`max`} {homeMaxTax}%)
-                        </div>
-                        <div className="faction-home-stat">
-                          {t`Wealth Tax`}: {homeWealthTax}% ({t`max`} {MAX_FACTION_WEALTH_TAX_PERCENT}%)
-                        </div>
-                      </>
-                    );
-                  })()}
+                  <div className="faction-home-stat">
+                    {t`Income Tax`}: {currentIncomeTax}% ({t`max`} {effectiveMaxTax}%)
+                  </div>
+                  <div className="faction-home-stat">
+                    {t`Wealth Tax`}: {currentWealthTax}% ({t`max`} {MAX_FACTION_WEALTH_TAX_PERCENT}%)
+                  </div>
                   <div className="faction-home-stat">{t`Created date`}: {formatFactionDate(createdDate)}</div>
                   <div className="faction-home-desc">{descriptionText}</div>
                 </div>
@@ -2152,25 +2030,27 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                 >
                   {confirmLeave ? t`Confirm` : t`Leave`}
                 </button>
-              </div>
-            )}
+        </div>
+      );
+    }
 
-            {!isDedicatedDiplomacyPage && subTab === 'members' && (
-              <div className="faction-subpanel">
+    if (!isDedicatedDiplomacyPage && effectiveSubTab === 'members') {
+      return (
+        <div key="subpanel-members" className="faction-subpanel">
                 {memberStatsError && (
                   <p className="errormessage" role="alert">
                     {t`Member pixel statistics could not be loaded:`} {memberStatsError}
                   </p>
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h3 style={{ margin: 0 }}>{t`Members`} ({membersList.length || memberCount})</h3>
+                  <h3 style={{ margin: 0 }}>{t`Members`} ({safeMembersList.length || memberCount})</h3>
                   {canManageRanks && (
                     <span style={{ fontSize: '0.8rem', color: 'var(--caption-txt-color, #6b7280)' }}>
                       {t`Click a member to manage role & permissions`}
                     </span>
                   )}
                 </div>
-                {membersList.length > 0 ? (
+                {safeMembersList.length > 0 ? (
                   <table className="faction-subpanel-table">
                     <thead>
                       <tr>
@@ -2183,7 +2063,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                       </tr>
                     </thead>
                     <tbody>
-                      {membersList.map((member) => {
+                      {safeMembersList.map((member) => {
                         const memberAvatar = resolveAvatarUrl(member.avatar);
                         const isOwnerRole = member.role === 'owner'
                           || Number(member.id) === Number(myFactionDetails?.ownerId);
@@ -2289,17 +2169,19 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                 ) : (
                   <p className="faction-empty">{t`Loading...`}</p>
                 )}
-              </div>
-            )}
+        </div>
+      );
+    }
 
-            {!isDedicatedDiplomacyPage && subTab === 'notifications' && canManageApplications && (
-              <div className="faction-subpanel">
+    if (!isDedicatedDiplomacyPage && effectiveSubTab === 'notifications' && canManageApplications) {
+      return (
+        <div key="subpanel-notifications" className="faction-subpanel">
                 <h3>{t`Join Applications`}</h3>
                 {loadingApplications ? (
                   <p className="faction-empty">{t`Loading...`}</p>
-                ) : applicationsList.length ? (
+                ) : safeApplicationsList.length ? (
                   <div className="faction-applications-list">
-                    {applicationsList.map((application) => (
+                    {safeApplicationsList.map((application) => (
                       <article
                         className="faction-application"
                         key={application.id}
@@ -2344,11 +2226,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     {t`There are no pending join applications.`}
                   </p>
                 )}
-              </div>
-            )}
+        </div>
+      );
+    }
 
-            {!isDedicatedDiplomacyPage && subTab === 'stats' && (
-              <div className="faction-subpanel">
+    if (!isDedicatedDiplomacyPage && effectiveSubTab === 'stats') {
+      return (
+        <div key="subpanel-stats" className="faction-subpanel">
                 <h3>{t`Faction Statistics`}</h3>
                 {bannerUrl && (
                   <img
@@ -2360,22 +2244,24 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginTop: '12px' }}>
                   <div className="faction-nap-warning" style={{ textAlign: 'center' }}>
                     <h4>{t`Total Pixels`}</h4>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{totalPixelsCount.toLocaleString()}</p>
+                    <p style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{Number(totalPixelsCount || 0).toLocaleString()}</p>
                   </div>
                   <div className="faction-nap-warning" style={{ textAlign: 'center' }}>
                     <h4>{t`Pixels Today`}</h4>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{todayPixelsCount.toLocaleString()}</p>
+                    <p style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{Number(todayPixelsCount || 0).toLocaleString()}</p>
                   </div>
                   <div className="faction-nap-warning" style={{ textAlign: 'center' }}>
                     <h4>{t`Members`}</h4>
                     <p style={{ fontSize: '1.25rem', fontWeight: 'bold' }}>{memberCount}</p>
                   </div>
                 </div>
-              </div>
-            )}
+        </div>
+      );
+    }
 
-            {!isDedicatedDiplomacyPage && subTab === 'templates' && (
-              <div className="faction-subpanel">
+    if (!isDedicatedDiplomacyPage && effectiveSubTab === 'templates') {
+      return (
+        <div key="subpanel-templates" className="faction-subpanel">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                   <h3 style={{ margin: 0 }}>{t`Faction Templates`}</h3>
                   {canManageTemplates && (
@@ -2489,11 +2375,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     )}
                   </div>
                 )}
-              </div>
-            )}
+        </div>
+      );
+    }
 
-            {!isDedicatedDiplomacyPage && subTab === 'config' && (
-              <div className="faction-subpanel">
+    if (!isDedicatedDiplomacyPage && effectiveSubTab === 'config' && canAccessConfigTab) {
+      return (
+        <div key="subpanel-config" className="faction-subpanel">
                 <h3>{t`Faction Settings & Actions`}</h3>
                 <div className="faction-config-grid">
                   <div className="faction-config-card">
@@ -2529,7 +2417,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                         : t`This feature will be available soon.`}</p>
                       <span className="faction-badge">
                         <span className={!napsEnabled ? 'faction-badge-soon' : undefined}>
-                          {napsEnabled ? `${napsList.filter((n) => n.status === 'active').length} ${t`Active NAPs`}` : t`SOON`}
+                          {napsEnabled ? `${safeNapsList.filter((n) => n && n.status === 'active').length} ${t`Active NAPs`}` : t`SOON`}
                         </span>
                       </span>
                     </div>
@@ -2556,7 +2444,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     <button
                       type="button"
                       className="faction-btn"
-                      disabled={!canManageConfigs}
+                      disabled={!canEditBasicSettings}
                       onClick={handleTogglePrivacy}
                     >
                       {myFactionDetails?.isPrivate ? t`Make Public` : t`Make Hidden`}
@@ -2574,7 +2462,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     <button
                       type="button"
                       className="faction-btn"
-                      disabled={!canManageConfigs}
+                      disabled={!canEditBasicSettings}
                       onClick={handleToggleOpenJoin}
                     >
                       {myFactionDetails?.openJoin ? t`Set to Invite Only` : t`Allow Open Join`}
@@ -2590,7 +2478,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     <button
                       type="button"
                       className="faction-btn"
-                      disabled={!canManageConfigs}
+                      disabled={!canEditBasicSettings}
                       onClick={() => {
                         setEditTitle(factionTitle);
                         setEditDescription(descriptionText);
@@ -2602,131 +2490,120 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                   </div>
 
                   <div className="faction-config-card faction-economy-config-card">
-                    {(() => {
-                      const effectiveMaxTax = factionEconomy?.faction?.maxTaxRate
-                        ?? myFactionDetails?.maxTaxRate
-                        ?? getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, memberCount);
-                      const effectiveRankTitle = factionEconomy?.faction?.rankTitle
-                        || myFactionDetails?.rankTitle
-                        || t`Chiefdom`;
-                      const currentIncomeTax = resolveEffectiveFactionTaxRate(
-                        factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate,
-                        effectiveMaxTax,
-                      );
-                      const currentWealthTax = resolveEffectiveFactionWealthTaxRate(
-                        factionEconomy?.faction?.wealthTaxRate ?? myFactionDetails?.wealthTaxRate,
-                      );
-                      return (
-                        <>
-                          <div className="faction-config-info">
-                            <strong>{t`Faction Treasury & Tax Policy`}</strong>
-                            <p>
-                              {t`Treasury Balance`}:{' '}
-                              <strong>{Number(factionEconomy?.faction?.balance || 0).toLocaleString()} {t`coins`}</strong>
-                              {' · '}
-                              {t`Income Tax`}:{' '}
-                              <strong>{currentIncomeTax}%</strong> ({t`max`} {effectiveMaxTax}% · {effectiveRankTitle})
-                              {' · '}
-                              {t`Wealth Tax`}:{' '}
-                              <strong>{currentWealthTax}%</strong> ({t`max`} {MAX_FACTION_WEALTH_TAX_PERCENT}%)
-                            </p>
-                            <p className="faction-economy-hint">
-                              {t`Higher faction tiers unlock higher income tax caps (3% Chiefdom → 10% Princedom → 20% Empire). Daily wealth tax (up to 2%) is collected from member coin balances. Only the Faction Leader can withdraw up to 10% of the treasury once per day.`}
-                            </p>
-                            {economyNotice && <p className="faction-economy-notice" role="status">{economyNotice}</p>}
-                            {(factionEconomy?.faction?.tributesReceiving?.length > 0 || factionEconomy?.faction?.tributesPaying?.length > 0) && (
-                              <div className="faction-tribute-summary">
-                                {factionEconomy.faction.tributesReceiving.map((tr) => (
-                                  <div key={`in-${tr.id}`} className="faction-tribute-item incoming">
-                                    +{tr.dailyAmount} {t`coins/day tribute from`} [{tr.tag}] {tr.name}
-                                  </div>
-                                ))}
-                                {factionEconomy.faction.tributesPaying.map((tr) => (
-                                  <div key={`out-${tr.id}`} className="faction-tribute-item outgoing">
-                                    −{tr.dailyAmount} {t`coins/day tribute to`} [{tr.tag}] {tr.name}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                          <div className="faction-economy-controls">
-                            {(isOwner || myFactionDetails?.role === 'leader' || canManageConfigs) && (
-                              <form className="faction-economy-inline-form" onSubmit={handleSaveTaxRate}>
-                                <label>
-                                  <span>{t`Income Tax %`} (0–{effectiveMaxTax})</span>
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    max={String(effectiveMaxTax)}
-                                    step="0.5"
-                                    value={taxRateDraft}
-                                    onInput={(e) => setTaxRateDraft(e.currentTarget.value)}
-                                  />
-                                </label>
-                                <label>
-                                  <span>{t`Wealth Tax %`} (0–{MAX_FACTION_WEALTH_TAX_PERCENT})</span>
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    max={String(MAX_FACTION_WEALTH_TAX_PERCENT)}
-                                    step="0.25"
-                                    value={wealthTaxRateDraft}
-                                    onInput={(e) => setWealthTaxRateDraft(e.currentTarget.value)}
-                                  />
-                                </label>
-                                <button type="submit" className="faction-btn primary sm" disabled={economyBusy}>
-                                  {t`Save Taxes`}
-                                </button>
-                              </form>
-                            )}
-                            <form className="faction-economy-inline-form" onSubmit={handleDonateToFaction}>
-                              <label>
-                                <span>{t`Donate Coins`}</span>
-                                <input
-                                  type="number"
-                                  min="1"
-                                  step="1"
-                                  value={donateDraft}
-                                  onInput={(e) => setDonateDraft(e.currentTarget.value)}
-                                />
-                              </label>
-                              <button type="submit" className="faction-btn sm" disabled={economyBusy}>
-                                {t`Donate`}
-                              </button>
-                            </form>
-                            {(isOwner || myFactionDetails?.role === 'leader') && (
-                              <button
-                                type="button"
-                                className="faction-btn sm"
-                                disabled={economyBusy || !factionEconomy?.faction?.canSeizeToday}
-                                title={factionEconomy?.faction?.seizeReason || t`Withdraw up to 10% of treasury once per day`}
-                                onClick={handleSeizeFactionTreasury}
-                              >
-                                {factionEconomy?.faction?.canSeizeToday
-                                  ? `${t`Withdraw 10% Daily`} (+${factionEconomy.faction.seizeAmount})`
-                                  : t`Daily 10% Withdrawal Unavailable`}
-                              </button>
-                            )}
-                          </div>
-                        </>
-                      );
-                    })()}
+                    <div className="faction-config-info">
+                      <strong>{t`Faction Treasury & Tax Policy`}</strong>
+                      <div className="faction-economy-summary">
+                        <div className="faction-economy-stat">
+                          <span className="faction-economy-stat-label">{t`Treasury Balance`}:</span>
+                          <strong className="faction-economy-stat-value">
+                            {Number(factionEconomy?.faction?.balance ?? myFactionDetails?.treasuryBalance ?? 0).toLocaleString()} {t`coins`}
+                          </strong>
+                        </div>
+                        <div className="faction-economy-stat">
+                          <span className="faction-economy-stat-label">{t`Income Tax`}:</span>
+                          <strong className="faction-economy-stat-value">{currentIncomeTax}%</strong>
+                          <span className="faction-economy-stat-meta">({t`max`} {effectiveMaxTax}% · {effectiveRankTitle})</span>
+                        </div>
+                        <div className="faction-economy-stat">
+                          <span className="faction-economy-stat-label">{t`Wealth Tax`}:</span>
+                          <strong className="faction-economy-stat-value">{currentWealthTax}%</strong>
+                          <span className="faction-economy-stat-meta">({t`max`} {MAX_FACTION_WEALTH_TAX_PERCENT}%)</span>
+                        </div>
+                      </div>
+                      <p className="faction-economy-hint">
+                        {t`Higher faction tiers unlock higher income tax caps (3% Chiefdom → 10% Princedom → 20% Empire). Daily wealth tax (up to 2%) is collected from member coin balances. Only the Faction Leader can withdraw up to 10% of the treasury once per day.`}
+                      </p>
+                      {economyNotice && <p className="faction-economy-notice" role="status">{economyNotice}</p>}
+                      {(tributesReceiving.length > 0 || tributesPaying.length > 0) && (
+                        <div className="faction-tribute-summary">
+                          {tributesReceiving.map((tr) => (
+                            <div key={`in-${tr.id}`} className="faction-tribute-item incoming">
+                              +{tr.dailyAmount} {t`coins/day tribute from`} [{tr.tag}] {tr.name}
+                            </div>
+                          ))}
+                          {tributesPaying.map((tr) => (
+                            <div key={`out-${tr.id}`} className="faction-tribute-item outgoing">
+                              −{tr.dailyAmount} {t`coins/day tribute to`} [{tr.tag}] {tr.name}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="faction-economy-controls">
+                      {canEditTaxPolicy && (
+                        <form className="faction-economy-inline-form" onSubmit={handleSaveTaxRate}>
+                          <label>
+                            <span>{t`Income Tax %`} (0–{effectiveMaxTax})</span>
+                            <input
+                              type="number"
+                              min="0"
+                              max={String(effectiveMaxTax)}
+                              step="0.5"
+                              value={taxRateDraft}
+                              onInput={(e) => setTaxRateDraft(e.currentTarget.value)}
+                            />
+                          </label>
+                          <label>
+                            <span>{t`Wealth Tax %`} (0–{MAX_FACTION_WEALTH_TAX_PERCENT})</span>
+                            <input
+                              type="number"
+                              min="0"
+                              max={String(MAX_FACTION_WEALTH_TAX_PERCENT)}
+                              step="0.25"
+                              value={wealthTaxRateDraft}
+                              onInput={(e) => setWealthTaxRateDraft(e.currentTarget.value)}
+                            />
+                          </label>
+                          <button type="submit" className="faction-btn primary sm" disabled={economyBusy}>
+                            {t`Save Taxes`}
+                          </button>
+                        </form>
+                      )}
+                      <form className="faction-economy-inline-form" onSubmit={handleDonateToFaction}>
+                        <label>
+                          <span>{t`Donate Coins`}</span>
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            value={donateDraft}
+                            onInput={(e) => setDonateDraft(e.currentTarget.value)}
+                          />
+                        </label>
+                        <button type="submit" className="faction-btn sm" disabled={economyBusy}>
+                          {t`Donate`}
+                        </button>
+                      </form>
+                      {isLeader && (
+                        <button
+                          type="button"
+                          className="faction-btn sm"
+                          disabled={economyBusy || !factionEconomy?.faction?.canSeizeToday}
+                          title={factionEconomy?.faction?.seizeReason || t`Withdraw up to 10% of treasury once per day`}
+                          onClick={handleSeizeFactionTreasury}
+                        >
+                          {factionEconomy?.faction?.canSeizeToday
+                            ? `${t`Withdraw 10% Daily`} (+${factionEconomy.faction.seizeAmount})`
+                            : t`Daily 10% Withdrawal Unavailable`}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="faction-config-card faction-music-config-card">
                     <MusicBroadcastPanel
                       scope="faction"
                       scopeId={myFactionDetails?.id}
-                      isLeader={Boolean(isOwner || myFactionDetails?.role === 'leader')}
+                      isLeader={isLeader}
                     />
                   </div>
 
                   {isOwner && (
-                    <div className="faction-config-card" style={{ borderColor: 'rgba(239, 68, 68, 0.45)', background: 'rgba(239, 68, 68, 0.04)' }}>
+                    <div className="faction-config-card faction-config-card-danger">
                       <div className="faction-config-info">
-                        <strong style={{ color: '#dc2626' }}>{t`Disband Faction`}</strong>
+                        <strong>{t`Disband Faction`}</strong>
                         <p>{t`Permanently delete your faction, channels, templates, and pacts. This action cannot be undone.`}</p>
-                        <span className="faction-badge" style={{ background: '#fee2e2', color: '#b91c1c' }}>
+                        <span className="faction-badge faction-badge-danger">
                           {t`Owner Only`}
                         </span>
                       </div>
@@ -2744,11 +2621,43 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     </div>
                   )}
                 </div>
-              </div>
-            )}
+        </div>
+      );
+    }
 
-            {showDiplomacyHub && effectiveDiplomacyTab === 'naps' && (
-              <div className="faction-subpanel">
+    if (showDiplomacyHub) {
+      return (
+        <div key="subpanel-diplomacy" className="faction-diplomacy-hub">
+          {diplomacySubtabsNav}
+
+          {effectiveDiplomacyTab === 'wars' && (
+            warsStatusLoaded && !warsEnabled ? (
+              <div key="diplomacy-wars-soon" className="faction-nap-warning" role="status" style={{ textAlign: 'center', padding: '24px' }}>
+                <strong className="faction-badge faction-badge-soon">{t`SOON`}</strong>
+                <p>{t`Wars are currently disabled on this server.`}</p>
+              </div>
+            ) : (
+              <div key="diplomacy-wars">
+                <FactionSystemTab
+                  faction={myFactionDetails}
+                  tab="diplomacy"
+                  diplomacySection="wars"
+                />
+              </div>
+            )
+          )}
+
+          {effectiveDiplomacyTab === 'alliances' && (
+            <div key="diplomacy-alliances">
+              <FactionSystemTab
+                faction={myFactionDetails}
+                tab="alliances"
+              />
+            </div>
+          )}
+
+          {effectiveDiplomacyTab === 'naps' && (
+            <div key="diplomacy-naps" className="faction-subpanel">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                   <h3 style={{ margin: 0 }}>{t`Non-Aggression Pacts (NAPs)`}</h3>
                   {canManageNaps && (
@@ -2772,9 +2681,9 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     <strong className="faction-badge faction-badge-soon">{t`SOON`}</strong>
                     <p>{t`NAP functionality is temporarily unavailable and will be added soon.`}</p>
                   </div>
-                ) : napsList.length > 0 ? (
+                ) : safeNapsList.length > 0 ? (
                   <div style={{ display: 'grid', gap: '14px', marginTop: '12px' }}>
-                    {napsList.map((nap) => {
+                    {safeNapsList.map((nap) => {
                       const isPending = nap.status === 'pending';
                       const isIncoming = Boolean(nap.incoming);
                       const isOutgoing = isPending && !isIncoming;
@@ -3060,9 +2969,17 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     )}
                   </div>
                 )}
-              </div>
-            )}
+            </div>
+          )}
+        </div>
+      );
+    }
 
+    return null;
+  };
+
+  const renderModals = () => (
+    <>
             {showUploadTemplateModal && renderModalPortal(
               <div className="faction-modal-overlay" onClick={() => setShowUploadTemplateModal(false)}>
                 <div className="faction-modal-window" onClick={(e) => e.stopPropagation()}>
@@ -3523,7 +3440,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
               <div className="faction-modal-overlay" onClick={() => setShowDisbandModal(false)}>
                 <div className="faction-modal-window" onClick={(e) => e.stopPropagation()}>
                   <button type="button" className="faction-modal-close" onClick={() => setShowDisbandModal(false)}>✕</button>
-                  <h3 style={{ color: '#dc2626' }}>{t`Disband Faction`}</h3>
+                  <h3 className="faction-danger-text">{t`Disband Faction`}</h3>
 
                   {disbandError && (
                     <p className="errormessage" style={{ marginBottom: '14px' }}>
@@ -3533,7 +3450,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
 
                   <p style={{ fontSize: '0.9rem', lineHeight: '1.5', margin: '0 0 14px' }}>
                     {t`This will`} <strong>{t`permanently delete`}</strong> {t`the faction`}{' '}
-                    <span style={{ color: '#dc2626', fontWeight: 600 }}>[{factionTag}] {factionTitle}</span>,
+                    <span className="faction-danger-text" style={{ fontWeight: 600 }}>[{factionTag}] {factionTitle}</span>,
                     {t`including all member associations, channel messages, uploaded templates, and non-aggression pacts.`}
                   </p>
 
@@ -3710,9 +3627,116 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                 </div>
               </div>,
             )}
+    </>
+  );
+
+  const renderPageContent = () => {
+    if (!isDiplomacyMode && page === 'directory') {
+      return (
+        <div key="page-directory">
+          <FactionBrowser />
+        </div>
+      );
+    }
+
+    if (page === 'news') {
+      return (
+        <div key="page-news">
+          <DiplomaticNews />
+        </div>
+      );
+    }
+
+    if (!isDiplomacyMode && page === 'stats') {
+      return (
+        <div key="page-stats">
+          <FactionStatisticsView
+            factionRanking={factionRanking}
+            dailyFactionRanking={dailyFactionRanking}
+          />
+        </div>
+      );
+    }
+
+    if (page === 'create') {
+      return renderCreatePage();
+    }
+
+    return (
+      <div key="page-faction-view">
+        {canReviewNaps && napsEnabled && (
+          <button type="button" className="faction-review-naps" onClick={() => setShowNapReview(true)}>{t`Review NAP proposals`}</button>
+        )}
+
+        {safeErrors.map((error) => (
+          <p key={error} className="errormessage">
+            <span>{t`Error`}</span>:&nbsp;{error}
+          </p>
+        ))}
+
+        {myFactionDetails ? (
+          <div key="my-faction-member" className="my-faction-container">
+            {!isDedicatedDiplomacyPage && (
+              <nav className="faction-subtabs">
+                <button
+                  type="button"
+                  className={effectiveSubTab === 'home' ? 'active' : ''}
+                  onClick={() => setSubTab('home')}
+                >
+                  {t`Home`}
+                </button>
+                <button
+                  type="button"
+                  className={effectiveSubTab === 'members' ? 'active' : ''}
+                  onClick={() => setSubTab('members')}
+                >
+                  {t`Members`}
+                </button>
+                {canManageApplications && (
+                  <button
+                    type="button"
+                    className={effectiveSubTab === 'notifications' ? 'active' : ''}
+                    onClick={() => setSubTab('notifications')}
+                  >
+                    {t`Notifications`}
+                    {safeApplicationsList.length > 0
+                      ? ` (${safeApplicationsList.length})` : ''}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={effectiveSubTab === 'stats' ? 'active' : ''}
+                  onClick={() => setSubTab('stats')}
+                >
+                  {t`Stats`}
+                </button>
+                <button
+                  type="button"
+                  className={effectiveSubTab === 'templates' ? 'active' : ''}
+                  onClick={() => setSubTab('templates')}
+                >
+                  {t`Templates`}
+                </button>
+                {canAccessConfigTab && (
+                  <button
+                    type="button"
+                    className={effectiveSubTab === 'config' ? 'active' : ''}
+                    onClick={() => setSubTab('config')}
+                  >
+                    {t`Config`}
+                  </button>
+                )}
+              </nav>
+            )}
+
+            <ErrorBoundary
+              resetKey={`${isDedicatedDiplomacyPage ? 'diplomacy' : effectiveSubTab}:${effectiveDiplomacyTab}:${factionId}`}
+            >
+              {renderMyFactionPanel()}
+            </ErrorBoundary>
           </div>
         ) : isDedicatedDiplomacyPage ? (
-          <div className="my-faction-container">
+          <div key="my-faction-diplomacy-guest" className="my-faction-container">
             <div className="faction-diplomacy-hub">
               {diplomacySubtabsNav}
               {isDiplomacySubtabPublic(effectiveDiplomacyTab) ? (
@@ -3748,7 +3772,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
             </div>
           </div>
         ) : (
-          <div className="my-faction-container faction-empty-state">
+          <div key="my-faction-empty" className="my-faction-container faction-empty-state">
             <p>{t`You are not a member of any faction yet.`}</p>
             <div className="faction-empty-actions">
               <button
@@ -3770,13 +3794,33 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
             </div>
           </div>
         )}
-      </>
+      </div>
     );
   };
 
   return (
     <div className={rootClassName}>
-      {renderMainBody()}
+      {showNapReview && canReviewNaps && napsEnabled ? (
+        <div key="view-nap-review" className="faction-page-body">
+          <button type="button" onClick={() => setShowNapReview(false)}>{t`Back`}</button>
+          <ErrorBoundary resetKey="nap-review">
+            <FactionSystemTab tab="napReview" />
+          </ErrorBoundary>
+        </div>
+      ) : !fetched ? (
+        <div key="view-loading" className="faction-page-body">
+          <h3>{t`Loading...`}</h3>
+        </div>
+      ) : (
+        <div key="view-main" className="faction-page-body">
+          <h2 className="faction-header-title">{headerTitle}</h2>
+          {factionTabs}
+          <ErrorBoundary resetKey={`${page}:${effectiveSubTab}:${effectiveDiplomacyTab}:${factionId}`}>
+            {renderPageContent()}
+          </ErrorBoundary>
+        </div>
+      )}
+      {myFactionDetails ? renderModals() : null}
     </div>
   );
 };

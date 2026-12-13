@@ -158,5 +158,17 @@ test('#quickglobe stays strictly below #wm window manager stacking order', () =>
     `#quickglobe z-index (${globeZ}) must be lower than #wm z-index (${wmZ})`,
   );
 });
+test('Faction Config layout prevents inline strong stacking, spans economy/music cards, and maintains readable badges', () => {
+  const defaultCss = fs.readFileSync(path.join(stylesDir, 'default.css'), 'utf8');
+  assert.match(defaultCss, /\.faction-config-info\s*>\s*strong\s*\{/);
+  assert.match(defaultCss, /\.faction-config-info\s+p\s+strong/);
+  assert.match(defaultCss, /\.faction-economy-config-card\s*,\s*\.faction-music-config-card\s*\{\s*grid-column:\s*1\s*\/\s*-1/);
+  assert.match(defaultCss, /\.window\s*,\s*\.win-content\s*\{\s*isolation:\s*isolate/);
 
-
+  for (const sheet of ['theme-oriental.css', 'theme-pixelstates.css']) {
+    const css = fs.readFileSync(path.join(stylesDir, sheet), 'utf8');
+    assert.match(css, /\.faction-badge\s*\{/, `${sheet} should style .faction-badge with readable contrast`);
+    assert.match(css, /\.faction-config-card-danger\s*\{/, `${sheet} should style .faction-config-card-danger`);
+    assert.match(css, /\.faction-member-name-button\s*\{/, `${sheet} should reset .faction-member-name-button`);
+  }
+});

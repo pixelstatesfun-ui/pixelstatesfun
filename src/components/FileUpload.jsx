@@ -484,7 +484,7 @@ const FileUpload = ({
   const removeFile = useCallback((id) => {
     // cancel current upload that includes field
     const uploadInfo = uploadInfoRef.current.uploads.find(
-      ({ ids }) => ids.includes(id),
+      ({ ids }) => (typeof ids?.has === 'function' ? ids.has(id) : Array.isArray(ids) && ids.includes(id)),
     );
     if (uploadInfo) {
       const { controller } = uploadInfo;
