@@ -305,6 +305,12 @@ function requirePermission(membership, permission) {
   failIf(!perms[permission], 403, 'Insufficient permissions for this action.');
 }
 
+function requireAnyPermission(membership, permissions) {
+  const perms = getPermissions(membership.role, membership.permissions);
+  const allowed = permissions.some((permission) => Boolean(perms[permission]));
+  failIf(!allowed, 403, 'Insufficient permissions for this action.');
+}
+
 function requireFactionLeader(membership) {
   failIf(
     membership.role !== 'owner' && membership.role !== 'leader',
@@ -3923,7 +3929,9 @@ router.patch('/:id', async (req, res) => {
     await transaction(async (connection) => {
       const membership = await requireMembership(req.user.id, factionId, connection);
       const changesFaction = hasName || hasTag || hasDescription || hasColor || hasFlag || hasPrivacy || hasOpenJoin;
-      if (changesFaction) requirePermission(membership, 'manageFaction');
+      if (changesFaction) {
+        requireAnyPermission(membership, ['manageFaction', 'manageConfigs']);
+      }
       if (hasAvatar || hasBanner) requirePermission(membership, 'manageFactionAppearance');
       if (hasCoordination) requirePermission(membership, 'manageCoordination');
       if (hasAvatar && avatarId) {
