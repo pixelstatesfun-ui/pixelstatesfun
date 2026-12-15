@@ -28,9 +28,9 @@ import {
   recordPixelCoinsAndWarProgress,
 } from './economy.js';
 import socketEvents from '../socket/socketEvents.js';
-import { checkFactionNapProtection } from './factionTerritory.js';
 import { recordPixelActivity } from '../data/redis/activePixelZones.js';
 import { createKeyedMutexQueue } from '../utils/pixelDrawReliability.js';
+import { buildEquivalentColorLookup } from '../utils/brushFilter.js';
 
 import {
   THREE_CANVAS_HEIGHT, THREE_TILE_SIZE, TILE_SIZE, USERLVL, USER_FLAGS,
@@ -48,6 +48,19 @@ function enqueueIP(ipString) {
 
 const recentVipReloadAt = new Map();
 const VIP_RELOAD_DEBOUNCE_MS = 2000;
+const canvasEquivColorCache = new WeakMap();
+
+function getCanvasEquivColorLookup(colors) {
+  if (!Array.isArray(colors)) {
+    return null;
+  }
+  let lookup = canvasEquivColorCache.get(colors);
+  if (!lookup) {
+    lookup = buildEquivalentColorLookup(colors);
+    canvasEquivColorCache.set(colors, lookup);
+  }
+  return lookup;
+}
 
 function notifyLiveVipReload(userId) {
   const uid = Number(userId) || 0;
@@ -280,15 +293,6 @@ export default async function drawByOffsets(
       }
     }
 
-    if (await checkFactionNapProtection(
-      canvasId,
-      placedPixels,
-      canvasSize,
-      is3d,
-    )) {
-      throw new Error(19);
-    }
-
     /*
      * Errors that we want to be logged later on
      * In example: The user should not know that he is detected as a proxy,
@@ -352,6 +356,9 @@ export default async function drawByOffsets(
         );
       }
     }
+    const equivColorLookup = brushPixelPoints
+      ? getCanvasEquivColorLookup(canvas.colors)
+      : null;
     let changedPxlCnt;
     [
       retCode,
@@ -381,6 +388,7 @@ export default async function drawByOffsets(
       cds,
       cdIfNull,
       brushPixelPoints || pxlOffsets,
+      equivColorLookup,
     );
     const effectiveChangedCnt = brushPixelPoints
       ? (Number.isFinite(changedPxlCnt) ? changedPxlCnt : pxlCnt)

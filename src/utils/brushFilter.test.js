@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   getBrushPixels,
@@ -7,6 +8,7 @@ import {
   getOffsetOfPixel,
 } from '../core/utils.js';
 import {
+  buildEquivalentColorLookup,
   buildFilteredColorBrushStamp,
   buildTiled13x13BrushStamps,
   evaluateBrushCooldownBatch,
@@ -261,4 +263,168 @@ test('buildTiled13x13BrushStamps splits a 13x13 stroke into 4 disjoint valid 7x7
   }
   assert.equal(seen.size, 169);
 });
+
+test('isSameBrushPixelColor treats identical-RGB unset and placed ocean colors as equal in both directions', () => {
+  const canvases = JSON.parse(
+    readFileSync(new URL('../canvases.json', import.meta.url), 'utf8'),
+  );
+  const canvas0Colors = canvases['0'].colors;
+  const rgb = new Uint8Array(canvas0Colors.flat());
+  const palette = { rgb };
+
+  // Canvas 0: index 0 (unset ocean) and index 24 (placed ocean) are both [202, 227, 255]
+  assert.equal(isSameBrushPixelColor(0, 24, 1, palette), true);
+  assert.equal(isSameBrushPixelColor(24, 0, 1, palette), true);
+  // Ocean over red griefing (11) or brown (15) over unset ocean (0) must still paint
+  assert.equal(isSameBrushPixelColor(11, 24, 1, palette), false);
+  assert.equal(isSameBrushPixelColor(0, 15, 1, palette), false);
+
+  // Canvas 12: index 1 and index 25 share [202, 227, 255]
+  const canvas12Palette = { rgb: new Uint8Array(canvases['12'].colors.flat()) };
+  assert.equal(isSameBrushPixelColor(1, 25, 2, canvas12Palette), true);
+  assert.equal(isSameBrushPixelColor(25, 1, 2, canvas12Palette), true);
+
+  // Canvas 10: index 0 and index 1 share [5, 31, 57]
+  const canvas10Palette = { rgb: new Uint8Array(canvases['10'].colors.flat()) };
+  assert.equal(isSameBrushPixelColor(0, 1, 1, canvas10Palette), true);
+  assert.equal(isSameBrushPixelColor(1, 0, 1, canvas10Palette), true);
+});
+
+test('buildEquivalentColorLookup maps duplicate RGB pairs across real canvas palettes', () => {
+  const canvases = JSON.parse(
+    readFileSync(new URL('../canvases.json', import.meta.url), 'utf8'),
+  );
+
+  const lookup0 = buildEquivalentColorLookup(canvases['0'].colors);
+  assert.equal(lookup0[0], 24);
+  assert.equal(lookup0[24], 0);
+  assert.equal(lookup0[11], -1);
+
+  const lookup10 = buildEquivalentColorLookup(canvases['10'].colors);
+  assert.equal(lookup10[0], 1);
+  assert.equal(lookup10[1], 0);
+
+  const lookup12 = buildEquivalentColorLookup(canvases['12'].colors);
+  assert.equal(lookup12[1], 25);
+  assert.equal(lookup12[25], 1);
+});
+
+test('5x5 ocean brush over unset ocean sends zero pixels, and mixed griefed ocean sends only griefed pixel', () => {
+  const canvases = JSON.parse(
+    readFileSync(new URL('../canvases.json', import.meta.url), 'utf8'),
+  );
+  const palette = { rgb: new Uint8Array(canvases['0'].colors.flat()) };
+  const brushCells = getBrushPixels(65536, 14451, -1859, 5);
+
+  const allUnsetOcean = new Array(25).fill(0);
+  assert.equal(
+    buildFilteredColorBrushStamp({
+      brushCells,
+      brushColors: allUnsetOcean,
+      centerX: 14451,
+      centerY: -1859,
+      brushSize: 5,
+      selectedColor: 24,
+      clrIgnore: 1,
+      palette,
+    }),
+    null,
+  );
+
+  const oneGriefed = new Array(25).fill(0);
+  oneGriefed[12] = 11; // red griefing pixel in the center
+  const mixed = buildFilteredColorBrushStamp({
+    brushCells,
+    brushColors: oneGriefed,
+    centerX: 14451,
+    centerY: -1859,
+    brushSize: 5,
+    selectedColor: 24,
+    clrIgnore: 1,
+    palette,
+  });
+  assert.ok(mixed);
+  assert.equal(mixed.brushPixels.length, 1);
+  assert.equal(mixed.brushPixels[0][3], 11);
+  assert.equal(mixed.brushPixels[0][4], 24);
+});
+
+test('evaluateBrushCooldownBatch with equivColorLookup charges 0ms and 0 changedCnt for ocean 24 over unset ocean 0', () => {
+  const canvases = JSON.parse(
+    readFileSync(new URL('../canvases.json', import.meta.url), 'utf8'),
+  );
+  const equivColorLookup = buildEquivalentColorLookup(canvases['0'].colors);
+
+  const canvasMap = new Map([
+    ['ch:0:0:0:1', 0], // unset ocean
+    ['ch:0:0:0:2', 0], // unset ocean
+    ['ch:0:0:0:3', 11], // red griefing pixel
+  ]);
+
+  const oceanOnly = evaluateBrushCooldownBatch({
+    points: [
+      { key: 'ch:0:0:0', offset: 1, color: 24 },
+      { key: 'ch:0:0:0', offset: 2, color: 24 },
+    ],
+    canvasMap,
+    initialCd: 5000,
+    cds: 300000,
+    cli: 1,
+    blankColorIndex: 1,
+    bcd: 500,
+    pcd: 1000,
+    equivColorLookup,
+  });
+  assert.equal(oceanOnly.retCode, 0);
+  assert.equal(oceanOnly.processedCnt, 2);
+  assert.equal(oceanOnly.changedCnt, 0);
+  assert.equal(oceanOnly.cd, 5000);
+  assert.equal(oceanOnly.pxlcd, 0);
+
+  const mixed = evaluateBrushCooldownBatch({
+    points: [
+      { key: 'ch:0:0:0', offset: 1, color: 24 }, // unset ocean -> 0ms
+      { key: 'ch:0:0:0', offset: 3, color: 24 }, // red -> 1000ms
+    ],
+    canvasMap,
+    initialCd: 5000,
+    cds: 300000,
+    cli: 1,
+    blankColorIndex: 1,
+    bcd: 500,
+    pcd: 1000,
+    equivColorLookup,
+  });
+  assert.equal(mixed.retCode, 0);
+  assert.equal(mixed.processedCnt, 2);
+  assert.equal(mixed.changedCnt, 1);
+  assert.equal(mixed.cd, 6000);
+  assert.equal(mixed.pxlcd, 1000);
+});
+
+test('placePixelBrush.lua uses 5-arg stride with equivColor and automatic NAP blocking is disabled in draw flow', () => {
+  const luaSrc = readFileSync(
+    new URL('../data/redis/lua/placePixelBrush.lua', import.meta.url),
+    'utf8',
+  );
+  assert.match(luaSrc, /15 \+ \(point - 1\) \* 5/);
+  assert.match(luaSrc, /equivColor >= 0 and sclr == equivColor/);
+
+  const drawSrc = readFileSync(
+    new URL('../core/draw.js', import.meta.url),
+    'utf8',
+  );
+  assert.doesNotMatch(drawSrc, /checkFactionNapProtection/);
+  assert.doesNotMatch(drawSrc, /throw new Error\(19\)/);
+
+  const territorySrc = readFileSync(
+    new URL('../core/factionTerritory.js', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    territorySrc,
+    /export async function checkFactionNapProtection\(\)\s*\{\s*return false;\s*\}/,
+  );
+});
+
 

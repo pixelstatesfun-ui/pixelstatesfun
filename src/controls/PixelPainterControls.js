@@ -28,6 +28,7 @@ import { getActivePixelZoneAt } from '../ui/ActivePixelZones.js';
 import {
   buildFilteredColorBrushStamp,
   buildTiled13x13BrushStamps,
+  isSameBrushPixelColor,
 } from '../utils/brushFilter.js';
 import { clampBrushSizeForVip } from '../utils/vipCooldownDebt.js';
 import { isBoostActive } from '../utils/inventoryAndChests.js';
@@ -475,21 +476,18 @@ class PixelPainterControls {
     }
 
     const curColor = renderer.getColorIndexOfPixel(...cell);
-    if (brushSize === 1 && selectedColor === curColor) {
+    if (
+      brushSize === 1
+      && curColor !== null
+      && curColor !== undefined
+      && isSameBrushPixelColor(
+        curColor,
+        selectedColor,
+        state.canvas.clrIgnore,
+        state.canvas.palette,
+      )
+    ) {
       return;
-    }
-
-    // placing unset pixel
-    if (brushSize === 1 && selectedColor < state.canvas.clrIgnore) {
-      const { palette } = state.canvas;
-      const { rgb } = palette;
-      let clrOffset = selectedColor * 3;
-      const r = rgb[clrOffset++];
-      const g = rgb[clrOffset++];
-      const b = rgb[clrOffset];
-      if (palette.getIndexOfColor(r, g, b) === curColor) {
-        return;
-      }
     }
 
     const { canvasSize } = state.canvas;
@@ -585,7 +583,16 @@ class PixelPainterControls {
           const existingColor = brushColors
             ? brushColors[index]
             : renderer.getColorIndexOfPixel(pixelX, pixelY);
-          if (targetColor === existingColor) {
+          if (
+            existingColor !== null
+            && existingColor !== undefined
+            && isSameBrushPixelColor(
+              existingColor,
+              targetColor,
+              state.canvas.clrIgnore,
+              state.canvas.palette,
+            )
+          ) {
             return;
           }
           const templateSlot = (pixelY - y + radius) * brushSize
