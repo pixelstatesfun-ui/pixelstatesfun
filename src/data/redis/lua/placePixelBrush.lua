@@ -61,11 +61,12 @@ local pcd = tonumber(ARGV[6])
 local previousStamp = -1
 local seen = {}
 for point = 1, pointCount do
-  local argIndex = 15 + (point - 1) * 4
+  local argIndex = 15 + (point - 1) * 5
   local keyIndex = tonumber(ARGV[argIndex])
   local offset = tonumber(ARGV[argIndex + 1])
   local color = tonumber(ARGV[argIndex + 2])
   local stampIndex = tonumber(ARGV[argIndex + 3])
+  local equivColor = tonumber(ARGV[argIndex + 4]) or -1
   if not keyIndex or keyIndex < 9 or keyIndex > 108
     or not offset or offset < 0 or offset >= 65536
     or not color or color < 0 or color > 255
@@ -86,10 +87,11 @@ for point = 1, pointCount do
     ret[1] = 8
     break
   end
-  if sclr == color then
-    -- Pixel already has the target color (or was painted earlier in this batch):
-    -- charge 0ms cooldown and do not increment rank/changed counters, while
-    -- advancing processedCnt so prefix indices stay aligned with the client.
+  if sclr == color or (equivColor >= 0 and sclr == equivColor) then
+    -- Pixel already has the target color (or an equivalent identical-RGB color
+    -- such as unset ocean vs placed ocean): charge 0ms cooldown and do not
+    -- increment rank/changed counters, while advancing processedCnt so prefix
+    -- indices stay aligned with the client.
     processedCnt = processedCnt + 1
   else
     local canSkipCooldown = canSkipBlankCooldown

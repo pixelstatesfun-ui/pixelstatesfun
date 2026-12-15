@@ -99,6 +99,7 @@ export function allowPlaceBrush(
   cds,
   cdIfNull,
   pixelPoints,
+  equivColorLookup = null,
 ) {
   const ipCdKey = `${PREFIX}:${canvasCdId}:ip:${ipString}`;
   const idCdKey = id ? `${PREFIX}:${canvasCdId}:id:${id}` : 'nope';
@@ -115,6 +116,7 @@ export function allowPlaceBrush(
       offset,
       color,
       stampIndex ?? 0,
+      equivColorLookup?.[color] ?? -1,
     ],
   );
   const cc = country || 'xx';

@@ -181,7 +181,7 @@ class PixelTransferController {
       this.stackEmptySoundPlayed = false;
     }
 
-    if (coolDownDisplaySeconds || pxlCnt > 0) {
+    if (coolDownDisplaySeconds > 0) {
       store.dispatch(notify(coolDownDisplaySeconds));
     }
 

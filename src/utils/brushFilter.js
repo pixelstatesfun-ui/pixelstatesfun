@@ -15,19 +15,89 @@ export function isSameBrushPixelColor(
     return true;
   }
   if (
-    targetColor < clrIgnore
-    && palette?.rgb
-    && typeof palette.getIndexOfColor === 'function'
+    palette?.rgb
+    && existingColor !== null
+    && existingColor !== undefined
+    && targetColor !== null
+    && targetColor !== undefined
+    && existingColor >= 0
+    && targetColor >= 0
   ) {
-    const clrOffset = targetColor * 3;
-    const r = palette.rgb[clrOffset];
-    const g = palette.rgb[clrOffset + 1];
-    const b = palette.rgb[clrOffset + 2];
-    if (palette.getIndexOfColor(r, g, b) === existingColor) {
+    const existingOffset = existingColor * 3;
+    const targetOffset = targetColor * 3;
+    if (
+      existingOffset + 2 < palette.rgb.length
+      && targetOffset + 2 < palette.rgb.length
+      && palette.rgb[existingOffset] === palette.rgb[targetOffset]
+      && palette.rgb[existingOffset + 1] === palette.rgb[targetOffset + 1]
+      && palette.rgb[existingOffset + 2] === palette.rgb[targetOffset + 2]
+    ) {
       return true;
+    }
+    if (typeof palette.getIndexOfColor === 'function') {
+      if (
+        targetColor < clrIgnore
+        && targetOffset + 2 < palette.rgb.length
+      ) {
+        const r = palette.rgb[targetOffset];
+        const g = palette.rgb[targetOffset + 1];
+        const b = palette.rgb[targetOffset + 2];
+        if (palette.getIndexOfColor(r, g, b) === existingColor) {
+          return true;
+        }
+      }
+      if (
+        existingColor < clrIgnore
+        && existingOffset + 2 < palette.rgb.length
+      ) {
+        const r = palette.rgb[existingOffset];
+        const g = palette.rgb[existingOffset + 1];
+        const b = palette.rgb[existingOffset + 2];
+        if (palette.getIndexOfColor(r, g, b) === targetColor) {
+          return true;
+        }
+      }
     }
   }
   return false;
+}
+
+/**
+ * Builds a lookup array mapping each palette index to an alternative index
+ * sharing the exact same RGB triple (or `-1` if unique).
+ * Used on the server so painting a duplicate visual color (e.g. ocean blue
+ * index 24 onto unset ocean index 0, both [202, 227, 255]) is treated as a
+ * same-color no-op with 0ms cooldown and 0 rank increment.
+ */
+export function buildEquivalentColorLookup(colors) {
+  if (!Array.isArray(colors) || colors.length === 0) {
+    return [];
+  }
+  const byRgb = new Map();
+  for (let idx = 0; idx < colors.length; idx += 1) {
+    const entry = colors[idx];
+    if (!Array.isArray(entry) || entry.length < 3) continue;
+    const key = `${entry[0]},${entry[1]},${entry[2]}`;
+    let group = byRgb.get(key);
+    if (!group) {
+      group = [];
+      byRgb.set(key, group);
+    }
+    group.push(idx);
+  }
+  const lookup = new Array(colors.length).fill(-1);
+  for (const group of byRgb.values()) {
+    if (group.length < 2) continue;
+    // Map each index in the duplicate RGB group to the other equivalent index
+    // (preferring the lowest/unset index for placed colors and vice versa).
+    const canonical = group[0];
+    const placedAlias = group[group.length - 1];
+    for (let i = 0; i < group.length; i += 1) {
+      const idx = group[i];
+      lookup[idx] = idx === canonical ? placedAlias : canonical;
+    }
+  }
+  return lookup;
 }
 
 /**
@@ -289,6 +359,7 @@ export function evaluateBrushCooldownBatch({
   pcd = 1000,
   canSkipBlankCooldown = false,
   canSkipPixelCooldown = false,
+  equivColorLookup = null,
 }) {
   const existingCd = initialCd > 0 ? initialCd : 0;
   let cd = initialCd >= 0 ? initialCd : cdIfNull;
@@ -302,6 +373,7 @@ export function evaluateBrushCooldownBatch({
 
   for (let idx = 0; idx < points.length; idx += 1) {
     const { key, offset, color } = points[idx];
+    const equivColor = equivColorLookup?.[color] ?? -1;
     const cellKey = `${key}:${offset}`;
     let sclr;
     if (seen.has(cellKey)) {
@@ -315,7 +387,7 @@ export function evaluateBrushCooldownBatch({
       break;
     }
 
-    if (sclr === color) {
+    if (sclr === color || (equivColor >= 0 && sclr === equivColor)) {
       processedCnt += 1;
       continue;
     }

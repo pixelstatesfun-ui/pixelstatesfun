@@ -1,5 +1,7 @@
 /*
- * Cache for active template boundaries and NAP territory protection.
+ * Cache for active template boundaries and NAP lifecycle notifications.
+ * Automatic pixel blocking for NAP zones is disabled so faction members are
+ * never blocked on their own territory; moderators handle NAP violations.
  */
 import path from 'path';
 import { readFile } from 'fs/promises';
@@ -8,13 +10,10 @@ import sharp from 'sharp';
 import pool from '../data/sql/mariadb.js';
 import redis from '../data/redis/client.js';
 import socketEvents from '../socket/socketEvents.js';
-import { FACTION_NAPS_ENABLED } from './config.js';
 import { FACTION_TEMPLATES_DIR } from '../utils/factionFiles.js';
-import { getPixelFromChunkOffset } from './utils.js';
 
 const territoryKey = (factionId) => `faction:territory:${factionId}`;
 const allActiveNapsKey = 'faction:naps:active:all:v2';
-let lastKnownNaps = [];
 const userFactionKey = (userId) => `faction:users:${userId}`;
 
 export async function invalidateUserFactionCache(userId) {
@@ -84,34 +83,6 @@ export async function invalidateFactionNapCache() {
   await redis.del(allActiveNapsKey).catch(() => {});
 }
 
-async function getAllActiveNaps() {
-  try {
-    const cached = await redis.get(allActiveNapsKey);
-    if (cached) {
-      lastKnownNaps = JSON.parse(cached);
-      return lastKnownNaps;
-    }
-  } catch {
-    // Database remains source of truth.
-  }
-  const rows = await pool.query(
-    'SELECT n.id, n.factionA, n.factionB, n.startDate, n.endDate, n.territory, a.tag AS tagA, a.title AS nameA, '
-    + 'b.tag AS tagB, b.title AS nameB FROM FactionNaps n '
-    + 'INNER JOIN Factions a ON a.id = n.factionA '
-    + 'INNER JOIN Factions b ON b.id = n.factionB '
-    + 'WHERE n.status = \'active\' '
-    + 'AND (n.startDate IS NULL OR n.startDate <= NOW()) '
-    + 'AND (n.endDate IS NULL OR n.endDate >= NOW())',
-  );
-  try {
-    await redis.set(allActiveNapsKey, JSON.stringify(rows), { EX: 5 });
-  } catch {
-    // Cache failure is non-fatal.
-  }
-  lastKnownNaps = rows;
-  return rows;
-}
-
 async function sendNapNotice(nap, message) {
   const members = await pool.query(
     'SELECT uid FROM UserFactions WHERE fid IN (?, ?)',
@@ -169,48 +140,9 @@ export async function breakNap(nap, reason = 'manual') {
 }
 
 /*
- * Checks canvas coordinates directly: inversion is only applied when
- * constructing the bbox from the template.
+ * Automatic NAP territory pixel blocking is disabled; violations of
+ * map-selected NAP zones are enforced by moderators instead.
  */
-export async function checkFactionNapProtection(
-  canvasId,
-  placedPixels,
-  canvasSize,
-  is3d,
-) {
-  if (!FACTION_NAPS_ENABLED || !placedPixels?.length) return false;
-  let naps;
-  try {
-    naps = await getAllActiveNaps();
-  } catch (error) {
-    console.error(`Could not load active NAP territories: ${error.message}`);
-    naps = lastKnownNaps;
-  }
-  const now = Date.now();
-  for (const nap of naps) {
-    if ((nap.startDate && new Date(nap.startDate).getTime() > now)
-      || (nap.endDate && new Date(nap.endDate).getTime() < now)) continue;
-    let territory;
-    try {
-      territory = typeof nap.territory === 'string' ? JSON.parse(nap.territory) : nap.territory;
-    } catch {
-      continue;
-    }
-    if (!territory) continue;
-    const protectedTerritories = territory.myTerritory || territory.targetTerritory
-      ? [territory.myTerritory, territory.targetTerritory] : [territory];
-
-    for (const protectedBBox of protectedTerritories) {
-      if (!protectedBBox || Number(protectedBBox.canvasId) !== Number(canvasId)) continue;
-      const attacked = placedPixels.some(([i, j, offset]) => {
-        const [x, y] = getPixelFromChunkOffset(i, j, offset, canvasSize, is3d);
-        return x >= protectedBBox.x1 && x <= protectedBBox.x2
-          && y >= protectedBBox.y1 && y <= protectedBBox.y2;
-      });
-      if (attacked) {
-        return true;
-      }
-    }
-  }
+export async function checkFactionNapProtection() {
   return false;
 }
