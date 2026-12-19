@@ -61,6 +61,12 @@ export function toggleWarHalos() {
   };
 }
 
+export function toggleHolidayTheme() {
+  return {
+    type: 's/TGL_HOLIDAY_THEME',
+  };
+}
+
 export function toggleBrushAnimation() {
   return {
     type: 's/TGL_BRUSH_ANIMATION',

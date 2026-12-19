@@ -2,25 +2,40 @@
  * Game Announcements API.
  * Mounted under /api/factions via factionEconomyAndWar.js.
  *
+ * Staff (trial mod and above) can publish announcements. Every role has its
+ * own cooldown between publishes/edits (see announcementRules.js).
+ * Trial mods and mods can only change their own announcements or those of
+ * lower roles, admins can change everything.
+ *
  * - GET    /api/factions/announcements        (public: active announcements for game entry)
- * - GET    /api/factions/announcements/admin  (admin-only: all active & hidden announcements)
- * - POST   /api/factions/announcements        (admin-only: create announcement)
- * - PUT    /api/factions/announcements/:id    (admin-only: edit/pin/toggle active)
- * - DELETE /api/factions/announcements/:id    (admin-only: delete announcement)
+ * - GET    /api/factions/announcements/admin  (staff: all active & hidden announcements)
+ * - POST   /api/factions/announcements        (staff: create announcement)
+ * - PUT    /api/factions/announcements/:id    (staff: edit/pin/toggle active)
+ * - DELETE /api/factions/announcements/:id    (staff: delete announcement)
  */
 
 import express from 'express';
 import pool from '../../data/sql/mariadb.js';
 import redis from '../../data/redis/client.js';
 import {
+  canEditAnnouncement,
   canManageAnnouncements,
+  getAnnouncementCooldownMs,
+  getAnnouncementRole,
   validateAnnouncementInput,
 } from '../../utils/announcementRules.js';
 
 const router = express.Router();
 
-const ACTIVE_ANNOUNCEMENTS_CACHE_KEY = 'game:announcements:active:v1';
+const ACTIVE_ANNOUNCEMENTS_CACHE_KEY = 'game:announcements:active:v2';
 const ACTIVE_CACHE_TTL_SEC = 15;
+const COOLDOWN_KEY_PREFIX = 'game:announcements:cooldown:';
+
+const ANNOUNCEMENT_COLUMNS = 'id, title, content, category, pinned, active, '
+  + 'authorId, authorName, authorLvl, createdAt, updatedAt';
+
+// Fallback if Redis is not reachable: uid -> timestamp when cooldown ends
+const localCooldowns = new Map();
 
 let schemaPromise = null;
 
@@ -40,13 +55,13 @@ function parseAnnouncementId(rawId) {
   return id;
 }
 
-function ensureAdmin(req, res, next) {
+function ensureStaff(req, res, next) {
   if (!req.user) {
     next(httpError(401, 'You must be logged in to perform this action.'));
     return;
   }
   if (!canManageAnnouncements(req.user.userlvl)) {
-    next(httpError(403, 'Only administrators can manage announcements.'));
+    next(httpError(403, 'Only trial mods, moderators and administrators can manage announcements.'));
     return;
   }
   next();
@@ -86,11 +101,19 @@ async function ensureAnnouncementsSchema() {
       + 'active tinyint(1) NOT NULL DEFAULT 1,'
       + 'authorId int unsigned DEFAULT NULL,'
       + 'authorName varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT \'\','
+      + 'authorLvl tinyint unsigned NOT NULL DEFAULT 100,'
       + 'createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,'
       + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
       + 'PRIMARY KEY (id),'
       + 'KEY GameAnnouncements_active_pin (active, pinned, createdAt)'
       + ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
+    );
+    // Tables created before roles existed. Only admins could write
+    // announcements back then, so 100 (admin) is the right default.
+    await pool.query(
+      'ALTER TABLE GameAnnouncements '
+      + 'ADD COLUMN IF NOT EXISTS authorLvl tinyint unsigned NOT NULL DEFAULT 100 '
+      + 'AFTER authorName',
     );
   })().catch((err) => {
     schemaPromise = null;
@@ -111,9 +134,67 @@ function serializeAnnouncement(row) {
     active: Boolean(row.active),
     authorId: row.authorId ? Number(row.authorId) : null,
     authorName: String(row.authorName || ''),
+    authorLvl: Number(row.authorLvl ?? 100),
+    authorRole: getAnnouncementRole(row.authorLvl ?? 100),
     createdAt: Number.isFinite(createdMs) ? createdMs : Date.now(),
     updatedAt: Number.isFinite(updatedMs) ? updatedMs : createdMs,
   };
+}
+
+/*
+ * Cooldown between two publishes/edits of the same user.
+ * Returns 0 if the cooldown was started, otherwise the remaining ms.
+ */
+async function startCooldown(uid, cooldownMs) {
+  if (!cooldownMs) return 0;
+  const key = `${COOLDOWN_KEY_PREFIX}${uid}`;
+  try {
+    const claimed = await redis.set(key, '1', { NX: true, PX: cooldownMs });
+    if (claimed) return 0;
+    const remaining = await redis.pTTL(key);
+    return remaining > 0 ? remaining : cooldownMs;
+  } catch {
+    // Redis unavailable, use the process-local fallback
+    const now = Date.now();
+    const until = localCooldowns.get(uid) || 0;
+    if (until > now) return until - now;
+    localCooldowns.set(uid, now + cooldownMs);
+    return 0;
+  }
+}
+
+async function clearCooldown(uid) {
+  localCooldowns.delete(uid);
+  try {
+    await redis.del(`${COOLDOWN_KEY_PREFIX}${uid}`);
+  } catch {
+    // Non-fatal: the cooldown just runs out on its own
+  }
+}
+
+async function enforceCooldown(user) {
+  const remainingMs = await startCooldown(
+    user.id,
+    getAnnouncementCooldownMs(user.userlvl),
+  );
+  if (remainingMs) {
+    const seconds = Math.ceil(remainingMs / 1000);
+    const err = httpError(
+      429,
+      `Please wait ${seconds}s before publishing another announcement.`,
+    );
+    err.retryAfterSec = seconds;
+    throw err;
+  }
+}
+
+async function loadAnnouncement(id) {
+  const rows = await pool.query(
+    `SELECT ${ANNOUNCEMENT_COLUMNS} `
+    + 'FROM GameAnnouncements WHERE id = ? LIMIT 1',
+    [id],
+  );
+  return rows[0] ? serializeAnnouncement(rows[0]) : null;
 }
 
 async function invalidateAnnouncementsCache() {
@@ -138,7 +219,7 @@ router.get('/announcements', async (req, res, next) => {
 
     await ensureAnnouncementsSchema();
     const rows = await pool.query(
-      'SELECT id, title, content, category, pinned, active, authorId, authorName, createdAt, updatedAt '
+      `SELECT ${ANNOUNCEMENT_COLUMNS} `
       + 'FROM GameAnnouncements '
       + 'WHERE active = 1 '
       + 'ORDER BY pinned DESC, createdAt DESC, id DESC '
@@ -162,24 +243,31 @@ router.get('/announcements', async (req, res, next) => {
   }
 });
 
-router.get('/announcements/admin', ensureAdmin, async (req, res, next) => {
+router.get('/announcements/admin', ensureStaff, async (req, res, next) => {
   try {
     await ensureAnnouncementsSchema();
     const rows = await pool.query(
-      'SELECT id, title, content, category, pinned, active, authorId, authorName, createdAt, updatedAt '
+      `SELECT ${ANNOUNCEMENT_COLUMNS} `
       + 'FROM GameAnnouncements '
       + 'ORDER BY pinned DESC, createdAt DESC, id DESC '
       + 'LIMIT 100',
     );
     res.json({
-      announcements: rows.map(serializeAnnouncement),
+      cooldownMs: getAnnouncementCooldownMs(req.user.userlvl),
+      announcements: rows.map((row) => {
+        const announcement = serializeAnnouncement(row);
+        return {
+          ...announcement,
+          canEdit: canEditAnnouncement(req.user, announcement),
+        };
+      }),
     });
   } catch (err) {
     next(err);
   }
 });
 
-router.post('/announcements', ensureAdmin, ensureSameOrigin, async (req, res, next) => {
+router.post('/announcements', ensureStaff, ensureSameOrigin, async (req, res, next) => {
   try {
     const validated = validateAnnouncementInput(req.body);
     failIf(!validated.ok, 400, validated.error);
@@ -188,48 +276,56 @@ router.post('/announcements', ensureAdmin, ensureSameOrigin, async (req, res, ne
     } = validated.value;
 
     await ensureAnnouncementsSchema();
-    const authorId = Number(req.user.id) || null;
-    const authorName = String(req.user.name || req.user.username || 'Admin').slice(0, 64);
+    await enforceCooldown(req.user);
 
-    const result = await pool.query(
-      'INSERT INTO GameAnnouncements '
-      + '(title, content, category, pinned, active, authorId, authorName) '
-      + 'VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [title, content, category, pinned ? 1 : 0, active ? 1 : 0, authorId, authorName],
-    );
-    const insertedId = Number(result.insertId);
-    const rows = await pool.query(
-      'SELECT id, title, content, category, pinned, active, authorId, authorName, createdAt, updatedAt '
-      + 'FROM GameAnnouncements WHERE id = ? LIMIT 1',
-      [insertedId],
-    );
+    const authorId = Number(req.user.id) || null;
+    const authorName = String(req.user.name || req.user.username || 'Staff').slice(0, 64);
+    const authorLvl = Math.min(Number(req.user.userlvl) || 0, 255);
+
+    let insertedId;
+    try {
+      const result = await pool.query(
+        'INSERT INTO GameAnnouncements '
+        + '(title, content, category, pinned, active, authorId, authorName, authorLvl) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        [title, content, category, pinned ? 1 : 0, active ? 1 : 0, authorId, authorName, authorLvl],
+      );
+      insertedId = Number(result.insertId);
+    } catch (err) {
+      // nothing was published, so the user shouldn't have to wait
+      await clearCooldown(req.user.id);
+      throw err;
+    }
+
     await invalidateAnnouncementsCache();
     res.status(201).json({
-      announcement: rows[0] ? serializeAnnouncement(rows[0]) : null,
+      cooldownMs: getAnnouncementCooldownMs(req.user.userlvl),
+      announcement: await loadAnnouncement(insertedId),
     });
   } catch (err) {
     next(err);
   }
 });
 
-router.put('/announcements/:id', ensureAdmin, ensureSameOrigin, async (req, res, next) => {
+router.put('/announcements/:id', ensureStaff, ensureSameOrigin, async (req, res, next) => {
   try {
     const id = parseAnnouncementId(req.params.id);
     await ensureAnnouncementsSchema();
-    const existingRows = await pool.query(
-      'SELECT id, title, content, category, pinned, active, authorId, authorName, createdAt, updatedAt '
-      + 'FROM GameAnnouncements WHERE id = ? LIMIT 1',
-      [id],
+    const existing = await loadAnnouncement(id);
+    failIf(!existing, 404, 'Announcement not found.');
+    failIf(
+      !canEditAnnouncement(req.user, existing),
+      403,
+      'You cannot change announcements of a higher role.',
     );
-    failIf(!existingRows.length, 404, 'Announcement not found.');
-    const existing = serializeAnnouncement(existingRows[0]);
 
+    const body = req.body || {};
     const merged = {
-      title: req.body?.title !== undefined ? req.body.title : existing.title,
-      content: req.body?.content !== undefined ? req.body.content : existing.content,
-      category: req.body?.category !== undefined ? req.body.category : existing.category,
-      pinned: req.body?.pinned !== undefined ? req.body.pinned : existing.pinned,
-      active: req.body?.active !== undefined ? req.body.active : existing.active,
+      title: body.title !== undefined ? body.title : existing.title,
+      content: body.content !== undefined ? body.content : existing.content,
+      category: body.category !== undefined ? body.category : existing.category,
+      pinned: body.pinned !== undefined ? body.pinned : existing.pinned,
+      active: body.active !== undefined ? body.active : existing.active,
     };
 
     const validated = validateAnnouncementInput(merged);
@@ -238,35 +334,41 @@ router.put('/announcements/:id', ensureAdmin, ensureSameOrigin, async (req, res,
       title, content, category, pinned, active,
     } = validated.value;
 
+    // Hiding an announcement is always allowed right away. Everything else
+    // makes the entry popup show again for players, so it has a cooldown.
+    const onlyHiding = Object.keys(body).length === 1 && body.active === false;
+    if (!onlyHiding) {
+      await enforceCooldown(req.user);
+    }
+
     await pool.query(
       'UPDATE GameAnnouncements '
       + 'SET title = ?, content = ?, category = ?, pinned = ?, active = ? '
       + 'WHERE id = ?',
       [title, content, category, pinned ? 1 : 0, active ? 1 : 0, id],
     );
-    const updatedRows = await pool.query(
-      'SELECT id, title, content, category, pinned, active, authorId, authorName, createdAt, updatedAt '
-      + 'FROM GameAnnouncements WHERE id = ? LIMIT 1',
-      [id],
-    );
     await invalidateAnnouncementsCache();
     res.json({
-      announcement: updatedRows[0] ? serializeAnnouncement(updatedRows[0]) : null,
+      cooldownMs: getAnnouncementCooldownMs(req.user.userlvl),
+      announcement: await loadAnnouncement(id),
     });
   } catch (err) {
     next(err);
   }
 });
 
-router.delete('/announcements/:id', ensureAdmin, ensureSameOrigin, async (req, res, next) => {
+router.delete('/announcements/:id', ensureStaff, ensureSameOrigin, async (req, res, next) => {
   try {
     const id = parseAnnouncementId(req.params.id);
     await ensureAnnouncementsSchema();
-    const result = await pool.query(
-      'DELETE FROM GameAnnouncements WHERE id = ?',
-      [id],
+    const existing = await loadAnnouncement(id);
+    failIf(!existing, 404, 'Announcement not found.');
+    failIf(
+      !canEditAnnouncement(req.user, existing),
+      403,
+      'You cannot delete announcements of a higher role.',
     );
-    failIf(!result.affectedRows, 404, 'Announcement not found.');
+    await pool.query('DELETE FROM GameAnnouncements WHERE id = ?', [id]);
     await invalidateAnnouncementsCache();
     res.json({ ok: true, id });
   } catch (err) {

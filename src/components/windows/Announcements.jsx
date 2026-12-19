@@ -1,6 +1,7 @@
 /*
  * Announcements Window (opened from Main Menu -> Announcements).
- * Everyone can read active announcements; only admins see the Manage tab.
+ * Everyone can read active announcements; staff (trial mod and above)
+ * also see the Manage tab.
  */
 
 import { useCallback, useEffect, useState } from 'preact/hooks';
@@ -18,7 +19,7 @@ import AnnouncementTools from '../AnnouncementTools.jsx';
 
 function Announcements() {
   const userlvl = useSelector((state) => state.user.userlvl);
-  const isAdmin = canManageAnnouncements(userlvl);
+  const isStaff = canManageAnnouncements(userlvl);
 
   const [tab, setTab] = useState('view');
   const [announcements, setAnnouncements] = useState([]);
@@ -49,14 +50,14 @@ function Announcements() {
   }, [loadActive]);
 
   useEffect(() => {
-    if (!isAdmin && tab !== 'view') {
+    if (!isStaff && tab !== 'view') {
       setTab('view');
     }
-  }, [isAdmin, tab]);
+  }, [isStaff, tab]);
 
   return (
     <div className="content announcements-window">
-      {isAdmin && (
+      {isStaff && (
         <nav className="userarea-tabs announcements-window-tabs" aria-label={t`Announcements sections`}>
           <button
             type="button"
@@ -72,12 +73,12 @@ function Announcements() {
             aria-pressed={tab === 'manage'}
             onClick={() => setTab('manage')}
           >
-            {t`Manage (Admin)`}
+            {t`Manage`}
           </button>
         </nav>
       )}
 
-      {tab === 'manage' && isAdmin ? (
+      {tab === 'manage' && isStaff ? (
         <AnnouncementTools onChanged={loadActive} />
       ) : (
         <div className="announcements-window-feed">

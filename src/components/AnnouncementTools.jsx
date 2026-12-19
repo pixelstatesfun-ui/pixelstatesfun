@@ -1,6 +1,6 @@
 /*
- * Admin-only Announcement Management panel.
- * Strictly restricted to administrators (userlvl >= USERLVL.ADMIN).
+ * Announcement Management panel for staff (trial mod, mod, admin).
+ * Every role has its own cooldown between publishes, see announcementRules.js.
  */
 
 import { useCallback, useEffect, useState } from 'preact/hooks';
@@ -14,6 +14,7 @@ import {
   ANNOUNCEMENT_CONTENT_MAX,
   ANNOUNCEMENT_TITLE_MAX,
   canManageAnnouncements,
+  getAnnouncementCooldownMs,
   sortAnnouncements,
   validateAnnouncementInput,
 } from '../utils/announcementRules.js';
@@ -27,9 +28,45 @@ const INITIAL_FORM = {
   active: true,
 };
 
+/*
+ * Small wrapper around the announcements API.
+ * Throws an Error with the message sent by the server.
+ */
+async function requestAnnouncements(method, path = '', body = null) {
+  const headers = { 'X-Requested-With': 'XMLHttpRequest' };
+  if (body) headers['Content-Type'] = 'application/json';
+  const res = await fetch(api`/api/factions/announcements${path}`, {
+    method,
+    credentials: 'include',
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.errors?.[0] || data?.error || t`Request failed.`);
+  }
+  return data;
+}
+
+/* seconds left until `until` (timestamp), updates every second */
+function useCountdown(until) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (until <= Date.now()) return undefined;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [until]);
+  return Math.max(0, Math.ceil((until - now) / 1000));
+}
+
 function AnnouncementTools({ onChanged = null }) {
   const userlvl = useSelector((state) => state.user.userlvl);
-  const isAdmin = canManageAnnouncements(userlvl);
+  const isStaff = canManageAnnouncements(userlvl);
+  const cooldownMs = getAnnouncementCooldownMs(userlvl);
+
+  const [cooldownUntil, setCooldownUntil] = useState(0);
+  const cooldownLeft = useCountdown(cooldownUntil);
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,24 +78,18 @@ function AnnouncementTools({ onChanged = null }) {
   const [form, setForm] = useState(INITIAL_FORM);
 
   const loadAnnouncements = useCallback(async () => {
-    if (!isAdmin) return;
+    if (!isStaff) return;
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(api`/api/factions/announcements/admin`, {
-        credentials: 'include',
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || t`Failed to load announcements.`);
-      }
+      const data = await requestAnnouncements('GET', '/admin');
       setItems(sortAnnouncements(data?.announcements || []));
     } catch (err) {
       setError(err?.message || t`Failed to load announcements.`);
     } finally {
       setLoading(false);
     }
-  }, [isAdmin]);
+  }, [isStaff]);
 
   useEffect(() => {
     loadAnnouncements();
@@ -84,22 +115,12 @@ function AnnouncementTools({ onChanged = null }) {
     setSubmitting(true);
     try {
       const isEdit = editingId !== null;
-      const endpoint = isEdit
-        ? api`/api/factions/announcements/${editingId}`
-        : api`/api/factions/announcements`;
-      const res = await fetch(endpoint, {
-        method: isEdit ? 'PUT' : 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify(checked.value),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || t`Failed to save announcement.`);
+      if (isEdit) {
+        await requestAnnouncements('PUT', `/${editingId}`, checked.value);
+      } else {
+        await requestAnnouncements('POST', '', checked.value);
       }
+      setCooldownUntil(Date.now() + cooldownMs);
       await loadAnnouncements();
       if (typeof onChanged === 'function') onChanged();
       resetForm();
@@ -135,18 +156,10 @@ function AnnouncementTools({ onChanged = null }) {
     setError('');
     setFeedback('');
     try {
-      const res = await fetch(api`/api/factions/announcements/${item.id}`, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify(patch),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || t`Failed to update announcement.`);
+      await requestAnnouncements('PUT', `/${item.id}`, patch);
+      // everything except hiding starts the cooldown on the server
+      if (!(Object.keys(patch).length === 1 && patch.active === false)) {
+        setCooldownUntil(Date.now() + cooldownMs);
       }
       await loadAnnouncements();
       if (typeof onChanged === 'function') onChanged();
@@ -163,17 +176,7 @@ function AnnouncementTools({ onChanged = null }) {
     setError('');
     setFeedback('');
     try {
-      const res = await fetch(api`/api/factions/announcements/${id}`, {
-        method: 'DELETE',
-        credentials: 'include',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || t`Failed to delete announcement.`);
-      }
+      await requestAnnouncements('DELETE', `/${id}`);
       if (editingId === id) {
         resetForm();
       }
@@ -194,7 +197,7 @@ function AnnouncementTools({ onChanged = null }) {
     }));
   };
 
-  if (!isAdmin) {
+  if (!isStaff) {
     return (
       <div className="content">
         <h1>{t`Not Allowed`}</h1>
@@ -208,7 +211,7 @@ function AnnouncementTools({ onChanged = null }) {
         <div>
           <h3>{t`Announcements`}</h3>
           <p className="announcements-admin-subtitle">
-            {t`Publish announcements shown automatically to players upon entering the game. Only admins can manage announcements.`}
+            {t`Publish announcements shown automatically to players upon entering the game. Cooldown between posts: Trial Mod 1 minute, Moderator 30 seconds, Admin 5 seconds.`}
           </p>
         </div>
         <button
@@ -341,11 +344,13 @@ function AnnouncementTools({ onChanged = null }) {
           <button
             type="submit"
             className="announcements-btn-primary"
-            disabled={submitting}
+            disabled={submitting || cooldownLeft > 0}
           >
-            {editingId !== null
-              ? (submitting ? t`Saving...` : t`Save Changes`)
-              : (submitting ? t`Publishing...` : t`Publish Announcement`)}
+            {cooldownLeft > 0
+              ? t`Wait ${cooldownLeft}s`
+              : editingId !== null
+                ? (submitting ? t`Saving...` : t`Save Changes`)
+                : (submitting ? t`Publishing...` : t`Publish Announcement`)}
           </button>
           {editingId !== null && (
             <button
@@ -383,67 +388,69 @@ function AnnouncementTools({ onChanged = null }) {
           {items.map((item) => (
             <div key={item.id} className="announcements-admin-item">
               <AnnouncementCard announcement={item} showStatus />
-              <div className="announcements-admin-item-actions">
-                <button
-                  type="button"
-                  className="announcements-btn-secondary"
-                  aria-label={`${t`Edit`} ${item.title}`}
-                  onClick={() => handleEdit(item)}
-                  disabled={submitting}
-                >
-                  {t`Edit`}
-                </button>
-                <button
-                  type="button"
-                  className="announcements-btn-secondary"
-                  aria-label={`${item.pinned ? t`Unpin` : t`Pin`} ${item.title}`}
-                  onClick={() => handleQuickUpdate(item, { pinned: !item.pinned })}
-                  disabled={submitting}
-                >
-                  {item.pinned ? t`Unpin` : t`Pin`}
-                </button>
-                <button
-                  type="button"
-                  className="announcements-btn-secondary"
-                  aria-label={`${item.active ? t`Hide` : t`Publish`} ${item.title}`}
-                  onClick={() => handleQuickUpdate(item, { active: !item.active })}
-                  disabled={submitting}
-                >
-                  {item.active ? t`Hide` : t`Publish`}
-                </button>
-
-                {confirmDeleteId === item.id ? (
-                  <span className="announcements-delete-confirm">
-                    <button
-                      type="button"
-                      className="announcements-btn-danger"
-                      aria-label={`${t`Confirm Delete`} ${item.title}`}
-                      onClick={() => handleDelete(item.id)}
-                      disabled={submitting}
-                    >
-                      {t`Confirm Delete`}
-                    </button>
-                    <button
-                      type="button"
-                      className="announcements-btn-secondary"
-                      onClick={() => setConfirmDeleteId(null)}
-                      disabled={submitting}
-                    >
-                      {t`Cancel`}
-                    </button>
-                  </span>
-                ) : (
+              {item.canEdit && (
+                <div className="announcements-admin-item-actions">
                   <button
                     type="button"
-                    className="announcements-btn-danger-outline"
-                    aria-label={`${t`Delete`} ${item.title}`}
-                    onClick={() => setConfirmDeleteId(item.id)}
+                    className="announcements-btn-secondary"
+                    aria-label={`${t`Edit`} ${item.title}`}
+                    onClick={() => handleEdit(item)}
                     disabled={submitting}
                   >
-                    {t`Delete`}
+                    {t`Edit`}
                   </button>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    className="announcements-btn-secondary"
+                    aria-label={`${item.pinned ? t`Unpin` : t`Pin`} ${item.title}`}
+                    onClick={() => handleQuickUpdate(item, { pinned: !item.pinned })}
+                    disabled={submitting}
+                  >
+                    {item.pinned ? t`Unpin` : t`Pin`}
+                  </button>
+                  <button
+                    type="button"
+                    className="announcements-btn-secondary"
+                    aria-label={`${item.active ? t`Hide` : t`Publish`} ${item.title}`}
+                    onClick={() => handleQuickUpdate(item, { active: !item.active })}
+                    disabled={submitting}
+                  >
+                    {item.active ? t`Hide` : t`Publish`}
+                  </button>
+
+                  {confirmDeleteId === item.id ? (
+                    <span className="announcements-delete-confirm">
+                      <button
+                        type="button"
+                        className="announcements-btn-danger"
+                        aria-label={`${t`Confirm Delete`} ${item.title}`}
+                        onClick={() => handleDelete(item.id)}
+                        disabled={submitting}
+                      >
+                        {t`Confirm Delete`}
+                      </button>
+                      <button
+                        type="button"
+                        className="announcements-btn-secondary"
+                        onClick={() => setConfirmDeleteId(null)}
+                        disabled={submitting}
+                      >
+                        {t`Cancel`}
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="announcements-btn-danger-outline"
+                      aria-label={`${t`Delete`} ${item.title}`}
+                      onClick={() => setConfirmDeleteId(item.id)}
+                      disabled={submitting}
+                    >
+                      {t`Delete`}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>

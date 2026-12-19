@@ -1,6 +1,6 @@
 /*
- * Pure validation, sorting, access-control, and entry-modal visibility rules
- * for Admin-managed Game Announcements.
+ * Pure validation, sorting, access-control, cooldown, and entry-modal
+ * visibility rules for staff-managed Game Announcements.
  */
 
 import { USERLVL } from '../core/constants.js';
@@ -17,9 +17,53 @@ export const ANNOUNCEMENT_TITLE_MAX = 160;
 export const ANNOUNCEMENT_CONTENT_MAX = 4000;
 export const ANNOUNCEMENT_DISMISSED_STORAGE_KEY = 'pixelstates.announcements.dismissedSig';
 
-export function canManageAnnouncements(userlvl) {
+// Roles that can publish announcements, highest first.
+export const ANNOUNCEMENT_ROLES = Object.freeze({
+  admin: { minLvl: USERLVL.ADMIN, label: 'Admin', cooldownSec: 5 },
+  mod: { minLvl: USERLVL.MOD, label: 'Moderator', cooldownSec: 30 },
+  trialmod: { minLvl: USERLVL.TRIALMOD, label: 'Trial Mod', cooldownSec: 60 },
+});
+
+/**
+ * Role tier of an announcement author ('admin' | 'mod' | 'trialmod'),
+ * or null if the level is not allowed to publish announcements.
+ */
+export function getAnnouncementRole(userlvl) {
   const lvl = Number(userlvl);
-  return Number.isFinite(lvl) && lvl >= USERLVL.ADMIN;
+  if (!Number.isFinite(lvl)) return null;
+  const match = Object.entries(ANNOUNCEMENT_ROLES)
+    .find(([, role]) => lvl >= role.minLvl);
+  return match ? match[0] : null;
+}
+
+export function getAnnouncementRoleLabel(role) {
+  return ANNOUNCEMENT_ROLES[role]?.label || '';
+}
+
+export function canManageAnnouncements(userlvl) {
+  return getAnnouncementRole(userlvl) !== null;
+}
+
+/** Minimum delay between two publishes/edits for the given user level. */
+export function getAnnouncementCooldownMs(userlvl) {
+  const role = getAnnouncementRole(userlvl);
+  return role ? ANNOUNCEMENT_ROLES[role].cooldownSec * 1000 : 0;
+}
+
+/**
+ * Admins can change everything. Everybody else can change their own
+ * announcements and those written by a lower role.
+ */
+export function canEditAnnouncement(user, announcement) {
+  if (!user || !announcement || !canManageAnnouncements(user.userlvl)) {
+    return false;
+  }
+  const lvl = Number(user.userlvl);
+  if (lvl >= USERLVL.ADMIN) return true;
+  if (announcement.authorId && Number(announcement.authorId) === Number(user.id)) {
+    return true;
+  }
+  return lvl > Number(announcement.authorLvl || 0);
 }
 
 export function normalizeAnnouncementCategory(category) {

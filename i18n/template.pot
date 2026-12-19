@@ -463,6 +463,7 @@ msgstr ""
 msgid "Adds this template to your personal game overlay"
 msgstr ""
 
+#: src/components/AnnouncementCard.jsx:23
 #: src/components/UserNotifications.jsx:89
 msgid "Admin"
 msgstr ""
@@ -495,7 +496,7 @@ msgstr ""
 msgid "All & Pin"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:364
+#: src/components/AnnouncementTools.jsx:369
 msgid "All Announcements"
 msgstr ""
 
@@ -533,7 +534,7 @@ msgstr ""
 msgid "All pacts"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:498
+#: src/components/windows/Settings.jsx:509
 msgid "All sound effects will be disabled."
 msgstr ""
 
@@ -611,11 +612,11 @@ msgstr ""
 msgid "Alt accounts"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:432
+#: src/components/windows/Settings.jsx:435
 msgid "Always show Movement Controls"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:433
+#: src/components/windows/Settings.jsx:436
 msgid "Always show movement control buttons"
 msgstr ""
 
@@ -643,11 +644,11 @@ msgstr ""
 msgid "Anchor: Top-Left"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:672
+#: src/components/windows/Settings.jsx:683
 msgid "Animate brush"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:673
+#: src/components/windows/Settings.jsx:684
 msgid "Animate the brush preview while moving it."
 msgstr ""
 
@@ -655,11 +656,11 @@ msgstr ""
 msgid "Animated"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:183
+#: src/components/AnnouncementTools.jsx:186
 msgid "Announcement deleted."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:109
+#: src/components/AnnouncementTools.jsx:130
 msgid "Announcement published."
 msgstr ""
 
@@ -667,22 +668,22 @@ msgstr ""
 msgid "Announcement text"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:108
+#: src/components/AnnouncementTools.jsx:129
 msgid "Announcement updated."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:209
+#: src/components/AnnouncementTools.jsx:212
 #: src/components/EntryAnnouncementsModal.jsx:147
 #: src/components/EntryAnnouncementsModal.jsx:180
 #: src/components/menus/mainMenu.js:80
 #: src/components/modtools/tabs/GeneralTab.jsx:54
-#: src/components/windows/Announcements.jsx:67
-#: src/components/windows/Announcements.jsx:85
+#: src/components/windows/Announcements.jsx:68
+#: src/components/windows/Announcements.jsx:86
 #: src/components/windows/index.js:43
 msgid "Announcements"
 msgstr ""
 
-#: src/components/windows/Announcements.jsx:60
+#: src/components/windows/Announcements.jsx:61
 msgid "Announcements sections"
 msgstr ""
 
@@ -785,7 +786,7 @@ msgstr ""
 msgid "Assign roles below their own"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:614
+#: src/components/windows/Settings.jsx:625
 msgid ""
 "Assign separate Spotify or YouTube playlists for Peace, War, and Active "
 "Combat. Leave any slot blank to use the built-in game soundtrack."
@@ -807,7 +808,7 @@ msgstr ""
 msgid "Attach back to cursor (Space)"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:501
+#: src/components/windows/Settings.jsx:512
 msgid "AudioContext is unavailable; check privacy settings."
 msgstr ""
 
@@ -815,7 +816,7 @@ msgstr ""
 msgid "Aurora"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:440
+#: src/components/windows/Settings.jsx:443
 msgid "Auto Zoom In"
 msgstr ""
 
@@ -1161,6 +1162,10 @@ msgstr ""
 msgid "Buying..."
 msgstr ""
 
+#: src/components/AnnouncementCard.jsx:126
+msgid "By"
+msgstr ""
+
 #: src/components/BanInfo.jsx:109
 msgid "By Mod"
 msgstr ""
@@ -1193,8 +1198,8 @@ msgstr ""
 msgid "Can't render 3D canvas, do you have WebGL2 disabled?"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:357
-#: src/components/AnnouncementTools.jsx:432
+#: src/components/AnnouncementTools.jsx:362
+#: src/components/AnnouncementTools.jsx:438
 #: src/components/ChangeMail.jsx:266
 #: src/components/ChangePassword.jsx:125
 #: src/components/DeleteAccount.jsx:82
@@ -1307,7 +1312,7 @@ msgstr ""
 msgid "Captain"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:555
+#: src/components/windows/Settings.jsx:566
 msgid "Captcha alert sound"
 msgstr ""
 
@@ -1319,7 +1324,7 @@ msgstr ""
 msgid "Cartographer"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:276
+#: src/components/AnnouncementTools.jsx:279
 msgid "Category"
 msgstr ""
 
@@ -1445,7 +1450,7 @@ msgstr ""
 msgid "Chat here"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:560
+#: src/components/windows/Settings.jsx:571
 msgid "Chat message sound"
 msgstr ""
 
@@ -1463,7 +1468,7 @@ msgid ""
 "across different countries onto one template."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:422
+#: src/components/windows/Settings.jsx:425
 msgid "Check out past versions of the canvas."
 msgstr ""
 
@@ -1614,7 +1619,7 @@ msgstr ""
 #: src/components/windows/Faction.jsx:1609
 #: src/components/windows/MyFactions.jsx:3367
 #: src/components/windows/RegionTemplateGenerator.jsx:2575
-#: src/components/windows/Settings.jsx:180
+#: src/components/windows/Settings.jsx:181
 msgid "Clear"
 msgstr ""
 
@@ -1650,7 +1655,7 @@ msgstr ""
 msgid "Clear public chat"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:761
+#: src/components/windows/Settings.jsx:772
 msgid "Clear search"
 msgstr ""
 
@@ -1859,12 +1864,12 @@ msgstr ""
 msgid "Color"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:552
+#: src/components/windows/Settings.jsx:563
 msgid "Color selection sound"
 msgstr ""
 
 #: src/components/SoundtrackPlayer.jsx:108
-#: src/components/windows/Settings.jsx:635
+#: src/components/windows/Settings.jsx:646
 msgid "Combat Playlist"
 msgstr ""
 
@@ -1880,7 +1885,7 @@ msgstr ""
 msgid "Compact Chat"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:450
+#: src/components/windows/Settings.jsx:453
 msgid "Compact Palette"
 msgstr ""
 
@@ -1923,8 +1928,8 @@ msgstr ""
 msgid "Confirm Ban"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:420
-#: src/components/AnnouncementTools.jsx:424
+#: src/components/AnnouncementTools.jsx:426
+#: src/components/AnnouncementTools.jsx:430
 #: src/components/windows/Faction.jsx:1427
 #: src/components/windows/Faction.jsx:1713
 msgid "Confirm Delete"
@@ -2012,7 +2017,7 @@ msgstr ""
 #: src/components/windows/Help.jsx:93
 #: src/components/windows/Help.jsx:352
 #: src/components/windows/Help.jsx:369
-#: src/components/windows/Settings.jsx:47
+#: src/components/windows/Settings.jsx:48
 msgid "Controls"
 msgstr ""
 
@@ -2049,7 +2054,7 @@ msgid ""
 "In example in the case of a streamer raid."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:559
+#: src/components/windows/Settings.jsx:570
 msgid "Cooldown ready sound"
 msgstr ""
 
@@ -2099,7 +2104,7 @@ msgid "Copy Anchor X, Y coordinates"
 msgstr ""
 
 #: src/components/windows/RegionTemplateGenerator.jsx:2432
-#: src/components/windows/Settings.jsx:73
+#: src/components/windows/Settings.jsx:74
 msgid "Copy Coordinates"
 msgstr ""
 
@@ -2393,7 +2398,7 @@ msgstr ""
 msgid "Custom Art & Manual Placement"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:412
+#: src/components/windows/Settings.jsx:415
 msgid "Custom Cursor"
 msgstr ""
 
@@ -2575,8 +2580,8 @@ msgstr ""
 msgid "Defending faction flag: ${ factionName }"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:439
-#: src/components/AnnouncementTools.jsx:443
+#: src/components/AnnouncementTools.jsx:445
+#: src/components/AnnouncementTools.jsx:449
 #: src/components/TemplateItemEdit.jsx:262
 #: src/components/windows/Faction.jsx:1427
 #: src/components/windows/Faction.jsx:1781
@@ -2719,7 +2724,7 @@ msgstr ""
 msgid "Diplomatic News"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:595
+#: src/components/windows/Settings.jsx:606
 msgid "Direct Track or Playlist Link"
 msgstr ""
 
@@ -2729,7 +2734,7 @@ msgid ""
 "together on leaderboards."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:493
+#: src/components/windows/Settings.jsx:504
 msgid "Disable Game Sounds"
 msgstr ""
 
@@ -2786,11 +2791,11 @@ msgstr ""
 msgid "Discord is optional for gameplay; link for VIP/moderator roles."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:230
+#: src/components/AnnouncementTools.jsx:233
 msgid "Dismiss error"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:244
+#: src/components/AnnouncementTools.jsx:247
 msgid "Dismiss message"
 msgstr ""
 
@@ -2798,15 +2803,15 @@ msgstr ""
 msgid "Dispatch"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:46
+#: src/components/windows/Settings.jsx:47
 msgid "Display"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:459
+#: src/components/windows/Settings.jsx:462
 msgid "Display a pop-up banner when a faction declares war."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:451
+#: src/components/windows/Settings.jsx:454
 msgid "Display the palette in a compact form."
 msgstr ""
 
@@ -3032,15 +3037,15 @@ msgstr ""
 msgid "Economy request failed."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:390
-#: src/components/AnnouncementTools.jsx:394
+#: src/components/AnnouncementTools.jsx:396
+#: src/components/AnnouncementTools.jsx:400
 #: src/components/TemplateItem.jsx:94
 #: src/components/modtools/tabs/CanvasTab.jsx:38
 #: src/components/windows/Faction.jsx:104
 msgid "Edit"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:254
+#: src/components/AnnouncementTools.jsx:257
 msgid "Edit Announcement"
 msgstr ""
 
@@ -3130,11 +3135,11 @@ msgstr ""
 msgid "Empty chest — better luck next time!"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:535
+#: src/components/windows/Settings.jsx:546
 msgid "Enable Faction Leader Music"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:526
+#: src/components/windows/Settings.jsx:537
 msgid "Enable Game Soundtrack"
 msgstr ""
 
@@ -3146,15 +3151,15 @@ msgstr ""
 msgid "Enable Pencil"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:544
+#: src/components/windows/Settings.jsx:555
 msgid "Enable Union Leader Music"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:517
+#: src/components/windows/Settings.jsx:528
 msgid "Enable War Declaration Sound"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:509
+#: src/components/windows/Settings.jsx:520
 msgid "Enable chat notifications"
 msgstr ""
 
@@ -3211,7 +3216,7 @@ msgstr ""
 msgid "Enter a valid IID or numeric User ID"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:186
+#: src/components/windows/Settings.jsx:187
 msgid "Enter a valid YouTube or Spotify track or playlist URL."
 msgstr ""
 
@@ -3308,11 +3313,11 @@ msgstr ""
 msgid "Error :("
 msgstr ""
 
-#: src/components/windows/Settings.jsx:557
+#: src/components/windows/Settings.jsx:568
 msgid "Error alert sound"
 msgstr ""
 
-#: src/components/AnnouncementCard.jsx:19
+#: src/components/AnnouncementCard.jsx:38
 msgid "Event"
 msgstr ""
 
@@ -3479,8 +3484,7 @@ msgstr ""
 msgid "Factor"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:175
-#: src/components/AnnouncementTools.jsx:185
+#: src/components/AnnouncementTools.jsx:188
 msgid "Failed to delete announcement."
 msgstr ""
 
@@ -3501,10 +3505,9 @@ msgstr ""
 msgid "Failed to load NAP content."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:53
-#: src/components/AnnouncementTools.jsx:57
-#: src/components/windows/Announcements.jsx:37
-#: src/components/windows/Announcements.jsx:41
+#: src/components/AnnouncementTools.jsx:88
+#: src/components/windows/Announcements.jsx:38
+#: src/components/windows/Announcements.jsx:42
 msgid "Failed to load announcements."
 msgstr ""
 
@@ -3526,8 +3529,7 @@ msgstr ""
 msgid "Failed to load faction rankings."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:101
-#: src/components/AnnouncementTools.jsx:112
+#: src/components/AnnouncementTools.jsx:133
 msgid "Failed to save announcement."
 msgstr ""
 
@@ -3539,8 +3541,7 @@ msgstr ""
 msgid "Failed to start Patreon connection."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:149
-#: src/components/AnnouncementTools.jsx:154
+#: src/components/AnnouncementTools.jsx:167
 msgid "Failed to update announcement."
 msgstr ""
 
@@ -3739,7 +3740,7 @@ msgstr ""
 msgid "For one year"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:665
+#: src/components/windows/Settings.jsx:676
 msgid "For when you are playing on a potato."
 msgstr ""
 
@@ -3810,8 +3811,8 @@ msgstr ""
 msgid "Full-Country Flag Image"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:565
-#: src/components/windows/Settings.jsx:567
+#: src/components/windows/Settings.jsx:576
+#: src/components/windows/Settings.jsx:578
 msgid "Game volume"
 msgstr ""
 
@@ -3820,7 +3821,7 @@ msgstr ""
 msgid "Games"
 msgstr ""
 
-#: src/components/AnnouncementCard.jsx:25
+#: src/components/AnnouncementCard.jsx:44
 #: src/components/windows/Modtools.jsx:20
 #: src/core/pixelRanks.js:46
 msgid "General"
@@ -3943,7 +3944,7 @@ msgid ""
 "currently only one."
 msgstr ""
 
-#: src/components/AnnouncementCard.jsx:73
+#: src/components/AnnouncementCard.jsx:105
 msgid "Hidden"
 msgstr ""
 
@@ -3951,8 +3952,8 @@ msgstr ""
 msgid "Hidden from search"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:408
-#: src/components/AnnouncementTools.jsx:412
+#: src/components/AnnouncementTools.jsx:414
+#: src/components/AnnouncementTools.jsx:418
 msgid "Hide"
 msgstr ""
 
@@ -4020,7 +4021,7 @@ msgstr ""
 msgid "Highlighted"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:421
+#: src/components/windows/Settings.jsx:424
 msgid "Historical View"
 msgstr ""
 
@@ -4045,6 +4046,10 @@ msgstr ""
 msgid "Hold left ${ bindShift } for pencil (to place while moving mouse)"
 msgstr ""
 
+#: src/components/windows/Settings.jsx:469
+msgid "Holiday Decorations"
+msgstr ""
+
 #: src/components/windows/MyFactions.jsx:3686
 msgid "Home"
 msgstr ""
@@ -4053,7 +4058,7 @@ msgstr ""
 msgid "Horizontal Stripes"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:483
+#: src/components/windows/Settings.jsx:494
 msgid "How PixelStates should look."
 msgstr ""
 
@@ -4149,7 +4154,7 @@ msgstr ""
 msgid "Import templates"
 msgstr ""
 
-#: src/components/AnnouncementCard.jsx:21
+#: src/components/AnnouncementCard.jsx:40
 msgid "Important"
 msgstr ""
 
@@ -4203,7 +4208,7 @@ msgstr ""
 msgid "Info"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:556
+#: src/components/windows/Settings.jsx:567
 msgid "Information alert sound"
 msgstr ""
 
@@ -4219,7 +4224,7 @@ msgstr ""
 msgid "Installing..."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:48
+#: src/components/windows/Settings.jsx:49
 msgid "Interface"
 msgstr ""
 
@@ -4381,7 +4386,7 @@ msgid ""
 "outside edges."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:52
+#: src/components/windows/Settings.jsx:53
 msgid "Key Bindings"
 msgstr ""
 
@@ -4521,7 +4526,7 @@ msgid "Lieutenant"
 msgstr ""
 
 #: src/components/windows/Converter.jsx:400
-#: src/components/windows/Settings.jsx:404
+#: src/components/windows/Settings.jsx:407
 msgid "Light Grid"
 msgstr ""
 
@@ -4561,11 +4566,11 @@ msgstr ""
 msgid "Listed ${ qty }x ${ label } on the Marketplace for ${ price } coins."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:536
+#: src/components/windows/Settings.jsx:547
 msgid "Listen to Spotify or YouTube tracks broadcast by your Faction Leader."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:545
+#: src/components/windows/Settings.jsx:556
 msgid ""
 "Listen to Spotify or YouTube tracks broadcast by your Union Leader "
 "(overrides Faction music)."
@@ -4575,7 +4580,7 @@ msgstr ""
 msgid "Listing cancelled and items returned to your Inventory."
 msgstr ""
 
-#: src/components/AnnouncementCard.jsx:73
+#: src/components/AnnouncementCard.jsx:105
 #: src/components/MusicBroadcastPanel.jsx:112
 #: src/components/modtools/tabs/LogsTab.jsx:93
 msgid "Live"
@@ -4632,8 +4637,8 @@ msgstr ""
 msgid "Loading achievements..."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:376
-#: src/components/windows/Announcements.jsx:104
+#: src/components/AnnouncementTools.jsx:381
+#: src/components/windows/Announcements.jsx:105
 msgid "Loading announcements..."
 msgstr ""
 
@@ -4778,7 +4783,7 @@ msgstr ""
 msgid "MAX"
 msgstr ""
 
-#: src/components/AnnouncementCard.jsx:23
+#: src/components/AnnouncementCard.jsx:42
 msgid "Maintenance"
 msgstr ""
 
@@ -4808,12 +4813,9 @@ msgstr ""
 msgid "Make shorter eraser strokes to keep the canvas responsive."
 msgstr ""
 
+#: src/components/windows/Announcements.jsx:76
 #: src/components/windows/MyFactions.jsx:2142
 msgid "Manage"
-msgstr ""
-
-#: src/components/windows/Announcements.jsx:75
-msgid "Manage (Admin)"
 msgstr ""
 
 #: src/components/windows/MyFactions.jsx:154
@@ -4910,7 +4912,7 @@ msgstr ""
 msgid "Master Painter"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:570
+#: src/components/windows/Settings.jsx:581
 msgid "Master volume for all game sounds."
 msgstr ""
 
@@ -4992,7 +4994,7 @@ msgstr ""
 msgid "Membership requests"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:296
+#: src/components/AnnouncementTools.jsx:299
 msgid "Message"
 msgstr ""
 
@@ -5028,6 +5030,7 @@ msgstr ""
 msgid "Moderation Logs"
 msgstr ""
 
+#: src/components/AnnouncementCard.jsx:25
 #: src/components/UserNotifications.jsx:91
 msgid "Moderator"
 msgstr ""
@@ -5044,8 +5047,8 @@ msgstr ""
 msgid "Monthly Supporter"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:607
-#: src/components/windows/Settings.jsx:611
+#: src/components/windows/Settings.jsx:618
+#: src/components/windows/Settings.jsx:622
 msgid "Mood Playlists (Peace / War / Combat)"
 msgstr ""
 
@@ -5275,7 +5278,7 @@ msgstr ""
 msgid "Network error while syncing Patreon status."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:255
+#: src/components/AnnouncementTools.jsx:258
 msgid "New Announcement"
 msgstr ""
 
@@ -5392,7 +5395,7 @@ msgstr ""
 msgid "No alternate accounts or IIDs found."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:379
+#: src/components/AnnouncementTools.jsx:384
 msgid "No announcements have been created yet."
 msgstr ""
 
@@ -5560,7 +5563,7 @@ msgstr ""
 msgid "No seizable daily dues"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:804
+#: src/components/windows/Settings.jsx:815
 msgid "No settings match your search."
 msgstr ""
 
@@ -5635,7 +5638,7 @@ msgid "None (0px)"
 msgstr ""
 
 #: src/components/Admintools.jsx:176
-#: src/components/AnnouncementTools.jsx:200
+#: src/components/AnnouncementTools.jsx:203
 #: src/components/ChaosTools.jsx:187
 #: src/components/CooldownTools.jsx:158
 #: src/components/modtools/ui.jsx:235
@@ -5657,7 +5660,7 @@ msgstr ""
 msgid "Not selected"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:82
+#: src/components/windows/Settings.jsx:83
 msgid "Not set"
 msgstr ""
 
@@ -5677,7 +5680,7 @@ msgstr ""
 msgid "Notification messages must be 500 characters or less"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:554
+#: src/components/windows/Settings.jsx:565
 msgid "Notification sound"
 msgstr ""
 
@@ -5890,7 +5893,7 @@ msgid ""
 "non-transparent pixels:"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:469
+#: src/components/windows/Settings.jsx:480
 msgid "Oriental"
 msgstr ""
 
@@ -5902,7 +5905,7 @@ msgstr ""
 msgid "Origin Y"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:51
+#: src/components/windows/Settings.jsx:52
 msgid "Other"
 msgstr ""
 
@@ -6033,7 +6036,7 @@ msgstr ""
 msgid "Passwords do not match."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:596
+#: src/components/windows/Settings.jsx:607
 msgid ""
 "Paste any Spotify or YouTube track or playlist link to listen directly "
 "while playing. Clear to resume mood playlists or game music."
@@ -6105,7 +6108,7 @@ msgid "Payment Declined"
 msgstr ""
 
 #: src/components/SoundtrackPlayer.jsx:104
-#: src/components/windows/Settings.jsx:619
+#: src/components/windows/Settings.jsx:630
 msgid "Peace Playlist"
 msgstr ""
 
@@ -6125,7 +6128,7 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:50
+#: src/components/windows/Settings.jsx:51
 msgid "Performance"
 msgstr ""
 
@@ -6161,8 +6164,8 @@ msgstr ""
 msgid "Personal Music"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:587
-#: src/components/windows/Settings.jsx:591
+#: src/components/windows/Settings.jsx:598
+#: src/components/windows/Settings.jsx:602
 msgid "Personal Spotify / YouTube Music"
 msgstr ""
 
@@ -6180,8 +6183,8 @@ msgstr ""
 msgid "Pick the backup point to restore the area from."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:399
-#: src/components/AnnouncementTools.jsx:403
+#: src/components/AnnouncementTools.jsx:405
+#: src/components/AnnouncementTools.jsx:409
 #: src/components/ProfileShowcase.jsx:501
 #: src/components/ProfileShowcase.jsx:638
 #: src/components/TemplatePlacementBar.jsx:74
@@ -6196,7 +6199,7 @@ msgstr ""
 msgid "Pin position to fine-tune (Space)"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:323
+#: src/components/AnnouncementTools.jsx:326
 msgid "Pin to top"
 msgstr ""
 
@@ -6204,7 +6207,7 @@ msgstr ""
 msgid "Ping"
 msgstr ""
 
-#: src/components/AnnouncementCard.jsx:66
+#: src/components/AnnouncementCard.jsx:98
 #: src/components/ProfileShowcase.jsx:501
 #: src/components/ProfileShowcase.jsx:638
 #: src/components/TemplatePlacementBar.jsx:57
@@ -6230,7 +6233,7 @@ msgstr ""
 msgid "Pixel Notify ON"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:553
+#: src/components/windows/Settings.jsx:564
 msgid "Pixel placement sound"
 msgstr ""
 
@@ -6247,7 +6250,7 @@ msgstr ""
 msgid "Pixel rank levels"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:558
+#: src/components/windows/Settings.jsx:569
 msgid "Pixel stack full sound"
 msgstr ""
 
@@ -6331,15 +6334,15 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:518
+#: src/components/windows/Settings.jsx:529
 msgid "Play a horn sound when a faction declares war."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:510
+#: src/components/windows/Settings.jsx:521
 msgid "Play a sound when new chat messages arrive"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:527
+#: src/components/windows/Settings.jsx:538
 msgid ""
 "Play adaptive background music during peace, war, and active front-line "
 "combat."
@@ -6368,19 +6371,19 @@ msgstr ""
 msgid "Players see active announcements automatically when entering the game."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:144
+#: src/components/windows/Settings.jsx:145
 msgid "Playlist"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:636
+#: src/components/windows/Settings.jsx:647
 msgid "Plays during active front-line combat in battle zones."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:620
+#: src/components/windows/Settings.jsx:631
 msgid "Plays when your faction is at peace."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:628
+#: src/components/windows/Settings.jsx:639
 msgid "Plays when your faction is at war."
 msgstr ""
 
@@ -6439,7 +6442,7 @@ msgstr ""
 msgid "Position this template directly on the map with your cursor"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:664
+#: src/components/windows/Settings.jsx:675
 msgid "Potato Mode"
 msgstr ""
 
@@ -6500,11 +6503,11 @@ msgstr ""
 msgid "Press ${ bindX } to toggle showing of pixel activity"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:354
+#: src/components/windows/Settings.jsx:357
 msgid "Press Escape to cancel."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:349
+#: src/components/windows/Settings.jsx:352
 msgid "Press a key…"
 msgstr ""
 
@@ -6512,11 +6515,11 @@ msgstr ""
 msgid "Prev"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:297
+#: src/components/windows/Settings.jsx:300
 msgid "Preview"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:219
+#: src/components/AnnouncementTools.jsx:222
 msgid "Preview Entry Popup"
 msgstr ""
 
@@ -6679,22 +6682,23 @@ msgid ""
 "unions, coalitions, and bilateral pacts."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:408
-#: src/components/AnnouncementTools.jsx:412
+#: src/components/AnnouncementTools.jsx:414
+#: src/components/AnnouncementTools.jsx:418
 msgid "Publish"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:348
+#: src/components/AnnouncementTools.jsx:353
 msgid "Publish Announcement"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:211
+#: src/components/AnnouncementTools.jsx:214
 msgid ""
 "Publish announcements shown automatically to players upon entering the "
-"game. Only admins can manage announcements."
+"game. Cooldown between posts: Trial Mod 1 minute, Moderator 30 seconds, "
+"Admin 5 seconds."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:348
+#: src/components/AnnouncementTools.jsx:353
 msgid "Publishing..."
 msgstr ""
 
@@ -6823,12 +6827,12 @@ msgstr ""
 msgid "Redo"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:371
+#: src/components/AnnouncementTools.jsx:376
 #: src/components/CurrencyMenu.jsx:504
 #: src/components/CurrencyMenu.jsx:619
 #: src/components/RefreshPrompt.jsx:14
 #: src/components/modtools/tabs/LogsTab.jsx:83
-#: src/components/windows/Announcements.jsx:92
+#: src/components/windows/Announcements.jsx:93
 #: src/components/windows/DiplomaticNews.jsx:211
 #: src/components/windows/Faction.jsx:867
 #: src/components/windows/FactionStatisticsView.jsx:200
@@ -7009,6 +7013,7 @@ msgstr ""
 msgid "Request Termination"
 msgstr ""
 
+#: src/components/AnnouncementTools.jsx:46
 #: src/components/windows/FactionBrowser.jsx:24
 #: src/components/windows/FactionProfilePanel.jsx:26
 #: src/components/windows/InventoryMarket.jsx:37
@@ -7186,7 +7191,7 @@ msgstr ""
 #: src/components/windows/MyFactions.jsx:1935
 #: src/components/windows/MyFactions.jsx:1978
 #: src/components/windows/OIDCConsent.jsx:315
-#: src/components/windows/Settings.jsx:172
+#: src/components/windows/Settings.jsx:173
 msgid "Save"
 msgstr ""
 
@@ -7202,7 +7207,7 @@ msgstr ""
 msgid "Save Bio"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:347
+#: src/components/AnnouncementTools.jsx:352
 #: src/components/windows/MyFactions.jsx:3431
 msgid "Save Changes"
 msgstr ""
@@ -7231,11 +7236,11 @@ msgstr ""
 msgid "Save uploaded banner"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:152
+#: src/components/windows/Settings.jsx:153
 msgid "Saved"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:347
+#: src/components/AnnouncementTools.jsx:352
 #: src/components/ProfileShowcase.jsx:361
 #: src/components/ProfileShowcase.jsx:451
 #: src/components/ProfileShowcase.jsx:611
@@ -7347,11 +7352,11 @@ msgstr ""
 msgid "Search regions (e.g. Diyarbakır, Urfa, Mardin)"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:750
+#: src/components/windows/Settings.jsx:761
 msgid "Search settings"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:751
+#: src/components/windows/Settings.jsx:762
 msgid "Search settings…"
 msgstr ""
 
@@ -7421,8 +7426,8 @@ msgstr ""
 msgid "Select File"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:683
-#: src/components/windows/Settings.jsx:687
+#: src/components/windows/Settings.jsx:694
+#: src/components/windows/Settings.jsx:698
 msgid "Select Language"
 msgstr ""
 
@@ -7620,7 +7625,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:771
+#: src/components/windows/Settings.jsx:782
 msgid "Settings categories"
 msgstr ""
 
@@ -7657,7 +7662,7 @@ msgstr ""
 msgid "Shop"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:388
+#: src/components/windows/Settings.jsx:391
 msgid "Show Active Zones"
 msgstr ""
 
@@ -7682,11 +7687,11 @@ msgstr ""
 msgid "Show Featured"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:372
+#: src/components/windows/Settings.jsx:375
 msgid "Show Grid"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:405
+#: src/components/windows/Settings.jsx:408
 msgid "Show Grid in white instead of black."
 msgstr ""
 
@@ -7703,27 +7708,31 @@ msgstr ""
 msgid "Show Layer"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:380
+#: src/components/windows/Settings.jsx:383
 msgid "Show Pixel Activity"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:458
+#: src/components/windows/Settings.jsx:461
 msgid "Show War Declaration Pop-ups"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:396
+#: src/components/windows/Settings.jsx:399
 msgid "Show War Territory Halos"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:381
+#: src/components/windows/Settings.jsx:384
 msgid "Show circles where pixels are placed."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:389
+#: src/components/windows/Settings.jsx:392
 msgid "Show fire markers for recent pixel activity."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:397
+#: src/components/windows/Settings.jsx:470
+msgid "Show garlands and falling snow during winter holidays."
+msgstr ""
+
+#: src/components/windows/Settings.jsx:400
 msgid ""
 "Show glowing borders around friendly, enemy, and active combat zones during "
 "war."
@@ -7739,7 +7748,7 @@ msgstr ""
 msgid "Show menu"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:336
+#: src/components/AnnouncementTools.jsx:339
 msgid "Show on game entry"
 msgstr ""
 
@@ -7814,12 +7823,12 @@ msgstr ""
 msgid "Sort listings"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:49
+#: src/components/windows/Settings.jsx:50
 msgid "Sound"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:576
-#: src/components/windows/Settings.jsx:578
+#: src/components/windows/Settings.jsx:587
+#: src/components/windows/Settings.jsx:589
 msgid "Soundtrack volume"
 msgstr ""
 
@@ -8256,7 +8265,7 @@ msgstr ""
 msgid "Text Color"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:327
+#: src/components/windows/Settings.jsx:330
 msgid "That key is already assigned."
 msgstr ""
 
@@ -8303,13 +8312,13 @@ msgstr ""
 msgid "The server returned a non-JSON response."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:474
-#: src/components/windows/Settings.jsx:477
+#: src/components/windows/Settings.jsx:485
+#: src/components/windows/Settings.jsx:488
 msgid "Themes"
 msgstr ""
 
 #: src/components/EntryAnnouncementsModal.jsx:203
-#: src/components/windows/Announcements.jsx:108
+#: src/components/windows/Announcements.jsx:109
 msgid "There are currently no active announcements."
 msgstr ""
 
@@ -8441,7 +8450,7 @@ msgid ""
 "on the template, should be one pixel on the canvas."
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:260
+#: src/components/AnnouncementTools.jsx:263
 #: src/components/Table.jsx:27
 #: src/components/windows/Faction.jsx:1640
 #: src/components/windows/MyFactions.jsx:1838
@@ -8489,31 +8498,31 @@ msgstr ""
 msgid "Today's 1% Member Dues"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:75
+#: src/components/windows/Settings.jsx:76
 msgid "Toggle Easter Egg"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:69
+#: src/components/windows/Settings.jsx:70
 msgid "Toggle Grid"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:71
+#: src/components/windows/Settings.jsx:72
 msgid "Toggle Historical View"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:76
+#: src/components/windows/Settings.jsx:77
 msgid "Toggle Pencil Mode"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:70
+#: src/components/windows/Settings.jsx:71
 msgid "Toggle Pixel Activity"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:72
+#: src/components/windows/Settings.jsx:73
 msgid "Toggle Sound"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:74
+#: src/components/windows/Settings.jsx:75
 msgid "Toggle Template Overlay"
 msgstr ""
 
@@ -8615,7 +8624,7 @@ msgstr ""
 msgid "Total rating"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:144
+#: src/components/windows/Settings.jsx:145
 msgid "Track"
 msgstr ""
 
@@ -8657,6 +8666,7 @@ msgid "Treaty clause"
 msgstr ""
 
 #: src/components/Admintools.jsx:408
+#: src/components/AnnouncementCard.jsx:27
 msgid "Trial Mod"
 msgstr ""
 
@@ -8676,7 +8686,7 @@ msgstr ""
 msgid "Triple Stripe"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:373
+#: src/components/windows/Settings.jsx:376
 msgid "Turn on grid to highlight pixel borders."
 msgstr ""
 
@@ -8876,8 +8886,8 @@ msgstr ""
 msgid "Unmuted Sound"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:399
-#: src/components/AnnouncementTools.jsx:403
+#: src/components/AnnouncementTools.jsx:405
+#: src/components/AnnouncementTools.jsx:409
 msgid "Unpin"
 msgstr ""
 
@@ -8897,7 +8907,7 @@ msgstr ""
 msgid "Unwhitelist"
 msgstr ""
 
-#: src/components/AnnouncementCard.jsx:17
+#: src/components/AnnouncementCard.jsx:36
 msgid "Update"
 msgstr ""
 
@@ -8991,7 +9001,7 @@ msgstr ""
 msgid "Use d, h, or m units (up to 10 years), or permanent."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:413
+#: src/components/windows/Settings.jsx:416
 msgid "Use our custom cursor"
 msgstr ""
 
@@ -9167,16 +9177,21 @@ msgstr ""
 msgid "Void applies each tier's multiplier."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:581
+#: src/components/windows/Settings.jsx:592
 msgid "Volume for adaptive peace, war, and combat music."
 msgstr ""
 
-#: src/components/windows/Settings.jsx:654
+#: src/components/windows/Settings.jsx:665
 msgid "Volume for this sound effect."
 msgstr ""
 
 #: src/components/WarDeclarationPopup.jsx:280
 msgid "WAR DECLARATION"
+msgstr ""
+
+#: src/components/AnnouncementTools.jsx:350
+#, javascript-format
+msgid "Wait ${ cooldownLeft }s"
 msgstr ""
 
 #: src/components/windows/RegionTemplateGenerator.jsx:2737
@@ -9209,7 +9224,7 @@ msgid "War Ended"
 msgstr ""
 
 #: src/components/SoundtrackPlayer.jsx:106
-#: src/components/windows/Settings.jsx:627
+#: src/components/windows/Settings.jsx:638
 msgid "War Playlist"
 msgstr ""
 
@@ -9429,7 +9444,7 @@ msgstr ""
 msgid "Work Area"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:301
+#: src/components/AnnouncementTools.jsx:304
 msgid "Write the announcement details players will see when they enter the game..."
 msgstr ""
 
@@ -9743,12 +9758,12 @@ msgid "Zoom"
 msgstr ""
 
 #: src/components/windows/RegionTemplateGenerator.jsx:3324
-#: src/components/windows/Settings.jsx:78
+#: src/components/windows/Settings.jsx:79
 msgid "Zoom In"
 msgstr ""
 
 #: src/components/windows/RegionTemplateGenerator.jsx:3310
-#: src/components/windows/Settings.jsx:77
+#: src/components/windows/Settings.jsx:78
 msgid "Zoom Out"
 msgstr ""
 
@@ -9758,7 +9773,7 @@ msgstr ""
 msgid "Zoom in"
 msgstr ""
 
-#: src/components/windows/Settings.jsx:441
+#: src/components/windows/Settings.jsx:444
 msgid "Zoom in on canvas taps instead of placing pixels."
 msgstr ""
 
@@ -9885,7 +9900,7 @@ msgstr ""
 msgid "e.g. Paid daily from loser treasury"
 msgstr ""
 
-#: src/components/AnnouncementTools.jsx:264
+#: src/components/AnnouncementTools.jsx:267
 msgid "e.g. Season 2 Map Update"
 msgstr ""
 

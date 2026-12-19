@@ -1,6 +1,10 @@
 /*
  * Reusable safe announcement card used in Entry Modal, Announcements Window,
- * and Admin management preview. Never uses raw HTML injection.
+ * and staff management preview. Never uses raw HTML injection.
+ *
+ * The card color shows the role of the author (trial mod: lime gradient,
+ * mod: green gradient, admin: red gradient) and it is signed with
+ * "By <name> (<role>)". On holidays it gets a garland and snow.
  */
 
 import { memo } from 'preact/compat';
@@ -10,6 +14,21 @@ import {
   normalizeAnnouncementCategory,
   splitAnnouncementParagraphs,
 } from '../utils/announcementRules.js';
+import useSeason from './hooks/useSeason.js';
+import Snowflakes from './Snowflakes.jsx';
+
+export function getRoleLabel(role) {
+  switch (role) {
+    case 'admin':
+      return t`Admin`;
+    case 'mod':
+      return t`Moderator`;
+    case 'trialmod':
+      return t`Trial Mod`;
+    default:
+      return '';
+  }
+}
 
 export function getCategoryLabel(category) {
   switch (normalizeAnnouncementCategory(category)) {
@@ -47,15 +66,28 @@ function AnnouncementCard({ announcement, showStatus = false }) {
   const category = normalizeAnnouncementCategory(announcement.category);
   const paragraphs = splitAnnouncementParagraphs(announcement.content);
   const formattedDate = formatAnnouncementDate(announcement.createdAt);
+  const season = useSeason();
+  const role = announcement.authorRole || '';
+  const roleLabel = getRoleLabel(role);
+
+  const classes = [
+    'announcement-card',
+    `is-cat-${category}`,
+    role && `is-role-${role}`,
+    announcement.pinned && 'is-pinned',
+    announcement.active === false && 'is-inactive',
+    season?.garland && 'is-festive',
+  ].filter(Boolean).join(' ');
 
   return (
-    <article
-      className={
-        `announcement-card is-cat-${category}`
-        + `${announcement.pinned ? ' is-pinned' : ''}`
-        + `${announcement.active === false ? ' is-inactive' : ''}`
-      }
-    >
+    <article className={classes}>
+      {season?.garland && (
+        <>
+          <div className="garland is-top" aria-hidden="true" />
+          <div className="garland is-bottom" aria-hidden="true" />
+        </>
+      )}
+      {season?.snow && <Snowflakes count={9} />}
       <header className="announcement-card-head">
         <div className="announcement-card-badges">
           <span className={`announcement-cat-badge is-cat-${category}`}>
@@ -74,14 +106,9 @@ function AnnouncementCard({ announcement, showStatus = false }) {
             </span>
           )}
         </div>
-        {(formattedDate || announcement.authorName) && (
+        {formattedDate && (
           <div className="announcement-card-meta">
-            {announcement.authorName && (
-              <span className="announcement-card-author">{announcement.authorName}</span>
-            )}
-            {formattedDate && (
-              <time className="announcement-card-date">{formattedDate}</time>
-            )}
+            <time className="announcement-card-date">{formattedDate}</time>
           </div>
         )}
       </header>
@@ -93,6 +120,16 @@ function AnnouncementCard({ announcement, showStatus = false }) {
           <p key={`${announcement.id}-p-${idx}`}>{paragraph}</p>
         ))}
       </div>
+
+      {announcement.authorName && (
+        <footer className="announcement-card-signature">
+          <span>{t`By`}</span>
+          <strong className="announcement-card-author">{announcement.authorName}</strong>
+          {roleLabel && (
+            <span className="announcement-role-tag">({roleLabel})</span>
+          )}
+        </footer>
+      )}
     </article>
   );
 }

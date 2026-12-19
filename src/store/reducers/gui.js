@@ -14,6 +14,8 @@ const initialState = {
   showMvmCtrls: false,
   autoZoomIn: false,
   isPotato: false,
+  // seasonal decorations (garland, snow) on holidays and in winter
+  holidayTheme: true,
   isLightGrid: false,
   compactPalette: false,
   paletteOpen: true,
@@ -151,6 +153,13 @@ export default function gui(
       return {
         ...state,
         isPotato: !state.isPotato,
+      };
+    }
+
+    case 's/TGL_HOLIDAY_THEME': {
+      return {
+        ...state,
+        holidayTheme: !(state.holidayTheme ?? true),
       };
     }
 
@@ -448,6 +457,7 @@ export default function gui(
           ...(persisted.moodPlaylists || state.moodPlaylists || {}),
         },
         animateBrush: state.animateBrush ?? false,
+        holidayTheme: state.holidayTheme ?? true,
         audioVolume: state.audioVolume ?? 100,
         soundVolumes: {
           colorSelect: persisted.placementVolume ?? 100,

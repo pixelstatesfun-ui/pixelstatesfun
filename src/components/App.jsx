@@ -28,10 +28,12 @@ import VoidTimer from './VoidTimer.jsx';
 import CurrencyMenu from './CurrencyMenu.jsx';
 import SoundtrackPlayer from './SoundtrackPlayer.jsx';
 import EntryAnnouncementsModal from './EntryAnnouncementsModal.jsx';
+import SeasonalOverlay from './SeasonalOverlay.jsx';
 
 const App = () => (
   <>
     <Style />
+    <SeasonalOverlay />
     <MenuProvider>
       <BrushButton />
       <FactionCoordination />

@@ -5,7 +5,11 @@ import { USERLVL } from '../core/constants.js';
 import {
   ANNOUNCEMENT_TITLE_MAX,
   ANNOUNCEMENT_CONTENT_MAX,
+  canEditAnnouncement,
   canManageAnnouncements,
+  getAnnouncementCooldownMs,
+  getAnnouncementRole,
+  getAnnouncementRoleLabel,
   normalizeAnnouncementCategory,
   validateAnnouncementInput,
   sortAnnouncements,
@@ -15,17 +19,53 @@ import {
   splitAnnouncementParagraphs,
 } from './announcementRules.js';
 
-test('canManageAnnouncements grants access exclusively to admins', () => {
+test('canManageAnnouncements grants access to trial mods, mods and admins', () => {
   assert.equal(canManageAnnouncements(USERLVL.ADMIN), true);
   assert.equal(canManageAnnouncements(105), true);
-  assert.equal(canManageAnnouncements(USERLVL.MOD), false);
-  assert.equal(canManageAnnouncements(USERLVL.TRIALMOD), false);
+  assert.equal(canManageAnnouncements(USERLVL.MOD), true);
+  assert.equal(canManageAnnouncements(USERLVL.TRIALMOD), true);
+  assert.equal(canManageAnnouncements(USERLVL.JANNY), false);
   assert.equal(canManageAnnouncements(USERLVL.CHATMOD), false);
   assert.equal(canManageAnnouncements(USERLVL.VERIFIED), false);
   assert.equal(canManageAnnouncements(USERLVL.ANONYM), false);
   assert.equal(canManageAnnouncements(null), false);
   assert.equal(canManageAnnouncements(undefined), false);
   assert.equal(canManageAnnouncements('invalid'), false);
+});
+
+test('getAnnouncementRole maps user levels to role tiers', () => {
+  assert.equal(getAnnouncementRole(USERLVL.ADMIN), 'admin');
+  assert.equal(getAnnouncementRole(USERLVL.MOD), 'mod');
+  assert.equal(getAnnouncementRole(USERLVL.TRIALMOD), 'trialmod');
+  assert.equal(getAnnouncementRole(USERLVL.JANNY), null);
+  assert.equal(getAnnouncementRole('invalid'), null);
+  assert.equal(getAnnouncementRoleLabel('trialmod'), 'Trial Mod');
+});
+
+test('cooldown is 60s for trial mods, 30s for mods and 5s for admins', () => {
+  assert.equal(getAnnouncementCooldownMs(USERLVL.TRIALMOD), 60000);
+  assert.equal(getAnnouncementCooldownMs(USERLVL.MOD), 30000);
+  assert.equal(getAnnouncementCooldownMs(USERLVL.ADMIN), 5000);
+  assert.equal(getAnnouncementCooldownMs(USERLVL.VERIFIED), 0);
+});
+
+test('canEditAnnouncement: admins edit all, others own or lower roles only', () => {
+  const adminPost = { authorId: 1, authorLvl: USERLVL.ADMIN };
+  const modPost = { authorId: 2, authorLvl: USERLVL.MOD };
+  const trialPost = { authorId: 3, authorLvl: USERLVL.TRIALMOD };
+  const admin = { id: 1, userlvl: USERLVL.ADMIN };
+  const mod = { id: 2, userlvl: USERLVL.MOD };
+  const trial = { id: 3, userlvl: USERLVL.TRIALMOD };
+
+  assert.equal(canEditAnnouncement(admin, trialPost), true);
+  assert.equal(canEditAnnouncement(mod, trialPost), true);
+  assert.equal(canEditAnnouncement(mod, modPost), true);
+  assert.equal(canEditAnnouncement(mod, adminPost), false);
+  assert.equal(canEditAnnouncement(trial, trialPost), true);
+  assert.equal(canEditAnnouncement(trial, modPost), false);
+  assert.equal(canEditAnnouncement({ id: 9, userlvl: USERLVL.TRIALMOD }, trialPost), false);
+  assert.equal(canEditAnnouncement({ id: 9, userlvl: USERLVL.VERIFIED }, trialPost), false);
+  assert.equal(canEditAnnouncement(null, trialPost), false);
 });
 
 test('validateAnnouncementInput validates required fields, lengths, and category allowlist', () => {

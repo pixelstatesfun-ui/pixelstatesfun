@@ -1,6 +1,6 @@
 /*
  * Game Entry Announcements Modal.
- * Automatically displays active admin announcements when entering the game,
+ * Automatically displays active staff announcements when entering the game,
  * unless the user already dismissed the current announcement set.
  */
 
@@ -50,7 +50,7 @@ function isAutostartBypassEnabled() {
 function EntryAnnouncementsModal() {
   const dispatch = useDispatch();
   const userlvl = useSelector((state) => state.user.userlvl);
-  const isAdmin = canManageAnnouncements(userlvl);
+  const isStaff = canManageAnnouncements(userlvl);
 
   const [announcements, setAnnouncements] = useState([]);
   const [open, setOpen] = useState(false);
@@ -222,7 +222,7 @@ function EntryAnnouncementsModal() {
           )}
 
           <div className="announcements-entry-actions">
-            {isAdmin && (
+            {isStaff && (
               <button
                 type="button"
                 className="announcements-btn-secondary"

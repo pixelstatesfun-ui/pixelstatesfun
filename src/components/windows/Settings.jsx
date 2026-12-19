@@ -19,6 +19,7 @@ import {
   toggleActiveZones,
   toggleWarHalos,
   toggleBrushAnimation,
+  toggleHolidayTheme,
   toggleMvmCtrls,
   toggleMute,
   toggleAutoZoomIn,
@@ -213,6 +214,7 @@ const Settings = () => {
     compactPalette,
     isPotato,
     isLightGrid,
+    holidayTheme,
     selectedStyle,
     isMuted,
     chatNotify,
@@ -240,6 +242,7 @@ const Settings = () => {
     state.gui.compactPalette,
     state.gui.isPotato,
     state.gui.isLightGrid,
+    state.gui.holidayTheme ?? true,
     state.gui.style,
     state.gui.mute,
     state.gui.chatNotify,
@@ -459,6 +462,14 @@ const Settings = () => {
     desc: t`Display a pop-up banner when a faction declares war.`,
     value: warPopupEnabled,
     onToggle: () => dispatch(toggleWarPopup()),
+  }));
+  items.push(toggleEntry({
+    cat: categories[2],
+    key: 'holidayTheme',
+    title: t`Holiday Decorations`,
+    desc: t`Show garlands and falling snow during winter holidays.`,
+    value: holidayTheme,
+    onToggle: () => dispatch(toggleHolidayTheme()),
   }));
   if (window.ssv?.availableStyles) {
     const normalizedSelectedStyle = normalizeStyleName(
