@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Mobile HUD Verification Harness</title>
+  <link rel="stylesheet" href="../src/styles/default.css" />
+  <link rel="stylesheet" href="../src/styles/theme-pixelstates.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(135deg, #b8dcff 0%, #8ec5fc 48%, #d7c7a5 48%, #c9b58d 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Left -->
+  <div id="menubutton" class="actionbuttons" role="button" tabindex="0" data-hud="menubutton">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+  </div>
+
+  <button id="quickcanvas" type="button" class="actionbuttons quickaccess-button quickaccess-standalone" data-hud="quickcanvas">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/></svg>
+  </button>
+
+  <div class="currency-hud-anchor" data-hud="currency">
+    <button id="currencybutton" type="button" class="actionbuttons currency-hud-btn">
+      <svg class="currency-coin-icon" viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="10"/></svg>
+      <span>12.4k</span>
+    </button>
+  </div>
+
+  <!-- Top Center -->
+  <div class="cooldownbox show" data-hud="cooldown">3:42</div>
+  <div class="notifybox show" data-hud="notify">Overlay ON</div>
+
+  <!-- Top Right -->
+  <button type="button" class="pixel-rank-counter has-globe" data-hud="rank">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#38bdf8"><polygon points="12,2 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9"/></svg>
+    <span class="pixel-rank-progress-track">
+      <span class="pixel-rank-progress-fill" style="width: 64%"></span>
+      <span class="pixel-rank-progress-label">64% · 12.8k / 20.0k</span>
+      <span class="pixel-rank-progress-mobile-label">64%</span>
+    </span>
+    <span class="pixel-rank-next-badge">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#f59e0b"><circle cx="12" cy="12" r="10"/></svg>
+    </span>
+  </button>
+
+  <button id="quickglobe" type="button" class="actionbuttons quickaccess-button quickaccess-standalone" data-hud="quickglobe">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>
+  </button>
+
+  <div class="void-timer" data-hud="voidtimer">
+    <strong>00:09:08</strong>
+    <span>left for void</span>
+  </div>
+
+  <!-- Left QuickAccess Column -->
+  <div id="qa" class="quickaccess-buttons is-collapsed" data-hud="quickaccess">
+    <button type="button" class="actionbuttons quickaccess-button"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/></svg></button>
+    <button type="button" class="actionbuttons quickaccess-button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button>
+    <button type="button" class="actionbuttons quickaccess-button"><svg viewBox="0 0 24 24"><polygon points="12,3 21,20 3,20"/></svg></button>
+    <button type="button" class="actionbuttons quickaccess-button"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/></svg></button>
+    <button type="button" class="actionbuttons quickaccess-button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button>
+    <button type="button" class="actionbuttons quickaccess-button"><svg viewBox="0 0 24 24"><polygon points="12,3 21,20 3,20"/></svg></button>
+    <button type="button" class="actionbuttons quickaccess-button"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/></svg></button>
+    <button type="button" class="actionbuttons quickaccess-button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button>
+  </div>
+
+  <!-- Bottom Left -->
+  <div id="pencilbutton" class="actionbuttons ppencil" role="button" tabindex="0" data-hud="pencil">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg>
+  </div>
+
+  <div id="mvmctrls" style="display:none">
+    <div id="leftbtn" class="actionbuttons" data-hud="mvm-left">◀</div>
+    <div id="backwardbtn" class="actionbuttons" data-hud="mvm-back">▼</div>
+    <div id="rightbtn" class="actionbuttons" data-hud="mvm-right">▶</div>
+    <div id="upbtn" class="actionbuttons" data-hud="mvm-up">▲</div>
+    <div id="forwardbtn" class="actionbuttons" data-hud="mvm-fwd">●</div>
+    <div id="downbtn" class="actionbuttons" data-hud="mvm-down">▼</div>
+  </div>
+
+  <div class="onlinebox" data-hud="online">
+    <span>31</span> · <span>62.5k</span>
+  </div>
+  <div class="coorbox" data-hud="coords">(-14454, -1867)</div>
+
+  <!-- Music Dock -->
+  <div id="musicdock" class="music-dock" data-hud="musicdock">
+    <div class="music-dock-meta">
+      <span class="music-dock-badge source-faction">FAC</span>
+      <span class="music-dock-title">Battle March</span>
+    </div>
+    <div class="music-dock-controls">
+      <button type="button" class="music-dock-btn">⏮</button>
+      <button type="button" class="music-dock-btn primary">▶</button>
+      <button type="button" class="music-dock-btn">⏭</button>
+    </div>
+  </div>
+
+  <!-- Bottom Right -->
+  <button type="button" class="actionbuttons faction-coordination-button" data-hud="coordbtn">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"/></svg>
+  </button>
+
+  <div id="brushbutton" class="actionbuttons" data-hud="brush">2x2</div>
+
+  <div id="chatbutton" class="actionbuttons" data-hud="chat">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+  </div>
+
+  <div id="palselbutton" class="actionbuttons" data-hud="palsel">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/></svg>
+  </div>
+
+  <!-- Palette -->
+  <div id="palettebox" data-hud="palette"></div>
+
+  <script type="module">
+    import {
+      getDefaultQuickAccessOpen,
+      computePaletteLayout,
+      computeMusicDockLeft,
+    } from '../src/utils/hudVisibility.js';
+
+    const colors = [
+      '#ffffff','#e4e4e4','#888888','#222222','#ffa7d1','#e50000','#e59500','#a06a42',
+      '#e5d900','#94e044','#02be01','#00d3dd','#0083c7','#0000ea','#cf6ee4','#820080',
+      '#ffddcc','#ff9966','#cc3300','#660000','#ffeeaa','#99cc33','#006633','#66ffff',
+      '#006699','#333399','#9966cc','#4b0082','#f4a460','#8b4513','#2f4f4f','#000000',
+    ];
+
+    function syncLayout({ expandQA = null, showMvm = false } = {}) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const qa = document.getElementById('qa');
+      const shouldOpen = expandQA !== null ? expandQA : getDefaultQuickAccessOpen(w);
+      qa.classList.toggle('is-collapsed', !shouldOpen);
+
+      const mvm = document.getElementById('mvmctrls');
+      const pencil = document.getElementById('pencilbutton');
+      mvm.style.display = showMvm ? 'block' : 'none';
+      mvm.classList.toggle('show', showMvm);
+      pencil.classList.toggle('is-lifted', showMvm);
+
+      const pal = document.getElementById('palettebox');
+      const layout = computePaletteLayout({ width: w, height: h }, colors.length, false);
+      pal.style.display = 'flex';
+      pal.style.flexWrap = 'wrap';
+      pal.style.flexDirection = layout.flexDirection;
+      pal.style.height = `${layout.height}px`;
+      pal.style.width = `${layout.width}px`;
+      pal.innerHTML = '';
+      for (const hex of colors) {
+        const span = document.createElement('span');
+        span.style.width = `${layout.spanSize}px`;
+        span.style.height = `${layout.spanSize}px`;
+        span.style.backgroundColor = hex;
+        span.style.display = 'inline-block';
+        pal.appendChild(span);
+      }
+
+      const coorRect = document.querySelector('.coorbox').getBoundingClientRect();
+      const dock = document.getElementById('musicdock');
+      const left = computeMusicDockLeft({ coorRight: coorRect.right, viewportWidth: w });
+      dock.style.left = `${left}px`;
+    }
+
+    window.__syncLayout = syncLayout;
+    window.__checkOverlaps = () => {
+      const els = Array.from(document.querySelectorAll('[data-hud]')).filter((el) => {
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+        if (el.closest('[style*="display: none"], [style*="display:none"]')) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      const rects = els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          name: el.getAttribute('data-hud'),
+          left: Math.round(r.left * 10) / 10,
+          top: Math.round(r.top * 10) / 10,
+          right: Math.round(r.right * 10) / 10,
+          bottom: Math.round(r.bottom * 10) / 10,
+          width: Math.round(r.width * 10) / 10,
+          height: Math.round(r.height * 10) / 10,
+        };
+      });
+      const overlaps = [];
+      const outOfBounds = [];
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      for (const r of rects) {
+        if (r.left < 0 || r.top < 0 || r.right > vw + 0.5 || r.bottom > vh + 0.5) {
+          outOfBounds.push(r);
+        }
+      }
+      for (let i = 0; i < rects.length; i += 1) {
+        for (let j = i + 1; j < rects.length; j += 1) {
+          const a = rects[i];
+          const b = rects[j];
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 0.5 && oy > 0.5) {
+            overlaps.push({ a: a.name, b: b.name, ox: Math.round(ox), oy: Math.round(oy) });
+          }
+        }
+      }
+      return { viewport: { vw, vh }, count: rects.length, overlaps, outOfBounds, rects };
+    };
+
+    window.addEventListener('resize', () => syncLayout());
+    syncLayout();
+  </script>
+</body>
+</html>

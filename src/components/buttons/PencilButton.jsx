@@ -61,13 +61,15 @@ const PencilButton = () => {
     }
   }
 
+  const lifted = Boolean(holdPaint || showMvmCtrls);
+  if (lifted) {
+    className += ' is-lifted';
+  }
+
   return (
     <div
       id="pencilbutton"
       className={className}
-      style={{
-        bottom: (holdPaint || showMvmCtrls) ? 180 : 98,
-      }}
       role="button"
       title={title}
       tabIndex={-1}

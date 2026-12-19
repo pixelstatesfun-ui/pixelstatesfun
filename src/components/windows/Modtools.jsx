@@ -16,6 +16,7 @@ import IIDTools from '../IIDTools.jsx';
 import ManageVip from '../ManageVip.jsx';
 import ChaosTools from '../ChaosTools.jsx';
 import CooldownTools from '../CooldownTools.jsx';
+import AnnouncementTools from '../AnnouncementTools.jsx';
 import { USERLVL } from '../../core/constants.js';
 
 const CONTENT = {
@@ -27,6 +28,7 @@ const CONTENT = {
   'Manage VIP': ManageVip,
   'Chaos Event': ChaosTools,
   Cooldown: CooldownTools,
+  Announcements: AnnouncementTools,
 };
 
 function getPartLabel(part) {
@@ -37,6 +39,8 @@ function getPartLabel(part) {
       return t`Chaos Event`;
     case 'Cooldown':
       return t`Cooldown`;
+    case 'Announcements':
+      return t`Announcements`;
     default:
       return part;
   }
@@ -74,6 +78,7 @@ function Modtools() {
         case 'Manage VIP':
         case 'Chaos Event':
         case 'Cooldown':
+        case 'Announcements':
           return userlvl >= USERLVL.ADMIN;
         default:
           return false;

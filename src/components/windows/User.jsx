@@ -15,7 +15,7 @@ import ClipboardCopyField from '../ClipboardCopyField.jsx';
 import { buildPopUpUrl } from './popUpAvailable.js';
 import { requestUserInfo } from '../../store/actions/fetch.js';
 import { startDm, setUserBlock } from '../../store/actions/thunks.js';
-import BadgeList from '../BadgeList.jsx';
+import ProfileShowcase from '../ProfileShowcase.jsx';
 import VipBanner from '../VipBanner.jsx';
 import { getVipAvatarGlow } from '../../core/vipPersonalization.js';
 import { getPixelRank } from '../../core/pixelRanks.js';
@@ -268,7 +268,7 @@ const User = () => {
           </div>
         </div>
         <PixelRankProgress rank={pixelRank} />
-        <BadgeList badges={userData.badges} />
+        <ProfileShowcase uid={uid} editable={false} fallbackBadges={userData.badges} />
         {(userData.factions.length > 0) && (
           <table>
             <thead>

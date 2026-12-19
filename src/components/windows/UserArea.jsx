@@ -19,7 +19,8 @@ import { api, cdn, u } from '../../utils/utag.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import UserMessages from '../UserMessages.jsx';
 import UserNotifications from '../UserNotifications.jsx';
-import BadgeList from '../BadgeList.jsx';
+import ProfileShowcase from '../ProfileShowcase.jsx';
+import DonateVipPanel from '../DonateVipPanel.jsx';
 import ChangePassword from '../ChangePassword.jsx';
 import ChangeName from '../ChangeName.jsx';
 import ChangeMail from '../ChangeMail.jsx';
@@ -203,6 +204,7 @@ const UserArea = () => {
   const [, thumbUrl] = getUrlsFromMediaIdAndName(avatarId, 'avatar');
   const tabs = [
     ['profile', t`Profile`],
+    ['donate', t`Donate`],
     ['statistics', t`Statistics`],
     ['notifications', t`Notifications`],
     ['factions', t`Factions`],
@@ -386,7 +388,7 @@ const UserArea = () => {
               </a>
             </div>
           )}
-          <BadgeList badges={badges} />
+          <ProfileShowcase uid={uid} editable fallbackBadges={badges} />
           <div className="userarea-actions">
             <button type="button" onClick={logout}>{t`Log out`}</button>
             <button type="button" onClick={() => setArea('CHANGE_NAME')}>
@@ -410,6 +412,12 @@ const UserArea = () => {
             </button>
           </div>
           {(Area) && <Area key="area" done={done} />}
+        </section>
+      )}
+
+      {activeTab === 'donate' && (
+        <section className="userarea-panel userarea-panel-wide">
+          <DonateVipPanel />
         </section>
       )}
 

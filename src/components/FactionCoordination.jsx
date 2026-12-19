@@ -821,12 +821,6 @@ const FactionCoordination = () => {
           <button
             type="button"
             className={`actionbuttons faction-coordination-button${enabled ? ' pressed' : ''}`}
-            style={{
-              position: 'fixed',
-              bottom: '16px',
-              right: '139px',
-              zIndex: 9,
-            }}
             aria-pressed={enabled}
             title={t`Union & Faction Coordination Tool`}
             aria-label={t`Union & Faction Coordination Tool`}
@@ -838,13 +832,14 @@ const FactionCoordination = () => {
           {enabled && (
             <div
               className="faction-coordination-toolbar expanded"
-              style={{
-                position: 'fixed',
-                ...(panelPosition
-                  ? { left: `${panelPosition.left}px`, top: `${panelPosition.top}px` }
-                  : { bottom: '59px', right: '139px' }),
-                zIndex: 12,
-              }}
+              style={panelPosition
+                ? {
+                    left: `${panelPosition.left}px`,
+                    top: `${panelPosition.top}px`,
+                    right: 'auto',
+                    bottom: 'auto',
+                  }
+                : undefined}
               ref={toolbarRef}
               aria-label={t`Coordination tools`}
             >

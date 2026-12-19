@@ -11,6 +11,7 @@ import {
 import { selectColor } from '../store/actions/index.js';
 import useWindowSize from './hooks/resize.js';
 import { USERLVL } from '../core/constants.js';
+import { computePaletteLayout } from '../utils/hudVisibility.js';
 
 
 /*
@@ -24,33 +25,13 @@ function getStylesByWindowSize(
   clrHide,
   compactPalette,
 ) {
-  const {
-    width: windowWidth,
-    height: windowHeight,
-  } = windowSize;
   const numCal = colors.length - clrHide;
-
-  let flexDirection;
-  let spanSize;
-  let paletteCols;
-  if (windowWidth <= 300 || windowHeight <= 432) {
-    // tiny compact palette
-    spanSize = 24;
-    paletteCols = 5;
-    flexDirection = 'row';
-  } else if (compactPalette) {
-    // compact palette
-    spanSize = 28;
-    paletteCols = 5;
-    flexDirection = 'row';
-  } else {
-    // ordinary palette (one or two columns)
-    spanSize = 24;
-    paletteCols = (windowHeight < 801) ? 2 : 1;
-    flexDirection = 'column';
-  }
-  const height = Math.ceil(numCal / paletteCols) * spanSize;
-  const width = spanSize * paletteCols;
+  const {
+    flexDirection,
+    spanSize,
+    height,
+    width,
+  } = computePaletteLayout(windowSize, numCal, compactPalette);
 
   if (!paletteOpen) {
     return [{

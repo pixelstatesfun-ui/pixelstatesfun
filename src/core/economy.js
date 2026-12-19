@@ -28,6 +28,7 @@ import {
 } from '../utils/warCombatRules.js';
 import {
   applyExplicitVipGrant,
+  applyPatreonVipSync,
   applyTemporaryVipGrant,
   isLiveVipCacheValid,
   resolvePostExpiryVip,
@@ -40,8 +41,17 @@ import {
   SYSTEM_TREASURY_ID,
   shouldRouteDebitToSystemTreasury,
 } from '../utils/systemTreasury.js';
+import {
+  buildAutoWarEndPayload,
+  evaluateWarInactivity,
+} from '../utils/warInactivityRules.js';
 
 let economySchemaPromise = null;
+let warInactivityTimerStarted = false;
+const WAR_INACTIVITY_SWEEP_INTERVAL_MS = 5 * 60 * 1000;
+const WAR_INACTIVITY_CHECK_THROTTLE_MS = 30_000;
+let lastWarInactivityCheckMs = 0;
+const warInactivityFlight = createSingleFlight();
 
 export function ensureEconomyAndWarSchema() {
   if (economySchemaPromise) return economySchemaPromise;
@@ -235,6 +245,18 @@ export function ensureEconomyAndWarSchema() {
       + ')',
     );
     await safeExec(
+      'ALTER TABLE WarZoneProgress ADD COLUMN IF NOT EXISTS updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+    );
+    if (!warInactivityTimerStarted) {
+      warInactivityTimerStarted = true;
+      const timer = setInterval(() => {
+        settleInactiveWars().catch(() => {});
+      }, WAR_INACTIVITY_SWEEP_INTERVAL_MS);
+      if (typeof timer.unref === 'function') {
+        timer.unref();
+      }
+    }
+    await safeExec(
       'CREATE TABLE IF NOT EXISTS MusicBroadcasts ('
       + 'scopeType varchar(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,'
       + 'scopeId bigint unsigned NOT NULL,'
@@ -412,7 +434,12 @@ async function persistUserVipEntitlements(conn, userId, entitlements = [], clear
   );
   for (let i = 0; i < entitlements.length; i += 1) {
     const entry = entitlements[i];
-    const source = entry.isPermanent || entry.source !== 'shop' ? 'admin' : 'shop';
+    let source = 'admin';
+    if (entry.source === 'patreon') {
+      source = 'patreon';
+    } else if (!entry.isPermanent && entry.source === 'shop') {
+      source = 'shop';
+    }
     // eslint-disable-next-line no-await-in-loop
     await conn.query(
       'INSERT INTO UserVipEntitlements (userId, tier, expiresAt, isPermanent, source) '
@@ -510,6 +537,91 @@ export async function setExplicitUserVipInTransaction(
   );
   invalidateUserVipCache(uid);
   return { found: true, ...resolved };
+}
+
+/**
+ * Synchronizes a user's Patreon-linked VIP tier inside an existing transaction
+ * without overwriting independent Admin or Shop VIP entitlements.
+ */
+export async function syncPatreonUserVipInTransaction(
+  conn,
+  {
+    userId,
+    patreonTier = 0,
+    patreonExpiresAt = null,
+    nowMs = Date.now(),
+  },
+) {
+  const uid = Number(userId) || 0;
+  const [uRow] = await conn.query(
+    'SELECT id, vipTier, vipExpires FROM Users WHERE id = ? FOR UPDATE',
+    [uid],
+  );
+  if (!uRow) {
+    return {
+      found: false,
+      activeVipTier: 0,
+      activeVipExpires: null,
+      isPermanent: false,
+      vipSource: null,
+      hasAdminVip: false,
+      hasPatreonVip: false,
+      fallbackVip: null,
+    };
+  }
+  const existingRows = await conn.query(
+    'SELECT tier, expiresAt, isPermanent, source FROM UserVipEntitlements WHERE userId = ? FOR UPDATE',
+    [uid],
+  );
+  const resolved = applyPatreonVipSync({
+    existingEntitlements: existingRows,
+    currentVipTier: Number(uRow.vipTier || 0),
+    currentVipExpires: uRow.vipExpires || null,
+    patreonTier,
+    patreonExpiresAt,
+    nowMs,
+  });
+  await persistUserVipEntitlements(
+    conn,
+    uid,
+    resolved.entitlementsToSave,
+    resolved.entitlementsToSave.length === 0,
+  );
+  await conn.query(
+    'UPDATE Users SET vipTier = ?, vipExpires = ? WHERE id = ?',
+    [resolved.activeVipTier, resolved.isPermanent ? null : resolved.activeVipExpires, uid],
+  );
+  invalidateUserVipCache(uid);
+  return { found: true, ...resolved };
+}
+
+/**
+ * Standalone transactional wrapper for Patreon VIP sync (OAuth callback,
+ * manual refresh, webhook, or periodic sweeper).
+ */
+export async function syncPatreonUserVip(userId, patreonTier = 0, patreonExpiresAt = null) {
+  const uid = Number(userId) || 0;
+  if (uid <= 0) {
+    return { found: false, activeVipTier: 0, activeVipExpires: null };
+  }
+  await ensureEconomyAndWarSchema();
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const res = await syncPatreonUserVipInTransaction(conn, {
+      userId: uid,
+      patreonTier,
+      patreonExpiresAt,
+      nowMs: Date.now(),
+    });
+    await conn.commit();
+    return res;
+  } catch (err) {
+    await conn.rollback();
+    throw err;
+  } finally {
+    conn.release();
+  }
 }
 
 /**
@@ -686,12 +798,14 @@ export async function getUserVipStatusSnapshot(userId) {
         [uid, new Date()],
       );
       if (entRows.length) {
-        hasAdminVip = Boolean(current.isPermanent)
-          || entRows.some((r) => Boolean(Number(r.isPermanent)) || r.source !== 'shop');
+        const resolveRowSource = (row) => {
+          if (row.source === 'patreon') return 'patreon';
+          if (!Number(row.isPermanent) && row.source === 'shop') return 'shop';
+          return 'admin';
+        };
+        hasAdminVip = entRows.some((r) => resolveRowSource(r) === 'admin');
         const topEnt = entRows[0];
-        vipSource = (Boolean(Number(topEnt.isPermanent)) || topEnt.source !== 'shop')
-          ? 'admin'
-          : 'shop';
+        vipSource = resolveRowSource(topEnt);
         if (!fallbackVip) {
           const fb = entRows.find((r) => Number(r.tier) < current.vipTier);
           if (fb) {
@@ -701,7 +815,7 @@ export async function getUserVipStatusSnapshot(userId) {
                 ? null
                 : (fb.expiresAt ? new Date(fb.expiresAt).toISOString() : null),
               isPermanent: Boolean(Number(fb.isPermanent)),
-              source: (Boolean(Number(fb.isPermanent)) || fb.source !== 'shop') ? 'admin' : 'shop',
+              source: resolveRowSource(fb),
             };
           }
         }
@@ -1549,6 +1663,289 @@ export async function settleDailyEconomyDues(force = false) {
   } catch {
     // Non-fatal wealth tax settlement error
   }
+
+  // 4. Auto-end any active wars that have had 3 consecutive days of inactivity (no NAP created)
+  try {
+    await settleInactiveWars(force);
+  } catch {
+    // Non-fatal war inactivity settlement error
+  }
+}
+
+async function notifyFactionLeadersSystem(connection, factionId, message) {
+  const leaders = await connection.query(
+    'SELECT DISTINCT u.id FROM Users u '
+    + 'INNER JOIN Factions f ON f.id = ? '
+    + 'LEFT JOIN UserFactions uf ON uf.fid = f.id AND uf.uid = u.id '
+    + 'WHERE u.id = f.ownerId OR uf.`role` IN (\'owner\', \'leader\')',
+    [factionId],
+  );
+  const recipientIds = leaders
+    .map((r) => Number(r.id))
+    .filter((id) => Number.isSafeInteger(id) && id > 0);
+  if (!recipientIds.length) return;
+  const safeMsg = String(message).slice(0, 500);
+  const values = recipientIds.flatMap((uid) => [uid, 0, 'Diplomacy', 0, safeMsg]);
+  const placeholders = recipientIds.map(() => '(?, ?, ?, ?, ?)').join(', ');
+  await connection.query(
+    'INSERT INTO UserNotifications (uid, senderUid, senderName, senderUserlvl, message) VALUES '
+    + placeholders,
+    values,
+  ).catch(() => {});
+}
+
+async function cleanupInactiveCoalitionsForPair(connection, factionA, factionB) {
+  const coalitions = await connection.query(
+    'SELECT DISTINCT a.id, a.targetFactionId '
+    + 'FROM FactionAlliances a '
+    + 'INNER JOIN FactionAllianceMembers am ON am.allianceId = a.id '
+    + 'WHERE a.status = \'active\' AND a.allianceType = \'coalition\' '
+    + 'AND ((a.targetFactionId = ? AND am.factionId = ?) '
+    + 'OR (a.targetFactionId = ? AND am.factionId = ?)) '
+    + 'FOR UPDATE',
+    [factionB, factionA, factionA, factionB],
+  );
+  for (const coal of coalitions) {
+    const coalId = Number(coal.id);
+    const targetId = Number(coal.targetFactionId);
+    // eslint-disable-next-line no-await-in-loop
+    const members = await connection.query(
+      'SELECT factionId FROM FactionAllianceMembers WHERE allianceId = ?',
+      [coalId],
+    );
+    let anyMemberStillAtWar = false;
+    for (const member of members) {
+      const mFid = Number(member.factionId);
+      // eslint-disable-next-line no-await-in-loop
+      const memberStatus = await connection.query(
+        'SELECT eventType FROM FactionDiplomacyLogs '
+        + 'WHERE eventType IN (\'war_declared\', \'peace_treaty\') '
+        + 'AND ((factionA = ? AND factionB = ?) OR (factionA = ? AND factionB = ?)) '
+        + 'ORDER BY id DESC LIMIT 1',
+        [mFid, targetId, targetId, mFid],
+      );
+      if (memberStatus[0]?.eventType === 'war_declared') {
+        anyMemberStillAtWar = true;
+        break;
+      }
+    }
+    if (!anyMemberStillAtWar) {
+      // eslint-disable-next-line no-await-in-loop
+      await connection.query(
+        'UPDATE FactionAlliances SET status = \'disbanded\' WHERE id = ?',
+        [coalId],
+      );
+      // eslint-disable-next-line no-await-in-loop
+      await connection.query(
+        'DELETE FROM FactionAllianceMembers WHERE allianceId = ?',
+        [coalId],
+      );
+      // eslint-disable-next-line no-await-in-loop
+      await connection.query(
+        'DELETE FROM FactionAllianceRequests WHERE allianceId = ?',
+        [coalId],
+      );
+    }
+  }
+}
+
+async function settleSingleInactiveWar(candidate) {
+  const warLogId = Number(candidate.warLogId);
+  const fidA = Number(candidate.factionA);
+  const fidB = Number(candidate.factionB);
+  if (!warLogId || !fidA || !fidB) return false;
+
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    // Lock both factions in deterministic ID order to avoid deadlocks with war/peace routes
+    const lockedFactions = await connection.query(
+      'SELECT id, tag, title FROM Factions WHERE id IN (?, ?) ORDER BY id FOR UPDATE',
+      [fidA, fidB].sort((a, b) => a - b),
+    );
+    if (lockedFactions.length !== 2) {
+      await connection.rollback();
+      return false;
+    }
+
+    // Re-verify latest war log row under lock so concurrent ticks never double-end a war
+    const latestRows = await connection.query(
+      'SELECT id, factionA, factionB, eventType, '
+      + 'UNIX_TIMESTAMP(createdAt) AS createdUnix, '
+      + 'UNIX_TIMESTAMP(NOW()) AS nowUnix '
+      + 'FROM FactionDiplomacyLogs '
+      + 'WHERE eventType IN (\'war_declared\', \'peace_treaty\') '
+      + 'AND ((factionA = ? AND factionB = ?) OR (factionA = ? AND factionB = ?)) '
+      + 'ORDER BY id DESC LIMIT 1 FOR UPDATE',
+      [fidA, fidB, fidB, fidA],
+    );
+    const latest = latestRows[0];
+    if (!latest || latest.eventType !== 'war_declared' || Number(latest.id) !== warLogId) {
+      await connection.rollback();
+      return false;
+    }
+
+    // Re-read authoritative war progress inside transaction to prevent ending a war that just saw activity
+    const progressRows = await connection.query(
+      'SELECT side, pixels, UNIX_TIMESTAMP(updatedAt) AS updatedUnix '
+      + 'FROM WarZoneProgress WHERE warLogId = ? FOR UPDATE',
+      [warLogId],
+    );
+    let attackerPixels = 0;
+    let defenderPixels = 0;
+    let lastProgressMs = null;
+    for (const row of progressRows) {
+      const px = Number(row.pixels || 0);
+      if (row.side === 'attacker') attackerPixels += px;
+      else if (row.side === 'defender') defenderPixels += px;
+      if (row.updatedUnix !== null && row.updatedUnix !== undefined) {
+        const uMs = Number(row.updatedUnix) * 1000;
+        if (Number.isFinite(uMs) && (lastProgressMs === null || uMs > lastProgressMs)) {
+          lastProgressMs = uMs;
+        }
+      }
+    }
+
+    const warCreatedMs = Number(latest.createdUnix) * 1000;
+    const nowMs = Number(latest.nowUnix) * 1000;
+    const evaluation = evaluateWarInactivity({
+      warCreatedAt: warCreatedMs,
+      lastActivityAt: lastProgressMs,
+      now: nowMs,
+      attackerPixels,
+      defenderPixels,
+      factionA: Number(latest.factionA),
+      factionB: Number(latest.factionB),
+    });
+
+    if (!evaluation.shouldEnd) {
+      await connection.rollback();
+      return false;
+    }
+
+    const infoMap = new Map(lockedFactions.map((f) => [Number(f.id), f]));
+    const infoA = infoMap.get(Number(latest.factionA)) || { tag: '', title: `Faction #${latest.factionA}` };
+    const infoB = infoMap.get(Number(latest.factionB)) || { tag: '', title: `Faction #${latest.factionB}` };
+
+    const payload = buildAutoWarEndPayload({
+      warLogId,
+      evaluation,
+      factionAInfo: infoA,
+      factionBInfo: infoB,
+    });
+
+    // Conclude active war in FactionDiplomacyLogs WITHOUT creating any FactionNaps record (no NAP)
+    await connection.query(
+      'INSERT INTO FactionDiplomacyLogs (factionA, factionB, actorId, eventType, terms) '
+      + 'VALUES (?, ?, NULL, \'peace_treaty\', ?)',
+      [Number(latest.factionA), Number(latest.factionB), JSON.stringify(payload)],
+    );
+
+    await cleanupInactiveCoalitionsForPair(
+      connection,
+      Number(latest.factionA),
+      Number(latest.factionB),
+    );
+
+    const labelA = infoA.tag ? `[${infoA.tag}] ${infoA.title}` : infoA.title;
+    const labelB = infoB.tag ? `[${infoB.tag}] ${infoB.title}` : infoB.title;
+    const winnerLabel = evaluation.winnerSide === 'attacker'
+      ? labelA
+      : evaluation.winnerSide === 'defender'
+        ? labelB
+        : null;
+    const notifyMsg = winnerLabel
+      ? `War between ${labelA} and ${labelB} ended automatically after 3 days of inactivity. Winner: ${winnerLabel} (${evaluation.attackerPixels} px vs ${evaluation.defenderPixels} px). No NAP was established.`
+      : `War between ${labelA} and ${labelB} ended automatically in a draw after 3 days of inactivity (${evaluation.attackerPixels} px vs ${evaluation.defenderPixels} px). No NAP was established.`;
+
+    await notifyFactionLeadersSystem(connection, Number(latest.factionA), notifyMsg);
+    await notifyFactionLeadersSystem(connection, Number(latest.factionB), notifyMsg);
+
+    await connection.commit();
+    return true;
+  } catch {
+    await connection.rollback().catch(() => {});
+    return false;
+  } finally {
+    connection.release();
+  }
+}
+
+/**
+ * Checks all currently active wars and automatically concludes any war that has
+ * had 3 consecutive days (72 hours) with zero war activity from either side.
+ * The leading faction wins; no NAP is created between the two sides.
+ */
+export async function settleInactiveWars(force = false) {
+  const now = Date.now();
+  if (!force && now - lastWarInactivityCheckMs < WAR_INACTIVITY_CHECK_THROTTLE_MS) {
+    return 0;
+  }
+  return warInactivityFlight.run('settleInactiveWars', async () => {
+    const freshNow = Date.now();
+    if (!force && freshNow - lastWarInactivityCheckMs < WAR_INACTIVITY_CHECK_THROTTLE_MS) {
+      return 0;
+    }
+    lastWarInactivityCheckMs = freshNow;
+    await ensureEconomyAndWarSchema();
+
+    const activeWarRows = await pool.query(
+      'SELECT l.id AS warLogId, l.factionA, l.factionB, '
+      + 'UNIX_TIMESTAMP(l.createdAt) AS warCreatedUnix, '
+      + 'UNIX_TIMESTAMP(MAX(wzp.updatedAt)) AS lastProgressUnix, '
+      + 'UNIX_TIMESTAMP(NOW()) AS nowUnix, '
+      + 'COALESCE(SUM(CASE WHEN wzp.side = \'attacker\' THEN wzp.pixels ELSE 0 END), 0) AS attackerPixels, '
+      + 'COALESCE(SUM(CASE WHEN wzp.side = \'defender\' THEN wzp.pixels ELSE 0 END), 0) AS defenderPixels '
+      + 'FROM FactionDiplomacyLogs l '
+      + 'LEFT JOIN WarZoneProgress wzp ON wzp.warLogId = l.id '
+      + 'WHERE l.eventType = \'war_declared\' '
+      + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+      + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+      + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+      + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+      + 'AND newer.id > l.id) '
+      + 'GROUP BY l.id, l.factionA, l.factionB, l.createdAt',
+    );
+
+    const expired = [];
+    for (const row of activeWarRows) {
+      const warCreatedMs = row.warCreatedUnix !== null && row.warCreatedUnix !== undefined
+        ? Number(row.warCreatedUnix) * 1000
+        : null;
+      const lastProgressMs = row.lastProgressUnix !== null && row.lastProgressUnix !== undefined
+        ? Number(row.lastProgressUnix) * 1000
+        : null;
+      const nowMs = row.nowUnix !== null && row.nowUnix !== undefined
+        ? Number(row.nowUnix) * 1000
+        : Date.now();
+
+      const check = evaluateWarInactivity({
+        warCreatedAt: warCreatedMs,
+        lastActivityAt: lastProgressMs,
+        now: nowMs,
+        attackerPixels: row.attackerPixels,
+        defenderPixels: row.defenderPixels,
+        factionA: row.factionA,
+        factionB: row.factionB,
+      });
+      if (check.shouldEnd) {
+        expired.push(row);
+      }
+    }
+
+    let settledCount = 0;
+    for (const candidate of expired) {
+      // eslint-disable-next-line no-await-in-loop
+      const settled = await settleSingleInactiveWar(candidate);
+      if (settled) settledCount += 1;
+    }
+
+    if (settledCount > 0) {
+      invalidateWarGraphCache();
+    }
+    return settledCount;
+  });
 }
 
 // Short-lived in-memory cache of active wars & ally graph for low-latency pixel war-progress tracking
@@ -1836,8 +2233,8 @@ const warProgressFlusher = createCoalescedCounterFlusher({
   }),
   onFlush: async (_key, { warLogId, side, pixels }) => {
     await pool.query(
-      'INSERT INTO WarZoneProgress (warLogId, side, pixels) VALUES (?, ?, ?) '
-      + 'ON DUPLICATE KEY UPDATE pixels = pixels + VALUES(pixels)',
+      'INSERT INTO WarZoneProgress (warLogId, side, pixels, updatedAt) VALUES (?, ?, ?, CURRENT_TIMESTAMP) '
+      + 'ON DUPLICATE KEY UPDATE pixels = pixels + VALUES(pixels), updatedAt = CURRENT_TIMESTAMP',
       [warLogId, side, pixels],
     );
   },

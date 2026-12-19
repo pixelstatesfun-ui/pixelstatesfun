@@ -2690,3 +2690,23 @@ msgstr "معاينة"
 #: src\components\windows\Settings.jsx
 msgid "Volume for this sound effect."
 msgstr "مستوى الصوت لهذا المؤثر الصوتي."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "انتهت الحرب"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "تنتهي تلقائياً خلال ${ rem } إذا بقي الطرفان دون نشاط (يفوز الطرف المتقدم دون اتفاقية عدم اعتداء)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "انتصر ${ winnerLabel } في الحرب ضد ${ loserLabel }"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "انتهت الحرب بين ${ lblA } و${ lblB } بالتعادل"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "انتهت تلقائياً بعد 3 أيام من عدم النشاط (${ atkPx } بكسل مقابل ${ defPx } بكسل). لم يتم إنشاء اتفاقية عدم اعتداء."

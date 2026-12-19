@@ -452,6 +452,86 @@ test('extractNapTerritoryZones and computeNapMapViewport frame protected zones f
   assert.equal(computeNapMapViewport([], 65536), null);
 });
 
+test('formatDiplomaticNewsItem maps 3-day inactivity auto-ended wars to war_ended without NAP', () => {
+  const victory = formatDiplomaticNewsItem({
+    id: 901,
+    eventType: 'peace_treaty',
+    factionA: 10,
+    factionB: 20,
+    tagA: 'ALP',
+    nameA: 'Alpha',
+    tagB: 'BET',
+    nameB: 'Beta',
+    terms: JSON.stringify({
+      autoEnded: true,
+      reason: 'inactivity_3_days',
+      inactivityDays: 3,
+      noNap: true,
+      isDraw: false,
+      winnerSide: 'defender',
+      winnerFactionId: 20,
+      loserFactionId: 10,
+      attackerPixels: 340,
+      defenderPixels: 1290,
+      terms: [],
+      notes: '',
+    }),
+    createdAt: '2026-12-19T12:00:00.000Z',
+  });
+
+  assert.equal(victory.type, 'war_ended');
+  assert.equal(isNapDiplomaticNewsItem(victory), false);
+  assert.match(victory.headline, /\[BET\] Beta won the war against \[ALP\] Alpha/);
+  assert.match(victory.summary, /3 days of inactivity/i);
+  assert.match(victory.summary, /No NAP/i);
+  assert.ok(victory.autoWarEnd);
+  assert.equal(victory.autoWarEnd.winnerFactionId, 20);
+  assert.equal(victory.autoWarEnd.noNap, true);
+
+  const draw = formatDiplomaticNewsItem({
+    id: 902,
+    eventType: 'peace_treaty',
+    factionA: 10,
+    factionB: 20,
+    tagA: 'ALP',
+    nameA: 'Alpha',
+    tagB: 'BET',
+    nameB: 'Beta',
+    terms: JSON.stringify({
+      autoEnded: true,
+      reason: 'inactivity_3_days',
+      inactivityDays: 3,
+      noNap: true,
+      isDraw: true,
+      winnerSide: null,
+      attackerPixels: 0,
+      defenderPixels: 0,
+    }),
+    createdAt: '2026-12-19T12:00:00.000Z',
+  });
+
+  assert.equal(draw.type, 'war_ended');
+  assert.match(draw.headline, /ended in a draw/i);
+  assert.match(draw.summary, /No NAP/i);
+  assert.equal(draw.autoWarEnd.isDraw, true);
+
+  const manualPeace = formatDiplomaticNewsItem({
+    id: 903,
+    eventType: 'peace_treaty',
+    factionA: 10,
+    factionB: 20,
+    tagA: 'ALP',
+    nameA: 'Alpha',
+    tagB: 'BET',
+    nameB: 'Beta',
+    terms: JSON.stringify({ terms: [], notes: 'Mutual peace' }),
+    createdAt: '2026-12-19T12:00:00.000Z',
+  });
+
+  assert.equal(manualPeace.type, 'peace_signed');
+  assert.equal(manualPeace.autoWarEnd, null);
+});
+
 
 
 

@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Announcements Visual & Interactive Verification</title>
+  <link rel="stylesheet" href="../src/styles/default.css" />
+  <link rel="stylesheet" href="../src/styles/theme-pixelstates.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(135deg, #b8dcff 0%, #8ec5fc 48%, #d7c7a5 48%, #c9b58d 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #admin-host {
+      position: fixed;
+      inset: 24px;
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--window-bg, #1b2230);
+      color: var(--txt-color, #f1f5f9);
+      border: 1px solid var(--border-seperator-color, rgba(148,163,184,.32));
+      border-radius: 12px;
+      padding: 16px;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+      display: none;
+    }
+    @media (max-width: 604px) {
+      #admin-host { inset: 8px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="entry-host"></div>
+  <div id="admin-host"></div>
+
+  <script type="module">
+    import {
+      ANNOUNCEMENT_CATEGORIES,
+      canManageAnnouncements,
+      computeAnnouncementsSignature,
+      filterActiveAnnouncements,
+      normalizeAnnouncementCategory,
+      shouldAutoShowAnnouncements,
+      sortAnnouncements,
+      splitAnnouncementParagraphs,
+      validateAnnouncementInput,
+    } from '../src/utils/announcementRules.js';
+
+    const LABELS = {
+      general: 'Genel',
+      update: 'Güncelleme',
+      event: 'Etkinlik',
+      important: 'Önemli',
+      maintenance: 'Bakım',
+    };
+
+    let nextId = 3;
+    let announcements = [
+      {
+        id: 1,
+        title: 'Sezon 2 Harita ve Faction Güncellemesi',
+        content: 'Yeni 16384x16384 harita desteği ve geliştirilmiş mobil arayüz artık aktif!\n\nTüm oyunculara iyi oyunlar dileriz.',
+        category: 'update',
+        pinned: true,
+        active: true,
+        authorName: 'Admin',
+        createdAt: Date.now() - 3600000,
+        updatedAt: Date.now() - 3600000,
+      },
+      {
+        id: 2,
+        title: 'Hafta Sonu Void Etkinliği',
+        content: 'Cumartesi 20:00 UTC saatinde büyük Void etkinliği başlıyor. Klanlarınızı hazırlayın!',
+        category: 'event',
+        pinned: false,
+        active: true,
+        authorName: 'Admin',
+        createdAt: Date.now() - 7200000,
+        updatedAt: Date.now() - 7200000,
+      },
+    ];
+
+    let dismissedSig = '';
+    let userlvl = 100;
+    let confirmDeleteId = null;
+
+    function createCard(item, showStatus = false) {
+      const cat = normalizeAnnouncementCategory(item.category);
+      const article = document.createElement('article');
+      article.className = `announcement-card is-cat-${cat}${item.pinned ? ' is-pinned' : ''}${item.active ? '' : ' is-inactive'}`;
+
+      const head = document.createElement('header');
+      head.className = 'announcement-card-head';
+      const badges = document.createElement('div');
+      badges.className = 'announcement-card-badges';
+
+      const catBadge = document.createElement('span');
+      catBadge.className = `announcement-cat-badge is-cat-${cat}`;
+      catBadge.textContent = LABELS[cat] || 'Genel';
+      badges.appendChild(catBadge);
+
+      if (item.pinned) {
+        const pinBadge = document.createElement('span');
+        pinBadge.className = 'announcement-pin-badge';
+        pinBadge.textContent = 'Sabitlendi';
+        badges.appendChild(pinBadge);
+      }
+      if (showStatus) {
+        const stBadge = document.createElement('span');
+        stBadge.className = `announcement-status-badge ${item.active ? 'is-live' : 'is-hidden'}`;
+        stBadge.textContent = item.active ? 'Yayında' : 'Gizli';
+        badges.appendChild(stBadge);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'announcement-card-meta';
+      const author = document.createElement('span');
+      author.className = 'announcement-card-author';
+      author.textContent = item.authorName || 'Admin';
+      const time = document.createElement('time');
+      time.className = 'announcement-card-date';
+      time.textContent = new Date(item.createdAt).toLocaleString('tr-TR', {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+      });
+      meta.append(author, time);
+      head.append(badges, meta);
+
+      const h3 = document.createElement('h3');
+      h3.className = 'announcement-card-title';
+      h3.textContent = item.title;
+
+      const body = document.createElement('div');
+      body.className = 'announcement-card-body';
+      for (const para of splitAnnouncementParagraphs(item.content)) {
+        const p = document.createElement('p');
+        p.textContent = para;
+        body.appendChild(p);
+      }
+
+      article.append(head, h3, body);
+      return article;
+    }
+
+    function renderEntryModal() {
+      const host = document.getElementById('entry-host');
+      const adminHost = document.getElementById('admin-host');
+      adminHost.style.display = 'none';
+      host.innerHTML = '';
+
+      const active = filterActiveAnnouncements(announcements);
+      if (!shouldAutoShowAnnouncements(active, dismissedSig)) return;
+
+      const backdrop = document.createElement('div');
+      backdrop.className = 'announcements-entry-backdrop';
+      const modal = document.createElement('div');
+      modal.className = 'announcements-entry-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+
+      const header = document.createElement('header');
+      header.className = 'announcements-entry-header';
+      header.innerHTML = `
+        <div class="announcements-entry-heading">
+          <span class="announcements-entry-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18 8a3 3 0 0 1 0 6v2a5 5 0 0 0 0-10v2zm-3-5.2L8.9 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1.2l1.6 4.4A1 1 0 0 0 7.7 22h2a1 1 0 0 0 .95-1.32L9.4 17h-.5L15 21.2a1 1 0 0 0 1.56-.83V3.63A1 1 0 0 0 15 2.8z"/></svg>
+          </span>
+          <div><h2 id="entry-announcements-title">Duyurular</h2></div>
+        </div>
+        <button type="button" class="announcements-entry-close" aria-label="Duyuruları kapat">✕</button>
+      `;
+
+      const body = document.createElement('div');
+      body.className = 'announcements-entry-body';
+      active.forEach((item) => body.appendChild(createCard(item)));
+
+      const footer = document.createElement('footer');
+      footer.className = 'announcements-entry-footer';
+      const dismissLabel = document.createElement('label');
+      dismissLabel.className = 'announcements-dismiss-label';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = true;
+      const cbTxt = document.createElement('span');
+      cbTxt.textContent = 'Yeni duyuruya kadar tekrar gösterme';
+      dismissLabel.append(cb, cbTxt);
+
+      const actions = document.createElement('div');
+      actions.className = 'announcements-entry-actions';
+      if (canManageAnnouncements(userlvl)) {
+        const manageBtn = document.createElement('button');
+        manageBtn.type = 'button';
+        manageBtn.className = 'announcements-btn-secondary';
+        manageBtn.textContent = 'Duyuruları Yönet';
+        manageBtn.onclick = () => renderAdminPanel();
+        actions.appendChild(manageBtn);
+      }
+      const contBtn = document.createElement('button');
+      contBtn.type = 'button';
+      contBtn.className = 'announcements-btn-primary';
+      contBtn.textContent = 'Oyuna Devam Et';
+      const closeModal = () => {
+        if (cb.checked) dismissedSig = computeAnnouncementsSignature(active);
+        host.innerHTML = '';
+      };
+      contBtn.onclick = closeModal;
+      header.querySelector('.announcements-entry-close').onclick = closeModal;
+      actions.appendChild(contBtn);
+      footer.append(dismissLabel, actions);
+
+      modal.append(header, body, footer);
+      backdrop.appendChild(modal);
+      host.appendChild(backdrop);
+    }
+
+    function renderAdminPanel(feedbackMsg = '', errorMsg = '') {
+      document.getElementById('entry-host').innerHTML = '';
+      const adminHost = document.getElementById('admin-host');
+      adminHost.style.display = 'block';
+      adminHost.innerHTML = '';
+
+      if (!canManageAnnouncements(userlvl)) {
+        const h1 = document.createElement('h1');
+        h1.textContent = 'Not Allowed';
+        adminHost.appendChild(h1);
+        return;
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'announcements-admin-wrap';
+
+      const head = document.createElement('div');
+      head.className = 'announcements-admin-head';
+      head.innerHTML = `
+        <div>
+          <h3>Duyurular</h3>
+          <p class="announcements-admin-subtitle">Oyuncular oyuna girdiğinde otomatik olarak gösterilecek duyuruları yayınlayın. Duyuruları yalnızca yöneticiler yönetebilir.</p>
+        </div>
+        <button type="button" class="announcements-btn-secondary" id="preview-btn">Giriş Penceresini Önizle</button>
+      `;
+      wrap.appendChild(head);
+
+      if (errorMsg) {
+        const errBox = document.createElement('div');
+        errBox.className = 'announcements-alert is-error';
+        errBox.setAttribute('role', 'alert');
+        errBox.textContent = errorMsg;
+        wrap.appendChild(errBox);
+      }
+      if (feedbackMsg) {
+        const okBox = document.createElement('div');
+        okBox.className = 'announcements-alert is-success';
+        okBox.setAttribute('role', 'status');
+        okBox.textContent = feedbackMsg;
+        wrap.appendChild(okBox);
+      }
+
+      const form = document.createElement('form');
+      form.className = 'announcements-editor-form';
+      form.innerHTML = `
+        <h4>Yeni Duyuru</h4>
+        <div class="announcements-form-row">
+          <label class="announcements-field">
+            <span>Başlık</span>
+            <input type="text" id="ann-title" placeholder="örn. Sezon 2 Harita Güncellemesi" />
+          </label>
+          <label class="announcements-field">
+            <span>Kategori</span>
+            <select id="ann-cat">
+              ${ANNOUNCEMENT_CATEGORIES.map((c) => `<option value="${c}">${LABELS[c]}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <label class="announcements-field">
+          <span>Mesaj</span>
+          <textarea id="ann-content" rows="4" placeholder="Oyuncuların oyuna girdiklerinde göreceği duyuru içeriğini yazın..."></textarea>
+        </label>
+        <div class="announcements-form-options">
+          <label class="announcements-checkbox"><input type="checkbox" id="ann-pin" /><span>Üste sabitle</span></label>
+          <label class="announcements-checkbox"><input type="checkbox" id="ann-active" checked /><span>Oyuna girişte göster</span></label>
+        </div>
+        <div class="announcements-form-actions">
+          <button type="submit" class="announcements-btn-primary">Duyuruyu Yayınla</button>
+        </div>
+      `;
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const checked = validateAnnouncementInput({
+          title: form.querySelector('#ann-title').value,
+          content: form.querySelector('#ann-content').value,
+          category: form.querySelector('#ann-cat').value,
+          pinned: form.querySelector('#ann-pin').checked,
+          active: form.querySelector('#ann-active').checked,
+        });
+        if (!checked.ok) {
+          renderAdminPanel('', checked.error);
+          return;
+        }
+        announcements = sortAnnouncements([
+          ...announcements,
+          {
+            id: nextId++,
+            ...checked.value,
+            authorName: 'Admin',
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          },
+        ]);
+        renderAdminPanel('Duyuru yayınlandı.');
+      };
+      wrap.appendChild(form);
+
+      const listHead = document.createElement('div');
+      listHead.className = 'announcements-admin-list-head';
+      listHead.innerHTML = `<h4>Tüm Duyurular (${announcements.length})</h4>`;
+      wrap.appendChild(listHead);
+
+      const list = document.createElement('div');
+      list.className = 'announcements-admin-list';
+      for (const item of sortAnnouncements(announcements)) {
+        const row = document.createElement('div');
+        row.className = 'announcements-admin-item';
+        row.appendChild(createCard(item, true));
+        const acts = document.createElement('div');
+        acts.className = 'announcements-admin-item-actions';
+
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'announcements-btn-secondary';
+        pinBtn.textContent = item.pinned ? 'Sabitlemeyi Kaldır' : 'Sabitle';
+        pinBtn.onclick = () => {
+          announcements = announcements.map((x) => (x.id === item.id ? { ...x, pinned: !x.pinned, updatedAt: Date.now() } : x));
+          renderAdminPanel();
+        };
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'announcements-btn-secondary';
+        toggleBtn.textContent = item.active ? 'Gizle' : 'Yayınla';
+        toggleBtn.onclick = () => {
+          announcements = announcements.map((x) => (x.id === item.id ? { ...x, active: !x.active, updatedAt: Date.now() } : x));
+          renderAdminPanel();
+        };
+
+        acts.append(pinBtn, toggleBtn);
+        if (confirmDeleteId === item.id) {
+          const confirmBtn = document.createElement('button');
+          confirmBtn.type = 'button';
+          confirmBtn.className = 'announcements-btn-danger';
+          confirmBtn.textContent = 'Silmeyi Onayla';
+          confirmBtn.onclick = () => {
+            announcements = announcements.filter((x) => x.id !== item.id);
+            confirmDeleteId = null;
+            renderAdminPanel('Duyuru silindi.');
+          };
+          acts.appendChild(confirmBtn);
+        } else {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'announcements-btn-danger-outline';
+          delBtn.textContent = 'Sil';
+          delBtn.onclick = () => {
+            confirmDeleteId = item.id;
+            renderAdminPanel();
+          };
+          acts.appendChild(delBtn);
+        }
+        row.appendChild(acts);
+        list.appendChild(row);
+      }
+      wrap.appendChild(list);
+      adminHost.appendChild(wrap);
+      head.querySelector('#preview-btn').onclick = () => {
+        dismissedSig = '';
+        renderEntryModal();
+      };
+    }
+
+    window.__showEntry = (lvl = 10) => {
+      userlvl = lvl;
+      dismissedSig = '';
+      renderEntryModal();
+    };
+    window.__showAdmin = (lvl = 100) => {
+      userlvl = lvl;
+      renderAdminPanel();
+    };
+    window.__isDismissed = () => !shouldAutoShowAnnouncements(announcements, dismissedSig);
+    window.__getAnnouncementCount = () => announcements.length;
+
+    renderEntryModal();
+  </script>
+</body>
+</html>

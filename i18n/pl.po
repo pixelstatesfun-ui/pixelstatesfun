@@ -2254,6 +2254,48 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr ""
 
+
+msgid "Announcements"
+msgstr "Ogłoszenia"
+
+msgid "There are currently no active announcements."
+msgstr "Obecnie brak aktywnych ogłoszeń."
+
+msgid "Don't show again until next announcement"
+msgstr "Nie pokazuj ponownie do następnego ogłoszenia"
+
+msgid "Manage Announcements"
+msgstr "Zarządzaj ogłoszeniami"
+
+msgid "Continue to Game"
+msgstr "Przejdź do gry"
+
+msgid "Pinned"
+msgstr "Przypięte"
+
+msgid "Manage (Admin)"
+msgstr "Zarządzaj (Admin)"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "Wojna zakończona"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "Zakończy się automatycznie za ${ rem } przy braku aktywności obu stron (wygrywa prowadząca strona, bez PON)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel } wygrał wojnę przeciwko ${ loserLabel }"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "Wojna między ${ lblA } a ${ lblB } zakończyła się remisem"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "Zakończona automatycznie po 3 dniach bezczynności (${ atkPx } px vs ${ defPx } px). Nie ustanowiono PON."
+
 #~ msgid "No captcha id given"
 #~ msgstr "Brak id captcha"
 

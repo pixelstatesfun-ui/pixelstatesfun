@@ -2257,6 +2257,48 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr ""
 
+
+msgid "Announcements"
+msgstr "Elanlar"
+
+msgid "There are currently no active announcements."
+msgstr "Hazırda aktiv elan yoxdur."
+
+msgid "Don't show again until next announcement"
+msgstr "Növbəti elana qədər bir daha göstərmə"
+
+msgid "Manage Announcements"
+msgstr "Elanları İdarə Et"
+
+msgid "Continue to Game"
+msgstr "Oyuna Davam Et"
+
+msgid "Pinned"
+msgstr "Sabitlənib"
+
+msgid "Manage (Admin)"
+msgstr "İdarə et (Admin)"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "Müharibə Bitdi"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "Hər iki tərəfdə fəaliyyət olmazsa ${ rem } ərzində avtomatik bitir (öndə olan qalib gəlir, NAP qurulmur)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel } ${ loserLabel } ilə müharibədə qalib gəldi"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "${ lblA } və ${ lblB } arasındakı müharibə heç-heçə bitdi"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "3 gün fəaliyyətsizlikdən sonra avtomatik bitdi (${ atkPx } px - ${ defPx } px). NAP qurulmadı."
+
 #~ msgid "No captcha id given"
 #~ msgstr "Heçbir captcha idsi verilmədi"
 

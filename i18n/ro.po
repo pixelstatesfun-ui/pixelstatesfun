@@ -2254,6 +2254,26 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr ""
 
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "Război încheiat"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "Se încheie automat în ${ rem } dacă ambele părți rămân inactive (câștigă partea aflată în avantaj, fără NAP)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel } a câștigat războiul împotriva ${ loserLabel }"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "Războiul dintre ${ lblA } și ${ lblB } s-a încheiat la egalitate"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "Încheiat automat după 3 zile de inactivitate (${ atkPx } px vs ${ defPx } px). Nu a fost stabilit niciun NAP."
+
 #~ msgid "No captcha id given"
 #~ msgstr "Niciun id captcha primit"
 

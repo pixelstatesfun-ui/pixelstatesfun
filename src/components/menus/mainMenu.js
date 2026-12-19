@@ -14,6 +14,8 @@ import MdFileDownload from '../../icons/MdFileDownload.svg';
 import Md3dRotation from '../../icons/Md3dRotation.svg';
 // bar chart
 import IoIosStats from '../../icons/IoIosStats.svg';
+// announcements megaphone
+import FaBullhorn from '../../icons/FaBullhorn.svg';
 import fileDownload from 'js-file-download';
 import { t } from 'ttag';
 
@@ -69,6 +71,14 @@ export default function mainMenu(store) {
   );
 
   elements.push(
+    {
+      id: 'ann',
+      type: 'link',
+      symbol: FaBullhorn,
+      link: 'ANNOUNCEMENTS',
+      reuse: true,
+      text: t`Announcements`,
+    },
     {
       id: 'st',
       type: 'link',

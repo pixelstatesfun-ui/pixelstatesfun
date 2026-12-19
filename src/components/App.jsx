@@ -27,6 +27,7 @@ import ActivePixelZonesTracker from './ActivePixelZonesTracker.jsx';
 import VoidTimer from './VoidTimer.jsx';
 import CurrencyMenu from './CurrencyMenu.jsx';
 import SoundtrackPlayer from './SoundtrackPlayer.jsx';
+import EntryAnnouncementsModal from './EntryAnnouncementsModal.jsx';
 
 const App = () => (
   <>
@@ -47,6 +48,7 @@ const App = () => (
       <QuickAccessButtons />
       <UI />
       <WindowManager />
+      <EntryAnnouncementsModal />
     </MenuProvider>
   </>
 );

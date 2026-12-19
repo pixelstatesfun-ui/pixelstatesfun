@@ -9649,6 +9649,26 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr "民众"
 
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "战争结束"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "若双方均无活动，将在 ${ rem } 后自动结束（领先方获胜，不建立互不侵犯条约）。"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel } 赢得了对抗 ${ loserLabel } 的战争"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "${ lblA } 与 ${ lblB } 的战争以平局结束"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "因连续3天无活动自动结束（${ atkPx } 像素 对 ${ defPx } 像素）。未建立互不侵犯条约。"
+
 #~ msgid "No captcha id given"
 #~ msgstr "未提供验证码 ID"
 

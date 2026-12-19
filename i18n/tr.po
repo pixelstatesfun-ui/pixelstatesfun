@@ -10009,6 +10009,507 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr "Herkese Açık"
 
+
+msgid "Announcements"
+msgstr "Duyurular"
+
+msgid "Admin Preview"
+msgstr "Yönetici Önizlemesi"
+
+msgid "Close announcements"
+msgstr "Duyuruları kapat"
+
+msgid "There are currently no active announcements."
+msgstr "Şu anda aktif duyuru bulunmuyor."
+
+msgid "Don't show again until next announcement"
+msgstr "Yeni duyuruya kadar tekrar gösterme"
+
+msgid "Players see active announcements automatically when entering the game."
+msgstr "Oyuncular oyuna girdiklerinde aktif duyuruları otomatik olarak görür."
+
+msgid "Manage Announcements"
+msgstr "Duyuruları Yönet"
+
+msgid "Continue to Game"
+msgstr "Oyuna Devam Et"
+
+msgid "Update"
+msgstr "Güncelleme"
+
+msgid "Event"
+msgstr "Etkinlik"
+
+msgid "Important"
+msgstr "Önemli"
+
+msgid "Maintenance"
+msgstr "Bakım"
+
+msgid "Hidden"
+msgstr "Gizli"
+
+msgid "Manage (Admin)"
+msgstr "Yönet (Admin)"
+
+msgid "Announcements sections"
+msgstr "Duyuru sekmeleri"
+
+msgid "Failed to load announcements."
+msgstr "Duyurular yüklenemedi."
+
+msgid "Failed to save announcement."
+msgstr "Duyuru kaydedilemedi."
+
+msgid "Failed to update announcement."
+msgstr "Duyuru güncellenemedi."
+
+msgid "Failed to delete announcement."
+msgstr "Duyuru silinemedi."
+
+msgid "Announcement updated."
+msgstr "Duyuru güncellendi."
+
+msgid "Announcement published."
+msgstr "Duyuru yayınlandı."
+
+msgid "Announcement deleted."
+msgstr "Duyuru silindi."
+
+msgid "Publish announcements shown automatically to players upon entering the game. Only admins can manage announcements."
+msgstr "Oyuncular oyuna girdiğinde otomatik olarak gösterilecek duyuruları yayınlayın. Duyuruları yalnızca yöneticiler yönetebilir."
+
+msgid "Preview Entry Popup"
+msgstr "Giriş Penceresini Önizle"
+
+msgid "Dismiss error"
+msgstr "Hatayı kapat"
+
+msgid "Dismiss message"
+msgstr "Mesajı kapat"
+
+msgid "Edit Announcement"
+msgstr "Duyuruyu Düzenle"
+
+msgid "New Announcement"
+msgstr "Yeni Duyuru"
+
+msgid "e.g. Season 2 Map Update"
+msgstr "örn. Sezon 2 Harita Güncellemesi"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Message"
+msgstr "Mesaj"
+
+msgid "Write the announcement details players will see when they enter the game..."
+msgstr "Oyuncuların oyuna girdiklerinde göreceği duyuru içeriğini yazın..."
+
+msgid "Pin to top"
+msgstr "Üste sabitle"
+
+msgid "Show on game entry"
+msgstr "Oyuna girişte göster"
+
+msgid "Publishing..."
+msgstr "Yayınlanıyor..."
+
+msgid "Publish Announcement"
+msgstr "Duyuruyu Yayınla"
+
+msgid "All Announcements"
+msgstr "Tüm Duyurular"
+
+msgid "Loading announcements..."
+msgstr "Duyurular yükleniyor..."
+
+msgid "No announcements have been created yet."
+msgstr "Henüz hiç duyuru oluşturulmadı."
+
+msgid "Unpin"
+msgstr "Sabitlemeyi Kaldır"
+
+msgid "Hide"
+msgstr "Gizle"
+
+msgid "Publish"
+msgstr "Yayınla"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "Savaş Sona Erdi"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "İki taraftan da hareketlilik olmazsa ${ rem } içinde otomatik sona erer (önde olan kazanır, NAP yapılmaz)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel }, ${ loserLabel } karşısında savaşı kazandı"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "${ lblA } ile ${ lblB } arasındaki savaş berabere sona erdi"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "3 gün boyunca hareketlilik olmadığı için otomatik olarak sona erdi (${ atkPx } px - ${ defPx } px). Taraflar arasında NAP oluşturulmadı."
+
+msgid "Biography"
+msgstr "Biyografi"
+
+msgid "Edit Bio"
+msgstr "Biyografiyi Düzenle"
+
+msgid "Add Bio"
+msgstr "Biyografi Ekle"
+
+msgid "Tell other players about yourself, your faction, or your pixel art..."
+msgstr "Diğer oyunculara kendinden, fraksiyonundan veya piksel sanatından bahset..."
+
+msgid "Save Bio"
+msgstr "Biyografiyi Kaydet"
+
+msgid "No biography written yet."
+msgstr "Henüz biyografi yazılmamış."
+
+msgid "Biography updated."
+msgstr "Biyografi güncellendi."
+
+msgid "Achievements"
+msgstr "Başarımlar"
+
+msgid "All & Pin"
+msgstr "Tümü ve Sabitle"
+
+msgid "Loading achievements..."
+msgstr "Başarımlar yükleniyor..."
+
+msgid "Place pixels, join factions, and explore the canvas to unlock achievements."
+msgstr "Başarımları açmak için piksel yerleştir, fraksiyonlara katıl ve haritayı keşfet."
+
+msgid "Select up to ${ MAX_PINNED_ACHIEVEMENTS } unlocked achievements to showcase on your profile"
+msgstr "Profilinde sergilemek için en fazla ${ MAX_PINNED_ACHIEVEMENTS } açılmış başarım seç"
+
+msgid "Save Showcase"
+msgstr "Vitrini Kaydet"
+
+msgid "Achievement showcase saved."
+msgstr "Başarım vitrini kaydedildi."
+
+msgid "Locked"
+msgstr "Kilitli"
+
+msgid "Show All"
+msgstr "Tümünü Göster"
+
+msgid "Show Featured"
+msgstr "Öne Çıkanları Göster"
+
+msgid "Pin Badges"
+msgstr "Rozet Sabitle"
+
+msgid "No badges earned yet."
+msgstr "Henüz rozet kazanılmamış."
+
+msgid "Select up to ${ MAX_PINNED_BADGES } badges to feature on your profile"
+msgstr "Profilinde sergilemek için en fazla ${ MAX_PINNED_BADGES } rozet seç"
+
+msgid "Save Badges"
+msgstr "Rozetleri Kaydet"
+
+msgid "Badge showcase saved."
+msgstr "Rozet vitrini kaydedildi."
+
+msgid "Failed to save profile changes."
+msgstr "Profil değişiklikleri kaydedilemedi."
+
+msgid "Network error while saving profile."
+msgstr "Profil kaydedilirken ağ hatası oluştu."
+
+msgid "First Steps"
+msgstr "İlk Adımlar"
+
+msgid "Place 100 pixels on the canvas"
+msgstr "Tuvale 100 piksel yerleştir"
+
+msgid "Cartographer"
+msgstr "Haritacı"
+
+msgid "Place 10,000 pixels on the canvas"
+msgstr "Tuvale 10.000 piksel yerleştir"
+
+msgid "Master Painter"
+msgstr "Usta Ressam"
+
+msgid "Place 100,000 pixels on the canvas"
+msgstr "Tuvale 100.000 piksel yerleştir"
+
+msgid "Grand Architect"
+msgstr "Büyük Mimar"
+
+msgid "Place 500,000 pixels on the canvas"
+msgstr "Tuvale 500.000 piksel yerleştir"
+
+msgid "Pixel Legend"
+msgstr "Piksel Efsanesi"
+
+msgid "Place 1,000,000 pixels on the canvas"
+msgstr "Tuvale 1.000.000 piksel yerleştir"
+
+msgid "Daily Sprinter"
+msgstr "Günlük Koşucu"
+
+msgid "Place 1,000 pixels in a single day"
+msgstr "Tek günde 1.000 piksel yerleştir"
+
+msgid "Coin Collector"
+msgstr "Altın Koleksiyoncusu"
+
+msgid "Hold 100 coins in your balance"
+msgstr "Bakiyende 100 coin biriktir"
+
+msgid "Treasury Baron"
+msgstr "Hazine Baronu"
+
+msgid "Hold 1,000 coins in your balance"
+msgstr "Bakiyende 1.000 coin biriktir"
+
+msgid "Faction Citizen"
+msgstr "Fraksiyon Vatandaşı"
+
+msgid "Join a faction"
+msgstr "Bir fraksiyona katıl"
+
+msgid "State Founder"
+msgstr "Devlet Kurucusu"
+
+msgid "Found or lead a faction"
+msgstr "Bir fraksiyon kur veya yönet"
+
+msgid "War Veteran"
+msgstr "Savaş Gazisi"
+
+msgid "Participate in a faction war"
+msgstr "Bir fraksiyon savaşına katıl"
+
+msgid "Seasoned Citizen"
+msgstr "Kıdemli Vatandaş"
+
+msgid "Account active for 30 days"
+msgstr "Hesap 30 gündür aktif"
+
+msgid "Old Guard"
+msgstr "Eski Muhafız"
+
+msgid "Account active for 180 days"
+msgstr "Hesap 180 gündür aktif"
+
+msgid "Royal Patron"
+msgstr "Kraliyet Destekçisi"
+
+msgid "Support PixelStates as a VIP member"
+msgstr "VIP üye olarak PixelStates'i destekle"
+
+msgid "Badge Collector"
+msgstr "Rozet Koleksiyoncusu"
+
+msgid "Earn 3 or more profile badges"
+msgstr "3 veya daha fazla profil rozeti kazan"
+
+msgid "Legendary"
+msgstr "Efsanevi"
+
+msgid "Epic"
+msgstr "Epik"
+
+msgid "Rare"
+msgstr "Nadir"
+
+msgid "Uncommon"
+msgstr "Sıra Dışı"
+
+msgid "Common"
+msgstr "Yaygın"
+
+msgid "Support PixelStates"
+msgstr "PixelStates'i Destekle"
+
+msgid "Choose a monthly VIP membership on Patreon to unlock faster pixel cooldowns, larger brushes, and exclusive profile customization."
+msgstr "Daha hızlı piksel bekleme süreleri, daha büyük fırçalar ve özel profil özelleştirmeleri için Patreon üzerinden aylık bir VIP üyelik seç."
+
+msgid "Open PixelStates Patreon"
+msgstr "PixelStates Patreon Sayfasını Aç"
+
+msgid "Monthly Supporter"
+msgstr "Aylık Destekçi"
+
+msgid "Popular Monthly Tier"
+msgstr "Popüler Aylık Paket"
+
+msgid "Ultimate Monthly Tier"
+msgstr "En Üst Aylık Paket"
+
+msgid "Monthly"
+msgstr "Aylık"
+
+msgid "50% pixel cooldown during Void (95% outside Void)"
+msgstr "Void sırasında %50 piksel bekleme süresi (Void dışında %95)"
+
+msgid "6-minute pixel stack capacity"
+msgstr "6 dakikalık piksel biriktirme kapasitesi"
+
+msgid "8 VIP profile banner presets"
+msgstr "8 adet hazır VIP profil afişi"
+
+msgid "Avatar glow effects (Silver, Gold, Aurora) & custom nickname color"
+msgstr "Avatar parıltı efektleri (Silver, Gold, Aurora) ve özel takma ad rengi"
+
+msgid "Prince badge in Chat and Profile"
+msgstr "Sohbet ve Profilde Prince rozeti"
+
+msgid "45% pixel cooldown during Void (90% outside Void)"
+msgstr "Void sırasında %45 piksel bekleme süresi (Void dışında %90)"
+
+msgid "9-minute pixel stack capacity"
+msgstr "9 dakikalık piksel biriktirme kapasitesi"
+
+msgid "Expanded brush size up to 7×7"
+msgstr "7×7 boyutuna kadar genişletilmiş fırça"
+
+msgid "Higher faction member limit (up to 200 members)"
+msgstr "Daha yüksek fraksiyon üye limiti (200 üyeye kadar)"
+
+msgid "All PrinceVIP perks + King badge in Chat and Profile"
+msgstr "Tüm PrinceVIP avantajları + Sohbet ve Profilde King rozeti"
+
+msgid "40% pixel cooldown during Void (80% outside Void)"
+msgstr "Void sırasında %40 piksel bekleme süresi (Void dışında %80)"
+
+msgid "15-minute pixel stack capacity"
+msgstr "15 dakikalık piksel biriktirme kapasitesi"
+
+msgid "Maximum VIP brush size up to 10×10"
+msgstr "10×10 boyutuna kadar en büyük VIP fırçası"
+
+msgid "Custom uploaded profile banner (1200×300) & 4 exclusive Emperor presets"
+msgstr "Özel yüklenebilir profil afişi (1200×300) ve 4 özel Emperor afişi"
+
+msgid "Custom 2-color gradient nickname, Emperor crown badge & 200-member faction cap"
+msgstr "Özel 2 renkli gradyan takma ad, Emperor taç rozeti ve 200 kişilik fraksiyon limiti"
+
+msgid "Active on Your Account"
+msgstr "Hesabında Aktif"
+
+msgid "Subscribe to ${ tierName }"
+msgstr "${ tierName } Üyeliğini Seç"
+
+msgid "Patreon Account & Automatic VIP"
+msgstr "Patreon Hesabı ve Otomatik VIP"
+
+msgid "Link your Patreon account so your PrinceVIP, KingVIP, or EmperorVIP membership activates automatically — and automatically ends when your Patreon membership expires."
+msgstr "Patreon hesabını bağla; PrinceVIP, KingVIP veya EmperorVIP üyeliğin otomatik olarak tanımlansın ve Patreon üyeliğin bittiğinde VIP otomatik olarak kaldırılsın."
+
+msgid "Current VIP"
+msgstr "Mevcut VIP"
+
+msgid "Checking Patreon connection..."
+msgstr "Patreon bağlantısı kontrol ediliyor..."
+
+msgid "Patreon Account"
+msgstr "Patreon Hesabı"
+
+msgid "Membership Status"
+msgstr "Üyelik Durumu"
+
+msgid "Detected VIP Tier"
+msgstr "Algılanan VIP Seviyesi"
+
+msgid "Next Billing Date"
+msgstr "Sonraki Yenileme Tarihi"
+
+msgid "Active Membership"
+msgstr "Aktif Üyelik"
+
+msgid "Payment Declined"
+msgstr "Ödeme Reddedildi"
+
+msgid "Membership Ended"
+msgstr "Üyelik Sona Erdi"
+
+msgid "Patreon Access Revoked"
+msgstr "Patreon Erişimi İptal Edildi"
+
+msgid "No Active VIP Membership"
+msgstr "Aktif VIP Üyeliği Yok"
+
+msgid "Syncing..."
+msgstr "Senkronize ediliyor..."
+
+msgid "Sync Membership Now"
+msgstr "Üyeliği Şimdi Senkronize Et"
+
+msgid "Disconnect Patreon and remove Patreon VIP?"
+msgstr "Patreon bağlantısı kesilip Patreon VIP kaldırılsın mı?"
+
+msgid "Confirm Disconnect"
+msgstr "Bağlantıyı Kesmeyi Onayla"
+
+msgid "Disconnect Patreon"
+msgstr "Patreon Bağlantısını Kes"
+
+msgid "Subscribe to PrinceVIP, KingVIP, or EmperorVIP on Patreon"
+msgstr "Patreon üzerinden PrinceVIP, KingVIP veya EmperorVIP paketine abone ol"
+
+msgid "Connect your Patreon account below to activate VIP immediately"
+msgstr "VIP üyeliğinin anında aktif olması için aşağıdan Patreon hesabını bağla"
+
+msgid "Connecting..."
+msgstr "Bağlanıyor..."
+
+msgid "Connect Patreon Account"
+msgstr "Patreon Hesabını Bağla"
+
+msgid "Patreon automatic linking is awaiting server configuration."
+msgstr "Patreon otomatik bağlantısı sunucu yapılandırmasını bekliyor."
+
+msgid "Patreon account connected! Your VIP status has been synchronized."
+msgstr "Patreon hesabı bağlandı! VIP durumun senkronize edildi."
+
+msgid "Patreon connection could not be completed."
+msgstr "Patreon bağlantısı tamamlanamadı."
+
+msgid "Patreon linking is not available right now."
+msgstr "Patreon bağlantısı şu anda kullanılamıyor."
+
+msgid "Popup was blocked by your browser. Please allow popups and try again."
+msgstr "Açılır pencere tarayıcın tarafından engellendi. Lütfen açılır pencerelere izin verip tekrar dene."
+
+msgid "Failed to start Patreon connection."
+msgstr "Patreon bağlantısı başlatılamadı."
+
+msgid "Could not synchronize Patreon membership."
+msgstr "Patreon üyeliği senkronize edilemedi."
+
+msgid "Synced successfully! Active tier: ${ tierLabel }"
+msgstr "Senkronize edildi! Aktif paket: ${ tierLabel }"
+
+msgid "Synced successfully. No active Patreon VIP tier found."
+msgstr "Senkronize edildi. Aktif bir Patreon VIP üyeliği bulunamadı."
+
+msgid "Network error while syncing Patreon status."
+msgstr "Patreon durumu senkronize edilirken ağ hatası oluştu."
+
+msgid "Failed to disconnect Patreon account."
+msgstr "Patreon bağlantısı kesilemedi."
+
+msgid "Patreon account disconnected and Patreon VIP removed."
+msgstr "Patreon bağlantısı kesildi ve Patreon VIP kaldırıldı."
+
+msgid "Network error while disconnecting Patreon."
+msgstr "Patreon bağlantısı kesilirken ağ hatası oluştu."
+
 #~ msgid "No captcha id given"
 #~ msgstr "Captcha kimliği verilmedi"
 
