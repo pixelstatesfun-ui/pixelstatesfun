@@ -107,6 +107,14 @@ let config = {};
     ['RATE_LIMIT_CMD', 'string', null],
     ['TIMEBLOCKS', 'array', null],
     ['OIDC_URL', 'string', null],
+    ['APP_URL', 'string', null],
+    ['PATREON_CLIENT_ID', 'string', null],
+    ['PATREON_CLIENT_SECRET', 'string', null],
+    ['PATREON_WEBHOOK_SECRET', 'string', null],
+    ['PATREON_CAMPAIGN_ID', 'string', null],
+    ['PATREON_TIER_PRINCE_ID', 'string', null],
+    ['PATREON_TIER_KING_ID', 'string', null],
+    ['PATREON_TIER_EMPEROR_ID', 'string', null],
   ];
 
   /*
@@ -426,6 +434,14 @@ export const {
   TIMEBLOCK_USERS,
   OIDC_URL,
   AVAILABLE_TP,
+  APP_URL,
+  PATREON_CLIENT_ID,
+  PATREON_CLIENT_SECRET,
+  PATREON_WEBHOOK_SECRET,
+  PATREON_CAMPAIGN_ID,
+  PATREON_TIER_PRINCE_ID,
+  PATREON_TIER_KING_ID,
+  PATREON_TIER_EMPEROR_ID,
 } = config;
 
 config = null;
