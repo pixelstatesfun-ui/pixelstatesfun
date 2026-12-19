@@ -9,6 +9,7 @@ import ManageVip from '../../ManageVip.jsx';
 import ChaosTools from '../../ChaosTools.jsx';
 import CooldownTools from '../../CooldownTools.jsx';
 import Admintools from '../../Admintools.jsx';
+import AnnouncementTools from '../../AnnouncementTools.jsx';
 import postModtools from '../api.js';
 import { Fold, Notice, RunButton } from '../ui.jsx';
 
@@ -51,6 +52,7 @@ function Announcement() {
 
 const SECTIONS = [
   ['announce', () => t`Announcements`, Announcement],
+  ['announcement-management', () => t`Manage Announcements`, AnnouncementTools],
   ['vip', () => t`Manage VIP`, ManageVip],
   ['chaos', () => t`Chaos Event`, ChaosTools],
   ['cooldown', () => t`Cooldown`, CooldownTools],

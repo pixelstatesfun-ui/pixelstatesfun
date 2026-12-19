@@ -64,7 +64,9 @@ import {
   debitUserCoins,
   ensureEconomyAndWarSchema,
   invalidateWarGraphCache,
+  settleInactiveWars,
 } from '../../core/economy.js';
+import { isAutoEndedWarPayload } from '../../utils/warInactivityRules.js';
 import { encodeWarDeclarationEvent } from '../../utils/warDeclaration.js';
 import factionEconomyAndWarRouter from './factionEconomyAndWar.js';
 
@@ -776,6 +778,7 @@ router.get('/list', async (req, res) => {
 
 router.get('/diplomatic-news', async (req, res) => {
   await ensureDiplomacySchema();
+  await settleInactiveWars().catch(() => {});
   const limitRaw = Number(req.query.limit);
   const limit = Number.isFinite(limitRaw)
     ? Math.max(1, Math.min(200, Math.round(limitRaw)))
@@ -2155,6 +2158,7 @@ router.delete('/alliances/:id', ensureAuthenticated, async (req, res) => {
 router.get('/:id/diplomacy', ensureAuthenticated, async (req, res) => {
   requireWarsEnabled();
   await ensureDiplomacySchema();
+  await settleInactiveWars().catch(() => {});
   const factionId = parseId(req.params.id, 'factionId');
   await getFactionForRequest(req, factionId);
   const [events, alliances, wars] = await Promise.all([
@@ -2192,7 +2196,7 @@ router.get('/:id/diplomacy', ensureAuthenticated, async (req, res) => {
   ]);
   const parsedEvents = events.map((row) => ({ ...row, terms: parseJson(row.terms, null) }));
   const treaties = parsedEvents
-    .filter((ev) => ev.eventType === 'peace_treaty')
+    .filter((ev) => ev.eventType === 'peace_treaty' && !isAutoEndedWarPayload(ev.terms))
     .map((ev) => {
       const payload = ev.terms;
       const termArr = Array.isArray(payload)
@@ -2234,6 +2238,7 @@ router.get('/:id/diplomacy', ensureAuthenticated, async (req, res) => {
 router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
   requireWarsEnabled();
   await ensureDiplomacySchema();
+  await settleInactiveWars().catch(() => {});
   const factionId = parseId(req.body?.factionId, 'factionId');
   const otherFactionId = parseId(req.body?.targetFactionId, 'targetFactionId');
   failIf(factionId === otherFactionId, 400, 'A faction cannot declare war on itself.');

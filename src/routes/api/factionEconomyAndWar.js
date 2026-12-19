@@ -26,10 +26,12 @@ import {
   getSystemTreasurySnapshot,
   recordLedgerEntry,
   invalidateWarGraphCache,
+  settleInactiveWars,
   getActiveCombatZonesForFaction,
   getUserVipStatusSnapshot,
   grantTemporaryVipInTransaction,
 } from '../../core/economy.js';
+import { evaluateWarInactivity } from '../../utils/warInactivityRules.js';
 import {
   isSystemTreasuryAdmin,
   validateSystemTreasuryWithdrawal,
@@ -66,11 +68,17 @@ import { computeControlledTerritoryMask } from '../../core/warTerritoryMaskServe
 import inventoryAndMarketRouter from './inventoryAndMarket.js';
 import blackjackRouter from './blackjack.js';
 import rouletteRouter from './roulette.js';
+import announcementsRouter from './announcements.js';
+import profileShowcaseRouter from './profileShowcase.js';
+import patreonRouter from './patreon.js';
 
 const router = express.Router();
 router.use('/', inventoryAndMarketRouter);
 router.use('/', blackjackRouter);
 router.use('/', rouletteRouter);
+router.use('/', announcementsRouter);
+router.use('/', profileShowcaseRouter);
+router.use('/', patreonRouter);
 
 function httpError(status, message) {
   const err = new Error(message);
@@ -893,10 +901,13 @@ router.post('/economy/union/:id/seize', ensureAuth, async (req, res) => {
 
 router.get('/diplomacy/active-wars', async (req, res) => {
   await ensureEconomyAndWarSchema();
+  await settleInactiveWars().catch(() => {});
 
   const [warRows, progressRows, unionEscRows, coalitionRows, allianceMemberRows] = await Promise.all([
     pool.query(
       'SELECT l.id, l.factionA, l.factionB, l.createdAt, '
+      + 'UNIX_TIMESTAMP(l.createdAt) AS createdUnix, '
+      + 'UNIX_TIMESTAMP(NOW()) AS nowUnix, '
       + 'a.tag AS tagA, a.title AS nameA, a.flagUrl AS flagUrlA, CONCAT(ma.shortId, \':\', ma.extension) AS avatarIdA, '
       + 'b.tag AS tagB, b.title AS nameB, b.flagUrl AS flagUrlB, CONCAT(mb.shortId, \':\', mb.extension) AS avatarIdB '
       + 'FROM FactionDiplomacyLogs l '
@@ -912,7 +923,7 @@ router.get('/diplomacy/active-wars', async (req, res) => {
       + 'AND newer.id > l.id) '
       + 'ORDER BY l.createdAt DESC, l.id DESC',
     ),
-    pool.query('SELECT warLogId, side, pixels FROM WarZoneProgress'),
+    pool.query('SELECT warLogId, side, pixels, UNIX_TIMESTAMP(updatedAt) AS updatedUnix FROM WarZoneProgress'),
     pool.query(
       'SELECT uwe.warLogId, uwe.allianceId, uwe.side, a.name, a.tag, a.avatarFileName '
       + 'FROM UnionWarEscalations uwe '
@@ -932,10 +943,18 @@ router.get('/diplomacy/active-wars', async (req, res) => {
   const progressByWar = new Map();
   for (const p of progressRows) {
     const wid = Number(p.warLogId);
-    if (!progressByWar.has(wid)) progressByWar.set(wid, { attacker: 0, defender: 0 });
+    if (!progressByWar.has(wid)) {
+      progressByWar.set(wid, { attacker: 0, defender: 0, lastActivityMs: null });
+    }
     const entry = progressByWar.get(wid);
     if (p.side === 'attacker') entry.attacker += Number(p.pixels || 0);
     else if (p.side === 'defender') entry.defender += Number(p.pixels || 0);
+    if (p.updatedUnix !== null && p.updatedUnix !== undefined) {
+      const uMs = Number(p.updatedUnix) * 1000;
+      if (Number.isFinite(uMs) && (entry.lastActivityMs === null || uMs > entry.lastActivityMs)) {
+        entry.lastActivityMs = uMs;
+      }
+    }
   }
 
   const unionEscByWar = new Map();
@@ -1086,11 +1105,24 @@ router.get('/diplomacy/active-wars', async (req, res) => {
       groupKey = `union:${leftSide.type}-${leftSide.id}:vs:${rightSide.type}-${rightSide.id}`;
     }
 
+    const warCreatedMs = w.createdUnix !== null && w.createdUnix !== undefined
+      ? Number(w.createdUnix) * 1000
+      : (w.createdAt ? Date.parse(w.createdAt) : Date.now());
+    const warNowMs = w.nowUnix !== null && w.nowUnix !== undefined
+      ? Number(w.nowUnix) * 1000
+      : Date.now();
+    const warLastActivityMs = prog.lastActivityMs !== null && prog.lastActivityMs !== undefined
+      ? Math.max(warCreatedMs, prog.lastActivityMs)
+      : warCreatedMs;
+
     if (!grouped.has(groupKey)) {
       grouped.set(groupKey, {
         id: groupKey,
         warLogId: warId,
         createdAt: w.createdAt,
+        createdMs: warCreatedMs,
+        lastActivityMs: warLastActivityMs,
+        nowMs: warNowMs,
         left: leftSide,
         right: rightSide,
         leftPixels,
@@ -1102,18 +1134,37 @@ router.get('/diplomacy/active-wars', async (req, res) => {
       existing.leftPixels += leftPixels;
       existing.rightPixels += rightPixels;
       existing.belligerentCount += 1;
+      if (warLastActivityMs > existing.lastActivityMs) {
+        existing.lastActivityMs = warLastActivityMs;
+      }
+      if (warNowMs > existing.nowMs) {
+        existing.nowMs = warNowMs;
+      }
     }
   }
 
-  const activeWars = [...grouped.values()].map((item) => ({
-    id: item.id,
-    warLogId: item.warLogId,
-    createdAt: item.createdAt,
-    left: item.left,
-    right: item.right,
-    belligerentCount: item.belligerentCount,
-    progress: calculateWarProgress(item.leftPixels, item.rightPixels),
-  }));
+  const activeWars = [...grouped.values()].map((item) => {
+    const inactivity = evaluateWarInactivity({
+      warCreatedAt: item.createdMs,
+      lastActivityAt: item.lastActivityMs,
+      now: item.nowMs,
+      attackerPixels: item.leftPixels,
+      defenderPixels: item.rightPixels,
+    });
+    return {
+      id: item.id,
+      warLogId: item.warLogId,
+      createdAt: item.createdAt,
+      lastActivityAt: Number.isFinite(item.lastActivityMs)
+        ? new Date(item.lastActivityMs).toISOString()
+        : null,
+      inactivityRemainingMs: inactivity.remainingMs,
+      left: item.left,
+      right: item.right,
+      belligerentCount: item.belligerentCount,
+      progress: calculateWarProgress(item.leftPixels, item.rightPixels),
+    };
+  });
 
   res.json({ wars: activeWars });
 });
@@ -1124,6 +1175,7 @@ router.get('/diplomacy/active-wars', async (req, res) => {
 
 router.get('/diplomacy/war-territories', ensureAuth, async (req, res) => {
   await ensureEconomyAndWarSchema();
+  await settleInactiveWars().catch(() => {});
   const canvasId = Number.isFinite(Number(req.query.canvasId)) ? Number(req.query.canvasId) : 0;
   const uid = Number(req.user.id);
 

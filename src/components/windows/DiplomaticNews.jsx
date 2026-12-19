@@ -13,6 +13,7 @@ import FactionProfilePanel from './FactionProfilePanel.jsx';
 import NapDetailsModal from './NapDetailsModal.jsx';
 import { resolveFactionProfileTarget } from '../../utils/factionLeaderboard.js';
 import { isNapDiplomaticNewsItem } from '../../utils/diplomacyRules.js';
+import { formatInactivityRemaining } from '../../utils/warInactivityRules.js';
 
 const NEWS_CATEGORIES = [
   ['all', t`All News`],
@@ -25,6 +26,7 @@ const NEWS_CATEGORIES = [
 
 const TYPE_META = {
   'war_declared': { label: t`War Declared`, tone: 'news-tone-war' },
+  'war_ended': { label: t`War Ended`, tone: 'news-tone-war' },
   'peace_signed': { label: t`Peace Treaty`, tone: 'news-tone-treaty' },
   'nap_signed': { label: t`NAP Signed`, tone: 'news-tone-treaty' },
   'nap_proposed': { label: t`NAP Proposed`, tone: 'news-tone-treaty' },
@@ -48,7 +50,10 @@ function resolveFlagUrl(flag) {
 function matchesCategory(item, category) {
   if (category === 'all') return true;
   if (category === 'war') {
-    return item.type === 'war_declared' || item.type === 'coalition_dissolved' || item.type === 'pact_severed';
+    return item.type === 'war_declared'
+      || item.type === 'war_ended'
+      || item.type === 'coalition_dissolved'
+      || item.type === 'pact_severed';
   }
   if (category === 'treaty') {
     return isNapDiplomaticNewsItem(item)
@@ -275,6 +280,15 @@ const DiplomaticNews = () => {
                   </div>
                   <div className="war-progress-caption">
                     {t`Counts battle-zone pixels from warring sides and their Union, Coalition, and Bilateral Pact allies.`}
+                    {Number.isFinite(Number(war.inactivityRemainingMs)) && (
+                      <>
+                        {' '}
+                        {(() => {
+                          const rem = formatInactivityRemaining(war.inactivityRemainingMs);
+                          return t`Auto-ends in ${rem} if both sides stay inactive (leading side wins, no NAP).`;
+                        })()}
+                      </>
+                    )}
                   </div>
                 </div>
               </article>
@@ -308,6 +322,25 @@ const DiplomaticNews = () => {
                   summary: item.summary || '',
                 });
               };
+              const autoEnd = item.type === 'war_ended' ? item.autoWarEnd : null;
+              let displayHeadline = item.headline;
+              let displaySummary = item.summary;
+              if (autoEnd && Array.isArray(item.factions) && item.factions.length >= 2) {
+                const facA = item.factions[0];
+                const facB = item.factions[1];
+                const lblA = facA.tag ? `[${facA.tag}] ${facA.title || facA.name}` : (facA.title || facA.name);
+                const lblB = facB.tag ? `[${facB.tag}] ${facB.title || facB.name}` : (facB.title || facB.name);
+                const atkPx = Number(autoEnd.attackerPixels || 0).toLocaleString();
+                const defPx = Number(autoEnd.defenderPixels || 0).toLocaleString();
+                if (!autoEnd.isDraw && autoEnd.winnerSide) {
+                  const winnerLabel = autoEnd.winnerSide === 'attacker' ? lblA : lblB;
+                  const loserLabel = autoEnd.winnerSide === 'attacker' ? lblB : lblA;
+                  displayHeadline = t`${winnerLabel} won the war against ${loserLabel}`;
+                } else {
+                  displayHeadline = t`War between ${lblA} and ${lblB} ended in a draw`;
+                }
+                displaySummary = t`Ended automatically after 3 days of inactivity (${atkPx} px vs ${defPx} px). No NAP was established.`;
+              }
               return (
                 <article
                   key={item.id}
@@ -338,12 +371,12 @@ const DiplomaticNews = () => {
                         className="faction-nap-link-btn"
                         onClick={openNap}
                       >
-                        {item.headline}
+                        {displayHeadline}
                       </button>
-                    ) : item.headline}
+                    ) : displayHeadline}
                   </h4>
-                  {item.summary && (
-                    <p className="diplomatic-news-summary">{item.summary}</p>
+                  {displaySummary && (
+                    <p className="diplomatic-news-summary">{displaySummary}</p>
                   )}
                   {Array.isArray(item.terms) && item.terms.length > 0 && (
                     <ul className="diplomatic-news-terms">

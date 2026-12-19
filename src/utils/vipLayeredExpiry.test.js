@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   applyExplicitVipGrant,
+  applyPatreonVipSync,
   applyTemporaryVipGrant,
   isLiveVipCacheValid,
   mergeVipEntitlements,
@@ -435,4 +436,97 @@ test('shouldTriggerClientVipExpiryRefresh fires after grace window and respects 
     lastFetchAt: firstTriggerAt,
   }), true);
 });
+
+test('applyPatreonVipSync grants, upgrades, downgrades, and revokes Patreon VIP cleanly', () => {
+  // Grant PrinceVIP via Patreon
+  const granted = applyPatreonVipSync({
+    existingEntitlements: [],
+    currentVipTier: 0,
+    currentVipExpires: null,
+    patreonTier: 1,
+    patreonExpiresAt: null,
+    nowMs: BASE_NOW,
+  });
+  assert.equal(granted.activeVipTier, 1);
+  assert.equal(granted.vipSource, 'patreon');
+  assert.equal(granted.hasPatreonVip, true);
+  assert.equal(granted.hasAdminVip, false);
+  assert.equal(granted.entitlementsToSave.length, 1);
+  assert.equal(granted.entitlementsToSave[0].source, 'patreon');
+
+  // Upgrade to EmperorVIP via Patreon (old Patreon PrinceVIP is replaced)
+  const upgraded = applyPatreonVipSync({
+    existingEntitlements: granted.entitlementsToSave,
+    currentVipTier: granted.activeVipTier,
+    currentVipExpires: granted.activeVipExpires,
+    patreonTier: 3,
+    patreonExpiresAt: null,
+    nowMs: BASE_NOW + DAY,
+  });
+  assert.equal(upgraded.activeVipTier, 3);
+  assert.equal(upgraded.entitlementsToSave.length, 1);
+  assert.equal(upgraded.entitlementsToSave[0].tier, 3);
+  assert.equal(upgraded.entitlementsToSave[0].source, 'patreon');
+
+  // Downgrade to KingVIP via Patreon
+  const downgraded = applyPatreonVipSync({
+    existingEntitlements: upgraded.entitlementsToSave,
+    currentVipTier: upgraded.activeVipTier,
+    currentVipExpires: upgraded.activeVipExpires,
+    patreonTier: 2,
+    patreonExpiresAt: null,
+    nowMs: BASE_NOW + 2 * DAY,
+  });
+  assert.equal(downgraded.activeVipTier, 2);
+  assert.equal(downgraded.entitlementsToSave.length, 1);
+
+  // Membership ends -> Patreon VIP revoked cleanly to 0
+  const revoked = applyPatreonVipSync({
+    existingEntitlements: downgraded.entitlementsToSave,
+    currentVipTier: downgraded.activeVipTier,
+    currentVipExpires: downgraded.activeVipExpires,
+    patreonTier: 0,
+    patreonExpiresAt: null,
+    nowMs: BASE_NOW + 3 * DAY,
+  });
+  assert.equal(revoked.activeVipTier, 0);
+  assert.equal(revoked.hasPatreonVip, false);
+  assert.equal(revoked.entitlementsToSave.length, 0);
+});
+
+test('applyPatreonVipSync revocation preserves underlying Admin VIP and active Shop VIP', () => {
+  const shopExp = new Date(BASE_NOW + HOUR);
+  const existing = [
+    { tier: 3, expiresAt: shopExp, isPermanent: false, source: 'shop' },
+    { tier: 2, expiresAt: null, isPermanent: true, source: 'patreon' },
+    { tier: 1, expiresAt: null, isPermanent: true, source: 'admin' },
+  ];
+
+  // Patreon membership expires while Shop Emperor & Admin Prince exist
+  const afterPatreonEnd = applyPatreonVipSync({
+    existingEntitlements: existing,
+    currentVipTier: 3,
+    currentVipExpires: shopExp,
+    patreonTier: 0,
+    nowMs: BASE_NOW,
+  });
+  assert.equal(afterPatreonEnd.activeVipTier, 3);
+  assert.equal(afterPatreonEnd.vipSource, 'shop');
+  assert.equal(afterPatreonEnd.hasPatreonVip, false);
+  assert.equal(afterPatreonEnd.hasAdminVip, true);
+  assert.equal(afterPatreonEnd.fallbackVip.tier, 1);
+  assert.equal(afterPatreonEnd.fallbackVip.source, 'admin');
+
+  // Once 1h Shop Emperor expires, Admin Prince is restored cleanly
+  const afterShopEnd = resolvePostExpiryVip({
+    existingEntitlements: afterPatreonEnd.entitlementsToSave,
+    currentVipTier: afterPatreonEnd.activeVipTier,
+    currentVipExpires: afterPatreonEnd.activeVipExpires,
+    nowMs: BASE_NOW + HOUR + 1000,
+  });
+  assert.equal(afterShopEnd.vipTier, 1);
+  assert.equal(afterShopEnd.vipSource, 'admin');
+  assert.equal(afterShopEnd.isPermanent, true);
+});
+
 

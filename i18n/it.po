@@ -2234,6 +2234,26 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr ""
 
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "Guerra terminata"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "Termina automaticamente tra ${ rem } se entrambi i lati restano inattivi (vince chi è in vantaggio, nessun PNA)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel } ha vinto la guerra contro ${ loserLabel }"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "La guerra tra ${ lblA } e ${ lblB } è terminata in parità"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "Terminata automaticamente dopo 3 giorni di inattività (${ atkPx } px vs ${ defPx } px). Nessun PNA stabilito."
+
 #~ msgid "No captcha id given"
 #~ msgstr "Nessun captcha id dato"
 

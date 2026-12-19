@@ -1,0 +1,41 @@
+export const PATREON_CREATOR_URL = 'https://www.patreon.com/cw/PixelStates';
+
+export const VIP_DONATION_TIERS = [
+  {
+    tier: 1,
+    key: 'prince',
+    name: 'PrinceVIP',
+    badgeLabel: 'Prince',
+    accent: 'prince',
+    voidCooldownPct: 50,
+    normalCooldownPct: 95,
+    stackMinutes: 6,
+    maxBrush: '5×5',
+    maxFactionMembers: 50,
+  },
+  {
+    tier: 2,
+    key: 'king',
+    name: 'KingVIP',
+    badgeLabel: 'King',
+    accent: 'king',
+    featured: true,
+    voidCooldownPct: 45,
+    normalCooldownPct: 90,
+    stackMinutes: 9,
+    maxBrush: '7×7',
+    maxFactionMembers: 200,
+  },
+  {
+    tier: 3,
+    key: 'emperor',
+    name: 'EmperorVIP',
+    badgeLabel: 'Emperor',
+    accent: 'emperor',
+    voidCooldownPct: 40,
+    normalCooldownPct: 80,
+    stackMinutes: 15,
+    maxBrush: '10×10',
+    maxFactionMembers: 200,
+  },
+];

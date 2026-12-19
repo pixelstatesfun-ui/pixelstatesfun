@@ -7,6 +7,8 @@ import {
   getSpotifyUri,
   buildYoutubeTransportCommands,
   parseYoutubeMessageEvent,
+  getDefaultQuickAccessOpen,
+  computePaletteLayout,
   computeMusicDockLeft,
 } from './hudVisibility.js';
 
@@ -150,8 +152,52 @@ test('computeMusicDockLeft positions music bar cleanly right of CoordinatesBox w
   });
   assert.equal(grown, 200);
 
-  // Mobile 390px viewport reserves room for bottom-right buttons
-  const mobileLeft = computeMusicDockLeft({ coorRight: 124, viewportWidth: 390 });
-  assert.equal(mobileLeft, 130);
-  assert.ok(mobileLeft + 96 <= 390 - 144);
+  // Mobile 390px viewport reserves room for compact bottom-right buttons
+  const mobileLeft = computeMusicDockLeft({ coorRight: 112, viewportWidth: 390 });
+  assert.equal(mobileLeft, 118);
+  assert.ok(mobileLeft + 84 <= 390 - 146);
+
+  // Narrow 360px phone keeps music dock clear of bottom-right coordination/brush/chat/palette buttons
+  const narrowLeft = computeMusicDockLeft({ coorRight: 96, viewportWidth: 360 });
+  assert.equal(narrowLeft, 102);
+  assert.ok(narrowLeft + 84 <= 360 - 136);
 });
+
+test('getDefaultQuickAccessOpen collapses left quick-access column on mobile phones only', () => {
+  assert.equal(getDefaultQuickAccessOpen(360), false);
+  assert.equal(getDefaultQuickAccessOpen(390), false);
+  assert.equal(getDefaultQuickAccessOpen(604), false);
+  assert.equal(getDefaultQuickAccessOpen(605), true);
+  assert.equal(getDefaultQuickAccessOpen(1440), true);
+  assert.equal(getDefaultQuickAccessOpen(undefined), true);
+});
+
+test('computePaletteLayout keeps mobile palettes compact while preserving desktop layout', () => {
+  // Tall iPhone (390x844) with 32 colors stays a compact 5-col grid instead of a 768px tall strip
+  const iphoneLayout = computePaletteLayout({ width: 390, height: 844 }, 32, false);
+  assert.equal(iphoneLayout.flexDirection, 'row');
+  assert.equal(iphoneLayout.paletteCols, 5);
+  assert.equal(iphoneLayout.spanSize, 22);
+  assert.ok(iphoneLayout.height <= 160);
+  assert.equal(iphoneLayout.width, 110);
+
+  // Narrow 360x640 phone also stays compact
+  const narrowLayout = computePaletteLayout({ width: 360, height: 640 }, 32, true);
+  assert.equal(narrowLayout.flexDirection, 'row');
+  assert.equal(narrowLayout.paletteCols, 5);
+  assert.equal(narrowLayout.spanSize, 22);
+  assert.ok(narrowLayout.height <= 160);
+
+  // Desktop ordinary palette (1440x900) remains single vertical column at 24px
+  const desktopOrdinary = computePaletteLayout({ width: 1440, height: 900 }, 32, false);
+  assert.equal(desktopOrdinary.flexDirection, 'column');
+  assert.equal(desktopOrdinary.paletteCols, 1);
+  assert.equal(desktopOrdinary.spanSize, 24);
+
+  // Desktop compact palette remains 5 columns at 28px
+  const desktopCompact = computePaletteLayout({ width: 1440, height: 900 }, 32, true);
+  assert.equal(desktopCompact.flexDirection, 'row');
+  assert.equal(desktopCompact.paletteCols, 5);
+  assert.equal(desktopCompact.spanSize, 28);
+});
+

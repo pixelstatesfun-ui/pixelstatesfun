@@ -16,6 +16,18 @@ function toValidDate(value) {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 
+function normalizeVipSource(rawSource, isPermanent) {
+  if (rawSource === 'patreon') return 'patreon';
+  if (!isPermanent && rawSource === 'shop') return 'shop';
+  return 'admin';
+}
+
+const SOURCE_PRIORITY = {
+  admin: 3,
+  patreon: 2,
+  shop: 1,
+};
+
 /**
  * Normalizes a single VIP entitlement entry and drops expired/invalid entries.
  * Returns null if inactive or expired at `nowMs`.
@@ -33,10 +45,15 @@ export function normalizeVipEntitlement(entry, nowMs = Date.now()) {
     || rawExpires === null
     || rawExpires === undefined,
   );
-  const source = isPermanent || entry.source !== 'shop' ? 'admin' : 'shop';
+  const source = normalizeVipSource(entry.source, isPermanent);
 
   if (isPermanent) {
-    return { tier, expiresAt: null, isPermanent: true, source: 'admin' };
+    return {
+      tier,
+      expiresAt: null,
+      isPermanent: true,
+      source: source === 'patreon' ? 'patreon' : 'admin',
+    };
   }
 
   const expiresDate = toValidDate(rawExpires);
@@ -55,9 +72,16 @@ export function normalizeVipEntitlement(entry, nowMs = Date.now()) {
 function mergeTwoSameTier(a, b) {
   if (!a) return b;
   if (!b) return a;
-  const mergedSource = (a.source === 'admin' || b.source === 'admin') ? 'admin' : 'shop';
+  const pa = SOURCE_PRIORITY[a.source] || 0;
+  const pb = SOURCE_PRIORITY[b.source] || 0;
+  const mergedSource = pa >= pb ? a.source : b.source;
   if (a.isPermanent || b.isPermanent) {
-    return { tier: a.tier, expiresAt: null, isPermanent: true, source: 'admin' };
+    return {
+      tier: a.tier,
+      expiresAt: null,
+      isPermanent: true,
+      source: mergedSource === 'patreon' ? 'patreon' : 'admin',
+    };
   }
   const winner = a.expiresAt.getTime() >= b.expiresAt.getTime() ? a : b;
   return { ...winner, source: mergedSource };
@@ -87,9 +111,12 @@ export function mergeVipEntitlements(existingList = [], userRow = null, nowMs = 
     if (rawTier >= MIN_VIP_TIER && rawTier <= MAX_VIP_TIER) {
       const existingAtTier = byTier.get(rawTier);
       const userIsPerm = userRow.vipExpires === null || userRow.vipExpires === undefined;
-      const inferredSource = userIsPerm
-        ? 'admin'
-        : (existingAtTier ? existingAtTier.source : 'admin');
+      let inferredSource = 'admin';
+      if (existingAtTier) {
+        inferredSource = existingAtTier.source;
+      } else if (!userIsPerm) {
+        inferredSource = 'admin';
+      }
       const normalizedUser = normalizeVipEntitlement({
         tier: rawTier,
         expiresAt: userRow.vipExpires ?? null,
@@ -121,6 +148,7 @@ export function resolveHighestActiveVip(entitlements = [], nowMs = Date.now()) {
       isPermanent: false,
       vipSource: null,
       hasAdminVip: false,
+      hasPatreonVip: false,
       hasShopVip: false,
       activeEntitlements: [],
       fallbackVip: null,
@@ -128,7 +156,8 @@ export function resolveHighestActiveVip(entitlements = [], nowMs = Date.now()) {
   }
   const top = active[0];
   const fallback = active.length > 1 ? active[1] : null;
-  const hasAdminVip = active.some((entry) => entry.isPermanent || entry.source === 'admin');
+  const hasAdminVip = active.some((entry) => entry.source === 'admin');
+  const hasPatreonVip = active.some((entry) => entry.source === 'patreon');
   const hasShopVip = active.some((entry) => entry.source === 'shop');
   return {
     vipTier: top.tier,
@@ -136,6 +165,7 @@ export function resolveHighestActiveVip(entitlements = [], nowMs = Date.now()) {
     isPermanent: top.isPermanent,
     vipSource: top.source,
     hasAdminVip,
+    hasPatreonVip,
     hasShopVip,
     activeEntitlements: active,
     fallbackVip: fallback
@@ -284,6 +314,81 @@ export function applyExplicitVipGrant({
     activeVipExpires: resolved.vipExpires,
     isPermanent: resolved.isPermanent,
     hasAdminVip: resolved.hasAdminVip,
+    hasPatreonVip: resolved.hasPatreonVip,
+    fallbackVip: resolved.fallbackVip,
+  };
+}
+
+/**
+ * Synchronizes a user's Patreon-backed VIP entitlement (grant, upgrade, downgrade,
+ * or revoke when patreonTier === 0) without wiping independent Admin or Shop VIPs.
+ */
+export function applyPatreonVipSync({
+  existingEntitlements = [],
+  currentVipTier = 0,
+  currentVipExpires = null,
+  patreonTier = 0,
+  patreonExpiresAt = null,
+  nowMs = Date.now(),
+} = {}) {
+  const tier = Math.floor(Number(patreonTier) || 0);
+  const normalizedExisting = [];
+  const hadPatreonAtTier = new Set();
+
+  if (Array.isArray(existingEntitlements)) {
+    for (let i = 0; i < existingEntitlements.length; i += 1) {
+      const normalized = normalizeVipEntitlement(existingEntitlements[i], nowMs);
+      if (normalized) {
+        if (normalized.source === 'patreon') {
+          hadPatreonAtTier.add(normalized.tier);
+        } else {
+          normalizedExisting.push(normalized);
+        }
+      }
+    }
+  }
+
+  // Only fold Users.vipTier into non-patreon entitlements if it was NOT already
+  // represented as a patreon entitlement (e.g. an external admin grant).
+  const rawUserTier = Math.floor(Number(currentVipTier || 0));
+  const shouldFoldUserRow = rawUserTier >= MIN_VIP_TIER
+    && rawUserTier <= MAX_VIP_TIER
+    && !hadPatreonAtTier.has(rawUserTier);
+
+  const baseList = mergeVipEntitlements(
+    normalizedExisting,
+    shouldFoldUserRow ? { vipTier: currentVipTier, vipExpires: currentVipExpires } : null,
+    nowMs,
+  );
+  const byTier = new Map(baseList.map((entry) => [entry.tier, entry]));
+
+  if (tier >= MIN_VIP_TIER && tier <= MAX_VIP_TIER) {
+    const normalizedPatreon = normalizeVipEntitlement({
+      tier,
+      expiresAt: patreonExpiresAt,
+      isPermanent: patreonExpiresAt === null || patreonExpiresAt === undefined,
+      source: 'patreon',
+    }, nowMs);
+    if (normalizedPatreon) {
+      byTier.set(
+        normalizedPatreon.tier,
+        mergeTwoSameTier(byTier.get(normalizedPatreon.tier), normalizedPatreon),
+      );
+    }
+  }
+
+  const nextEntitlements = Array.from(byTier.values()).sort((a, b) => b.tier - a.tier);
+  const resolved = resolveHighestActiveVip(nextEntitlements, nowMs);
+
+  return {
+    entitlementsToSave: nextEntitlements,
+    activeVipTier: resolved.vipTier,
+    activeVipExpires: resolved.vipExpires,
+    isPermanent: resolved.isPermanent,
+    vipSource: resolved.vipSource,
+    hasAdminVip: resolved.hasAdminVip,
+    hasPatreonVip: resolved.hasPatreonVip,
+    hasShopVip: resolved.hasShopVip,
     fallbackVip: resolved.fallbackVip,
   };
 }

@@ -9930,6 +9930,26 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr "Công khai"
 
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "Chiến tranh kết thúc"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "Tự động kết thúc sau ${ rem } nếu cả hai bên không hoạt động (bên dẫn trước thắng, không có NAP)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel } đã chiến thắng cuộc chiến trước ${ loserLabel }"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "Cuộc chiến giữa ${ lblA } và ${ lblB } kết thúc với tỷ số hòa"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "Tự động kết thúc sau 3 ngày không hoạt động (${ atkPx } px so với ${ defPx } px). Không có NAP nào được thiết lập."
+
 #~ msgid "Add an Mail Adress here:"
 #~ msgstr "Thêm địa chỉ Email tại đây:"
 

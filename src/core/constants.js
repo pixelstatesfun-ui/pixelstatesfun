@@ -222,6 +222,7 @@ export const POPUP_ARGS = {
  */
 export const AVAILABLE_POPUPS = [
   'HELP',
+  'ANNOUNCEMENTS',
   'SETTINGS',
   'USERAREA',
   'CHAT',

@@ -113,10 +113,6 @@ const MovementControls = () => {
         role="button"
         key="forward"
         tabIndex={0}
-        style={{
-          left: 57,
-          bottom: 139,
-        }}
         ref={refCallBack}
       >
         <PiArrowFatUp />
@@ -127,10 +123,6 @@ const MovementControls = () => {
         role="button"
         key="backward"
         tabIndex={0}
-        style={{
-          left: 57,
-          bottom: 98,
-        }}
         ref={refCallBack}
       >
         <PiArrowFatDown />
@@ -141,10 +133,6 @@ const MovementControls = () => {
         role="button"
         key="left"
         tabIndex={0}
-        style={{
-          left: 16,
-          bottom: 98,
-        }}
         ref={refCallBack}
       >
         <PiArrowFatLeft />
@@ -155,10 +143,6 @@ const MovementControls = () => {
         role="button"
         key="right"
         tabIndex={0}
-        style={{
-          left: 98,
-          bottom: 98,
-        }}
         ref={refCallBack}
       >
         <PiArrowFatRight />
@@ -169,10 +153,6 @@ const MovementControls = () => {
         role="button"
         key="up"
         tabIndex={0}
-        style={{
-          left: 16,
-          bottom: 139,
-        }}
         ref={refCallBack}
       >
         {(is3D) ? <PiCaretDoubleUp /> : <PiMagnifyingGlassMinus />}
@@ -183,10 +163,6 @@ const MovementControls = () => {
         role="button"
         key="down"
         tabIndex={0}
-        style={{
-          left: 98,
-          bottom: 139,
-        }}
         ref={refCallBack}
       >
         {(is3D) ? <PiCaretDoubleDown /> : <PiMagnifyingGlassPlus />}

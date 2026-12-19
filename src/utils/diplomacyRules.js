@@ -7,6 +7,7 @@ import {
   getIntersectingTiles,
   selectTileZoomForSpan,
 } from './canvasSnapshotMath.js';
+import { parseAutoWarEndMetadata } from './warInactivityRules.js';
 
 export const ALLOWED_TREATY_TERM_TYPES = new Set([
   'cease_activity',
@@ -412,6 +413,8 @@ export function formatDiplomaticNewsItem(row) {
   let headline = `${labelA} and ${labelB} diplomatic update`;
   let summary = notes || '';
 
+  let autoWarEnd = null;
+
   switch (row.eventType) {
     case 'war_declared':
       type = 'war_declared';
@@ -419,11 +422,27 @@ export function formatDiplomaticNewsItem(row) {
       summary = summary || 'Hostilities have officially begun between the two factions.';
       break;
     case 'peace_treaty':
-    case 'peace_signed':
-      type = 'peace_signed';
-      headline = `${labelA} and ${labelB} signed a Peace Treaty`;
-      summary = summary || 'Active war status concluded under formal treaty terms.';
+    case 'peace_signed': {
+      autoWarEnd = parseAutoWarEndMetadata(parsedTerms);
+      if (autoWarEnd) {
+        type = 'war_ended';
+        const atkStr = autoWarEnd.attackerPixels.toLocaleString('en-US');
+        const defStr = autoWarEnd.defenderPixels.toLocaleString('en-US');
+        if (!autoWarEnd.isDraw && autoWarEnd.winnerSide) {
+          const winnerLabel = autoWarEnd.winnerSide === 'attacker' ? labelA : labelB;
+          const loserLabel = autoWarEnd.winnerSide === 'attacker' ? labelB : labelA;
+          headline = `${winnerLabel} won the war against ${loserLabel}`;
+        } else {
+          headline = `War between ${labelA} and ${labelB} ended in a draw`;
+        }
+        summary = `Ended automatically after ${autoWarEnd.inactivityDays} days of inactivity (${atkStr} px vs ${defStr} px). No NAP was established.`;
+      } else {
+        type = 'peace_signed';
+        headline = `${labelA} and ${labelB} signed a Peace Treaty`;
+        summary = summary || 'Active war status concluded under formal treaty terms.';
+      }
       break;
+    }
     case 'nap_proposed':
       type = 'nap_proposed';
       headline = `${labelA} proposed a Non-Aggression Pact to ${labelB}`;
@@ -506,6 +525,7 @@ export function formatDiplomaticNewsItem(row) {
     startDate,
     endDate,
     decidedAt,
+    autoWarEnd,
   };
 }
 

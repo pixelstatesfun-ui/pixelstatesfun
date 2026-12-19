@@ -106,18 +106,70 @@ export function parseYoutubeMessageEvent(rawData) {
   return { isPlaying, title };
 }
 
+export function getDefaultQuickAccessOpen(viewportWidth) {
+  if (typeof viewportWidth === 'number' && Number.isFinite(viewportWidth)) {
+    return viewportWidth > 604;
+  }
+  return true;
+}
+
+export function computePaletteLayout(
+  windowSize,
+  numColors,
+  compactPalette = false,
+) {
+  const windowWidth = Number(windowSize?.width) || 1280;
+  const windowHeight = Number(windowSize?.height) || 800;
+  const count = Math.max(0, Number(numColors) || 0);
+
+  let flexDirection;
+  let spanSize;
+  let paletteCols;
+  if (windowWidth <= 380 || windowHeight <= 432) {
+    // Extra-compact grid for narrow phones and short landscape screens
+    spanSize = 22;
+    paletteCols = 5;
+    flexDirection = 'row';
+  } else if (windowWidth <= 604) {
+    // Compact horizontal grid for mobile viewports so palette stays clear of top HUD
+    spanSize = compactPalette ? 24 : 22;
+    paletteCols = 5;
+    flexDirection = 'row';
+  } else if (compactPalette) {
+    // Desktop compact palette
+    spanSize = 28;
+    paletteCols = 5;
+    flexDirection = 'row';
+  } else {
+    // Ordinary desktop palette (one or two columns)
+    spanSize = 24;
+    paletteCols = (windowHeight < 801) ? 2 : 1;
+    flexDirection = 'column';
+  }
+
+  return {
+    flexDirection,
+    spanSize,
+    paletteCols,
+    height: Math.ceil(count / paletteCols) * spanSize,
+    width: spanSize * paletteCols,
+  };
+}
+
 export function computeMusicDockLeft({
   coorRight = 0,
   viewportWidth = 1280,
   prevLeft = null,
 } = {}) {
   const isMobile = viewportWidth <= 604;
+  const isNarrow = viewportWidth <= 380;
   const gap = isMobile ? 6 : 8;
-  const fallback = isMobile ? 128 : 190;
-  const minLeft = isMobile ? 104 : 148;
-  // Reserve space for bottom-right palette/chat/brush buttons (140px) + min player width
-  const minDockWidth = isMobile ? 96 : 190;
-  const maxLeft = Math.max(minLeft, Math.floor(viewportWidth - 144 - minDockWidth));
+  const fallback = isNarrow ? 104 : (isMobile ? 116 : 190);
+  const minLeft = isNarrow ? 86 : (isMobile ? 96 : 148);
+  // Reserve space for bottom-right palette/chat/brush/coordination buttons + min player width
+  const reserveRight = isNarrow ? 136 : (isMobile ? 146 : 144);
+  const minDockWidth = isMobile ? 84 : 190;
+  const maxLeft = Math.max(minLeft, Math.floor(viewportWidth - reserveRight - minDockWidth));
 
   const rawLeft = coorRight > 0 ? Math.ceil(coorRight + gap) : fallback;
   const clamped = Math.max(minLeft, Math.min(maxLeft, rawLeft));

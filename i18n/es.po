@@ -2241,6 +2241,69 @@ msgctxt "statistics-table"
 msgid "Public"
 msgstr ""
 
+
+msgid "Announcements"
+msgstr "Anuncios"
+
+msgid "There are currently no active announcements."
+msgstr "Actualmente no hay anuncios activos."
+
+msgid "Don't show again until next announcement"
+msgstr "No volver a mostrar hasta el próximo anuncio"
+
+msgid "Manage Announcements"
+msgstr "Gestionar anuncios"
+
+msgid "Continue to Game"
+msgstr "Continuar al juego"
+
+msgid "General"
+msgstr "General"
+
+msgid "Update"
+msgstr "Actualización"
+
+msgid "Event"
+msgstr "Evento"
+
+msgid "Important"
+msgstr "Importante"
+
+msgid "Maintenance"
+msgstr "Mantenimiento"
+
+msgid "Pinned"
+msgstr "Fijado"
+
+msgid "Manage (Admin)"
+msgstr "Gestionar (Admin)"
+
+msgid "New Announcement"
+msgstr "Nuevo anuncio"
+
+msgid "Publish Announcement"
+msgstr "Publicar anuncio"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "Guerra finalizada"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "Finaliza automáticamente en ${ rem } si ambos bandos permanecen inactivos (gana quien vaya adelante, sin PNA)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel } ganó la guerra contra ${ loserLabel }"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "La guerra entre ${ lblA } y ${ lblB } terminó en empate"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "Finalizó automáticamente tras 3 días de inactividad (${ atkPx } px vs ${ defPx } px). No se estableció ningún PNA."
+
 #~ msgid "No captcha id given"
 #~ msgstr "No se proporciona ninguna id de captcha"
 

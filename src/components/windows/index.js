@@ -21,6 +21,7 @@ import Fire from './Fire.jsx';
 import InventoryMarket from './InventoryMarket.jsx';
 import Blackjack from './Blackjack.jsx';
 import Roulette from './Roulette.jsx';
+import Announcements from './Announcements.jsx';
 
 const reloadOnCatch = () => Promise.resolve({ default: RefreshPrompt });
 
@@ -39,6 +40,7 @@ export default {
    * like a modal within the browser window
    */
   HELP: [Help, t`Help`, true],
+  ANNOUNCEMENTS: [Announcements, t`Announcements`, true],
   SETTINGS: [Settings, t`Settings`, true],
   USERAREA: [UserArea, t`User Area`, false],
   CONVERTER: [Converter, t`Converter`, false],

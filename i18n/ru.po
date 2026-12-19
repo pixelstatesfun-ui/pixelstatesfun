@@ -10127,3 +10127,80 @@ msgstr "Публичные"
 msgctxt "statistics-table"
 msgid "Public"
 msgstr "Публичная"
+
+msgid "Announcements"
+msgstr "Объявления"
+
+msgid "Admin Preview"
+msgstr "Предпросмотр админа"
+
+msgid "There are currently no active announcements."
+msgstr "Сейчас нет активных объявлений."
+
+msgid "Don't show again until next announcement"
+msgstr "Не показывать до следующего объявления"
+
+msgid "Manage Announcements"
+msgstr "Управление объявлениями"
+
+msgid "Continue to Game"
+msgstr "Продолжить игру"
+
+msgid "Update"
+msgstr "Обновление"
+
+msgid "Event"
+msgstr "Событие"
+
+msgid "Important"
+msgstr "Важно"
+
+msgid "Maintenance"
+msgstr "Техработы"
+
+msgid "Hidden"
+msgstr "Скрыто"
+
+msgid "Manage (Admin)"
+msgstr "Управление (Админ)"
+
+msgid "New Announcement"
+msgstr "Новое объявление"
+
+msgid "Edit Announcement"
+msgstr "Редактировать объявление"
+
+msgid "Publish Announcement"
+msgstr "Опубликовать объявление"
+
+msgid "Preview Entry Popup"
+msgstr "Предпросмотр окна входа"
+
+msgid "Pin to top"
+msgstr "Закрепить сверху"
+
+msgid "Show on game entry"
+msgstr "Показывать при входе в игру"
+
+msgid "All Announcements"
+msgstr "Все объявления"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War Ended"
+msgstr "Война завершена"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Auto-ends in ${ rem } if both sides stay inactive (leading side wins, no NAP)."
+msgstr "Автоматически завершится через ${ rem } при отсутствии активности обеих сторон (побеждает лидирующая сторона, без пакта о ненападении)."
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "${ winnerLabel } won the war against ${ loserLabel }"
+msgstr "${ winnerLabel } победил в войне против ${ loserLabel }"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "War between ${ lblA } and ${ lblB } ended in a draw"
+msgstr "Война между ${ lblA } и ${ lblB } завершилась вничью"
+
+#: src/components/windows/DiplomaticNews.jsx
+msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
+msgstr "Автоматически завершена после 3 дней бездействия (${ atkPx } пкс против ${ defPx } пкс). Пакт о ненападении не заключён."

@@ -1,4 +1,9 @@
 import { normalizeStyleName } from '../../utils/themeStyle.js';
+import { getDefaultQuickAccessOpen } from '../../utils/hudVisibility.js';
+
+const defaultQuickAccessOpen = getDefaultQuickAccessOpen(
+  typeof window !== 'undefined' ? window.innerWidth : undefined,
+);
 
 const initialState = {
   showGrid: false,
@@ -12,7 +17,7 @@ const initialState = {
   isLightGrid: false,
   compactPalette: false,
   paletteOpen: true,
-  quickAccessOpen: true,
+  quickAccessOpen: defaultQuickAccessOpen,
   mute: false,
   chatNotify: true,
   warPopupEnabled: true,
@@ -426,7 +431,7 @@ export default function gui(
       return {
         ...state,
         style: normalizeStyleName(persisted.style ?? state.style),
-        quickAccessOpen: persisted.quickAccessOpen ?? state.quickAccessOpen ?? true,
+        quickAccessOpen: persisted.quickAccessOpen ?? state.quickAccessOpen ?? defaultQuickAccessOpen,
         showActiveZones: state.showActiveZones ?? true,
         showWarHalos: state.showWarHalos ?? true,
         warPopupEnabled: state.warPopupEnabled ?? true,
