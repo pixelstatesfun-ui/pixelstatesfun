@@ -1504,7 +1504,7 @@
 }
 /* Game Entry Announcements Modal & Admin Management Panel */
 .announcements-entry-backdrop{position:fixed;inset:0;z-index:10020;background:rgba(8,14,26,.68);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
-.announcements-entry-modal{width:100%;max-width:620px;max-height:86dvh;display:flex;flex-direction:column;background:var(--window-bg,#1b2230);color:var(--txt-color,#f1f5f9);border:1px solid var(--border-seperator-color,rgba(148,163,184,.32));border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.48);overflow:hidden}
+.announcements-entry-modal{width:100%;max-width:620px;max-height:86dvh;display:flex;flex-direction:column;background:var(--window-bg,#1b2230);color:var(--control-txt-color,#0f172a);border:1px solid var(--border-seperator-color,rgba(148,163,184,.32));border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.48);overflow:hidden}
 .announcements-entry-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border-seperator-color,rgba(148,163,184,.22));background:var(--control-bg,rgba(15,23,42,.35))}
 .announcements-entry-heading{display:flex;align-items:center;gap:10px;min-width:0}
 .announcements-entry-heading h2{margin:0;font-size:1.12rem;line-height:1.25;font-weight:700}
@@ -1720,18 +1720,59 @@
 .announcement-role-tag{padding:1px 8px;border-radius:999px;background:linear-gradient(90deg,var(--role-a,#94a3b8),var(--role-b,#64748b));color:#10210a;font-size:.72rem;font-weight:700;letter-spacing:.02em}
 .announcement-card.is-role-mod .announcement-role-tag,.announcement-card.is-role-admin .announcement-role-tag{color:#fff}
 
-/* ---------- Holidays: garland and snow ---------- */
-.garland{position:absolute;left:0;right:0;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='16' viewBox='0 0 80 16'%3E%3Cpath d='M0 2Q40 12 80 2' fill='none' stroke='%2364748b' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='7.5' r='3.2' fill='%23ef4444'/%3E%3Ccircle cx='30' cy='10' r='3.2' fill='%23facc15'/%3E%3Ccircle cx='50' cy='10' r='3.2' fill='%2322c55e'/%3E%3Ccircle cx='70' cy='7.5' r='3.2' fill='%2338bdf8'/%3E%3C/svg%3E") repeat-x 0 0/80px 16px;animation:garland-glow 2.8s ease-in-out infinite alternate}
+/* ---------- Holidays: string lights, baubles, snow, snowdrift ---------- */
+.string-lights{position:absolute;top:0;left:0;right:0;height:30px;display:flex;overflow:hidden;pointer-events:none}
+.string-lights svg{flex:0 0 90px;display:block}
+.string-lights path{fill:none;stroke:#3b4a5a;stroke-width:1.3}
+.string-lights .cap{fill:#3b4a5a}
+.string-lights .b0 ellipse{fill:#d7263d}
+.string-lights .b1 ellipse{fill:#f2b705}
+.string-lights .b2 ellipse{fill:#1f9d55}
+.string-lights .b3 ellipse{fill:#2a9fd6}
+.string-lights .bulb{animation:bulb-fade 1.6s ease-in-out infinite alternate}
+.string-lights .b1{animation-delay:-.4s}
+.string-lights .b2{animation-delay:-.8s}
+.string-lights .b3{animation-delay:-1.2s}
+.baubles{position:absolute;top:0;left:0;right:0;height:0}
+.bauble{position:absolute;top:6px;left:var(--x);transform-origin:50% 0;animation:bauble-swing var(--t,4s) ease-in-out var(--d,0s) infinite alternate}
+.bauble svg{display:block;overflow:visible}
+.bauble .thread{stroke:#3b4a5a;stroke-width:1}
+.bauble .hook{fill:#c8b26a}
+.bauble .shine{fill:#fff;opacity:.5}
+.snowdrift{position:absolute;left:0;right:0;bottom:0;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16' viewBox='0 0 120 16'%3E%3Cpath d='M0 8Q15 2 30 7T60 7T90 8T120 8V16H0Z' fill='%23fff'/%3E%3Cpath d='M0 8Q15 2 30 7T60 7T90 8T120 8' fill='none' stroke='%23aebfd1' stroke-width='1'/%3E%3C/svg%3E") repeat-x 0 100%/120px 16px}
+.garland{position:absolute;left:0;right:0;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='16' viewBox='0 0 80 16'%3E%3Cpath d='M0 2Q40 12 80 2' fill='none' stroke='%2364748b' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='7.5' r='3.2' fill='%23ef4444'/%3E%3Ccircle cx='30' cy='10' r='3.2' fill='%23facc15'/%3E%3Ccircle cx='50' cy='10' r='3.2' fill='%2322c55e'/%3E%3Ccircle cx='70' cy='7.5' r='3.2' fill='%2338bdf8'/%3E%3C/svg%3E") repeat-x 0 0/80px 16px}
 .garland.is-top{top:0}
-.garland.is-bottom{bottom:0;transform:scaleY(-1);animation-delay:-1.4s}
+.garland.is-bottom{bottom:0;transform:scaleY(-1)}
 .announcement-card.is-festive{padding-top:24px;padding-bottom:24px}
 .snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.snow i{position:absolute;top:-8px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(148,163,184,.35),0 0 5px rgba(255,255,255,.9);opacity:.85;animation:snowfall var(--dur) linear var(--delay) infinite}
+.snow i{position:absolute;top:-16px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(148,163,184,.45);opacity:.9;animation:snowfall var(--dur) linear var(--delay) infinite}
+.snow i.crystal{border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke-linecap='round'%3E%3Cg stroke='%237b93ad' stroke-width='3'%3E%3Cpath d='M8 1.5V14.5M2.4 4.75L13.6 11.25M2.4 11.25L13.6 4.75'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-width='1.4'%3E%3Cpath d='M8 1.5V14.5M2.4 4.75L13.6 11.25M2.4 11.25L13.6 4.75'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;opacity:.95;animation:snowfall var(--dur) linear var(--delay) infinite,snowspin var(--spin,8s) linear infinite}
 .seasonal-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.garland.is-page{top:0;opacity:.9}
-.seasonal-overlay .snow i{opacity:.7}
-@keyframes garland-glow{from{filter:brightness(.82) saturate(.9)}to{filter:brightness(1.18) saturate(1.15) drop-shadow(0 0 2px rgba(255,255,255,.6))}}
-@keyframes snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift),110vh,0)}}
 .announcement-card .snow i{animation-name:snowfall-card}
+.announcement-card .snow i.crystal{animation-name:snowfall-card,snowspin}
+@keyframes bulb-fade{from{opacity:1}to{opacity:.4}}
+@keyframes bauble-swing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift),110vh,0)}}
 @keyframes snowfall-card{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift),320px,0)}}
-@media (prefers-reduced-motion:reduce){.snow{display:none}.garland{animation:none}}
+@keyframes snowspin{from{rotate:0deg}to{rotate:360deg}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.bulb,.bauble{animation:none}}
+
+/* ---------- New Year: interface details (only in the newyear season) ---------- */
+html[data-season="newyear"] .actionbuttons,
+html[data-season="newyear"] .coorbox,
+html[data-season="newyear"] .onlinebox,
+html[data-season="newyear"] .pixel-rank-counter{border-color:#a4252b}
+html[data-season="newyear"] .actionbuttons:hover,
+html[data-season="newyear"] .coorbox:hover,
+html[data-season="newyear"] .onlinebox:hover{background-color:#f6dede}
+html[data-season="newyear"] #menubutton::after,
+html[data-season="newyear"] #chatbutton::after{content:"";position:absolute;left:-7px;top:-12px;width:26px;height:21px;transform:rotate(-16deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='21' viewBox='0 0 26 21'%3E%3Cpath d='M3 15Q5 3 16 2Q15 9 23 15Z' fill='%23c62d2d'/%3E%3Crect x='1.5' y='14' width='23' height='5' rx='2.5' fill='%23fff' stroke='%23b9bec6' stroke-width='.8'/%3E%3Ccircle cx='17' cy='3' r='2.8' fill='%23fff' stroke='%23b9bec6' stroke-width='.8'/%3E%3C/svg%3E") no-repeat center/contain}
+html[data-season="newyear"] .window::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;z-index:2;pointer-events:none;background:repeating-linear-gradient(-45deg,#c62d2d 0 6px,#fff 6px 12px)}
+html[data-season="newyear"] .tab-list-item.active{border-top:2px solid #c62d2d}
+html[data-season="newyear"] .pixel-rank-progress-fill,
+html[data-season="newyear"] .pixel-rank-progress-bar-fill{background:repeating-linear-gradient(-45deg,#c62d2d 0 8px,#f1f1f1 8px 16px)}
+html[data-season="newyear"] .announcements-btn-primary{background:#1f7a4d;border-color:#165c3a}
+html[data-season="newyear"] input[type=checkbox],
+html[data-season="newyear"] input[type=radio]{accent-color:#c62d2d}
+html[data-season="newyear"] input[type=range],
+html[data-season="newyear"] progress{accent-color:#1f7a4d}
