@@ -15,6 +15,16 @@ import crypto from 'crypto';
 import express from 'express';
 import pool from '../../data/sql/mariadb.js';
 import {
+  APP_URL as CONFIG_APP_URL,
+  PATREON_CAMPAIGN_ID as CONFIG_PATREON_CAMPAIGN_ID,
+  PATREON_CLIENT_ID as CONFIG_PATREON_CLIENT_ID,
+  PATREON_CLIENT_SECRET as CONFIG_PATREON_CLIENT_SECRET,
+  PATREON_TIER_EMPEROR_ID as CONFIG_PATREON_TIER_EMPEROR_ID,
+  PATREON_TIER_KING_ID as CONFIG_PATREON_TIER_KING_ID,
+  PATREON_TIER_PRINCE_ID as CONFIG_PATREON_TIER_PRINCE_ID,
+  PATREON_WEBHOOK_SECRET as CONFIG_PATREON_WEBHOOK_SECRET,
+} from '../../core/config.js';
+import {
   getUserVipStatusSnapshot,
   syncPatreonUserVip,
 } from '../../core/economy.js';
@@ -102,14 +112,26 @@ function parseCookieHeader(cookieHeader) {
 }
 
 function getPatreonConfig() {
-  const appUrlRaw = String(process.env.APP_URL || '').trim().replace(/\/+$/, '');
-  const clientId = String(process.env.PATREON_CLIENT_ID || '').trim();
-  const clientSecret = String(process.env.PATREON_CLIENT_SECRET || '').trim();
-  const webhookSecret = String(process.env.PATREON_WEBHOOK_SECRET || '').trim();
-  const campaignId = String(process.env.PATREON_CAMPAIGN_ID || '').trim();
-  const princeTierId = String(process.env.PATREON_TIER_PRINCE_ID || '').trim();
-  const kingTierId = String(process.env.PATREON_TIER_KING_ID || '').trim();
-  const emperorTierId = String(process.env.PATREON_TIER_EMPEROR_ID || '').trim();
+  const appUrlRaw = String(process.env.APP_URL || CONFIG_APP_URL || '').trim().replace(/\/+$/, '');
+  const clientId = String(process.env.PATREON_CLIENT_ID || CONFIG_PATREON_CLIENT_ID || '').trim();
+  const clientSecret = String(
+    process.env.PATREON_CLIENT_SECRET || CONFIG_PATREON_CLIENT_SECRET || '',
+  ).trim();
+  const webhookSecret = String(
+    process.env.PATREON_WEBHOOK_SECRET || CONFIG_PATREON_WEBHOOK_SECRET || '',
+  ).trim();
+  const campaignId = String(
+    process.env.PATREON_CAMPAIGN_ID || CONFIG_PATREON_CAMPAIGN_ID || '',
+  ).trim();
+  const princeTierId = String(
+    process.env.PATREON_TIER_PRINCE_ID || CONFIG_PATREON_TIER_PRINCE_ID || '',
+  ).trim();
+  const kingTierId = String(
+    process.env.PATREON_TIER_KING_ID || CONFIG_PATREON_TIER_KING_ID || '',
+  ).trim();
+  const emperorTierId = String(
+    process.env.PATREON_TIER_EMPEROR_ID || CONFIG_PATREON_TIER_EMPEROR_ID || '',
+  ).trim();
   const redirectUri = appUrlRaw ? `${appUrlRaw}${OAUTH_CALLBACK_PATH}` : '';
 
   return {
