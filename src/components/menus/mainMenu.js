@@ -21,13 +21,14 @@ import { t } from 'ttag';
 
 import { getRenderer } from '../../ui/rendererFactory.js';
 import { CANVAS_TYPES } from '../../core/constants.js';
+import { safeReplaceAll } from '../../utils/browserCompat.js';
 
 function download() {
   const renderer = getRenderer();
   const viewport = renderer.getViewport();
   if (!viewport) return;
   const filename = `pixelstates-${
-    window.location.hash.replace('#', '').replaceAll(',', '-')
+    safeReplaceAll(window.location.hash.replace('#', ''), ',', '-')
   }.png`;
   viewport.toBlob((blob) => fileDownload(blob, filename));
 }

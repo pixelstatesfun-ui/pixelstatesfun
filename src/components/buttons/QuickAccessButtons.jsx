@@ -19,6 +19,7 @@ import FaQuestion from '../../icons/FaQuestion.svg';
 import MdFileDownload from '../../icons/MdFileDownload.svg';
 import Md3dRotation from '../../icons/Md3dRotation.svg';
 import { hasObstructingWindow } from '../../utils/hudVisibility.js';
+import { safeReplaceAll } from '../../utils/browserCompat.js';
 import useLink from '../hooks/link.js';
 
 function downloadScreenshot() {
@@ -26,7 +27,7 @@ function downloadScreenshot() {
   const viewport = renderer?.getViewport?.();
   if (!viewport) return;
   const filename = `pixelstates-${
-    window.location.hash.replace('#', '').replaceAll(',', '-')
+    safeReplaceAll(window.location.hash.replace('#', ''), ',', '-')
   }.png`;
   viewport.toBlob((blob) => {
     if (blob) {

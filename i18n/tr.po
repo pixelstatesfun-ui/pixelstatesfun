@@ -10510,6 +10510,27 @@ msgstr "Patreon bağlantısı kesildi ve Patreon VIP kaldırıldı."
 msgid "Network error while disconnecting Patreon."
 msgstr "Patreon bağlantısı kesilirken ağ hatası oluştu."
 
+msgid "Choose a monthly VIP membership on Patreon. Tier prices and benefits are synced directly from our Patreon page."
+msgstr "Patreon üzerinden aylık bir VIP üyelik seç. Paket fiyatları ve avantajları doğrudan Patreon sayfamızdan senkronize edilir."
+
+msgid "Patreon Membership"
+msgstr "Patreon Üyeliği"
+
+msgid "Loading tier benefits from Patreon..."
+msgstr "Paket avantajları Patreon'dan yükleniyor..."
+
+msgid "View full benefits for this tier on Patreon."
+msgstr "Bu paketin tüm avantajlarını Patreon'da görüntüle."
+
+msgid "Benefits are loaded live from Patreon. View current perks on our Patreon page."
+msgstr "Avantajlar doğrudan Patreon'dan canlı olarak yüklenir. Güncel avantajları Patreon sayfamızda görebilirsin."
+
+msgid "Live Patreon tier details could not be refreshed right now. Click any tier to view up-to-date perks on Patreon."
+msgstr "Canlı Patreon paket detayları şu anda yenilenemedi. Güncel avantajları görmek için herhangi bir pakete tıkla."
+
+msgid "Live tier benefits sync automatically once PATREON_CREATOR_ACCESS_TOKEN is configured on the server."
+msgstr "Sunucuda PATREON_CREATOR_ACCESS_TOKEN tanımlandığında canlı paket avantajları otomatik olarak senkronize edilir."
+
 #~ msgid "No captcha id given"
 #~ msgstr "Captcha kimliği verilmedi"
 

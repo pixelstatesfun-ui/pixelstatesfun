@@ -6,6 +6,258 @@ import {
 
 export { PATREON_CREATOR_URL, VIP_DONATION_TIERS };
 
+const MAX_BENEFIT_LINES = 20;
+const MAX_BENEFIT_LINE_LEN = 220;
+
+const HTML_ENTITY_MAP = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': '\'',
+  '&#x27;': '\'',
+  '&#x2F;': '/',
+  '&nbsp;': ' ',
+  '&bull;': '•',
+  '&mdash;': '—',
+  '&ndash;': '–',
+};
+
+function decodeHtmlEntities(input) {
+  return String(input || '').replace(
+    /&(amp|lt|gt|quot|#39|#x27|#x2F|nbsp|bull|mdash|ndash);|&#(\d{1,5});|&#x([0-9a-fA-F]{1,4});/g,
+    (match, named, dec, hex) => {
+      if (named) {
+        return HTML_ENTITY_MAP[match] ?? match;
+      }
+      const code = dec ? Number.parseInt(dec, 10) : Number.parseInt(hex, 16);
+      if (!Number.isFinite(code) || code < 32 || code > 0x10FFFF) {
+        return '';
+      }
+      try {
+        return String.fromCodePoint(code);
+      } catch {
+        return '';
+      }
+    },
+  );
+}
+
+/**
+ * Safely converts untrusted Patreon tier HTML descriptions into plain-text
+ * bullet lines with zero HTML tags preserved.
+ */
+export function stripHtmlToPlainLines(rawHtml) {
+  if (!rawHtml || typeof rawHtml !== 'string') {
+    return [];
+  }
+  const withBreaks = rawHtml
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|li|div|h[1-6]|tr)>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '\n');
+
+  // Remove all remaining HTML tags safely without leaving executable markup
+  const tagStripped = withBreaks.replace(/<[^>]*>/g, '');
+  const decoded = decodeHtmlEntities(tagStripped);
+
+  const rawLines = decoded.split(/\r?\n/);
+  const lines = [];
+  const seen = new Set();
+
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const cleaned = rawLines[i]
+      .replace(/^[\s•·▪▸►◦●○✓✔★✦\-–—*]+/u, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, MAX_BENEFIT_LINE_LEN);
+    if (cleaned) {
+      const dedupeKey = cleaned.toLowerCase();
+      if (!seen.has(dedupeKey)) {
+        seen.add(dedupeKey);
+        lines.push(cleaned);
+        if (lines.length >= MAX_BENEFIT_LINES) {
+          break;
+        }
+      }
+    }
+  }
+  return lines;
+}
+
+export function formatPatreonPrice(amountCents, currency = 'USD') {
+  const cents = Number(amountCents);
+  if (!Number.isFinite(cents) || cents <= 0) {
+    return '';
+  }
+  const dollars = cents / 100;
+  const fractionDigits = Number.isInteger(dollars) ? 0 : 2;
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: String(currency || 'USD').toUpperCase(),
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    }).format(dollars);
+  } catch {
+    return `$${dollars.toFixed(fractionDigits)}`;
+  }
+}
+
+export function normalizePatreonTierJoinUrl(rawUrl, fallbackUrl = PATREON_CREATOR_URL) {
+  if (!rawUrl || typeof rawUrl !== 'string') {
+    return fallbackUrl;
+  }
+  const trimmed = rawUrl.trim();
+  if (!trimmed) {
+    return fallbackUrl;
+  }
+  if (trimmed.startsWith('/')) {
+    return `https://www.patreon.com${trimmed}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (
+      parsed.protocol === 'https:'
+      && (host === 'patreon.com' || host === 'www.patreon.com')
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    return fallbackUrl;
+  }
+  return fallbackUrl;
+}
+
+function tierLevelToKey(level) {
+  if (level >= 3) return 'emperor';
+  if (level === 2) return 'king';
+  if (level === 1) return 'prince';
+  return 'custom';
+}
+
+/**
+ * Parses Patreon API v2 `/campaigns` or `/campaigns/{id}` JSON:API payload
+ * (with `include=tiers,tiers.benefits,benefits`) into sanitized tier cards
+ * containing live titles, prices, checkout links, and benefit bullets.
+ */
+export function parsePatreonCampaignTiers(payload, config = {}) {
+  if (!payload || typeof payload !== 'object') {
+    return [];
+  }
+  const rawData = Array.isArray(payload.data)
+    ? payload.data
+    : (payload.data ? [payload.data] : []);
+  const included = Array.isArray(payload.included) ? payload.included : [];
+  const includedMap = buildIncludedLookup(included);
+  const targetCampaignId = normalizeTierId(config.campaignId);
+
+  const selectedCampaignIds = new Set();
+  for (let i = 0; i < rawData.length; i += 1) {
+    const camp = rawData[i];
+    if (camp && camp.type === 'campaign' && camp.id !== undefined) {
+      const cid = normalizeTierId(camp.id);
+      if (!targetCampaignId || cid === targetCampaignId) {
+        selectedCampaignIds.add(cid);
+      }
+    }
+  }
+
+  const tierIdSet = new Set();
+  if (selectedCampaignIds.size > 0) {
+    for (let i = 0; i < rawData.length; i += 1) {
+      const camp = rawData[i];
+      if (camp && camp.type === 'campaign' && selectedCampaignIds.has(normalizeTierId(camp.id))) {
+        const relTiers = camp.relationships?.tiers?.data;
+        if (Array.isArray(relTiers)) {
+          for (let j = 0; j < relTiers.length; j += 1) {
+            if (relTiers[j]?.id !== undefined) {
+              tierIdSet.add(String(relTiers[j].id));
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const rawTiers = included.filter((item) => {
+    if (!item || item.type !== 'tier') return false;
+    if (tierIdSet.size > 0 && !tierIdSet.has(String(item.id))) return false;
+    return true;
+  });
+
+  const tiers = [];
+  for (let i = 0; i < rawTiers.length; i += 1) {
+    const tierObj = rawTiers[i];
+    const attrs = tierObj.attributes || {};
+    const title = String(attrs.title || '').trim();
+    const amountCents = Math.max(0, Number(attrs.amount_cents || 0));
+    const isPublished = attrs.published !== false;
+    const isFreeTier = amountCents <= 0 || title.toLowerCase() === 'free';
+
+    if (isPublished && !isFreeTier && title) {
+      const perks = [];
+      const seenPerks = new Set();
+      const pushPerk = (rawText) => {
+        const text = String(rawText || '').replace(/\s+/g, ' ').trim().slice(0, MAX_BENEFIT_LINE_LEN);
+        if (!text) return;
+        const key = text.toLowerCase();
+        if (!seenPerks.has(key) && perks.length < MAX_BENEFIT_LINES) {
+          seenPerks.add(key);
+          perks.push(text);
+        }
+      };
+
+      // 1. Structured Patreon benefits
+      const benefitRefs = tierObj.relationships?.benefits?.data;
+      if (Array.isArray(benefitRefs)) {
+        for (let b = 0; b < benefitRefs.length; b += 1) {
+          const ref = benefitRefs[b];
+          const benefitObj = ref?.id !== undefined
+            ? includedMap.get(`benefit:${String(ref.id)}`)
+            : null;
+          if (benefitObj?.attributes?.title) {
+            pushPerk(decodeHtmlEntities(benefitObj.attributes.title));
+          }
+        }
+      }
+
+      // 2. Sanitized plain-text lines from Patreon tier description HTML
+      if (attrs.description) {
+        const descLines = stripHtmlToPlainLines(attrs.description);
+        for (let d = 0; d < descLines.length; d += 1) {
+          pushPerk(descLines[d]);
+        }
+      }
+
+      const vipLevel = matchPatreonTierIdOrTitle(tierObj, config);
+      tiers.push({
+        id: String(tierObj.id),
+        tier: vipLevel,
+        key: tierLevelToKey(vipLevel),
+        name: title,
+        amountCents,
+        priceLabel: formatPatreonPrice(amountCents, attrs.currency || 'USD'),
+        url: normalizePatreonTierJoinUrl(attrs.url, PATREON_CREATOR_URL),
+        perks,
+        featured: vipLevel === 2,
+        source: 'patreon',
+      });
+    }
+  }
+
+  tiers.sort((a, b) => {
+    const ta = a.tier > 0 ? a.tier : 99;
+    const tb = b.tier > 0 ? b.tier : 99;
+    if (ta !== tb) return ta - tb;
+    return a.amountCents - b.amountCents;
+  });
+
+  return tiers;
+}
+
 export function normalizeTierId(val) {
   if (val === null || val === undefined) {
     return '';

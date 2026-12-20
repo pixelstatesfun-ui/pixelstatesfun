@@ -92,7 +92,11 @@ const TurnstileCaptcha = ({ onReadyStateChange, onTokenChange }) => {
     return () => {
       cancelled = true;
       if (widgetIdRef.current && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current);
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {
+          // ignore cleanup error if widget was already removed
+        }
       }
       widgetIdRef.current = null;
     };

@@ -13,19 +13,27 @@ import {
 } from '../store/actions/thunks.js';
 import { resolveBrushRevertPlan } from '../utils/brushFilter.js';
 import { pruneExpiringMap } from '../utils/memoryBudget.js';
+import {
+  getWsClosedRetryPlan,
+  normalizeClientPixelReturn,
+} from '../utils/pixelReturnPolicy.js';
 
 let lastProtectedPixelNoticeAt = 0;
 let lastNapAlertAt = 0;
+let lastReconnectNoticeAt = 0;
 
 class PixelTransferController {
   constructor() {
     this.requestFromQueue = this.requestFromQueue.bind(this);
+    this.flushScheduledBrush = this.flushScheduledBrush.bind(this);
     /*
      * cache of pixels that still are to set
      * [{i: i, j: j, pixels: [[offset, color],...]}, ...]
      */
     this.pixelQueue = [];
     this.brushRequestScheduled = false;
+    this.brushFallbackTimer = null;
+    this.wsRetryTimer = null;
     this.stackEmptySoundPlayed = false;
     /*
      * requests that got predicted on client and yet have to be
@@ -41,6 +49,26 @@ class PixelTransferController {
     window.registerPixelUpdates = (cb) => {
       this.extension = cb;
     };
+  }
+
+  onSocketOpen() {
+    if (this.wsRetryTimer) {
+      clearTimeout(this.wsRetryTimer);
+      this.wsRetryTimer = null;
+      queueMicrotask(this.requestFromQueue);
+    }
+  }
+
+  flushScheduledBrush() {
+    if (!this.brushRequestScheduled) {
+      return;
+    }
+    this.brushRequestScheduled = false;
+    if (this.brushFallbackTimer) {
+      clearTimeout(this.brushFallbackTimer);
+      this.brushFallbackTimer = null;
+    }
+    this.requestFromQueue();
   }
 
   initialize(store, socketClient, getRenderer) {
@@ -111,20 +139,31 @@ class PixelTransferController {
         ret = await this.socketClient.sendPixelUpdate(i, j, pixels);
       }
     } catch (error) {
-      if (error?.code === 'WS_CLOSED' && !firstEntry.wsRetried) {
-        firstEntry.wsRetried = true;
-        this.pixelQueue = requestEntries.concat(this.pixelQueue);
-        await new Promise((resolve) => {
-          setTimeout(resolve, 400);
+      if (error?.code === 'WS_CLOSED') {
+        const retryPlan = getWsClosedRetryPlan({
+          attempts: firstEntry.wsRetries || 0,
+          isSocketOpen: Boolean(this.socketClient?.isOpen?.()),
         });
-        queueMicrotask(this.requestFromQueue);
-        return;
+        if (retryPlan.shouldRetry) {
+          firstEntry.wsRetries = (firstEntry.wsRetries || 0) + 1;
+          this.pixelQueue = requestEntries.concat(this.pixelQueue);
+          this.socketClient?.ensureConnected?.();
+          if (this.wsRetryTimer) {
+            clearTimeout(this.wsRetryTimer);
+          }
+          this.wsRetryTimer = setTimeout(() => {
+            this.wsRetryTimer = null;
+            this.requestFromQueue();
+          }, retryPlan.delayMs);
+          return;
+        }
       }
       // timeout
       ret = {
         retCode: 16,
         coolDownDisplaySeconds: 0,
         pxlCnt: 0,
+        wait: 0,
       };
       store.dispatch(pAlert(
         t`Timeout`,
@@ -134,11 +173,12 @@ class PixelTransferController {
       ));
     }
 
+    const normalizedRet = normalizeClientPixelReturn(ret);
     const {
       retCode,
       coolDownDisplaySeconds,
       pxlCnt,
-    } = ret;
+    } = normalizedRet;
 
     if (pxlCnt > 0) {
       requestedPixels.slice(0, pxlCnt).forEach((
@@ -309,7 +349,7 @@ class PixelTransferController {
       ));
     }
 
-    store.dispatch(receivePlacePixels(ret));
+    store.dispatch(receivePlacePixels(normalizedRet));
     queueMicrotask(this.requestFromQueue);
   }
 
@@ -407,6 +447,14 @@ class PixelTransferController {
     color,
     curColor,
   ) {
+    if (this.socketClient && !this.socketClient.isOpen()) {
+      this.socketClient.ensureConnected?.();
+      if (Date.now() - lastReconnectNoticeAt >= 2000) {
+        lastReconnectNoticeAt = Date.now();
+        this.store?.dispatch(notify(t`Reconnecting...`));
+      }
+      return;
+    }
     this.getRenderer().renderPixel(i, j, offset, color);
     this.clientPredictions.push([i, j, offset, curColor, color]);
     const { pixelQueue } = this;
@@ -442,6 +490,14 @@ class PixelTransferController {
     templateColors = null,
     templateMask = null,
   ) {
+    if (this.socketClient && !this.socketClient.isOpen()) {
+      this.socketClient.ensureConnected?.();
+      if (Date.now() - lastReconnectNoticeAt >= 2000) {
+        lastReconnectNoticeAt = Date.now();
+        this.store?.dispatch(notify(t`Reconnecting...`));
+      }
+      return;
+    }
     const renderer = this.getRenderer();
     const predictedPixels = brushPixels.map(([
       pixelI, pixelJ, pixelOffset, existingColor, targetColor,
@@ -470,10 +526,10 @@ class PixelTransferController {
     if (!this.store.getState().canvas.fetchingPixel) {
       if (!this.brushRequestScheduled) {
         this.brushRequestScheduled = true;
-        requestAnimationFrame(() => {
-          this.brushRequestScheduled = false;
-          this.requestFromQueue();
-        });
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(this.flushScheduledBrush);
+        }
+        this.brushFallbackTimer = setTimeout(this.flushScheduledBrush, 60);
       }
     }
   }

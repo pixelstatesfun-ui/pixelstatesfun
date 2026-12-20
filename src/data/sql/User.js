@@ -372,7 +372,7 @@ export async function findUserById(id) {
     return null;
   }
   try {
-    const [model] = pool.query(
+    const [model] = await pool.query(
       // eslint-disable-next-line max-len
       'SELECT id, name, username, password, flags, userlvl FROM Users WHERE id = ?',
       [id],
@@ -419,7 +419,7 @@ export async function getUserIdsByNamesOrEmails(nameIdsOrEmails) {
       where.push(
         'u.name IN (?)',
         `u.username IN (SELECT l.username FROM (${
-          nameOrEmails.map(() => 'SELECT CONVERT(? USING ascii) AS \'usename\'').join(' UNION ALL ')
+          nameOrEmails.map(() => 'SELECT CONVERT(? USING ascii) AS \'username\'').join(' UNION ALL ')
         }) AS l)`,
         'EXISTS (SELECT 1 FROM ThreePIDs t WHERE t.uid = u.id AND t.tpid IN (?) AND t.provider = ?)',
       );

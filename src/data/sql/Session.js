@@ -55,7 +55,10 @@ export async function createSession(
           [uid],
         );
       }
-      newLocation = !openSessions.some(({ country }) => country === ip.country);
+      const currentCountry = ip?.country || 'xx';
+      newLocation = !openSessions.some(
+        ({ country }) => country === currentCountry,
+      );
     }
 
     const token = generateToken();

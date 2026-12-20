@@ -15,17 +15,21 @@ import { api } from '../../utils/utag.js';
  */
 export async function fetchWithTimeout(url, options = {}) {
   const { timeout = 30000 } = options;
+  const controller = typeof AbortController !== 'undefined'
+    ? new AbortController()
+    : null;
+  const id = controller ? setTimeout(() => controller.abort(), timeout) : null;
 
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeout);
-
-  const response = await fetch(url, {
-    ...options,
-    signal: controller.signal,
-  });
-  clearTimeout(id);
-
-  return response;
+  try {
+    const fetchOptions = controller
+      ? { ...options, signal: controller.signal }
+      : { ...options };
+    return await fetch(url, fetchOptions);
+  } finally {
+    if (id !== null) {
+      clearTimeout(id);
+    }
+  }
 }
 
 /*
@@ -638,9 +642,16 @@ export function requestBanInfo() {
 export async function requestMe() {
   if (window.me) {
     // api/me gets pre-fetched by embedded script in html
-    const response = await window.me;
+    const preloadedMe = window.me;
     delete window.me;
-    return parseAPIresponse(response);
+    try {
+      const response = await preloadedMe;
+      if (response) {
+        return parseAPIresponse(response);
+      }
+    } catch {
+      // Fall back to a fresh /api/me request if the pre-fetched promise failed
+    }
   }
   return makeAPIGETRequest(
     '/api/me',
@@ -681,7 +692,7 @@ export async function requestFileUploadPreflight(
     for (let i = 0; i < files.length; i += 1) {
       /* eslint-disable no-await-in-loop */
       const file = files[i];
-      if (crypto.subtle) {
+      if (typeof crypto !== 'undefined' && crypto.subtle) {
         formData.append('mimeType', encodeURIComponent(file.type));
         formData.append('filename', encodeURIComponent(file.name));
         formData.append('size', encodeURIComponent(file.size));
@@ -705,10 +716,9 @@ export async function requestFileUploadPreflight(
   const options = {
     method: 'POST',
     credentials: 'include',
-    signal: controller.signal,
     body: formData,
   };
-  if (controller) {
+  if (controller?.signal) {
     options.signal = controller.signal;
   }
 

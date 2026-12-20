@@ -67,11 +67,18 @@ if ARGV[10] ~= "nope" then
 end
 -- get cooldown of user
 local cd = redis.call('pttl', KEYS[1])
+local existingCd = 0
+if cd > 0 then
+  existingCd = cd
+end
 if cd < 0 then
   cd = tonumber(ARGV[13])
 end
 if KEYS[2] ~= "nope" then
   local icd = redis.call('pttl', KEYS[2])
+  if icd > existingCd then
+    existingCd = icd
+  end
   if icd > cd then
     cd = icd
   end
@@ -86,7 +93,9 @@ local canSkipPixelCooldown = ARGV[4] == "1"
 local bcd = tonumber(ARGV[5])
 local pcd = tonumber(ARGV[6])
 local cds = tonumber(ARGV[12])
-local initialCooldown = cd
+local initialCooldown = existingCd
+local limitHit = false
+local remainingCd = 0
 for c = 14,#ARGV do
   local off = tonumber(ARGV[c]) * 8
   -- get color of pixel on canvas
@@ -114,7 +123,8 @@ for c = 14,#ARGV do
   if cd + pxlcd > cds then
     -- The pixel stack is full; keep the remaining stack cooldown.
     ret[1] = 9
-    ret[4] = math.max(0, cds - cd)
+    limitHit = true
+    remainingCd = math.max(0, cds - cd)
     break
   end
   cd = cd + pxlcd
@@ -148,6 +158,23 @@ if ARGV[11] == "0" and pxlcnt > 0 then
 end
 
 ret[2] = pxlcnt
-ret[3] = cd
-ret[4] = pxlcd
+if ARGV[11] ~= "0" then
+  -- Dry-run check (e.g. captcha or verification required): never report
+  -- simulated pixel cooldown or cdIfNull as consumed stack time.
+  ret[3] = existingCd
+  ret[4] = 0
+elseif pxlcnt > 0 then
+  ret[3] = cd
+  if limitHit then
+    ret[4] = remainingCd
+  else
+    ret[4] = pxlcd
+  end
+elseif limitHit then
+  ret[3] = existingCd
+  ret[4] = remainingCd
+else
+  ret[3] = existingCd
+  ret[4] = 0
+end
 return ret

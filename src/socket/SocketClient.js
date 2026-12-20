@@ -48,6 +48,12 @@ import {
   buildChatViewChannelIds,
   normalizeChannelId,
 } from '../utils/chatMessages.js';
+import {
+  computeReconnectDelayMs,
+  evaluateSocketHealth,
+  evaluateVisibilityResume,
+  shouldReloadChunksOnOpen,
+} from '../utils/tabSocketHealth.js';
 
 class SocketClient {
   store = null;
@@ -60,6 +66,10 @@ class SocketClient {
     * this.timeLastSent
     */
   readyState = WebSocket.CLOSED;
+  probeSentAt = 0;
+  hiddenAt = null;
+  wasDisconnectedAfterHidden = false;
+  reconnectTimer = null;
   /* set by initialization */
   getRenderer;
   /* queues */
@@ -72,12 +82,26 @@ class SocketClient {
   constructor() {
     console.log('Creating WebSocketClient');
     this.checkHealth = this.checkHealth.bind(this);
+    this.onVisibilityChange = this.onVisibilityChange.bind(this);
+    this.onWindowFocus = this.onWindowFocus.bind(this);
+    this.onNetworkOnline = this.onNetworkOnline.bind(this);
+    this.onPageShow = this.onPageShow.bind(this);
+
     setInterval(this.checkHealth, 2000);
     setInterval(() => {
-      if (this.readyState === WebSocket.OPEN) {
+      if (this.isOpen() && !(typeof document !== 'undefined' && document.hidden)) {
         detectMalware(this);
       }
     }, 60000);
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', this.onWindowFocus);
+      window.addEventListener('online', this.onNetworkOnline);
+      window.addEventListener('pageshow', this.onPageShow);
+    }
   }
 
   initialize(store, pixelTransferController, getRenderer) {
@@ -91,11 +115,119 @@ class SocketClient {
     return this.connect();
   }
 
-  connect() {
-    this.readyState = WebSocket.CONNECTING;
-    if (this.ws) {
-      console.log('WebSocket already open, not starting');
+  isOpen() {
+    return this.readyState === WebSocket.OPEN
+      && this.ws?.readyState === WebSocket.OPEN;
+  }
+
+  ensureConnected() {
+    if (!this.store) {
+      return;
     }
+    if (this.isOpen()) {
+      return;
+    }
+    if (this.readyState === WebSocket.CONNECTING
+      && this.ws?.readyState === WebSocket.CONNECTING
+      && Date.now() - (this.timeLastConnecting || 0) < 6000
+    ) {
+      return;
+    }
+    this.reconnect();
+  }
+
+  onVisibilityChange() {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    if (document.hidden) {
+      this.hiddenAt = Date.now();
+      return;
+    }
+    const hiddenDurationMs = this.hiddenAt ? Date.now() - this.hiddenAt : 0;
+    this.hiddenAt = null;
+    this.handleResume(hiddenDurationMs);
+  }
+
+  onWindowFocus() {
+    if (typeof document !== 'undefined' && document.hidden) {
+      return;
+    }
+    this.handleResume(0);
+  }
+
+  onNetworkOnline() {
+    this.handleResume(5000);
+  }
+
+  onPageShow(event) {
+    if (event?.persisted) {
+      this.handleResume(60000);
+    }
+  }
+
+  handleResume(hiddenDurationMs) {
+    if (!this.store) {
+      return;
+    }
+    const now = Date.now();
+    const {
+      action,
+      nextProbeSentAt,
+      shouldResyncChunks,
+    } = evaluateVisibilityResume({
+      now,
+      readyState: this.readyState,
+      timeLastPing: this.timeLastPing || 0,
+      timeLastConnecting: this.timeLastConnecting || 0,
+      hiddenDurationMs,
+    });
+    if (shouldResyncChunks) {
+      this.wasDisconnectedAfterHidden = true;
+    }
+    this.probeSentAt = nextProbeSentAt;
+    if (action === 'reconnect') {
+      this.reconnect();
+    } else if (action === 'probe' && this.isOpen()) {
+      this.timeLastSent = now;
+      this.send(dehydratePing());
+    }
+  }
+
+  #clearReconnectTimer() {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+  }
+
+  #detachAndCloseSocket() {
+    const oldWs = this.ws;
+    this.ws = null;
+    if (oldWs) {
+      oldWs.onopen = null;
+      oldWs.onmessage = null;
+      oldWs.onclose = null;
+      oldWs.onerror = null;
+      try {
+        if (oldWs.readyState === WebSocket.OPEN
+          || oldWs.readyState === WebSocket.CONNECTING
+        ) {
+          oldWs.close();
+        }
+      } catch {
+        // Ignore close errors on stale socket
+      }
+    }
+  }
+
+  connect() {
+    this.#clearReconnectTimer();
+    if (this.ws) {
+      this.#detachAndCloseSocket();
+    }
+    this.readyState = WebSocket.CONNECTING;
+    this.probeSentAt = 0;
     this.timeLastConnecting = Date.now();
     const url = `${
       window.location.protocol === 'https:' ? 'wss:' : 'ws:'
@@ -103,30 +235,55 @@ class SocketClient {
       // eslint-disable-next-line max-len
       (window.ssv?.apiUrl) ? window.ssv.apiUrl.substring(window.ssv.apiUrl.indexOf('//') + 2) : window.location.host + (window.ssv?.basename || '')
     }/ws`;
-    this.ws = new WebSocket(url);
-    this.ws.binaryType = 'arraybuffer';
-    this.ws.onopen = this.onOpen.bind(this);
-    this.ws.onmessage = this.onMessage.bind(this);
-    this.ws.onclose = this.onClose.bind(this);
-    this.ws.onerror = (err) => {
+    const ws = new WebSocket(url);
+    ws.binaryType = 'arraybuffer';
+    this.ws = ws;
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.onOpen();
+    };
+    ws.onmessage = (event) => {
+      if (this.ws !== ws) return;
+      this.onMessage(event);
+    };
+    ws.onclose = (event) => {
+      if (this.ws !== ws) return;
+      this.onClose(event);
+    };
+    ws.onerror = (err) => {
+      if (this.ws !== ws) return;
       console.error('Socket encountered error, closing socket', err);
     };
   }
 
   checkHealth() {
-    if (this.readyState === WebSocket.OPEN) {
-      const now = Date.now();
-      if (now - 30000 > this.timeLastPing) {
-        // server didn't send anything, probably dead
-        console.log('Server is silent, killing websocket');
-        this.readyState = WebSocket.CLOSING;
-        this.ws.close();
+    const now = Date.now();
+    const isHidden = typeof document !== 'undefined' && Boolean(document.hidden);
+    const { action, nextProbeSentAt } = evaluateSocketHealth({
+      now,
+      readyState: this.readyState,
+      isHidden,
+      timeLastPing: this.timeLastPing || 0,
+      timeLastSent: this.timeLastSent || 0,
+      timeLastConnecting: this.timeLastConnecting || 0,
+      probeSentAt: this.probeSentAt,
+    });
+    this.probeSentAt = nextProbeSentAt;
+
+    if (action === 'close') {
+      console.log('Server did not respond to health probe, recycling websocket');
+      this.readyState = WebSocket.CLOSING;
+      try {
+        this.ws?.close();
+      } catch {
+        this.reconnect();
       }
-      if (now - 23000 > this.timeLastSent) {
-        // make sure we send something at least all 25s
-        this.send(dehydratePing());
-        this.timeLastSent = now;
-      }
+    } else if (action === 'reconnect') {
+      console.log('WebSocket stuck connecting, restarting connection');
+      this.reconnect();
+    } else if ((action === 'ping' || action === 'probe') && this.isOpen()) {
+      this.send(dehydratePing());
+      this.timeLastSent = now;
     }
   }
 
@@ -158,7 +315,11 @@ class SocketClient {
     if (this.readyState === WebSocket.OPEN
       && this.ws?.readyState === WebSocket.OPEN
     ) {
-      this.ws.send(msg);
+      try {
+        this.ws.send(msg);
+      } catch (err) {
+        console.warn('WebSocket send failed', err);
+      }
     }
   }
 
@@ -231,11 +392,17 @@ class SocketClient {
 
   onOpen() {
     const now = Date.now();
-    if (this.timeLastPing && now - 1000 * 60 * 15 > this.timeLastPing) {
-      /* if we were disconnected for more than 15 minutes, reload chunks */
+    if (shouldReloadChunksOnOpen({
+      now,
+      timeLastPing: this.timeLastPing || 0,
+      wasDisconnectedAfterHidden: this.wasDisconnectedAfterHidden,
+    })) {
+      /* reload chunks after long disconnect or hidden-tab drop */
       this.store.dispatch(longTimeout());
-      console.log('Experience timeout longer than 15min on websocket.');
+      console.log('Reloading stale chunks after websocket disconnect.');
     }
+    this.wasDisconnectedAfterHidden = false;
+    this.probeSentAt = 0;
     this.timeLastPing = now;
     this.timeLastSent = now;
 
@@ -255,6 +422,7 @@ class SocketClient {
     this.sendChatView();
     // flush queue
     this.processMsgQueue();
+    this.pixelTransferController?.onSocketOpen?.();
     detectMalware(this);
   }
 
@@ -348,6 +516,7 @@ class SocketClient {
 
   onMessage({ data: message }) {
     this.timeLastPing = Date.now();
+    this.probeSentAt = 0;
     try {
       if (typeof message === 'string') {
         this.onTextMessage(message);
@@ -482,30 +651,44 @@ class SocketClient {
   onClose(e) {
     this.store.dispatch(socketClose());
     this.ws = null;
-    this.readyState = WebSocket.CONNECTING;
+    this.readyState = WebSocket.CLOSED;
+    this.probeSentAt = 0;
     this.lastSentChatViewIds.clear();
     this.#rejectInFlightRequests();
-    // reconnect in 1s if last connect was longer than 7s ago, else 5s
-    const timeout = this.timeLastConnecting < Date.now() - 7000 ? 1000 : 5000;
+
+    const isHidden = typeof document !== 'undefined' && Boolean(document.hidden);
+    if (isHidden) {
+      this.wasDisconnectedAfterHidden = true;
+    }
+
+    const timeout = computeReconnectDelayMs({
+      now: Date.now(),
+      timeLastConnecting: this.timeLastConnecting || 0,
+      isHidden,
+    });
     console.warn(
       `Socket is closed. Reconnect will be attempted in ${timeout} ms.`,
-      e.reason,
+      e?.reason,
     );
-    setTimeout(() => this.connect(), timeout);
+    this.#clearReconnectTimer();
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      this.connect();
+    }, timeout);
   }
 
   reconnect() {
-    if (this.readyState === WebSocket.OPEN) {
-      this.readyState = WebSocket.CLOSING;
-      console.log('Restarting WebSocket');
-      this.ws.onclose = null;
-      this.ws.onmessage = null;
-      this.ws.close();
-      this.ws = null;
-      this.lastSentChatViewIds.clear();
-      this.#rejectInFlightRequests();
-      this.connect();
+    if (!this.store) {
+      return;
     }
+    console.log('Restarting WebSocket');
+    this.#clearReconnectTimer();
+    this.readyState = WebSocket.CLOSING;
+    this.probeSentAt = 0;
+    this.#detachAndCloseSocket();
+    this.lastSentChatViewIds.clear();
+    this.#rejectInFlightRequests();
+    this.connect();
   }
 }
 

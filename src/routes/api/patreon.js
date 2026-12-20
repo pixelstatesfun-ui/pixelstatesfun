@@ -19,6 +19,7 @@ import {
   PATREON_CAMPAIGN_ID as CONFIG_PATREON_CAMPAIGN_ID,
   PATREON_CLIENT_ID as CONFIG_PATREON_CLIENT_ID,
   PATREON_CLIENT_SECRET as CONFIG_PATREON_CLIENT_SECRET,
+  PATREON_CREATOR_ACCESS_TOKEN as CONFIG_PATREON_CREATOR_ACCESS_TOKEN,
   PATREON_TIER_EMPEROR_ID as CONFIG_PATREON_TIER_EMPEROR_ID,
   PATREON_TIER_KING_ID as CONFIG_PATREON_TIER_KING_ID,
   PATREON_TIER_PRINCE_ID as CONFIG_PATREON_TIER_PRINCE_ID,
@@ -34,6 +35,7 @@ import {
 import {
   PATREON_CREATOR_URL,
   VIP_DONATION_TIERS,
+  parsePatreonCampaignTiers,
   parsePatreonWebhookMemberPayload,
   resolvePatreonVipTier,
   verifyPatreonWebhookSignature,
@@ -56,8 +58,20 @@ const OAUTH_STATE_MAX_ENTRIES = 1000;
 const LAZY_SYNC_STALE_MS = 15 * 60 * 1000;
 const SWEEPER_INTERVAL_MS = 30 * 60 * 1000;
 
+const TIERS_CACHE_TTL_MS = 10 * 60 * 1000;
+const TIERS_ERROR_BACKOFF_MS = 60 * 1000;
+const PATREON_CAMPAIGNS_QUERY = 'include=tiers%2Ctiers.benefits%2Cbenefits'
+  + '&fields%5Btier%5D=title%2Cdescription%2Camount_cents%2Cpublished%2Curl%2Ccurrency'
+  + '&fields%5Bbenefit%5D=title%2Cdescription';
+
 let schemaPromise = null;
 let sweeperStarted = false;
+let patreonTiersCache = {
+  tiers: [],
+  fetchedAt: 0,
+  lastAttemptAt: 0,
+  inFlight: null,
+};
 
 function getStateStore() {
   if (!globalThis.__pixelstatesPatreonOAuthState) {
@@ -117,6 +131,9 @@ function getPatreonConfig() {
   const clientSecret = String(
     process.env.PATREON_CLIENT_SECRET || CONFIG_PATREON_CLIENT_SECRET || '',
   ).trim();
+  const creatorAccessToken = String(
+    process.env.PATREON_CREATOR_ACCESS_TOKEN || CONFIG_PATREON_CREATOR_ACCESS_TOKEN || '',
+  ).trim();
   const webhookSecret = String(
     process.env.PATREON_WEBHOOK_SECRET || CONFIG_PATREON_WEBHOOK_SECRET || '',
   ).trim();
@@ -138,6 +155,7 @@ function getPatreonConfig() {
     appUrl: appUrlRaw,
     clientId,
     clientSecret,
+    creatorAccessToken,
     webhookSecret,
     campaignId,
     princeTierId,
@@ -145,6 +163,7 @@ function getPatreonConfig() {
     emperorTierId,
     redirectUri,
     configured: Boolean(appUrlRaw && clientId && clientSecret),
+    tiersConfigured: Boolean(creatorAccessToken),
   };
 }
 
@@ -459,18 +478,126 @@ function serializeLinkSummary(row) {
   };
 }
 
+async function fetchLivePatreonTiers(config, { force = false } = {}) {
+  if (!config.creatorAccessToken) {
+    return {
+      tiers: VIP_DONATION_TIERS,
+      tiersSource: 'fallback',
+      tiersConfigured: false,
+      tiersUpdatedAt: null,
+    };
+  }
+
+  const nowMs = Date.now();
+  const cacheFresh = patreonTiersCache.tiers.length > 0
+    && nowMs - patreonTiersCache.fetchedAt < TIERS_CACHE_TTL_MS;
+  if (!force && cacheFresh) {
+    return {
+      tiers: patreonTiersCache.tiers,
+      tiersSource: 'patreon',
+      tiersConfigured: true,
+      tiersUpdatedAt: new Date(patreonTiersCache.fetchedAt).toISOString(),
+    };
+  }
+
+  const inBackoff = !force
+    && patreonTiersCache.lastAttemptAt > 0
+    && nowMs - patreonTiersCache.lastAttemptAt < TIERS_ERROR_BACKOFF_MS;
+  if (inBackoff) {
+    return {
+      tiers: patreonTiersCache.tiers.length ? patreonTiersCache.tiers : VIP_DONATION_TIERS,
+      tiersSource: patreonTiersCache.tiers.length ? 'patreon' : 'fallback',
+      tiersConfigured: true,
+      tiersUpdatedAt: patreonTiersCache.fetchedAt
+        ? new Date(patreonTiersCache.fetchedAt).toISOString()
+        : null,
+    };
+  }
+
+  if (patreonTiersCache.inFlight) {
+    return patreonTiersCache.inFlight;
+  }
+
+  patreonTiersCache.lastAttemptAt = nowMs;
+  const endpoint = config.campaignId
+    ? `https://www.patreon.com/api/oauth2/v2/campaigns/${encodeURIComponent(config.campaignId)}?${PATREON_CAMPAIGNS_QUERY}`
+    : `https://www.patreon.com/api/oauth2/v2/campaigns?${PATREON_CAMPAIGNS_QUERY}`;
+
+  patreonTiersCache.inFlight = (async () => {
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${config.creatorAccessToken}`,
+          'User-Agent': 'PixelStates-Patreon-Sync/1.0',
+        },
+      });
+      if (!resp.ok) {
+        throw new Error(`Patreon campaigns API failed (${resp.status})`);
+      }
+      const payload = await resp.json();
+      const parsedTiers = parsePatreonCampaignTiers(payload, config);
+      if (parsedTiers.length > 0) {
+        patreonTiersCache.tiers = parsedTiers;
+        patreonTiersCache.fetchedAt = Date.now();
+        return {
+          tiers: parsedTiers,
+          tiersSource: 'patreon',
+          tiersConfigured: true,
+          tiersUpdatedAt: new Date(patreonTiersCache.fetchedAt).toISOString(),
+        };
+      }
+    } catch (err) {
+      console.error('Patreon tiers fetch error:', err?.message || err);
+    } finally {
+      patreonTiersCache.inFlight = null;
+    }
+
+    return {
+      tiers: patreonTiersCache.tiers.length ? patreonTiersCache.tiers : VIP_DONATION_TIERS,
+      tiersSource: patreonTiersCache.tiers.length ? 'patreon' : 'fallback',
+      tiersConfigured: true,
+      tiersUpdatedAt: patreonTiersCache.fetchedAt
+        ? new Date(patreonTiersCache.fetchedAt).toISOString()
+        : null,
+    };
+  })();
+
+  return patreonTiersCache.inFlight;
+}
+
+router.get('/patreon/tiers', async (req, res, next) => {
+  try {
+    const config = getPatreonConfig();
+    const wantsRefresh = req.query?.refresh === '1';
+    const canForceRefresh = wantsRefresh
+      && Date.now() - patreonTiersCache.lastAttemptAt >= TIERS_ERROR_BACKOFF_MS;
+    const liveTiers = await fetchLivePatreonTiers(config, { force: canForceRefresh });
+    res.json({
+      patreonUrl: PATREON_CREATOR_URL,
+      ...liveTiers,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.get('/patreon/status', ensureAuth, async (req, res, next) => {
   try {
     await ensurePatreonSchema();
     const uid = Number(req.user.id);
     const config = getPatreonConfig();
 
-    let [linkRow] = await pool.query(
-      'SELECT userId, patreonUserId, patreonName, patreonEmail, accessToken, refreshToken, '
-      + 'tokenExpiresAt, patronStatus, tierTitle, resolvedVipTier, nextChargeDate, lastSyncedAt '
-      + 'FROM UserPatreonLinks WHERE userId = ? LIMIT 1',
-      [uid],
-    );
+    const [linkQueryRows, liveTiers] = await Promise.all([
+      pool.query(
+        'SELECT userId, patreonUserId, patreonName, patreonEmail, accessToken, refreshToken, '
+        + 'tokenExpiresAt, patronStatus, tierTitle, resolvedVipTier, nextChargeDate, lastSyncedAt '
+        + 'FROM UserPatreonLinks WHERE userId = ? LIMIT 1',
+        [uid],
+      ),
+      fetchLivePatreonTiers(config),
+    ]);
+    let linkRow = linkQueryRows[0] || null;
 
     // Lazy refresh if linked account hasn't been synced in > 15 minutes
     if (linkRow && config.configured) {
@@ -494,7 +621,7 @@ router.get('/patreon/status', ensureAuth, async (req, res, next) => {
     res.json({
       configured: config.configured,
       patreonUrl: PATREON_CREATOR_URL,
-      tiers: VIP_DONATION_TIERS,
+      ...liveTiers,
       linked: Boolean(linkRow),
       link: serializeLinkSummary(linkRow),
       vip: vipStatus,

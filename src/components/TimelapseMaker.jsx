@@ -4,6 +4,10 @@ import { t } from 'ttag';
 
 import { api } from '../utils/utag.js';
 import { notify } from '../store/actions/thunks.js';
+import {
+  generateClientId,
+  safeRequestNotificationPermission,
+} from '../utils/browserCompat.js';
 
 /* eslint-disable jsx-a11y/media-has-caption */
 
@@ -97,14 +101,7 @@ const TimelapseMaker = () => {
     setError('');
     let notificationPermission;
     if ('Notification' in window && Notification.permission === 'default') {
-      notificationPermission = Notification.requestPermission().catch(
-        (permissionError) => {
-          console.error(
-            `Could not request notification permission: ${permissionError.message}`,
-          );
-          return 'denied';
-        },
-      );
+      notificationPermission = safeRequestNotificationPermission();
     }
     setVideoUrl((oldUrl) => {
       if (oldUrl) {
@@ -112,7 +109,7 @@ const TimelapseMaker = () => {
       }
       return '';
     });
-    const progressId = window.crypto.randomUUID();
+    const progressId = generateClientId();
     const progressTimer = window.setInterval(async () => {
       try {
         const progressResponse = await fetch(

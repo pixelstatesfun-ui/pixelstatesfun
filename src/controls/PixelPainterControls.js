@@ -43,6 +43,7 @@ import {
   confirmTemplatePlacement,
 } from '../ui/TemplatePlacementOverlay.js';
 import { hitTestPlacementBox } from '../utils/templatePlacement.js';
+import { safeBlurActiveElement } from '../utils/browserCompat.js';
 
 class PixelPainterControls {
   store;
@@ -100,18 +101,22 @@ class PixelPainterControls {
     this.onTouchStart = this.onTouchStart.bind(this);
     this.onTouchEnd = this.onTouchEnd.bind(this);
     this.onTouchMove = this.onTouchMove.bind(this);
+    this.onWindowBlur = this.onWindowBlur.bind(this);
+    this.onVisibilityChange = this.onVisibilityChange.bind(this);
 
     viewport.addEventListener('auxclick', this.onAuxClick, false);
     viewport.addEventListener('contextmenu', this.onContextMenu, false);
     viewport.addEventListener('mousedown', this.onMouseDown, false);
     viewport.addEventListener('mousemove', this.onMouseMove, false);
     viewport.addEventListener('mouseup', this.onMouseUp, false);
-    viewport.addEventListener('wheel', this.onWheel, false);
-    viewport.addEventListener('touchstart', this.onTouchStart, false);
-    viewport.addEventListener('touchend', this.onTouchEnd, false);
-    viewport.addEventListener('touchmove', this.onTouchMove, false);
+    viewport.addEventListener('wheel', this.onWheel, { passive: false });
+    viewport.addEventListener('touchstart', this.onTouchStart, { passive: false });
+    viewport.addEventListener('touchend', this.onTouchEnd, { passive: false });
+    viewport.addEventListener('touchmove', this.onTouchMove, { passive: false });
     viewport.addEventListener('mouseout', this.onMouseOut, false);
     viewport.addEventListener('touchcancel', this.onMouseOut, false);
+    window.addEventListener('blur', this.onWindowBlur);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
     this.unsubscribePlacement = subscribeTemplatePlacement((snap) => {
       if (!snap.active) {
         this.isPlacementDragging = false;
@@ -124,6 +129,42 @@ class PixelPainterControls {
     this.setCursor('default');
   }
 
+  onWindowBlur() {
+    this.resetInteractionState();
+  }
+
+  onVisibilityChange() {
+    if (document.hidden) {
+      this.resetInteractionState();
+    } else {
+      this.prevTime = Date.now();
+    }
+  }
+
+  resetInteractionState() {
+    const { store } = this;
+    this.setCursor('default');
+    store.dispatch(unsetHover());
+    if (this.isShiftPanning || this.isClicking) {
+      this.renderer.storeViewInState();
+    }
+    this.isClicking = false;
+    this.isPlacementDragging = false;
+    this.isPlacementPanning = false;
+    this.hotspotCandidate = null;
+    this.isShiftPanning = false;
+    this.isPaintingDrag = false;
+    this.isBrushDragBlocked = false;
+    this.isMultiTap = false;
+    this.wasEverMultiTap = false;
+    this.isTapPainting = false;
+    this.lastPaintCell = null;
+    this.lastPaintScale = null;
+    this.lastPaintCanvasId = null;
+    this.prevTime = Date.now();
+    this.clearTabTimeout();
+  }
+
   // eslint-disable-next-line class-methods-use-this
   onContextMenu(event) {
     if (isTemplatePlacementActive()) {
@@ -132,6 +173,9 @@ class PixelPainterControls {
   }
 
   dispose() {
+    window.removeEventListener('blur', this.onWindowBlur);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.clearTabTimeout();
     if (this.unsubscribePlacement) {
       this.unsubscribePlacement();
       this.unsubscribePlacement = null;
@@ -218,7 +262,7 @@ class PixelPainterControls {
 
   onMouseDown(event) {
     event.preventDefault();
-    document.activeElement.blur();
+    safeBlurActiveElement(document);
 
     if (isTemplatePlacementActive()) {
       if (event.button === 0 || event.button === 2) {
@@ -672,7 +716,7 @@ class PixelPainterControls {
 
   onTouchStart(event) {
     event.preventDefault();
-    document.activeElement.blur();
+    safeBlurActiveElement(document);
 
     this.hotspotFlight = null;
     this.renderer.cancelStoreViewInState();
@@ -939,7 +983,7 @@ class PixelPainterControls {
   onWheel(event) {
     event.preventDefault();
     event.stopPropagation();
-    document.activeElement.blur();
+    safeBlurActiveElement(document);
     this.hotspotFlight = null;
 
     const { clientX, clientY, deltaY } = event;
@@ -1203,9 +1247,10 @@ class PixelPainterControls {
       this.speedScalar = 0;
       return false;
     }
-    // set to time since last tick
-    time -= this.prevTime;
-    this.prevTime += time;
+    // set to time since last tick, clamped so tab-switch jumps never teleport camera
+    const elapsed = Math.min(100, Math.max(0, time - this.prevTime));
+    this.prevTime = time;
+    time = elapsed;
 
     this.speedScalar = Math.min(1, this.speedScalar + 0.025);
 

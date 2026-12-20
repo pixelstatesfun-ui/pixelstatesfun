@@ -92,10 +92,13 @@ function updateCameraMovement(store, event, pressed) {
 }
 
 function isEditableTarget(target) {
+  if (!target) {
+    return false;
+  }
   return target.nodeName === 'INPUT'
     || target.nodeName === 'TEXTAREA'
     || target.nodeName === 'SELECT'
-    || target.isContentEditable;
+    || Boolean(target.isContentEditable);
 }
 
 export function createKeyUpHandler(store) {
@@ -124,10 +127,19 @@ export function createKeyUpHandler(store) {
 }
 
 export function createKeyDownHandler(store) {
-  window.addEventListener('blur', () => {
+  const resetHeldInputs = () => {
     pressedMovementKeys.clear();
     pressedZoomKeys.clear();
     store.dispatch({ type: 's/CANCEL_MOVE' });
+    if (store.getState().gui?.holdPaint) {
+      store.dispatch(setHoldPaint(false));
+    }
+  };
+  window.addEventListener('blur', resetHeldInputs);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      resetHeldInputs();
+    }
   });
 
   return (event) => {
@@ -278,9 +290,11 @@ export function createKeyDownHandler(store) {
         : t`Unmuted Sound`));
     } else if (matchesBinding('copyCoordinates')) {
       const { hover } = store.getState().canvas;
-      const text = hover.join('_');
-      copy(text);
-      store.dispatch(notify(t`Copied`));
+      if (Array.isArray(hover) && hover.length >= 2) {
+        const text = hover.join('_');
+        copy(text);
+        store.dispatch(notify(t`Copied`));
+      }
     } else if (matchesBinding('overlay')) {
       store.dispatch(toggleOVEnabled());
       store.dispatch(notify((store.getState().templates.ovEnabled)

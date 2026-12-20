@@ -10,7 +10,10 @@ import { useDispatch, useSelector } from '../store/react-redux/index.js';
 
 import { api } from '../utils/utag.js';
 import { fetchMe } from '../store/actions/thunks.js';
-import { PATREON_CREATOR_URL } from '../utils/patreonConstants.js';
+import {
+  PATREON_CREATOR_URL,
+  VIP_DONATION_TIERS,
+} from '../utils/patreonConstants.js';
 
 function getVipTierLabel(tier) {
   if (tier >= 3) return 'EmperorVIP';
@@ -241,49 +244,29 @@ const DonateVipPanel = () => {
   const effectiveVipTier = Number(status?.vip?.tier ?? currentVipTier ?? 0);
   const isLinked = Boolean(status?.linked && status?.link);
   const isConfigured = status?.configured !== false;
+  const tiersSource = status?.tiersSource || (loading ? 'loading' : 'unconfigured');
+  const tiersConfigured = status?.tiersConfigured !== false;
+  const rawTiers = Array.isArray(status?.tiers) && status.tiers.length > 0
+    ? status.tiers
+    : VIP_DONATION_TIERS;
 
-  const tierCards = [
-    {
-      tier: 1,
-      key: 'prince',
-      name: 'PrinceVIP',
-      subtitle: t`Monthly Supporter`,
-      perks: [
-        t`50% pixel cooldown during Void (95% outside Void)`,
-        t`6-minute pixel stack capacity`,
-        t`8 VIP profile banner presets`,
-        t`Avatar glow effects (Silver, Gold, Aurora) & custom nickname color`,
-        t`Prince badge in Chat and Profile`,
-      ],
-    },
-    {
-      tier: 2,
-      key: 'king',
-      name: 'KingVIP',
-      subtitle: t`Popular Monthly Tier`,
-      featured: true,
-      perks: [
-        t`45% pixel cooldown during Void (90% outside Void)`,
-        t`9-minute pixel stack capacity`,
-        t`Expanded brush size up to 7×7`,
-        t`Higher faction member limit (up to 200 members)`,
-        t`All PrinceVIP perks + King badge in Chat and Profile`,
-      ],
-    },
-    {
-      tier: 3,
-      key: 'emperor',
-      name: 'EmperorVIP',
-      subtitle: t`Ultimate Monthly Tier`,
-      perks: [
-        t`40% pixel cooldown during Void (80% outside Void)`,
-        t`15-minute pixel stack capacity`,
-        t`Maximum VIP brush size up to 10×10`,
-        t`Custom uploaded profile banner (1200×300) & 4 exclusive Emperor presets`,
-        t`Custom 2-color gradient nickname, Emperor crown badge & 200-member faction cap`,
-      ],
-    },
-  ];
+  const tierCards = rawTiers.map((item) => {
+    const tierLevel = Number(item.tier || 0);
+    const tierKey = item.key || (
+      tierLevel >= 3 ? 'emperor' : (tierLevel === 2 ? 'king' : (tierLevel === 1 ? 'prince' : 'custom'))
+    );
+    return {
+      id: item.id || `${tierKey}-${tierLevel}`,
+      tier: tierLevel,
+      key: tierKey,
+      name: item.name || getVipTierLabel(tierLevel),
+      priceLabel: item.priceLabel || '',
+      url: item.url || patreonUrl,
+      featured: Boolean(item.featured),
+      perks: Array.isArray(item.perks) ? item.perks : [],
+      fromPatreon: item.source === 'patreon' || tiersSource === 'patreon',
+    };
+  });
 
   return (
     <div className="ps-donate">
@@ -291,7 +274,7 @@ const DonateVipPanel = () => {
         <div>
           <h3 className="ps-donate-title">{t`Support PixelStates`}</h3>
           <p className="ps-donate-lead">
-            {t`Choose a monthly VIP membership on Patreon to unlock faster pixel cooldowns, larger brushes, and exclusive profile customization.`}
+            {t`Choose a monthly VIP membership on Patreon. Tier prices and benefits are synced directly from our Patreon page.`}
           </p>
         </div>
         <a
@@ -304,31 +287,57 @@ const DonateVipPanel = () => {
         </a>
       </div>
 
-      {/* 3 VIP Tier Cards */}
+      {/* VIP Tier Cards synced from Patreon */}
       <div className="ps-tier-grid">
         {tierCards.map((card) => {
-          const isCurrent = effectiveVipTier === card.tier;
+          const isCurrent = card.tier > 0 && effectiveVipTier === card.tier;
           const tierName = card.name;
+          const tierClassKey = (
+            card.key === 'prince' || card.key === 'king' || card.key === 'emperor'
+              ? card.key
+              : 'custom'
+          );
+          const subtitle = card.tier === 2
+            ? t`Popular Monthly Tier`
+            : (card.tier === 3
+                ? t`Ultimate Monthly Tier`
+                : (card.tier === 1 ? t`Monthly Supporter` : t`Patreon Membership`));
+
           return (
             <article
-              key={card.key}
-              className={`ps-tier-card tier-${card.key}${
+              key={card.id}
+              className={`ps-tier-card tier-${tierClassKey}${
                 card.featured ? ' is-featured' : ''
               }${isCurrent ? ' is-active' : ''}`}
             >
               <div className="ps-tier-head">
                 <div>
                   <h4 className="ps-tier-name">{tierName}</h4>
-                  <span className="ps-tier-sub">{card.subtitle}</span>
+                  <span className="ps-tier-sub">{subtitle}</span>
                 </div>
-                <span className="ps-tier-billing">{t`Monthly`}</span>
+                <div className="ps-tier-price-box">
+                  {card.priceLabel && (
+                    <span className="ps-tier-price">{card.priceLabel}</span>
+                  )}
+                  <span className="ps-tier-billing">{t`Monthly`}</span>
+                </div>
               </div>
 
-              <ul className="ps-tier-perks">
-                {card.perks.map((perk) => (
-                  <li key={perk}>{perk}</li>
-                ))}
-              </ul>
+              {card.perks.length > 0 ? (
+                <ul className="ps-tier-perks">
+                  {card.perks.map((perk, idx) => (
+                    <li key={`${card.id}-p-${idx}`}>{perk}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="ps-tier-perks-empty">
+                  {loading
+                    ? t`Loading tier benefits from Patreon...`
+                    : (card.fromPatreon
+                        ? t`View full benefits for this tier on Patreon.`
+                        : t`Benefits are loaded live from Patreon. View current perks on our Patreon page.`)}
+                </p>
+              )}
 
               <div className="ps-tier-foot">
                 {isCurrent ? (
@@ -337,8 +346,8 @@ const DonateVipPanel = () => {
                   </span>
                 ) : (
                   <a
-                    className={`ps-tier-select-btn tier-${card.key}`}
-                    href={patreonUrl}
+                    className={`ps-tier-select-btn tier-${tierClassKey}`}
+                    href={card.url}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -350,6 +359,14 @@ const DonateVipPanel = () => {
           );
         })}
       </div>
+
+      {!loading && tiersSource !== 'patreon' && (
+        <p className="ps-patreon-tiers-note">
+          {tiersConfigured
+            ? t`Live Patreon tier details could not be refreshed right now. Click any tier to view up-to-date perks on Patreon.`
+            : t`Live tier benefits sync automatically once PATREON_CREATOR_ACCESS_TOKEN is configured on the server.`}
+        </p>
+      )}
 
       {/* Patreon Account Linking & Auto-Sync Card */}
       <div className="ps-patreon-sync-box">

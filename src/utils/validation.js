@@ -3,35 +3,44 @@
  */
 
 import { t } from 'ttag';
+import { normalizeLoginIdentifier } from './browserCompat.js';
 
 // eslint-disable-next-line no-useless-escape, max-len
 const mailTester = /^[-!#$%&'*+\/0-9=?A-Z^_a-z{|}~](\.?[-!#$%&'*+\/0-9=?A-Z^_a-z`{|}~])*@[a-zA-Z0-9](-*\.?[a-zA-Z0-9])*\.[a-zA-Z](-?[a-zA-Z0-9])+$/;
 const azTester = /^[a-zA-Z][a-zA-Z0-9._-]+$/;
 
 export function validateEMail(email) {
-  if (!email) return t`Email can't be empty.`;
-  if (email.length < 5) return t`Email should be at least 5 characters long.`;
-  if (email.length > 40) return t`Email can't be longer than 40 characters.`;
-  if (email.indexOf('.') === -1) return t`Email should at least contain a dot`;
-  const posAt = email.indexOf('@');
-  if (posAt === -1 || posAt === 0 || posAt === email.length - 1) {
+  const normalized = normalizeLoginIdentifier(email);
+  if (!normalized) return t`Email can't be empty.`;
+  if (normalized.length < 5) {
+    return t`Email should be at least 5 characters long.`;
+  }
+  if (normalized.length > 254) {
+    return t`Email can't be longer than 254 characters.`;
+  }
+  if (normalized.indexOf('.') === -1) {
+    return t`Email should at least contain a dot`;
+  }
+  const posAt = normalized.indexOf('@');
+  if (posAt === -1 || posAt === 0 || posAt === normalized.length - 1) {
     return t`Email should contain a @`;
   }
-  if (!mailTester.test(email)) return 'Your Email looks shady';
+  if (!mailTester.test(normalized)) return 'Your Email looks shady';
   return false;
 }
 
 export function validateName(name) {
-  if (!name) return t`Name can't be empty.`;
-  if (name.length < 2) return t`Name must be at least 2 characters long`;
-  if (name.length > 26) return t`Name must be shorter than 26 characters`;
-  if (name.indexOf('@') !== -1
-    || name.indexOf('/') !== -1
-    || name.indexOf('\\') !== -1
-    || name.indexOf('>') !== -1
-    || name.indexOf('<') !== -1
-    || name.indexOf('#') !== -1
-    || name.indexOf(String.fromCharCode(27)) !== -1
+  const normalized = normalizeLoginIdentifier(name);
+  if (!normalized) return t`Name can't be empty.`;
+  if (normalized.length < 2) return t`Name must be at least 2 characters long`;
+  if (normalized.length > 26) return t`Name must be shorter than 26 characters`;
+  if (normalized.indexOf('@') !== -1
+    || normalized.indexOf('/') !== -1
+    || normalized.indexOf('\\') !== -1
+    || normalized.indexOf('>') !== -1
+    || normalized.indexOf('<') !== -1
+    || normalized.indexOf('#') !== -1
+    || normalized.indexOf(String.fromCharCode(27)) !== -1
   ) {
     return t`Name contains invalid character like @, /, \\ or #`;
   }

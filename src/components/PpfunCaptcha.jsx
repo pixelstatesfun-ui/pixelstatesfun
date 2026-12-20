@@ -48,14 +48,34 @@ const Captcha = ({
   const [errors, setErrors] = useState([]);
 
   const svgContainerRef = useRef();
+  const workerRef = useRef(null);
+  const workerTimeoutRef = useRef(null);
+
+  const cleanupWorker = useCallback(() => {
+    if (workerTimeoutRef.current) {
+      clearTimeout(workerTimeoutRef.current);
+      workerTimeoutRef.current = null;
+    }
+    if (workerRef.current) {
+      try {
+        workerRef.current.terminate();
+      } catch {
+        // ignore termination error
+      }
+      workerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cleanupWorker, [cleanupWorker]);
 
   const reloadCaptcha = useCallback(async () => {
     /*
-     * load Cahptcha
+     * load Captcha
      */
     if (loading) {
       return;
     }
+    cleanupWorker();
     setLoading(true);
     setCaptchaData({});
     setAnimationRunning(false);
@@ -71,26 +91,44 @@ const Captcha = ({
      * solve JS Challenge in Worker on first load
      */
     if ((challengeNeeded || isOneTime) && challengeSolution === null) {
-      const worker = new Worker(`/challenge.js?cb=${getRandomString()}`);
-      // TODO Timeout
-      worker.onmessage = (e) => {
-        setChallengeSolution(e.data);
-        worker.terminate();
-      };
-      // empty string for waiting
-      setChallengeSolution('');
+      if (typeof Worker !== 'undefined') {
+        try {
+          const worker = new Worker(`/challenge.js?cb=${getRandomString()}`);
+          workerRef.current = worker;
+          workerTimeoutRef.current = setTimeout(() => {
+            cleanupWorker();
+            setChallengeSolution(null);
+          }, 15000);
+          worker.onmessage = (e) => {
+            cleanupWorker();
+            setChallengeSolution(e.data);
+          };
+          worker.onerror = () => {
+            cleanupWorker();
+            setChallengeSolution(null);
+          };
+          // empty string for waiting
+          setChallengeSolution('');
+        } catch {
+          cleanupWorker();
+          setChallengeSolution(null);
+        }
+      }
     }
 
     setCaptchaData({ svg, id: captchaid });
     setErrors([]);
-  }, [challengeSolution, loading, isOneTime]);
+  }, [challengeSolution, cleanupWorker, loading, isOneTime]);
 
   useEffect(() => {
     /*
      * prepare svg for animated elements
      */
     if (captchaData.svg) {
-      const svgElement = svgContainerRef.current.firstChild;
+      const svgElement = svgContainerRef.current?.firstChild;
+      if (!svgElement || !svgElement.style) {
+        return;
+      }
       svgElement.style.width = '100%';
       svgElement.style.height = '100%';
       let cnt = 0;
@@ -121,15 +159,14 @@ const Captcha = ({
         }
       });
       if (Object.keys(transforms).length > 0) {
-        setCaptchaData({ ...captchaData, transforms });
+        setCaptchaData((prev) => ({ ...prev, transforms }));
         setAnimationRunning(true);
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [captchaData.svg]);
 
   const stopAnimation = useCallback(() => {
-    if (!animationRunning) {
+    if (!animationRunning || !captchaData.transforms) {
       return;
     }
     setAnimationRunning(false);
@@ -137,7 +174,7 @@ const Captcha = ({
       /*
        * heavily assume that first child is trnsformAnimate
        */
-      document.getElementById(id).firstChild?.remove();
+      document.getElementById(id)?.firstChild?.remove?.();
     }
   }, [animationRunning, captchaData.transforms]);
 
@@ -145,7 +182,7 @@ const Captcha = ({
     if (animationRunning && captchaData.transforms) {
       const firstId = Object.keys(captchaData.transforms)[0];
       const firstAnimatedPathElement = document.getElementById(firstId);
-      if (!firstAnimatedPathElement) {
+      if (!firstAnimatedPathElement?.transform?.animVal) {
         return;
       }
       const firstPathAnimation = firstAnimatedPathElement.transform.animVal;
@@ -226,8 +263,13 @@ const Captcha = ({
             onChange={(evt) => {
               const { value } = evt.target;
               for (const [id, vals] of Object.entries(captchaData.transforms)) {
-                document.getElementById(id).transform.baseVal.getItem(0)
-                  .setRotate((vals.clockwise) ? value : -value, vals.x, vals.y);
+                const transformItem = document.getElementById(id)
+                  ?.transform?.baseVal?.getItem?.(0);
+                transformItem?.setRotate(
+                  (vals.clockwise) ? value : -value,
+                  vals.x,
+                  vals.y,
+                );
               }
               setAnimationProgress(value);
             }}
@@ -245,6 +287,7 @@ const Captcha = ({
         autoCapitalize="off"
         spellCheck="false"
         aria-label={t`Captcha answer`}
+        onInput={() => setLegit && setLegit(true)}
         onChange={() => setLegit && setLegit(true)}
         autoFocus={autoload}
       />

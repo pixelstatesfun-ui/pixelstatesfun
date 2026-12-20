@@ -141,15 +141,23 @@ if ARGV[11] == "0" and changedCnt > 0 then
 end
 
 ret[2] = processedCnt
-if changedCnt > 0 then
-  ret[3] = cd
-else
+if ARGV[11] ~= "0" then
+  -- Dry-run check (e.g. captcha or verification required): never report
+  -- simulated brush pixel cooldown as consumed stack time.
   ret[3] = existingCd
-end
-if limitHit then
-  ret[4] = remainingCd
+  ret[4] = 0
+  ret[5] = 0
 else
-  ret[4] = pxlcd
+  if changedCnt > 0 then
+    ret[3] = cd
+  else
+    ret[3] = existingCd
+  end
+  if limitHit then
+    ret[4] = remainingCd
+  else
+    ret[4] = pxlcd
+  end
+  ret[5] = changedCnt
 end
-ret[5] = changedCnt
 return ret

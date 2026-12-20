@@ -31,6 +31,7 @@ import socketEvents from '../socket/socketEvents.js';
 import { recordPixelActivity } from '../data/redis/activePixelZones.js';
 import { createKeyedMutexQueue } from '../utils/pixelDrawReliability.js';
 import { buildEquivalentColorLookup } from '../utils/brushFilter.js';
+import { normalizeServerDrawResult } from '../utils/pixelReturnPolicy.js';
 
 import {
   THREE_CANVAS_HEIGHT, THREE_TILE_SIZE, TILE_SIZE, USERLVL, USER_FLAGS,
@@ -422,6 +423,7 @@ export default async function drawByOffsets(
      */
     if (pxlCnt > 0 && errorLater) {
       pxlCnt = 0;
+      coolDown = 0;
       throw new Error(errorLater);
     }
 
@@ -508,12 +510,19 @@ export default async function drawByOffsets(
     }
   }
 
-  return {
+  const normalized = normalizeServerDrawResult({
+    retCode,
+    pxlCnt,
     wait,
     coolDown,
-    pxlCnt,
+  });
+
+  return {
+    wait: normalized.wait,
+    coolDown: normalized.coolDown,
+    pxlCnt: normalized.pxlCnt,
     rankedPxlCnt,
-    retCode,
+    retCode: normalized.retCode,
   };
 }
 

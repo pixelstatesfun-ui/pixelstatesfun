@@ -24,7 +24,9 @@ import socketClient from './socket/SocketClient.js';
 // eslint-disable-next-line
 __webpack_public_path__ = `${window.ssv?.basename || ''}/assets/`;
 
-persistStore(store).then(() => {
+persistStore(store).catch((error) => {
+  console.error('Store hydration failed, continuing with defaults:', error);
+}).then(() => {
   window.addEventListener('message', store.dispatch);
 
   store.dispatch({ type: 'HYDRATED' });
@@ -61,7 +63,12 @@ persistStore(store).then(() => {
 });
 
 (function load() {
+  let mounted = false;
   const onLoad = () => {
+    if (mounted) {
+      return;
+    }
+    mounted = true;
     window.name = 'main';
     renderApp(document.getElementById('app'), store);
 
@@ -72,5 +79,9 @@ persistStore(store).then(() => {
 
     document.removeEventListener('DOMContentLoaded', onLoad);
   };
-  document.addEventListener('DOMContentLoaded', onLoad, false);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onLoad, false);
+  } else {
+    onLoad();
+  }
 }());

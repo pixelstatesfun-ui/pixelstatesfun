@@ -481,16 +481,20 @@ export async function consentUser(
     if (existingConsent
       && existingConsent.uid === uid && existingConsent.cid === cid
     ) {
+      const mergedScope = Array.isArray(existingConsent.scope)
+        ? [...existingConsent.scope]
+        : [];
       let modified = false;
       for (let i = 0; i < scope.length; i += 1) {
-        if (!existingConsent.scope.has(scope[i])) {
-          existingConsent.scope.push(scope[i]);
+        if (!mergedScope.includes(scope[i])) {
+          mergedScope.push(scope[i]);
+          modified = true;
         }
-        modified = true;
       }
+      existingConsent.scope = mergedScope;
       const { id } = existingConsent;
       if (modified) {
-        const scopeString = scope.sort().join(' ');
+        const scopeString = [...mergedScope].sort().join(' ');
         await conn.query(
           'UPDATE OIDCConsents SET scope = ?, expires = ? WHERE id = ?',
           [scopeString, expires, id],

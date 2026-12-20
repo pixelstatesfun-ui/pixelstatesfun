@@ -1,3 +1,10 @@
+import {
+  getSafeLocalStorage,
+  safeStorageGet,
+  safeStorageSet,
+  safeStorageRemove,
+} from '../../utils/browserCompat.js';
+
 export const KEY_PREFIX = 'persist:';
 
 /* eslint-disable no-underscore-dangle */
@@ -137,29 +144,23 @@ class StateStorage {
   }
 
   static getItem(key) {
-    const serializedItem = window.localStorage.getItem(key);
+    const serializedItem = safeStorageGet(getSafeLocalStorage(), key);
     if (serializedItem) {
-      return JSON.parse(serializedItem);
+      try {
+        return JSON.parse(serializedItem);
+      } catch {
+        return undefined;
+      }
     }
     return undefined;
   }
 
   static setItem(key, item) {
-    try {
-      window.localStorage.setItem(key, item);
-      return true;
-    } catch {
-      return false;
-    }
+    return safeStorageSet(getSafeLocalStorage(), key, item);
   }
 
   static removeItem(key) {
-    try {
-      window.localStorage.removeItem(key);
-      return true;
-    } catch {
-      return false;
-    }
+    return safeStorageRemove(getSafeLocalStorage(), key);
   }
 }
 

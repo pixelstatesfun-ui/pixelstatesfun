@@ -11,20 +11,33 @@ export async function upsertDevice({
   let conn;
   try {
     conn = await pool.getConnection();
-    const [result] = await pool.query(
+    const [result] = await conn.query(
       'SELECT id, lastSeen FROM Devices WHERE hash = ?',
       [hash],
     );
     if (result) {
       return result;
     }
-    const { insertId } = await conn.query(
-      // eslint-disable-next-line max-len
-      'INSERT INTO Devices (hash, os, browser, device, headerSig, lastSeen) VALUES (?, ?, ?, ?, ?, NOW())',
-      [hash, os, browser, device, headerSignature],
-    );
-    if (insertId) {
-      return { id: insertId, lastSeen: new Date() };
+    try {
+      const { insertId } = await conn.query(
+        // eslint-disable-next-line max-len
+        'INSERT INTO Devices (hash, os, browser, device, headerSig, lastSeen) VALUES (?, ?, ?, ?, ?, NOW())',
+        [hash, os, browser, device, headerSignature],
+      );
+      if (insertId) {
+        return { id: insertId, lastSeen: new Date() };
+      }
+    } catch (insertError) {
+      if (insertError?.code === 'ER_DUP_ENTRY' || insertError?.errno === 1062) {
+        const [existing] = await conn.query(
+          'SELECT id, lastSeen FROM Devices WHERE hash = ?',
+          [hash],
+        );
+        if (existing) {
+          return existing;
+        }
+      }
+      throw insertError;
     }
   } catch (error) {
     console.error(`SQL Error on upsertDevice: ${error.message}`);

@@ -65,7 +65,11 @@ export default function user(
     case 'REC_SET_PXLS': {
       const {
         wait: duration,
+        preserveWait,
       } = action;
+      if (preserveWait) {
+        return state;
+      }
       return {
         ...state,
         wait: (duration) ? Date.now() + duration : state.wait,

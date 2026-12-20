@@ -16,6 +16,7 @@ import {
 } from '../store/actions/fetch.js';
 import { loginUser } from '../store/actions/index.js';
 import { THREEPID_ABBR } from '../core/constants.js';
+import { normalizeLoginIdentifier } from '../utils/browserCompat.js';
 
 /* eslint-disable max-len */
 
@@ -72,10 +73,12 @@ const LogInForm = ({
     if (submitting) {
       return;
     }
-    const nameoremail = evt.target.nameoremail.value;
-    const password = evt.target.password.value;
+    const nameoremail = normalizeLoginIdentifier(evt.target.nameoremail?.value);
+    const password = evt.target.password?.value || '';
     /* durationsel is ignored server-side if we reauthenticate */
-    const durationsel = evt.target.durationsel.value;
+    const durationsel = evt.target.durationsel
+      ? evt.target.durationsel.value
+      : 24 * 31;
 
     const valErrors = validateLogin(nameoremail, password);
     if (valErrors.length > 0) {
@@ -84,9 +87,10 @@ const LogInForm = ({
     }
 
     setSubmitting(true);
-    const { errors: respErrors, me, token } = await requestLogin(
+    const resp = await requestLogin(
       nameoremail, password, durationsel, reauthenticate,
     );
+    const { errors: respErrors, me, token } = resp || {};
     setSubmitting(false);
     if (respErrors) {
       setErrors(respErrors);
@@ -96,15 +100,14 @@ const LogInForm = ({
       onLoginSuccess({ me, token });
     }
     dispatch(loginUser(me));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [submitting]);
+  }, [submitting, onLoginSuccess, reauthenticate, dispatch]);
 
   const submitRestore = useCallback(async (evt) => {
     evt.preventDefault();
     if (submitting) {
       return;
     }
-    const email = evt.target.email.value;
+    const email = normalizeLoginIdentifier(evt.target.email?.value);
     const valErrors = validateEmail(email);
     if (valErrors.length > 0) {
       setErrors(valErrors);
@@ -112,7 +115,8 @@ const LogInForm = ({
     }
 
     setSubmitting(true);
-    const { errors: respErrors } = await requestNewPassword(email);
+    const resp = await requestNewPassword(email);
+    const { errors: respErrors } = resp || {};
     setSubmitting(false);
     if (respErrors) {
       setErrors(respErrors);
@@ -142,7 +146,10 @@ const LogInForm = ({
                   <input
                     style={inputStyles}
                     name="nameoremail"
-                    autoComplete="email"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     type="text"
                     placeholder={t`Name or Email`}
                   /><br />
@@ -164,7 +171,7 @@ const LogInForm = ({
                     </select>
                   </p>
                   <p>
-                    <button type="submit">
+                    <button type="submit" disabled={submitting}>
                       {(submitting) ? '...' : t`LogIn`}
                     </button>
                   </p>
@@ -227,11 +234,14 @@ const LogInForm = ({
                         style={inputStyles}
                         name="email"
                         autoComplete="email"
-                        type="text"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        type="email"
                         placeholder={t`Email`}
                       />
                       <br />
-                      <button type="submit">
+                      <button type="submit" disabled={submitting}>
                         {(submitting) ? '...' : t`Submit`}
                       </button>
                       <button type="button" onClick={changePage('login')}>

@@ -51,24 +51,40 @@ function useDrag(elRef, startHandler, diffHandler, doubleClickHandler) {
       }
     };
     document.addEventListener('mousemove', drag);
-    document.addEventListener('touchmove', drag);
+    document.addEventListener('touchmove', drag, { passive: false });
+    let stopped = false;
     const stopDrag = (evt) => {
-      evt.preventDefault();
-      evt.stopPropagation();
+      if (stopped) {
+        return;
+      }
+      stopped = true;
+      if (evt && typeof evt.preventDefault === 'function' && evt.cancelable) {
+        evt.preventDefault();
+        evt.stopPropagation();
+      }
       document.removeEventListener('mousemove', drag);
-      document.removeEventListener('touchmove', drag);
+      document.removeEventListener('touchmove', drag, { passive: false });
       document.removeEventListener('mouseup', stopDrag);
       document.removeEventListener('touchcancel', stopDrag);
       document.removeEventListener('touchend', stopDrag);
+      window.removeEventListener('blur', stopDrag);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
 
       for (const i of document.getElementsByTagName('iframe')) {
         i.style.removeProperty('pointer-events');
         i.style.removeProperty('touch-action');
       }
     };
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopDrag();
+      }
+    };
     document.addEventListener('mouseup', stopDrag);
     document.addEventListener('touchcancel', stopDrag);
     document.addEventListener('touchend', stopDrag);
+    window.addEventListener('blur', stopDrag);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     for (const i of document.getElementsByTagName('iframe')) {
       i.style['pointer-events'] = 'none';

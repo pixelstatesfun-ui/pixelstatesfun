@@ -6,6 +6,7 @@ import PpfunCaptcha from './PpfunCaptcha.jsx';
 import TurnstileCaptcha from './TurnstileCaptcha.jsx';
 import socketClient from '../socket/SocketClient.js';
 import { api } from '../utils/utag.js';
+import { safeRequestSubmit } from '../utils/browserCompat.js';
 
 const GlobalCaptcha = ({ close }) => {
   const [error, setError] = useState(null);
@@ -20,7 +21,7 @@ const GlobalCaptcha = ({ close }) => {
   const submittedTokenRef = useRef('');
   useEffect(() => {
     let cancelled = false;
-    fetch(api`/api/turnstile`, { cache: 'no-store' })
+    fetch(api`/api/turnstile`, { cache: 'no-store', credentials: 'include' })
       .then(async (response) => {
         const config = await response.json();
         if (!response.ok) {
@@ -48,7 +49,7 @@ const GlobalCaptcha = ({ close }) => {
       && submittedTokenRef.current !== token
     ) {
       submittedTokenRef.current = token;
-      formRef.current?.requestSubmit();
+      safeRequestSubmit(formRef.current);
     }
   }, [provider, ready, token]);
 

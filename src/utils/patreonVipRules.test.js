@@ -6,9 +6,13 @@ import assert from 'node:assert/strict';
 import {
   PATREON_CREATOR_URL,
   VIP_DONATION_TIERS,
+  formatPatreonPrice,
   matchPatreonTierIdOrTitle,
+  normalizePatreonTierJoinUrl,
+  parsePatreonCampaignTiers,
   parsePatreonWebhookMemberPayload,
   resolvePatreonVipTier,
+  stripHtmlToPlainLines,
   verifyPatreonWebhookSignature,
 } from './patreonVipRules.js';
 
@@ -151,4 +155,119 @@ test('parsePatreonWebhookMemberPayload extracts user ID and active/revoked tier'
   assert.equal(cancelled.patreonUserId, 'u-777');
   assert.equal(cancelled.active, false);
   assert.equal(cancelled.tier, 0);
+});
+
+test('stripHtmlToPlainLines removes tags/scripts, decodes entities, and deduplicates bullets', () => {
+  const html = '<script>alert(1)</script><ul><li>• Faster cooldown &amp; brush</li><li><strong>Custom</strong> banner</li><li>Faster cooldown &amp; brush</li></ul><p>- Priority support<br/>Extra slot&#33;</p>';
+  const lines = stripHtmlToPlainLines(html);
+  assert.deepEqual(lines, [
+    'Faster cooldown & brush',
+    'Custom banner',
+    'Priority support',
+    'Extra slot!',
+  ]);
+  assert.deepEqual(stripHtmlToPlainLines(''), []);
+});
+
+test('formatPatreonPrice and normalizePatreonTierJoinUrl format safely and block non-Patreon URLs', () => {
+  assert.equal(formatPatreonPrice(500, 'USD'), '$5');
+  assert.equal(formatPatreonPrice(499, 'USD'), '$4.99');
+  assert.equal(formatPatreonPrice(0, 'USD'), '');
+
+  assert.equal(
+    normalizePatreonTierJoinUrl('/join/pixelstates/checkout?rid=123'),
+    'https://www.patreon.com/join/pixelstates/checkout?rid=123',
+  );
+  assert.equal(
+    normalizePatreonTierJoinUrl('https://www.patreon.com/checkout/PixelStates?rid=456'),
+    'https://www.patreon.com/checkout/PixelStates?rid=456',
+  );
+  assert.equal(
+    normalizePatreonTierJoinUrl('javascript:alert(1)'),
+    PATREON_CREATOR_URL,
+  );
+  assert.equal(
+    normalizePatreonTierJoinUrl('https://evil.example.com/phish'),
+    PATREON_CREATOR_URL,
+  );
+});
+
+test('parsePatreonCampaignTiers parses live Patreon tiers, skips free/unpublished, and orders 1->2->3', () => {
+  const payload = {
+    data: [
+      {
+        id: 'camp-1',
+        type: 'campaign',
+        relationships: {
+          tiers: {
+            data: [
+              { id: 't-free', type: 'tier' },
+              { id: 't-draft', type: 'tier' },
+              { id: 't-emp', type: 'tier' },
+              { id: 't-prince', type: 'tier' },
+              { id: 't-king', type: 'tier' },
+            ],
+          },
+        },
+      },
+    ],
+    included: [
+      { id: 't-free', type: 'tier', attributes: { title: 'Free', amount_cents: 0, published: true } },
+      { id: 't-draft', type: 'tier', attributes: { title: 'Secret', amount_cents: 999, published: false } },
+      {
+        id: 't-emp',
+        type: 'tier',
+        attributes: {
+          title: 'EmperorVIP',
+          amount_cents: 1500,
+          published: true,
+          url: '/checkout/PixelStates?rid=3',
+          description: '<p>Emperor crown badge</p><ul><li>10x10 brush</li></ul>',
+        },
+        relationships: {
+          benefits: { data: [{ id: 'b-1', type: 'benefit' }] },
+        },
+      },
+      {
+        id: 't-prince',
+        type: 'tier',
+        attributes: {
+          title: 'PrinceVIP',
+          amount_cents: 500,
+          published: true,
+          url: 'https://www.patreon.com/checkout/PixelStates?rid=1',
+          description: '<p>• Prince badge in chat</p><p>• 6-minute stack</p>',
+        },
+      },
+      {
+        id: 't-king',
+        type: 'tier',
+        attributes: {
+          title: 'KingVIP',
+          amount_cents: 1000,
+          published: true,
+          url: 'https://www.patreon.com/checkout/PixelStates?rid=2',
+          description: '<ul><li>7x7 brush</li></ul>',
+        },
+        relationships: {
+          benefits: { data: [{ id: 'b-2', type: 'benefit' }] },
+        },
+      },
+      { id: 'b-1', type: 'benefit', attributes: { title: 'Custom banner upload' } },
+      { id: 'b-2', type: 'benefit', attributes: { title: 'King badge in chat' } },
+    ],
+  };
+
+  const tiers = parsePatreonCampaignTiers(payload, { campaignId: 'camp-1' });
+  assert.equal(tiers.length, 3);
+  assert.deepEqual(tiers.map((t) => [t.tier, t.name, t.priceLabel]), [
+    [1, 'PrinceVIP', '$5'],
+    [2, 'KingVIP', '$10'],
+    [3, 'EmperorVIP', '$15'],
+  ]);
+  assert.deepEqual(tiers[0].perks, ['Prince badge in chat', '6-minute stack']);
+  assert.deepEqual(tiers[1].perks, ['King badge in chat', '7x7 brush']);
+  assert.deepEqual(tiers[2].perks, ['Custom banner upload', 'Emperor crown badge', '10x10 brush']);
+  assert.equal(tiers[2].url, 'https://www.patreon.com/checkout/PixelStates?rid=3');
+  assert.equal(tiers[1].featured, true);
 });

@@ -12,6 +12,7 @@ import IoIosRefresh from '../icons/IoIosRefresh.svg';
 import useInterval from './hooks/interval.js';
 import { escapeMd } from '../core/utils.js';
 import { USERLVL } from '../core/constants.js';
+import { safeReplaceAll } from '../utils/browserCompat.js';
 
 const ModLogTools = () => {
   const [logLines, setLogLines] = useState([]);
@@ -49,7 +50,7 @@ const ModLogTools = () => {
       newLogs = res.map(([ts,, typeDescription, params, uid, name]) => {
         const date = new Date(ts);
         // eslint-disable-next-line max-len
-        return `${date.toLocaleDateString()}-${date.toLocaleTimeString()} ${name ? escapeMd(name) : 'N/A'} ${uid || 0} ${typeDescription.replaceAll(' ', '-')} ${params.join(' ')}`;
+        return `${date.toLocaleDateString()}-${date.toLocaleTimeString()} ${name ? escapeMd(name) : 'N/A'} ${uid || 0} ${safeReplaceAll(typeDescription, ' ', '-')} ${params.join(' ')}`;
       });
     } catch {
       lastTsRef.current = lastTs;
