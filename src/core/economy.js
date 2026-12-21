@@ -277,6 +277,15 @@ export function ensureEconomyAndWarSchema() {
       'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS termEndsAt datetime DEFAULT NULL',
     );
     await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS governanceInitialized tinyint(1) NOT NULL DEFAULT 0',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS ideologyChangeCount int unsigned NOT NULL DEFAULT 0',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS ideologyChangedAt datetime DEFAULT NULL',
+    );
+    await safeExec(
       'CREATE TABLE IF NOT EXISTS FactionElectionVotes ('
       + 'factionId bigint unsigned NOT NULL,'
       + 'voterUserId int unsigned NOT NULL,'

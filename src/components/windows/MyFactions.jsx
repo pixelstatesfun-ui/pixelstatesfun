@@ -67,6 +67,7 @@ import {
   resolveEffectiveFactionSubTab,
 } from '../../utils/factionConfigAccess.js';
 import {
+  MAX_FACTION_IDEOLOGY_CHANGES,
   canTransferFactionLeadership,
   getCultureById,
   getCultureThemeStyle,
@@ -80,6 +81,7 @@ import {
 } from '../../utils/factionGovernance.js';
 import FactionGovernanceEmblem from '../FactionGovernanceEmblem.jsx';
 import FactionCreationWizard from './FactionCreationWizard.jsx';
+import FactionIdeologyReformModal from './FactionIdeologyReformModal.jsx';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -263,6 +265,11 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   const [disbandConfirmName, setDisbandConfirmName] = useState('');
   const [disbanding, setDisbanding] = useState(false);
   const [disbandError, setDisbandError] = useState('');
+
+  const [showIdeologyReformModal, setShowIdeologyReformModal] = useState(false);
+  const [reformingIdeology, setReformingIdeology] = useState(false);
+  const [ideologyReformError, setIdeologyReformError] = useState('');
+  const [ideologyReformNotice, setIdeologyReformNotice] = useState('');
 
   const [templateFile, setTemplateFile] = useState(null);
   const [templateCanvasId, setTemplateCanvasId] = useState(0);
@@ -624,6 +631,38 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
       setElectionBusy(false);
     }
   }, [myFactionId, electionBusy, loadElections, loadMembers, loadMyFaction]);
+
+  const handleConfirmIdeologyReform = useCallback(async (selection) => {
+    if (!myFactionId || reformingIdeology) return;
+    setReformingIdeology(true);
+    setIdeologyReformError('');
+    setIdeologyReformNotice('');
+    try {
+      const res = await requestJson(`/api/factions/${myFactionId}/change-ideology`, {
+        method: 'POST',
+        body: JSON.stringify(selection),
+      });
+      if (res?.faction && isMountedRef.current) {
+        setMyFactionDetails((prev) => ({
+          ...(prev || {}),
+          ...res.faction,
+        }));
+      }
+      if (isMountedRef.current) {
+        setShowIdeologyReformModal(false);
+        setIdeologyReformNotice(
+          t`Faction ideology has been permanently reformed. This one-time reform is now used.`,
+        );
+      }
+      await Promise.all([loadMyFaction(), loadFactionEconomy(), loadElections()]);
+    } catch (err) {
+      if (isMountedRef.current) {
+        setIdeologyReformError(err.message || t`Failed to reform faction ideology.`);
+      }
+    } finally {
+      if (isMountedRef.current) setReformingIdeology(false);
+    }
+  }, [myFactionId, reformingIdeology, loadMyFaction, loadFactionEconomy, loadElections]);
 
   useEffect(() => {
     if (page === 'diplomacy') {
@@ -1698,18 +1737,50 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
       if (respErrors) {
         setErrors(respErrors);
       } else {
-        setErrors([]);
+        let governanceInitError = '';
+        if (wizardSelection) {
+          const initPayload = JSON.stringify({
+            tag,
+            culture: wizardSelection.culture,
+            ideology: wizardSelection.ideology,
+            subIdeology: wizardSelection.subIdeology,
+            governmentType: wizardSelection.governmentType,
+            electionTermDays: wizardSelection.electionTermDays,
+          });
+          const tryInitializeGovernance = async () => requestJson('/api/factions/me/initialize-governance', {
+            method: 'POST',
+            body: initPayload,
+          });
+          try {
+            const initRes = await tryInitializeGovernance();
+            if (initRes?.faction && isMountedRef.current) {
+              setMyFactionDetails(initRes.faction);
+            }
+          } catch (firstErr) {
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            try {
+              const retryRes = await tryInitializeGovernance();
+              if (retryRes?.faction && isMountedRef.current) {
+                setMyFactionDetails(retryRes.faction);
+              }
+            } catch (retryErr) {
+              governanceInitError = retryErr?.message || firstErr?.message
+                || t`Faction was created, but governance could not be saved.`;
+            }
+          }
+        }
+        setErrors(governanceInitError ? [governanceInitError] : []);
         setWizardConfirmed(false);
         setPage('list');
         setSubTab('home');
-        await loadMyFaction();
+        await Promise.all([loadMyFaction(), loadFactionEconomy()]);
       }
     } catch (requestError) {
       setErrors([requestError.message]);
     } finally {
       setSubmitting(false);
     }
-  }, [submitting, dispatch, loadMyFaction, wizardSelection]);
+  }, [submitting, dispatch, loadMyFaction, loadFactionEconomy, wizardSelection]);
 
   const safeNapsList = Array.isArray(napsList) ? napsList : EMPTY_ARRAY;
   const safeMembersList = Array.isArray(membersList) ? membersList : EMPTY_ARRAY;
@@ -1845,6 +1916,10 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   const isTyrannyGov = myGovernment.id === 'tyranny';
   const isDemocracyGov = myGovernment.id === 'democracy';
   const leadershipTransferCheck = canTransferFactionLeadership(myGovernment.id);
+  const ideologyChangeCount = Number(myFactionDetails?.ideologyChangeCount || 0);
+  const canReformIdeology = isOwner
+    && myFactionDetails?.canChangeIdeology !== false
+    && ideologyChangeCount < MAX_FACTION_IDEOLOGY_CHANGES;
 
   const effectiveMaxTax = factionEconomy?.faction?.maxTaxRate
     ?? myFactionDetails?.maxTaxRate
@@ -2280,6 +2355,32 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                       </div>
                     </div>
                   </div>
+
+                  {isOwner && (
+                    <div className="fc-gov-action-row">
+                      {canReformIdeology ? (
+                        <button
+                          type="button"
+                          className="fc-gov-reform-trigger"
+                          onClick={() => {
+                            setIdeologyReformError('');
+                            setShowIdeologyReformModal(true);
+                          }}
+                        >
+                          {t`Reform Ideology`} ({t`1 lifetime use`})
+                        </button>
+                      ) : (
+                        <span className="fc-gov-reform-used">
+                          {t`Ideology reform used (1/1 lifetime limit)`}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {ideologyReformNotice && (
+                    <p className="faction-economy-notice" role="status">
+                      {ideologyReformNotice}
+                    </p>
+                  )}
 
                   <div className="faction-home-stat">{t`Pixels`}: {formatPixels(totalPixelsCount)}</div>
                   <div className="faction-home-stat">{t`Today placed pixels`}: {formatPixels(todayPixelsCount)}</div>
@@ -3978,6 +4079,20 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                   </form>
                 </div>
               </div>,
+            )}
+            {showIdeologyReformModal && isOwner && myFactionDetails && renderPortal(
+              <FactionIdeologyReformModal
+                faction={myFactionDetails}
+                submitting={reformingIdeology}
+                errorMessage={ideologyReformError}
+                onConfirm={handleConfirmIdeologyReform}
+                onClose={() => {
+                  if (!reformingIdeology) {
+                    setShowIdeologyReformModal(false);
+                    setIdeologyReformError('');
+                  }
+                }}
+              />,
             )}
     </>
   );

@@ -227,6 +227,13 @@ function cleanUpBeforeBuild(doBuildServer, doBuildClient) {
         { dereference: true, recursive: true },
       );
     }
+  } else if (doBuildClient) {
+    const factionsAssetsSrc = path.join(parentDir, 'public', 'assets', 'factions');
+    if (fs.existsSync(factionsAssetsSrc)) {
+      const factionsAssetsDst = path.join(distDir, 'public', 'assets', 'factions');
+      fs.mkdirSync(factionsAssetsDst, { recursive: true });
+      fs.cpSync(factionsAssetsSrc, factionsAssetsDst, { recursive: true });
+    }
   }
 }
 

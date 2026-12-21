@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS Factions (
   electionTermDays tinyint unsigned NOT NULL DEFAULT 30,
   termStartedAt datetime DEFAULT NULL,
   termEndsAt datetime DEFAULT NULL,
+  governanceInitialized tinyint(1) NOT NULL DEFAULT 0,
+  ideologyChangeCount int unsigned NOT NULL DEFAULT 0,
+  ideologyChangedAt datetime DEFAULT NULL,
 
   createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

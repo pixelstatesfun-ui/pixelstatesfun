@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   FACTION_CULTURES,
   FACTION_GOVERNMENTS,
@@ -7,6 +9,7 @@ import {
   FACTION_RANK_CODES,
   LIBERAL_DEMOCRACY_MAX_NAP_TRIBUTE,
   MAX_DEMOCRACY_TERM_DAYS,
+  MAX_FACTION_IDEOLOGY_CHANGES,
   MIN_DEMOCRACY_TERM_DAYS,
   STANDARD_MAX_NAP_TRIBUTE,
   calculateCollectivizeTransfer,
@@ -14,6 +17,7 @@ import {
   calculatePlunderTransfer,
   canTransferFactionLeadership,
   evaluateDemocraticElection,
+  evaluateIdeologyChangeRequest,
   getAllowedGovernmentsForIdeology,
   getAllowedNapSpecialClauses,
   getEffectiveDiplomaticCost,
@@ -39,8 +43,19 @@ test('catalog completeness: 15 cultures, 6 ideologies with sub-ideologies, 4 gov
   ];
   assert.deepEqual(FACTION_CULTURES.map((c) => c.id), expectedCultureIds);
 
+  const seenCulturePortraits = new Set();
+  const seenAllCultureAndIdeologyPortraits = new Set();
   for (const culture of FACTION_CULTURES) {
     assert.ok(culture.portraitUrl && culture.portraitUrl.startsWith('/assets/factions/'));
+    assert.equal(
+      seenCulturePortraits.has(culture.portraitUrl),
+      false,
+      `Duplicate culture portrait: ${culture.id} -> ${culture.portraitUrl}`,
+    );
+    seenCulturePortraits.add(culture.portraitUrl);
+    seenAllCultureAndIdeologyPortraits.add(culture.portraitUrl);
+    const diskPath = path.resolve(process.cwd(), 'public', culture.portraitUrl.replace(/^\//, ''));
+    assert.equal(fs.existsSync(diskPath), true, `Missing asset on disk: ${diskPath}`);
     for (const rankCode of FACTION_RANK_CODES) {
       assert.ok(culture.ranks[rankCode], `Culture ${culture.id} missing rank ${rankCode}`);
     }
@@ -49,10 +64,27 @@ test('catalog completeness: 15 cultures, 6 ideologies with sub-ideologies, 4 gov
     }
   }
 
+  const seenIdeologyPortraits = new Set();
   for (const ideology of FACTION_IDEOLOGIES) {
     assert.ok(ideology.subIdeologies.length >= 6, `${ideology.id} should have rich sub-ideologies`);
     assert.ok(ideology.allowedGovernments.length >= 1);
+    assert.ok(ideology.portraitUrl && ideology.portraitUrl.startsWith('/assets/factions/'));
+    assert.equal(
+      seenIdeologyPortraits.has(ideology.portraitUrl),
+      false,
+      `Duplicate ideology portrait: ${ideology.id} -> ${ideology.portraitUrl}`,
+    );
+    assert.equal(
+      seenAllCultureAndIdeologyPortraits.has(ideology.portraitUrl),
+      false,
+      `Ideology ${ideology.id} shares portrait with a culture: ${ideology.portraitUrl}`,
+    );
+    seenIdeologyPortraits.add(ideology.portraitUrl);
+    seenAllCultureAndIdeologyPortraits.add(ideology.portraitUrl);
+    const diskPath = path.resolve(process.cwd(), 'public', ideology.portraitUrl.replace(/^\//, ''));
+    assert.equal(fs.existsSync(diskPath), true, `Missing asset on disk: ${diskPath}`);
   }
+  assert.equal(seenAllCultureAndIdeologyPortraits.size, 21);
 });
 
 test('localization of ranks and roles per culture', () => {
@@ -258,4 +290,71 @@ test('Democracy election evaluation and deterministic tie-breaker', () => {
     ],
   });
   assert.equal(tied.winnerUserId, 101);
+});
+
+test('once-per-lifetime ideology reform allows exactly one valid change and blocks repeats or no-ops', () => {
+  assert.equal(MAX_FACTION_IDEOLOGY_CHANGES, 1);
+
+  // First change from Monarchism -> Democracy (Kemalism) succeeds and preserves Ottoman culture
+  const first = evaluateIdeologyChangeRequest({
+    currentCulture: 'ottoman',
+    currentIdeology: 'monarchism',
+    currentSubIdeology: 'sultanate',
+    currentGovernmentType: 'monarchy',
+    ideologyChangeCount: 0,
+    nextIdeology: 'democracy',
+    nextSubIdeology: 'kemalism',
+    nextGovernmentType: 'democracy',
+    nextElectionTermDays: 28,
+  });
+  assert.equal(first.ok, true);
+  assert.equal(first.value.culture, 'ottoman');
+  assert.equal(first.value.ideology, 'democracy');
+  assert.equal(first.value.subIdeology, 'kemalism');
+  assert.equal(first.value.governmentType, 'democracy');
+  assert.equal(first.value.electionTermDays, 28);
+  assert.equal(first.value.nextIdeologyChangeCount, 1);
+  assert.equal(first.value.remainingChanges, 0);
+
+  // Second change is strictly blocked
+  const second = evaluateIdeologyChangeRequest({
+    currentCulture: 'ottoman',
+    currentIdeology: 'democracy',
+    currentSubIdeology: 'kemalism',
+    currentGovernmentType: 'democracy',
+    ideologyChangeCount: 1,
+    nextIdeology: 'communism',
+    nextSubIdeology: 'marxism_leninism',
+    nextGovernmentType: 'commune',
+  });
+  assert.equal(second.ok, false);
+  assert.equal(second.code, 'LIMIT_REACHED');
+
+  // No-op change cannot waste the single lifetime reform
+  const noop = evaluateIdeologyChangeRequest({
+    currentCulture: 'french',
+    currentIdeology: 'monarchism',
+    currentSubIdeology: 'absolute_monarchy',
+    currentGovernmentType: 'monarchy',
+    ideologyChangeCount: 0,
+    nextIdeology: 'monarchism',
+    nextSubIdeology: 'absolute_monarchy',
+    nextGovernmentType: 'monarchy',
+  });
+  assert.equal(noop.ok, false);
+  assert.equal(noop.code, 'NO_CHANGE');
+
+  // Incompatible government is rejected
+  const badGov = evaluateIdeologyChangeRequest({
+    currentCulture: 'german',
+    currentIdeology: 'monarchism',
+    currentSubIdeology: 'imperial_monarchy',
+    currentGovernmentType: 'monarchy',
+    ideologyChangeCount: 0,
+    nextIdeology: 'democracy',
+    nextSubIdeology: 'liberal_democracy',
+    nextGovernmentType: 'tyranny',
+  });
+  assert.equal(badGov.ok, false);
+  assert.equal(badGov.code, 'INVALID_SELECTION');
 });

@@ -109,8 +109,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Hungarian',
     shortLabel: 'Hungarian',
     tagline: 'Carpathian horsemen, apostolic crowns, and fortress voivodes.',
-    portraitUrl: '/assets/factions/anglo_lion_king.jpg',
-    portraitPosition: '46% 20%',
+    portraitUrl: '/assets/factions/hungarian_king.jpg',
+    portraitPosition: '50% 22%',
     emblemId: 'apostolic_cross',
     theme: {
       accent: '#15803d',
@@ -214,8 +214,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Latinx',
     shortLabel: 'Latinx',
     tagline: 'Sunburst republics, cabildos, and Andean-Atlantic banners.',
-    portraitUrl: '/assets/factions/democracy_republic.jpg',
-    portraitPosition: '50% 22%',
+    portraitUrl: '/assets/factions/latinx_liberator.jpg',
+    portraitPosition: '50% 18%',
     emblemId: 'sol_de_mayo',
     theme: {
       accent: '#ea580c',
@@ -249,8 +249,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Slavic',
     shortLabel: 'Slavic',
     tagline: 'Boyar assemblies, kremlin citadels, and northern crowns.',
-    portraitUrl: '/assets/factions/imperial_eagle_emperor.jpg',
-    portraitPosition: '54% 18%',
+    portraitUrl: '/assets/factions/slavic_tsar.jpg',
+    portraitPosition: '50% 20%',
     emblemId: 'slavic_star',
     theme: {
       accent: '#0284c7',
@@ -284,8 +284,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Islamic',
     shortLabel: 'Islamic',
     tagline: 'Scholars of the crescent, emirates, and house of wisdom.',
-    portraitUrl: '/assets/factions/ottoman_sultan.jpg',
-    portraitPosition: '50% 24%',
+    portraitUrl: '/assets/factions/islamic_caliph.jpg',
+    portraitPosition: '50% 22%',
     emblemId: 'crescent_star',
     theme: {
       accent: '#059669',
@@ -354,8 +354,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Iranian',
     shortLabel: 'Iranian',
     tagline: 'Turquoise domes, satrapies, and lion-and-sun dynasties.',
-    portraitUrl: '/assets/factions/ottoman_sultan.jpg',
-    portraitPosition: '48% 15%',
+    portraitUrl: '/assets/factions/iranian_shah.jpg',
+    portraitPosition: '50% 18%',
     emblemId: 'persian_sun',
     theme: {
       accent: '#0891b2',
@@ -389,8 +389,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Central Asian Turkic',
     shortLabel: 'Central Asian Turkic',
     tagline: 'Eternal blue sky, steppe banners, and kurultai riders.',
-    portraitUrl: '/assets/factions/east_asian_emperor.jpg',
-    portraitPosition: '50% 24%',
+    portraitUrl: '/assets/factions/turkic_khagan.jpg',
+    portraitPosition: '50% 18%',
     emblemId: 'steppe_tamga',
     theme: {
       accent: '#0ea5e9',
@@ -459,8 +459,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Far Eastern',
     shortLabel: 'Far Eastern',
     tagline: 'Island citadels, shogunate clans, and crimson lacquer crests.',
-    portraitUrl: '/assets/factions/east_asian_emperor.jpg',
-    portraitPosition: '50% 28%',
+    portraitUrl: '/assets/factions/far_eastern_shogun.jpg',
+    portraitPosition: '50% 22%',
     emblemId: 'rising_mon',
     theme: {
       accent: '#7c3aed',
@@ -494,8 +494,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Indian',
     shortLabel: 'Indian',
     tagline: 'Saffron standards, chakra wheels, and golden princely courts.',
-    portraitUrl: '/assets/factions/ottoman_sultan.jpg',
-    portraitPosition: '52% 28%',
+    portraitUrl: '/assets/factions/indian_maharaja.jpg',
+    portraitPosition: '50% 20%',
     emblemId: 'dharma_chakra',
     theme: {
       accent: '#f59e0b',
@@ -529,8 +529,8 @@ export const FACTION_CULTURES = Object.freeze([
     name: 'Native American',
     shortLabel: 'Native American',
     tagline: 'Great councils, confederacies, and sun-carved stone citadels.',
-    portraitUrl: '/assets/factions/european_prince.jpg',
-    portraitPosition: '50% 24%',
+    portraitUrl: '/assets/factions/native_american_chief.jpg',
+    portraitPosition: '50% 18%',
     emblemId: 'sun_feather',
     theme: {
       accent: '#0d9488',
@@ -567,8 +567,8 @@ export const FACTION_IDEOLOGIES = Object.freeze([
     name: 'Monarchism',
     isDefault: true,
     tagline: 'Crown legitimacy rooted in dynasty, realm tradition, and noble hierarchy.',
-    portraitUrl: '/assets/factions/anglo_lion_king.jpg',
-    portraitPosition: '50% 16%',
+    portraitUrl: '/assets/factions/ideology_monarchism.jpg',
+    portraitPosition: '50% 20%',
     emblemId: 'crown',
     accent: '#eab308',
     allowedGovernments: ['monarchy'],
@@ -655,8 +655,8 @@ export const FACTION_IDEOLOGIES = Object.freeze([
     name: 'Socialism',
     isDefault: false,
     tagline: 'Cooperative unions, organized labor, and shared public wealth.',
-    portraitUrl: '/assets/factions/communism_lenin.jpg',
-    portraitPosition: '46% 24%',
+    portraitUrl: '/assets/factions/ideology_socialism.jpg',
+    portraitPosition: '50% 16%',
     emblemId: 'rose_gear',
     accent: '#f43f5e',
     allowedGovernments: ['democracy', 'monarchy'],
@@ -681,8 +681,8 @@ export const FACTION_IDEOLOGIES = Object.freeze([
     name: 'Anarchism',
     isDefault: false,
     tagline: 'No masters, free communes, and direct-action confederations.',
-    portraitUrl: '/assets/factions/tyranny_autocrat.jpg',
-    portraitPosition: '50% 24%',
+    portraitUrl: '/assets/factions/ideology_anarchism.jpg',
+    portraitPosition: '50% 18%',
     emblemId: 'circle_a',
     accent: '#fb923c',
     allowedGovernments: ['commune', 'monarchy'],
@@ -734,8 +734,8 @@ export const FACTION_GOVERNMENTS = Object.freeze([
     name: 'Monarchy',
     isDefault: true,
     tagline: 'Sovereign founder-led governance with traditional succession and taxation.',
-    portraitUrl: '/assets/factions/anglo_lion_king.jpg',
-    portraitPosition: '50% 18%',
+    portraitUrl: '/assets/factions/ideology_monarchism.jpg',
+    portraitPosition: '50% 20%',
     emblemId: 'crown',
     accent: '#eab308',
     rules: [
@@ -1279,3 +1279,82 @@ export function evaluateDemocraticElection({
     tally,
   };
 }
+
+export const MAX_FACTION_IDEOLOGY_CHANGES = 1;
+
+/**
+ * Pure domain validator for a faction's once-per-lifetime ideology reform.
+ * Enforces:
+ * - Maximum 1 ideology change over the entire lifetime of the faction.
+ * - Mandatory valid sub-ideology and compatible government type.
+ * - Must actually change the ideology/sub-ideology/government so the one-time reform is never wasted on a no-op.
+ * - Preserves the faction's existing culture.
+ */
+export function evaluateIdeologyChangeRequest({
+  currentCulture = DEFAULT_FACTION_CULTURE,
+  currentIdeology = DEFAULT_FACTION_IDEOLOGY,
+  currentSubIdeology = DEFAULT_FACTION_SUB_IDEOLOGY,
+  currentGovernmentType = DEFAULT_FACTION_GOVERNMENT,
+  ideologyChangeCount = 0,
+  nextIdeology,
+  nextSubIdeology,
+  nextGovernmentType,
+  nextElectionTermDays,
+} = {}) {
+  const usedChanges = Math.max(0, Number(ideologyChangeCount) || 0);
+  if (usedChanges >= MAX_FACTION_IDEOLOGY_CHANGES) {
+    return {
+      ok: false,
+      code: 'LIMIT_REACHED',
+      error: 'This faction has already used its one-time lifetime ideology change.',
+    };
+  }
+
+  const normalizedCulture = getCultureById(currentCulture).id;
+  const targetIdeology = String(nextIdeology || '').trim().toLowerCase();
+  const targetSub = String(nextSubIdeology || '').trim().toLowerCase();
+  const resolvedGovernment = String(
+    nextGovernmentType || getDefaultGovernmentForIdeology(targetIdeology),
+  ).trim().toLowerCase();
+
+  const validation = validateFactionGovernanceSelection({
+    culture: normalizedCulture,
+    ideology: targetIdeology,
+    subIdeology: targetSub,
+    governmentType: resolvedGovernment,
+    electionTermDays: nextElectionTermDays,
+  });
+  if (!validation.ok) {
+    return {
+      ok: false,
+      code: 'INVALID_SELECTION',
+      error: validation.error,
+    };
+  }
+
+  const curIdeo = String(currentIdeology || DEFAULT_FACTION_IDEOLOGY).trim().toLowerCase();
+  const curSub = String(currentSubIdeology || DEFAULT_FACTION_SUB_IDEOLOGY).trim().toLowerCase();
+  const curGov = String(currentGovernmentType || DEFAULT_FACTION_GOVERNMENT).trim().toLowerCase();
+
+  if (
+    validation.value.ideology === curIdeo
+    && validation.value.subIdeology === curSub
+    && validation.value.governmentType === curGov
+  ) {
+    return {
+      ok: false,
+      code: 'NO_CHANGE',
+      error: 'Select a different ideology, sub-ideology, or government before confirming your one-time reform.',
+    };
+  }
+
+  return {
+    ok: true,
+    value: {
+      ...validation.value,
+      nextIdeologyChangeCount: usedChanges + 1,
+      remainingChanges: Math.max(0, MAX_FACTION_IDEOLOGY_CHANGES - (usedChanges + 1)),
+    },
+  };
+}
+

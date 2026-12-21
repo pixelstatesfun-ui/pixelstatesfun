@@ -1400,6 +1400,15 @@
 .mt-fold button:not(.mt-head){min-height:40px;margin:2px;padding:6px 16px;border:1px solid var(--border-seperator-color)}
 .mt-fold .mt-run.confirm{background:var(--button-bg-confirm);color:#fff}
 @media (max-width:420px){.mt-pair{grid-template-columns:1fr}}
+
+/* ---------- Modtools: moderator log and IID history ---------- */
+.mt-modlog li{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.mt-modlog-entry>strong{font-size:15px}
+.mt-modlog-entry .mt-actions{margin-top:6px}
+.mt-confirm{border-color:#c62d2d;background:#c62d2d;color:#fff}
+.mt-iid-entry>header{display:flex;align-items:center;justify-content:center;gap:8px}
+.mt-iid-entry>p{margin:4px 0 0;text-align:center;font-size:13px;overflow-wrap:anywhere}
+.mt-iid-entry>header .mt-copy{margin-left:0}
 /* Desktop base positioning moved from inline styles so mobile media queries can cleanly override */
 #pencilbutton{bottom:98px}
 #pencilbutton.is-lifted{bottom:180px}
@@ -2713,11 +2722,215 @@ html[data-season="newyear"] progress{accent-color:#1f7a4d}
   }
 }
 
-/* ---------- Modtools: moderator log and IID history ---------- */
-.mt-modlog li{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-.mt-modlog-entry>strong{font-size:15px}
-.mt-modlog-entry .mt-actions{margin-top:6px}
-.mt-confirm{border-color:#c62d2d;background:#c62d2d;color:#fff}
-.mt-iid-entry>header{display:flex;align-items:center;justify-content:center;gap:8px}
-.mt-iid-entry>p{margin:4px 0 0;text-align:center;font-size:13px;overflow-wrap:anywhere}
-.mt-iid-entry>header .mt-copy{margin-left:0}
+/* =========================================================================
+ * Once-per-lifetime Ideology Reform Trigger & Modal
+ * ========================================================================= */
+.fc-gov-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 8px 0 12px;
+  flex-wrap: wrap;
+}
+
+.fc-gov-reform-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--fc-gold, #c9a24b);
+  background: linear-gradient(180deg, #1d2433 0%, #121722 100%);
+  color: #f8f3e6;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.fc-gov-reform-trigger:hover,
+.fc-gov-reform-trigger:focus,
+.fc-gov-reform-trigger:focus-visible,
+.fc-gov-reform-trigger:active {
+  background: linear-gradient(180deg, #273046 0%, #171d2c 100%);
+  color: #ffffff;
+  border-color: #eab955;
+  outline: 2px solid rgba(234, 185, 85, 0.45);
+  outline-offset: 1px;
+}
+
+.fc-gov-reform-used {
+  font-size: 0.76rem;
+  color: var(--caption-txt-color, #9ca3af);
+  font-style: italic;
+}
+
+.fc-reform-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.fc-reform-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: rgba(6, 9, 15, 0.78);
+  backdrop-filter: blur(4px);
+  cursor: default;
+}
+
+.fc-reform-backdrop:hover,
+.fc-reform-backdrop:focus,
+.fc-reform-backdrop:focus-visible,
+.fc-reform-backdrop:active {
+  background: rgba(6, 9, 15, 0.78);
+  outline: none;
+}
+
+.fc-reform-modal {
+  position: relative;
+  z-index: 1;
+  width: min(1020px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 95, 0.34);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+}
+
+.fc-reform-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.fc-reform-header-copy h3 {
+  margin: 2px 0 4px;
+  font-size: 1.25rem;
+  color: #f8f3e6;
+}
+
+.fc-reform-header-copy p {
+  margin: 0;
+  font-size: 0.83rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.fc-reform-close-btn {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #171c28;
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.fc-reform-close-btn:hover,
+.fc-reform-close-btn:focus,
+.fc-reform-close-btn:focus-visible,
+.fc-reform-close-btn:active {
+  background: #232b3d;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+  outline: 2px solid rgba(255, 255, 255, 0.28);
+}
+
+.fc-reform-warning {
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(120, 53, 15, 0.28);
+  color: #fde68a;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.fc-reform-gov-block {
+  margin-top: 10px;
+}
+
+.fc-reform-gov-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.fc-reform-gov-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #121722;
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.fc-reform-gov-btn:hover:not(:disabled),
+.fc-reform-gov-btn:focus:not(:disabled),
+.fc-reform-gov-btn:focus-visible:not(:disabled),
+.fc-reform-gov-btn:active:not(:disabled) {
+  background: #1c2436;
+  color: #ffffff;
+  border-color: var(--fc-gold, #c9a24b);
+  outline: none;
+}
+
+.fc-reform-gov-btn.is-selected {
+  background: rgba(201, 162, 75, 0.18);
+  border-color: var(--fc-gold, #c9a24b);
+  color: #fff7e0;
+}
+
+.fc-reform-gov-btn.is-locked,
+.fc-reform-gov-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  background: #0e121a;
+  color: #94a3b8;
+}
+
+.fc-reform-modal .fc-wizard-portrait-frame {
+  height: 195px;
+}
+
+.fc-reform-modal .fc-subideology-grid {
+  max-height: 148px;
+}
+
+@media (max-width: 600px) {
+  .fc-reform-overlay {
+    padding: 8px;
+  }
+  .fc-reform-gov-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+

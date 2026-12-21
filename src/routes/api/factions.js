@@ -67,11 +67,13 @@ import {
   DEFAULT_FACTION_GOVERNMENT,
   DEFAULT_FACTION_IDEOLOGY,
   DEFAULT_FACTION_SUB_IDEOLOGY,
+  MAX_FACTION_IDEOLOGY_CHANGES,
   calculateCollectivizeTransfer,
   calculateFascistConfiscation,
   calculatePlunderTransfer,
   canTransferFactionLeadership,
   evaluateDemocraticElection,
+  evaluateIdeologyChangeRequest,
   getAllowedNapSpecialClauses,
   getEffectiveDiplomaticCost,
   getEffectiveFactionMaxTaxRate,
@@ -593,6 +595,7 @@ async function getFactionDetails(factionId) {
     'SELECT f.id, f.tag, f.title AS name, f.description, f.color, f.flagUrl, f.rankCode, '
     + 'f.culture, f.ideology, f.subIdeology, f.governmentType, '
     + 'f.electionTermDays, f.termStartedAt, f.termEndsAt, '
+    + 'f.governanceInitialized, f.ideologyChangeCount, f.ideologyChangedAt, '
     + 'rankThreshold.title AS rankTitle, '
     + 'f.ownerId, f.memberCount, f.flags, f.openJoin, f.coordinationIds, '
     + 'f.createdAt, f.updatedAt, f.cid AS channelId, owner.name AS ownerName, '
@@ -679,6 +682,10 @@ function serializeFaction(row) {
     electionTermDays: Number(row.electionTermDays || DEFAULT_DEMOCRACY_TERM_DAYS),
     termStartedAt: row.termStartedAt || null,
     termEndsAt: row.termEndsAt || null,
+    governanceInitialized: Boolean(Number(row.governanceInitialized)),
+    ideologyChangeCount: Number(row.ideologyChangeCount || 0),
+    ideologyChangedAt: row.ideologyChangedAt || null,
+    canChangeIdeology: Number(row.ideologyChangeCount || 0) < MAX_FACTION_IDEOLOGY_CHANGES,
     isPrivate: Boolean(row.flags & (1 << FACTION_FLAGS.PRIV)),
     openJoin: Boolean(row.openJoin),
     coordinationIds: parseJson(row.coordinationIds, []),
@@ -3747,8 +3754,9 @@ router.post('/create', async (req, res) => {
       const factions = await connection.query(
         'INSERT INTO Factions (cid, ownerId, name, tag, title, description, color, flagUrl, '
         + 'openJoin, coordinationIds, flags, memberCount, '
-        + 'culture, ideology, subIdeology, governmentType, electionTermDays, termStartedAt, termEndsAt, createdAt) '
-        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 1, ?, ?, ?, ?, ?, ?, ?, NOW())',
+        + 'culture, ideology, subIdeology, governmentType, electionTermDays, termStartedAt, termEndsAt, '
+        + 'governanceInitialized, createdAt) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 1, ?, ?, ?, ?, ?, ?, ?, 1, NOW())',
         [
           channelId, req.user.id, tag.toLowerCase(), tag, name, description,
           color, savedFlag?.url || null, JSON.stringify([]),
@@ -3802,6 +3810,105 @@ router.post('/create', async (req, res) => {
   await invalidateUserFactionCache(req.user.id);
   patchChannelJoin(req.user.id, createdFaction.channelId, createdFaction.channelName);
   res.status(201).json({ faction: serializeFaction(createdFaction) });
+});
+
+router.post('/me/initialize-governance', async (req, res) => {
+  req.tickRateLimiter?.(2000);
+  await ensureEconomyAndWarSchema();
+  const governanceValidation = validateFactionGovernanceSelection({
+    culture: req.body?.culture,
+    ideology: req.body?.ideology,
+    subIdeology: req.body?.subIdeology,
+    governmentType: req.body?.governmentType,
+    electionTermDays: req.body?.electionTermDays,
+  });
+  failIf(!governanceValidation.ok, 400, governanceValidation.error);
+  const governance = governanceValidation.normalized;
+  const requestedFactionId = req.body?.factionId !== undefined && req.body?.factionId !== null
+    ? parseId(req.body.factionId, 'factionId')
+    : null;
+  const requestedTag = typeof req.body?.tag === 'string'
+    ? req.body.tag.trim().slice(0, 16)
+    : '';
+
+  const updatedFactionId = await transaction(async (connection) => {
+    let rows;
+    if (requestedFactionId) {
+      rows = await connection.query(
+        'SELECT f.id, f.ownerId, f.memberCount, f.governanceInitialized, '
+        + 'TIMESTAMPDIFF(SECOND, COALESCE(f.createdAt, uf.joined, NOW()), NOW()) AS ageSeconds, '
+        + 'uf.`role` AS memberRole '
+        + 'FROM Factions f '
+        + 'LEFT JOIN UserFactions uf ON uf.fid = f.id AND uf.uid = ? '
+        + 'WHERE f.id = ? FOR UPDATE',
+        [req.user.id, requestedFactionId],
+      );
+    } else {
+      rows = await connection.query(
+        'SELECT f.id, f.ownerId, f.memberCount, f.governanceInitialized, '
+        + 'TIMESTAMPDIFF(SECOND, COALESCE(f.createdAt, uf.joined, NOW()), NOW()) AS ageSeconds, '
+        + 'uf.`role` AS memberRole '
+        + 'FROM Factions f '
+        + 'LEFT JOIN UserFactions uf ON uf.fid = f.id AND uf.uid = ? '
+        + 'WHERE f.ownerId = ? OR uf.uid = ? '
+        + 'ORDER BY (? <> \'\' AND UPPER(f.tag) = UPPER(?)) DESC, f.id DESC LIMIT 1 FOR UPDATE',
+        [req.user.id, req.user.id, req.user.id, requestedTag, requestedTag],
+      );
+    }
+    const row = rows[0];
+    failIf(!row, 404, 'Newly created faction not found.');
+    const isFounder = Number(row.ownerId) === Number(req.user.id)
+      || row.memberRole === 'owner'
+      || (row.ownerId === null && Number(row.memberCount || 1) <= 1);
+    failIf(!isFounder, 403, 'Only the faction founder can set initial governance.');
+    failIf(
+      Boolean(Number(row.governanceInitialized)),
+      409,
+      'Faction governance has already been initialized.',
+    );
+    failIf(
+      Number(row.ageSeconds) > 600,
+      409,
+      'Initial governance can only be set right after faction creation.',
+    );
+
+    const isDemocracy = governance.governmentType === 'democracy';
+    const termStartedAt = isDemocracy ? new Date() : null;
+    const termEndsAt = isDemocracy
+      ? new Date(Date.now() + governance.electionTermDays * 24 * 60 * 60 * 1000)
+      : null;
+
+    await connection.query(
+      'UPDATE Factions SET culture = ?, ideology = ?, subIdeology = ?, governmentType = ?, '
+      + 'electionTermDays = ?, termStartedAt = ?, termEndsAt = ?, '
+      + 'governanceInitialized = 1, ownerId = COALESCE(ownerId, ?) '
+      + 'WHERE id = ?',
+      [
+        governance.culture,
+        governance.ideology,
+        governance.subIdeology,
+        governance.governmentType,
+        governance.electionTermDays,
+        termStartedAt,
+        termEndsAt,
+        req.user.id,
+        row.id,
+      ],
+    );
+    if (governance.governmentType === 'commune') {
+      await connection.query(
+        'INSERT INTO FactionEconomy (factionId, balance, taxRate, wealthTaxRate) VALUES (?, 0, 0, 0) '
+        + 'ON DUPLICATE KEY UPDATE taxRate = 0, wealthTaxRate = 0',
+        [row.id],
+      );
+    }
+    await writeAudit(connection, row.id, req.user.id, 'governance.initialize', null, governance);
+    return Number(row.id);
+  });
+
+  await invalidateUserFactionCache(req.user.id);
+  const updatedFaction = await getFactionDetails(updatedFactionId);
+  res.json({ success: true, faction: serializeFaction(updatedFaction) });
 });
 
 router.post('/join', ensureAuthenticated, async (req, res) => {
@@ -4264,6 +4371,114 @@ router.post('/:id/elections/finalize', async (req, res) => {
     return { winnerUserId: winnerId, termEndsAt: nextTermEnd.toISOString() };
   });
   res.json({ success: true, ...outcome });
+});
+
+router.post('/:id/change-ideology', async (req, res) => {
+  req.tickRateLimiter?.(2500);
+  await ensureEconomyAndWarSchema();
+  const factionId = parseId(req.params.id, 'factionId');
+
+  const reformResult = await transaction(async (connection) => {
+    const rows = await connection.query(
+      'SELECT id, ownerId, rankCode, memberCount, culture, ideology, subIdeology, '
+      + 'governmentType, electionTermDays, ideologyChangeCount '
+      + 'FROM Factions WHERE id = ? FOR UPDATE',
+      [factionId],
+    );
+    const factionRow = rows[0];
+    failIf(!factionRow, 404, 'Faction not found.');
+    const membership = await getFactionMembership(req.user.id, factionId, connection);
+    const isOwner = Number(factionRow.ownerId) === Number(req.user.id)
+      || membership?.role === 'owner';
+    failIf(!isOwner, 403, 'Only the faction leader can reform the faction ideology.');
+
+    const check = evaluateIdeologyChangeRequest({
+      currentCulture: factionRow.culture,
+      currentIdeology: factionRow.ideology,
+      currentSubIdeology: factionRow.subIdeology,
+      currentGovernmentType: factionRow.governmentType,
+      ideologyChangeCount: factionRow.ideologyChangeCount,
+      nextIdeology: req.body?.ideology,
+      nextSubIdeology: req.body?.subIdeology,
+      nextGovernmentType: req.body?.governmentType,
+      nextElectionTermDays: req.body?.electionTermDays,
+    });
+    failIf(!check.ok, check.code === 'LIMIT_REACHED' ? 409 : 400, check.error);
+
+    const next = check.normalized;
+    const isDemocracy = next.governmentType === 'democracy';
+    const termStartedAt = isDemocracy ? new Date() : null;
+    const termEndsAt = isDemocracy
+      ? new Date(Date.now() + next.electionTermDays * 24 * 60 * 60 * 1000)
+      : null;
+
+    await connection.query(
+      'UPDATE Factions SET ideology = ?, subIdeology = ?, governmentType = ?, '
+      + 'electionTermDays = ?, termStartedAt = ?, termEndsAt = ?, '
+      + 'governanceInitialized = 1, ideologyChangeCount = ideologyChangeCount + 1, '
+      + 'ideologyChangedAt = NOW() WHERE id = ?',
+      [
+        next.ideology,
+        next.subIdeology,
+        next.governmentType,
+        next.electionTermDays,
+        termStartedAt,
+        termEndsAt,
+        factionId,
+      ],
+    );
+    await connection.query(
+      'DELETE FROM FactionElectionVotes WHERE factionId = ?',
+      [factionId],
+    );
+
+    const baseMaxTaxRate = getMaxFactionTaxRateForRank(
+      factionRow.rankCode,
+      Number(factionRow.memberCount) || 1,
+    );
+    const nextMaxTaxRate = getEffectiveFactionMaxTaxRate({
+      baseMaxTaxRate,
+      ideology: next.ideology,
+      governmentType: next.governmentType,
+    });
+    const nextMaxWealthTaxRate = getEffectiveFactionMaxWealthTaxRate({
+      baseMaxWealthTaxRate: MAX_FACTION_WEALTH_TAX_PERCENT,
+      ideology: next.ideology,
+      governmentType: next.governmentType,
+    });
+
+    if (next.governmentType === 'commune') {
+      await connection.query(
+        'INSERT INTO FactionEconomy (factionId, balance, taxRate, wealthTaxRate) VALUES (?, 0, 0, 0) '
+        + 'ON DUPLICATE KEY UPDATE taxRate = 0, wealthTaxRate = 0',
+        [factionId],
+      );
+    } else {
+      await connection.query(
+        'UPDATE FactionEconomy SET taxRate = LEAST(COALESCE(taxRate, 0), ?), '
+        + 'wealthTaxRate = LEAST(COALESCE(wealthTaxRate, 0), ?) WHERE factionId = ?',
+        [nextMaxTaxRate, nextMaxWealthTaxRate, factionId],
+      );
+    }
+
+    await writeAudit(connection, factionId, req.user.id, 'ideology.reform', null, {
+      previous: {
+        ideology: factionRow.ideology,
+        subIdeology: factionRow.subIdeology,
+        governmentType: factionRow.governmentType,
+      },
+      next,
+    });
+    return next;
+  });
+
+  await invalidateUserFactionCache(req.user.id);
+  const updatedFaction = await getFactionDetails(factionId);
+  res.json({
+    success: true,
+    governance: reformResult,
+    faction: serializeFaction(updatedFaction),
+  });
 });
 
 async function decideApplication(req, res, accepted) {
