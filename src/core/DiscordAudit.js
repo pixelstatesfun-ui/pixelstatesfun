@@ -2,6 +2,7 @@ import {
   MOD_AUDIT_WEBHOOK_URL, USER_AUDIT_WEBHOOK_URL,
 } from './config.js';
 import { USERLVL } from './constants.js';
+import { logStaffRequest, prefetchRoleTarget } from './DiscordLogs.js';
 
 const STAFF_ACTIONS = new Set([
   'livelog', 'cleanerstat', 'modlist', 'gamestate',
@@ -203,6 +204,8 @@ async function sendAudit(target, req, status) {
   }
 }
 
+const DESCRIPTIVE_PATH = /^\/api\/(?:modtools\/?|chatmoderation\/delete|faction[a-z]*|userfactionchange)$/;
+
 export default function auditApiRequest(req, res, next) {
   req.auditPath = req.originalUrl.split('?')[0];
   if (req.user) {
@@ -212,10 +215,29 @@ export default function auditApiRequest(req, res, next) {
       userlvl: req.user.userlvl,
     };
   }
+  let responseBody;
+  if (req.method === 'POST' && DESCRIPTIVE_PATH.test(req.auditPath)) {
+    // remember what the route answered, for the descriptive logs
+    const originalSend = res.send;
+    res.send = function sendAndRemember(body) {
+      if (responseBody === undefined) {
+        responseBody = body;
+      }
+      return originalSend.call(this, body);
+    };
+    if (req.auditPath.startsWith('/api/modtools')) {
+      req.auditPrev = prefetchRoleTarget(req);
+    }
+  }
   res.once('finish', () => {
     try {
+      // descriptive per-category logs (moderator, admin, roles, VIP, factions)
+      if (req.method === 'POST' && DESCRIPTIVE_PATH.test(req.auditPath)) {
+        logStaffRequest(req, res.statusCode, responseBody).catch(() => {});
+      }
+      // everything users do ("all logs")
       const target = getAuditTarget(req);
-      if (target) {
+      if (target && target.channel === 'user activity') {
         sendAudit(target, req, res.statusCode).catch((error) => {
           console.error(
             `Discord ${target.channel} audit delivery failed `

@@ -6,6 +6,7 @@
  *   label()   name of the button
  *   fields    inputs to show, see FIELDS
  *   output    'text' (default), 'json' (tables) or 'online'
+ *   raw       the request is sent as it is, without iidaction
  *   minLvl    minimal user level, default trial mod
  *   noTrial   hidden from trial mods
  *   confirm() asks to tap twice, returns the text for the second tap
@@ -127,6 +128,18 @@ export const ACTIONS = [
       iidoruser: UID.test(v.target)
         && Number.isSafeInteger(Number(v.target))
         ? v.target : fail(t`You must enter a valid User ID`),
+    }),
+  },
+  {
+    id: 'iidhistory',
+    group: 'lookup',
+    label: () => t`IID history`,
+    output: 'json',
+    /* has an endpoint of its own instead of an iidaction */
+    raw: true,
+    fields: [field('target', { label: () => t`User ID, IID or Name` })],
+    prepare: (v) => ({
+      iidhistory: v.target || fail(t`You must enter a User ID, IID or Name`),
     }),
   },
   {

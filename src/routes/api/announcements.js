@@ -15,6 +15,7 @@
  */
 
 import express from 'express';
+import { logAnnouncement } from '../../core/DiscordLogs.js';
 import pool from '../../data/sql/mariadb.js';
 import redis from '../../data/redis/client.js';
 import {
@@ -298,9 +299,11 @@ router.post('/announcements', ensureStaff, ensureSameOrigin, async (req, res, ne
     }
 
     await invalidateAnnouncementsCache();
+    const created = await loadAnnouncement(insertedId);
+    logAnnouncement('created', req.user, created);
     res.status(201).json({
       cooldownMs: getAnnouncementCooldownMs(req.user.userlvl),
-      announcement: await loadAnnouncement(insertedId),
+      announcement: created,
     });
   } catch (err) {
     next(err);
@@ -348,9 +351,11 @@ router.put('/announcements/:id', ensureStaff, ensureSameOrigin, async (req, res,
       [title, content, category, pinned ? 1 : 0, active ? 1 : 0, id],
     );
     await invalidateAnnouncementsCache();
+    const updated = await loadAnnouncement(id);
+    logAnnouncement('edited', req.user, updated, existing);
     res.json({
       cooldownMs: getAnnouncementCooldownMs(req.user.userlvl),
-      announcement: await loadAnnouncement(id),
+      announcement: updated,
     });
   } catch (err) {
     next(err);
@@ -370,6 +375,7 @@ router.delete('/announcements/:id', ensureStaff, ensureSameOrigin, async (req, r
     );
     await pool.query('DELETE FROM GameAnnouncements WHERE id = ?', [id]);
     await invalidateAnnouncementsCache();
+    logAnnouncement('deleted', req.user, null, existing);
     res.json({ ok: true, id });
   } catch (err) {
     next(err);

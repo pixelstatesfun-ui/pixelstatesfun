@@ -11,6 +11,9 @@ import { isIP } from 'node:net';
 import urlEncoded from '../../middleware/formData.js';
 import { requireOidc } from '../../middleware/oidc.js';
 import CanvasCleaner from '../../core/CanvasCleaner.js';
+import {
+  getIIDHistory, getStaffActivityList, listModActions, runModUndo,
+} from '../../core/modActivity.js';
 import logger, { AuthLogger } from '../../core/logger.js';
 import {
   executeTextAction,
@@ -164,6 +167,20 @@ router.post('/', async (req, res, next) => {
       res.json(ret);
       return;
     }
+    if (req.body.modactions) {
+      res.json(await listModActions(req.user));
+      return;
+    }
+    if (req.body.staffactivity) {
+      res.json(await getStaffActivityList());
+      return;
+    }
+    if (req.body.modundo) {
+      res.json(await runModUndo(
+        req.user, req.body.modundo, req.body.mode === 'repeat' ? 'repeat' : 'undo',
+      ));
+      return;
+    }
     if (req.body.mediaaction) {
       const { mediaidormbid, mediaaction, reason } = req.body;
       const msg = await executeMediaAction(
@@ -314,6 +331,40 @@ router.post('/', async (req, res, next) => {
         maxentities,
       );
       res.json(ret);
+      return;
+    }
+    if (req.body.iidhistory) {
+      if (req.user.userlvl < USERLVL.TRIALMOD) {
+        res.status(403).send('Only trial mods and above can see this');
+        return;
+      }
+      const target = String(req.body.iidhistory).trim();
+      if (!target || target.length > 100 || /[\p{Cc}]/u.test(target)) {
+        res.json({ error: 'Enter a valid User ID, IID or nickname' });
+        return;
+      }
+      let user;
+      if (/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(target)) {
+        const users = await findUsersByIID(target);
+        if (users.length > 1) {
+          res.json({
+            error: 'This IID belongs to several accounts, use a User ID',
+          });
+          return;
+        }
+        [user] = users;
+      } else {
+        user = await findUserByIdOrName(target);
+      }
+      if (!user) {
+        res.json({ error: 'No account found' });
+        return;
+      }
+      res.json({
+        type: 'iidhistory',
+        target: { id: user.id, name: user.name },
+        ...(await getIIDHistory(user.id)),
+      });
       return;
     }
     if (req.body.iidaction) {

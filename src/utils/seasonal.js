@@ -4,19 +4,13 @@
  */
 
 // Month is 1-12. A season may wrap around the new year (from > to).
+// The winter decorations run from 19 December until the end of February.
 export const SEASONS = Object.freeze([
   {
     id: 'newyear',
     from: [12, 19],
-    to: [1, 10],
+    to: [2, 29],
     garland: true,
-    snow: true,
-  },
-  {
-    id: 'winter',
-    from: [1, 11],
-    to: [2, 28],
-    garland: false,
     snow: true,
   },
 ]);

@@ -13,6 +13,7 @@ import { USERLVL } from '../../../core/constants.js';
 import useArea from '../area.js';
 import TOOLS from '../tools/index.js';
 import Icon from '../icons.jsx';
+import SelectOnMap from '../SelectOnMap.jsx';
 import {
   Card, Field, Notice, RunButton, ToolGrid, NotAllowed,
 } from '../ui.jsx';
@@ -66,23 +67,17 @@ function WorkArea({ area, canvasId, canvases }) {
         {[['tl', t`Top-left corner`], ['br', t`Bottom-right corner`]]
           .map(([corner, label]) => (
             <Field key={corner} label={label}>
-              <div className="mt-input-btn">
-                <input
-                  type="text"
-                  value={area[corner]}
-                  placeholder="X_Y"
-                  onChange={(e) => area.set(corner, e.target.value)}
-                />
-                <button
-                  type="button"
-                  title={t`Use the cursor position or the screen center`}
-                  onClick={() => area.pick(corner)}
-                ><Icon name="target" size={18} /></button>
-              </div>
+              <input
+                type="text"
+                value={area[corner]}
+                placeholder="X_Y"
+                onChange={(e) => area.set(corner, e.target.value)}
+              />
             </Field>
           ))}
       </div>
       <div className="mt-actions">
+        <SelectOnMap area={area} onSelected={() => setEditing(false)} />
         {area.valid && (
           <button type="button" onClick={() => setEditing(false)}>
             <Icon name="check" size={16} />
@@ -98,7 +93,7 @@ function WorkArea({ area, canvasId, canvases }) {
         )}
       </div>
       <p className="mt-hint">
-        {t`Paste coordinates or a link, or use the target button.`}
+        {t`Use Select on map, or paste coordinates or a link.`}
       </p>
     </Card>
   );

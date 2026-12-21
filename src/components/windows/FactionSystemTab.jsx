@@ -518,6 +518,12 @@ const FactionSystemTab = ({
   const viewFaction = tab === 'alliances'
     ? (Number(data.viewFaction?.id) === Number(resolvedFaction?.id) ? data.viewFaction : {})
     : (data.viewFaction || faction);
+  const factionIdeology = viewFaction?.ideology || faction?.ideology;
+  const warDiplomaticCost = getEffectiveDiplomaticCost(90, factionIdeology);
+  const unionDiplomaticCost = getEffectiveDiplomaticCost(30, factionIdeology);
+  const unionDuesPercent = getEffectiveUnionDuesPercent({
+    founderIdeology: factionIdeology,
+  });
   const allianceFactionId = viewFaction?.id;
   const leader = viewFaction.role === 'owner'
     || viewFaction.role === 'leader'
@@ -891,7 +897,7 @@ const FactionSystemTab = ({
                 >
                   <h4>{t`Declare War`}</h4>
                   <p className="faction-cost-hint">
-                    {t`Declaring war costs ${getEffectiveDiplomaticCost(90, viewFaction?.ideology || faction?.ideology)} coins from your Faction Treasury.`}
+                    {t`Declaring war costs ${warDiplomaticCost} coins from your Faction Treasury.`}
                   </p>
                   <FactionTargetPicker
                     factionId={faction.id}
@@ -904,7 +910,7 @@ const FactionSystemTab = ({
                     className="faction-btn danger"
                     disabled={!warTarget}
                   >
-                    {t`Declare War (${getEffectiveDiplomaticCost(90, viewFaction?.ideology || faction?.ideology)} Coins)`}
+                    {t`Declare War (${warDiplomaticCost} Coins)`}
                   </button>
                 </form>
               )}
@@ -2045,8 +2051,8 @@ const FactionSystemTab = ({
                   },
                   {
                     id: 'union',
-                    title: t`Union (${getEffectiveDiplomaticCost(30, viewFaction?.ideology || faction?.ideology)} Faction Coins)`,
-                    description: t`Long-term multi-faction bloc grouped on leaderboards with a shared Union Coordination drawing layer and ${getEffectiveUnionDuesPercent({ founderIdeology: viewFaction?.ideology || faction?.ideology })}% daily Union treasury dues.`,
+                    title: t`Union (${unionDiplomaticCost} Faction Coins)`,
+                    description: t`Long-term multi-faction bloc grouped on leaderboards with a shared Union Coordination drawing layer and ${unionDuesPercent}% daily Union treasury dues.`,
                     disabled: hasPrimaryBloc,
                   },
                   {

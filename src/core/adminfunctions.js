@@ -57,6 +57,7 @@ import {
   protectCanvasArea,
 } from './Image.js';
 import rollbackCanvasArea from './rollback.js';
+import { captureArea, storeSnapshot } from './modUndo.js';
 import { getIPIntelOverShards } from '../utils/intel/index.js';
 import { PROXYCHECK_LOG_ONLY } from './config.js';
 import {
@@ -897,6 +898,7 @@ export async function executeImageAction(
   }
 
   const { data, info } = image;
+  const snapshot = await captureArea(canvasid, x, y, info.width, info.height);
   const pxlCount = await imageABGR2Canvas(
     canvasid,
     x, y,
@@ -905,9 +907,10 @@ export async function executeImageAction(
     wipe, protect,
   );
 
-  await ModtoolsLogger.uploadImage(
+  const logId = await ModtoolsLogger.uploadImage(
     user, canvas.ident, x, y, info.width, info.height, action, pxlCount,
   );
+  await storeSnapshot(logId, snapshot);
   return [
     200,
     `Successfully applied ${action} image with ${pxlCount} pixels at ${x}/${y}`,
@@ -1260,6 +1263,7 @@ export async function executePasteColorAction(
     return [403, 'Invalid palette color'];
   }
 
+  const snapshot = await captureArea(canvasid, x, y, width, height);
   const pixelsChanged = await fillCanvasAreaWithColor(
     canvasid,
     x,
@@ -1268,7 +1272,7 @@ export async function executePasteColorAction(
     height,
     parsedColorIndex,
   );
-  await ModtoolsLogger.uploadImage(
+  const logId = await ModtoolsLogger.uploadImage(
     user,
     canvas.ident,
     x,
@@ -1278,6 +1282,7 @@ export async function executePasteColorAction(
     `set color to palette index ${parsedColorIndex}`,
     pixelsChanged,
   );
+  await storeSnapshot(logId, snapshot);
   return [
     200,
     `Filled ${width}x${height} area with palette color ${parsedColorIndex}; `
@@ -1315,6 +1320,7 @@ export async function executeReplaceColorAction(
     return [403, 'Invalid palette color'];
   }
 
+  const snapshot = await captureArea(canvasid, x, y, width, height);
   const pixelsChanged = await replaceCanvasAreaColor(
     canvasid,
     x,
@@ -1324,7 +1330,7 @@ export async function executeReplaceColorAction(
     fromIndex,
     toIndex,
   );
-  await ModtoolsLogger.uploadImage(
+  const logId = await ModtoolsLogger.uploadImage(
     user,
     canvas.ident,
     x,
@@ -1334,6 +1340,7 @@ export async function executeReplaceColorAction(
     `replace palette index ${fromIndex} with ${toIndex}`,
     pixelsChanged,
   );
+  await storeSnapshot(logId, snapshot);
   return [
     200,
     `Replaced palette color ${fromIndex} with ${toIndex} in ${width}x${height}`
@@ -1391,6 +1398,7 @@ export async function executeRollback(
     return [403, 'Can not rollback more than 1m pixels at once'];
   }
 
+  const snapshot = await captureArea(canvasid, x, y, width, height);
   const pxlCount = await rollbackCanvasArea(
     canvasid,
     x,
@@ -1400,9 +1408,10 @@ export async function executeRollback(
     date,
     time,
   );
-  ModtoolsLogger.rollback(
+  const logId = await ModtoolsLogger.rollback(
     user, canvas.ident, x, y, width, height, date, time, pxlCount,
   );
+  await storeSnapshot(logId, snapshot);
   return [
     200,
     // eslint-disable-next-line max-len

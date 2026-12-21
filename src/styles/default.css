@@ -2713,3 +2713,11 @@ html[data-season="newyear"] progress{accent-color:#1f7a4d}
   }
 }
 
+/* ---------- Modtools: moderator log and IID history ---------- */
+.mt-modlog li{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.mt-modlog-entry>strong{font-size:15px}
+.mt-modlog-entry .mt-actions{margin-top:6px}
+.mt-confirm{border-color:#c62d2d;background:#c62d2d;color:#fff}
+.mt-iid-entry>header{display:flex;align-items:center;justify-content:center;gap:8px}
+.mt-iid-entry>p{margin:4px 0 0;text-align:center;font-size:13px;overflow-wrap:anywhere}
+.mt-iid-entry>header .mt-copy{margin-left:0}

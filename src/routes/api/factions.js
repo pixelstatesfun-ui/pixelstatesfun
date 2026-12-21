@@ -1,4 +1,5 @@
 import express from 'express';
+import { logFactionAudit } from '../../core/DiscordLogs.js';
 import path from 'path';
 import { mkdir, readFile, rename, unlink, writeFile } from 'fs/promises';
 import { randomUUID } from 'crypto';
@@ -401,6 +402,9 @@ async function writeAudit(connection, factionId, actorId, action, targetId = nul
     'INSERT INTO FactionAuditLogs (factionId, actorId, action, targetId, meta) VALUES (?, ?, ?, ?, ?)',
     [factionId, actorId, action, targetId, meta === null ? null : JSON.stringify(meta)],
   );
+  // descriptive Discord log, never blocks or fails the transaction
+  logFactionAudit(connection, factionId, actorId, action, targetId, meta)
+    .catch(() => {});
 }
 
 async function factionRoleId(connection, factionId, role) {

@@ -23,6 +23,7 @@ import ttags from '../middleware/ttag.js';
 import { getVoidStatusMessage } from './VoidStatus.js';
 
 import { USE_MAILER, VIP_ENABLED } from './config.js';
+import { logChat, logStaffCommand } from './DiscordLogs.js';
 import {
   CHAT_CHANNELS,
   EVENT_USER_NAME,
@@ -440,6 +441,7 @@ export class ChatProvider {
         return t`Your country is temporary muted from this chat channel`;
       }
     } else if (message.charAt(0) === '/') {
+      logStaffCommand(user, message, channelId);
       return this.adminCommands(message, channelId, user);
     }
 
@@ -551,6 +553,17 @@ export class ChatProvider {
         (VIP_ENABLED && liveVipTier > 0) ? avatarGlow : null,
         factionStyle?.bannerUrl || null,
       );
+      const channelInfo = this.publicChannels.get(channelId);
+      if (channelInfo) {
+        logChat(channelInfo[1], {
+          id,
+          name: baseName,
+          userlvl: user.userlvl,
+          tag: factionStyle?.tag || null,
+          message,
+          country: displayCountry,
+        });
+      }
       if (vipTierChanged) {
         setTimeout(() => {
           try {

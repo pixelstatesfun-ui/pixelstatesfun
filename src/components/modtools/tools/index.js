@@ -11,7 +11,6 @@
  *   run(ctx)            sends the request, resolves with the server's answer
  *   Panel               instead of Options + run: draws everything itself
  */
-import select from './select.jsx';
 import watch from './watch.jsx';
 import protect from './protect.jsx';
 import image from './image.jsx';
@@ -21,5 +20,5 @@ import rollback from './rollback.jsx';
 import clean from './clean.jsx';
 
 export default [
-  select, watch, protect, image, fill, replace, rollback, clean,
+  watch, protect, image, fill, replace, rollback, clean,
 ];

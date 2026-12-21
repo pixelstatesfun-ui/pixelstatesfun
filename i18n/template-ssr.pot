@@ -3,7 +3,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Plural-Forms: nplurals=2; plural=(n!=1);\n"
 
-#: src/core/ChatProvider.js:231
+#: src/core/ChatProvider.js:232
 msgid "/void and /whenvoid cooldown is 10 seconds. Please do not spam."
 msgstr ""
 
@@ -133,7 +133,7 @@ msgstr ""
 msgid "Can not change the powerlevel of the Sovereign"
 msgstr ""
 
-#: src/core/ChatProvider.js:454
+#: src/core/ChatProvider.js:456
 msgid "Can not chat while being banned"
 msgstr ""
 
@@ -207,7 +207,7 @@ msgstr ""
 msgid "Chat message not found or not yours"
 msgstr ""
 
-#: src/core/ChatProvider.js:409
+#: src/core/ChatProvider.js:410
 msgid "Chat spam detected, but the automatic mute failed."
 msgstr ""
 
@@ -313,7 +313,7 @@ msgstr ""
 msgid "Could not move the selected emojis"
 msgstr ""
 
-#: src/core/ChatProvider.js:486
+#: src/core/ChatProvider.js:488
 msgid "Could not retrieve the next Void time right now."
 msgstr ""
 
@@ -366,7 +366,7 @@ msgstr ""
 msgid "Delete Application"
 msgstr ""
 
-#: src/utils/validation.js:169
+#: src/utils/validation.js:178
 msgid "Description cannot be longer than 500 characters."
 msgstr ""
 
@@ -391,23 +391,23 @@ msgstr ""
 msgid "Edit existing applications"
 msgstr ""
 
-#: src/utils/validation.js:12
+#: src/utils/validation.js:14
 msgid "Email can't be empty."
 msgstr ""
 
-#: src/utils/validation.js:14
-msgid "Email can't be longer than 40 characters."
+#: src/utils/validation.js:19
+msgid "Email can't be longer than 254 characters."
 msgstr ""
 
-#: src/utils/validation.js:15
+#: src/utils/validation.js:22
 msgid "Email should at least contain a dot"
 msgstr ""
 
-#: src/utils/validation.js:13
+#: src/utils/validation.js:16
 msgid "Email should be at least 5 characters long."
 msgstr ""
 
-#: src/utils/validation.js:18
+#: src/utils/validation.js:26
 msgid "Email should contain a @"
 msgstr ""
 
@@ -432,7 +432,7 @@ msgstr ""
 msgid "Emperor is required to use a custom profile banner"
 msgstr ""
 
-#: src/routes/api/modtools.js:493
+#: src/routes/api/modtools.js:544
 msgid "Enter a valid target and a message of 500 characters or less"
 msgstr ""
 
@@ -538,7 +538,7 @@ msgstr ""
 msgid "Images must be GIF, WebP, or PNG and no larger than 512 × 512"
 msgstr ""
 
-#: src/utils/validation.js:65
+#: src/utils/validation.js:74
 msgid "Incorrect password"
 msgstr ""
 
@@ -591,15 +591,15 @@ msgstr ""
 msgid "Invalid user ID"
 msgstr ""
 
-#: src/routes/api/modtools.js:270
+#: src/routes/api/modtools.js:287
 msgid "Just Trial Mods, mods and admins can do that"
 msgstr ""
 
-#: src/routes/api/modtools.js:617
+#: src/routes/api/modtools.js:668
 msgid "Just admins can do that"
 msgstr ""
 
-#: src/routes/api/modtools.js:187
+#: src/routes/api/modtools.js:204
 msgid "Just janny, mod or admin can do that"
 msgstr ""
 
@@ -703,19 +703,19 @@ msgstr ""
 msgid "Name already in use."
 msgstr ""
 
-#: src/utils/validation.js:25
+#: src/utils/validation.js:34
 msgid "Name can't be empty."
 msgstr ""
 
-#: src/utils/validation.js:139
+#: src/utils/validation.js:148
 msgid "Name cannot be longer than 32 characters."
 msgstr ""
 
-#: src/utils/validation.js:36
+#: src/utils/validation.js:45
 msgid "Name contains invalid character like @, /, \\ or #"
 msgstr ""
 
-#: src/utils/validation.js:142
+#: src/utils/validation.js:151
 msgid "Name contains invalid characters."
 msgstr ""
 
@@ -723,15 +723,15 @@ msgstr ""
 msgid "Name is too long"
 msgstr ""
 
-#: src/utils/validation.js:26
+#: src/utils/validation.js:35
 msgid "Name must be at least 2 characters long"
 msgstr ""
 
-#: src/utils/validation.js:136
+#: src/utils/validation.js:145
 msgid "Name must be at least 2 characters long."
 msgstr ""
 
-#: src/utils/validation.js:27
+#: src/utils/validation.js:36
 msgid "Name must be shorter than 26 characters"
 msgstr ""
 
@@ -763,7 +763,7 @@ msgstr ""
 msgid "No or invalid badge id."
 msgstr ""
 
-#: src/utils/validation.js:76
+#: src/utils/validation.js:85
 msgid "No password given."
 msgstr ""
 
@@ -824,11 +824,11 @@ msgstr ""
 msgid "Overlord"
 msgstr ""
 
-#: src/utils/validation.js:78
+#: src/utils/validation.js:87
 msgid "Password must be at least 6 characters long."
 msgstr ""
 
-#: src/utils/validation.js:81
+#: src/utils/validation.js:90
 msgid "Password must be shorter than 60 characters."
 msgstr ""
 
@@ -960,7 +960,7 @@ msgstr ""
 #: src/routes/api/factionroleleave.js:38
 #: src/routes/api/media.js:194
 #: src/routes/api/media.js:355
-#: src/utils/validation.js:67
+#: src/utils/validation.js:76
 msgid "Server Error"
 msgstr ""
 
@@ -1001,7 +1001,7 @@ msgstr ""
 msgid "Special canvas to spread awareness of SARS-CoV2 (take the vax)."
 msgstr ""
 
-#: src/core/ChatProvider.js:512
+#: src/core/ChatProvider.js:514
 msgid "Stop flooding."
 msgstr ""
 
@@ -1013,11 +1013,11 @@ msgstr ""
 msgid "Tag already in use."
 msgstr ""
 
-#: src/utils/validation.js:152
+#: src/utils/validation.js:161
 msgid "Tag cannot be longer than 6 characters."
 msgstr ""
 
-#: src/utils/validation.js:149
+#: src/utils/validation.js:158
 msgid "Tag must be at least 2 characters long."
 msgstr ""
 
@@ -1077,7 +1077,7 @@ msgid ""
 "installing malware, Thank You."
 msgstr ""
 
-#: src/utils/validation.js:63
+#: src/utils/validation.js:72
 msgid ""
 "This email / password combination got hacked and leaked. To protect this "
 "account, the password has been reset. Please use the \"Forgot my password\" "
@@ -1122,7 +1122,7 @@ msgstr ""
 msgid "This password-reset link isn't valid anymore :("
 msgstr ""
 
-#: src/utils/validation.js:60
+#: src/utils/validation.js:69
 msgid "This user has not password set"
 msgstr ""
 
@@ -1147,11 +1147,11 @@ msgstr ""
 msgid "Timelapses unlock after placing 300,000 pixels"
 msgstr ""
 
-#: src/utils/validation.js:162
+#: src/utils/validation.js:171
 msgid "Title cannot be longer than 48 characters."
 msgstr ""
 
-#: src/utils/validation.js:159
+#: src/utils/validation.js:168
 msgid "Title must be at least 2 characters long."
 msgstr ""
 
@@ -1202,19 +1202,19 @@ msgstr ""
 msgid "Username can not start with pp_"
 msgstr ""
 
-#: src/utils/validation.js:50
+#: src/utils/validation.js:59
 msgid "Username can only contain the characters: a-z . _ and -"
 msgstr ""
 
-#: src/utils/validation.js:42
+#: src/utils/validation.js:51
 msgid "Username can't be empty."
 msgstr ""
 
-#: src/utils/validation.js:44
+#: src/utils/validation.js:53
 msgid "Username must be at least 2 characters long"
 msgstr ""
 
-#: src/utils/validation.js:47
+#: src/utils/validation.js:56
 msgid "Username must be shorter than 26 characters"
 msgstr ""
 
@@ -1271,21 +1271,21 @@ msgstr ""
 msgid "You are banned from this faction"
 msgstr ""
 
-#: src/core/ChatProvider.js:464
+#: src/core/ChatProvider.js:466
 #, javascript-format
 msgid "You are muted for another ${ timeMin } minutes"
 msgstr ""
 
-#: src/core/ChatProvider.js:466
+#: src/core/ChatProvider.js:468
 #, javascript-format
 msgid "You are muted for another ${ ttl } seconds"
 msgstr ""
 
-#: src/core/ChatProvider.js:386
+#: src/core/ChatProvider.js:387
 msgid "You are muted for another 15 minutes for spamming chat."
 msgstr ""
 
-#: src/routes/api/modtools.js:143
+#: src/routes/api/modtools.js:146
 msgid "You are not allowed to access this page"
 msgstr ""
 
@@ -1298,7 +1298,7 @@ msgid "You are not banned"
 msgstr ""
 
 #: src/middleware/session.js:313
-#: src/routes/api/modtools.js:133
+#: src/routes/api/modtools.js:136
 msgid "You are not logged in"
 msgstr ""
 
@@ -1306,16 +1306,16 @@ msgstr ""
 msgid "You are now verified :)"
 msgstr ""
 
-#: src/core/ChatProvider.js:459
+#: src/core/ChatProvider.js:461
 msgid "You are permanently muted, join our guilded to appeal the mute"
 msgstr ""
 
-#: src/core/ChatProvider.js:417
+#: src/core/ChatProvider.js:418
 #, javascript-format
 msgid "You are sending messages too fast, you have to wait ${ waitTime }s :("
 msgstr ""
 
-#: src/core/ChatProvider.js:568
+#: src/core/ChatProvider.js:581
 msgid "You attached too many files"
 msgstr ""
 
@@ -1323,7 +1323,7 @@ msgstr ""
 msgid "You can not delete this login method, because you have nothing else left."
 msgstr ""
 
-#: src/core/ChatProvider.js:451
+#: src/core/ChatProvider.js:453
 msgid "You can not send chat messages while using a proxy"
 msgstr ""
 
@@ -1345,7 +1345,7 @@ msgid ""
 "client_secret needed to make use of this."
 msgstr ""
 
-#: src/core/ChatProvider.js:566
+#: src/core/ChatProvider.js:579
 msgid "You can't send a message this long :("
 msgstr ""
 
@@ -1359,11 +1359,11 @@ msgid ""
 "Methods\"."
 msgstr ""
 
-#: src/core/ChatProvider.js:421
+#: src/core/ChatProvider.js:422
 msgid "You don't have access to this channel"
 msgstr ""
 
-#: src/core/ChatProvider.js:412
+#: src/core/ChatProvider.js:413
 msgid "You have been muted for 15 minutes for spamming chat."
 msgstr ""
 
@@ -1422,11 +1422,11 @@ msgstr ""
 msgid "Your account needs to be verified to access this page"
 msgstr ""
 
-#: src/core/ChatProvider.js:440
+#: src/core/ChatProvider.js:441
 msgid "Your country is temporary muted from this chat channel"
 msgstr ""
 
-#: src/core/ChatProvider.js:499
+#: src/core/ChatProvider.js:501
 msgid "Your mail has to be verified in order to chat"
 msgstr ""
 

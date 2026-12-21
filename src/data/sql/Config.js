@@ -84,13 +84,14 @@ export async function logModAction(
  * @param params any array of values
  * @param muid user id of the mod doing it
  * @param accessUserlvl what userlvl can see the logs
+ * @return id of the log entry, null if it could not be written
  */
 export async function logCanvasModAction(
   type, canvasIdent, x, y, width, height, params,
   muid = null, accessUserlvl = 0,
 ) {
   try {
-    await pool.query(
+    const { insertId } = await pool.query(
       // eslint-disable-next-line
       'INSERT INTO CanvasModLogs (type, params, muid, accessUserlvl, canvasIdent, x, y, width, height) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
@@ -98,9 +99,11 @@ export async function logCanvasModAction(
         canvasIdent, x, y, width, height,
       ],
     );
+    return Number(insertId);
   } catch (error) {
     console.error(`SQL Error on logCanvasModAction: ${error.message}`);
   }
+  return null;
 }
 
 /**

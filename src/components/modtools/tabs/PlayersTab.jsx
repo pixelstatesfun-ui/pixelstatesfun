@@ -78,7 +78,7 @@ function PlayersTab() {
       return;
     }
     setBusy(true);
-    const fields = { iidaction: action.id, ...request };
+    const fields = action.raw ? request : { iidaction: action.id, ...request };
     try {
       if (action.output === 'json') {
         setOutput({ kind: 'json', data: await postModtoolsJson(fields) });

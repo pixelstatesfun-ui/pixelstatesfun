@@ -9,6 +9,7 @@ import useLink from '../../hooks/link.js';
 import {
   CopyButton, DataRow, Flag, Notice,
 } from '../ui.jsx';
+import { formatSpan } from '../../../utils/iidHistory.js';
 
 const SIGNALS = [
   ['isProxy', 'Proxy'], ['isVPN', 'VPN'], ['isTOR', 'TOR'],
@@ -29,6 +30,7 @@ const EMPTY = {
   checktwink: () => t`No recorded IP history found for this IID.`,
   checkIID: () => t`No recorded IP history found for this account.`,
   checkproxy: () => t`No recorded IP history found for this target.`,
+  iidhistory: () => t`No IID history found for this account.`,
 };
 
 function riskOf(score) {
@@ -185,9 +187,45 @@ function LinkedEntry({ entry, type }) {
   );
 }
 
+function IIDHistoryEntry({ entry, timezone }) {
+  const format = (ms) => new Intl.DateTimeFormat('de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: timezone,
+  }).format(ms);
+  const changedAfterSpan = entry.changedAfter !== null
+    ? formatSpan(entry.changedAfter) : null;
+  const notes = [
+    changedAfterSpan !== null ? t`changed after ${changedAfterSpan}` : null,
+    entry.repeat ? t`back to an earlier IID` : null,
+    entry.device || null,
+  ].filter(Boolean).join(' · ');
+
+  return (
+    <article className="mt-entry mt-iid-entry">
+      <header>
+        <Flag country={entry.country} />
+        <CopyButton text={entry.iid} label={entry.iid.slice(0, 8)} />
+      </header>
+      <p>{format(entry.from)} – {format(entry.to)}{notes && ` · ${notes}`}</p>
+    </article>
+  );
+}
+
 function renderEntry(result, entry, props) {
   const key = `${entry.ip}-${entry.iid}`;
   switch (result.type) {
+    case 'iidhistory':
+      return (
+        <IIDHistoryEntry
+          key={`${entry.did}-${entry.iid}-${entry.from}`}
+          entry={entry}
+          timezone={result.timezone}
+        />
+      );
     case 'searchalts':
       return (
         <DataRow
@@ -215,6 +253,13 @@ export function JsonResult({ result, onWhitelist, busy }) {
     <section className="mt-results">
       <h4>{title}</h4>
       {result.error && <Notice kind="warn">{result.error}</Notice>}
+      {result.type === 'iidhistory' && !empty && (
+        <p className="mt-hint">
+          {t`Each change of address, per device, newest first.`}
+          {' '}
+          {t`Times in ${result.timezone}.`}
+        </p>
+      )}
       {result.type === 'checkproxy' && !result.providerEnabled && (
         <Notice kind="warn">
           {t`No proxy reputation provider is enabled.`}

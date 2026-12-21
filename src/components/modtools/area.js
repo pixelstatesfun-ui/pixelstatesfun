@@ -3,7 +3,6 @@
  * strings (a pasted link is turned into coordinates) and survive a reload.
  */
 import { useState } from 'preact/hooks';
-import { shallowEqual, useSelector } from '../../store/react-redux/index.js';
 import { coordsFromString } from '../../core/utils.js';
 
 const KEY = 'modtools.area';
@@ -27,11 +26,6 @@ export default function useArea() {
     const { tl = '', br = '' } = load();
     return { tl, br };
   });
-  const [hover, view] = useSelector((state) => [
-    state.canvas.hover,
-    state.canvas.view,
-  ], shallowEqual);
-
   const a = coordsFromString(raw.tl);
   const b = coordsFromString(raw.br);
   const valid = !!(a && b && a[0] <= b[0] && a[1] <= b[1]);
@@ -47,14 +41,6 @@ export default function useArea() {
     update({ ...raw, [corner]: parsed ? parsed.join('_') : value });
   };
 
-  /* take the pixel under the cursor, or the middle of the screen */
-  const pick = (corner) => {
-    const point = hover || view;
-    if (!point) return;
-    const [x, y] = point.map(Math.floor);
-    update({ ...raw, [corner]: `${x}_${y}` });
-  };
-
   /* two opposite corners in any order */
   const fit = ([x0, y0], [x1, y1]) => update({
     tl: `${Math.min(x0, x1)}_${Math.min(y0, y1)}`,
@@ -64,7 +50,6 @@ export default function useArea() {
   return {
     ...raw,
     set,
-    pick,
     fit,
     clear: () => update({ tl: '', br: '' }),
     hasCorner: !!a,

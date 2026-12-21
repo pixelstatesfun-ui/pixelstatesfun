@@ -120,7 +120,7 @@ export class ModtoolsLogger {
   static async rollback(
     modUser, canvasIdent, x, y, width, height, ...params
   ) {
-    await logCanvasModAction(
+    const logId = await logCanvasModAction(
       MODLOG_TYPE.ROLLBACK,
       canvasIdent, x, y, width, height, params,
       modUser.id, USERLVL.ANONYM,
@@ -129,12 +129,13 @@ export class ModtoolsLogger {
       // eslint-disable-next-line max-len
       `@[${escapeMd(modUser.name)}](${modUser.id}) ${parseModLogs[MODLOG_TYPE.ROLLBACK](canvasIdent, x, y, width, height, ...params)}`,
     );
+    return logId;
   }
 
   static async protect(
     modUser, canvasIdent, x, y, width, height, ...params
   ) {
-    await logCanvasModAction(
+    const logId = await logCanvasModAction(
       MODLOG_TYPE.PROTECT,
       canvasIdent, x, y, width, height, params,
       modUser.id, USERLVL.ANONYM,
@@ -143,12 +144,13 @@ export class ModtoolsLogger {
       // eslint-disable-next-line max-len
       `@[${escapeMd(modUser.name)}](${modUser.id}) ${parseModLogs[MODLOG_TYPE.PROTECT](canvasIdent, x, y, width, height, ...params)}`,
     );
+    return logId;
   }
 
   static async unprotect(
     modUser, canvasIdent, x, y, width, height, ...params
   ) {
-    await logCanvasModAction(
+    const logId = await logCanvasModAction(
       MODLOG_TYPE.UNPROTECT,
       canvasIdent, x, y, width, height, params,
       modUser.id, USERLVL.ANONYM,
@@ -157,12 +159,13 @@ export class ModtoolsLogger {
       // eslint-disable-next-line max-len
       `@[${escapeMd(modUser.name)}](${modUser.id}) ${parseModLogs[MODLOG_TYPE.UNPROTECT](canvasIdent, x, y, width, height, ...params)}`,
     );
+    return logId;
   }
 
   static async setCanvasCleaner(
     modUser, canvasIdent, x, y, width, height, ...params
   ) {
-    await logCanvasModAction(
+    const logId = await logCanvasModAction(
       MODLOG_TYPE.CCLEANER,
       canvasIdent, x, y, width, height, params,
       modUser.id, USERLVL.ANONYM,
@@ -171,12 +174,13 @@ export class ModtoolsLogger {
       // eslint-disable-next-line max-len
       `@[${escapeMd(modUser.name)}](${modUser.id}) ${parseModLogs[MODLOG_TYPE.CCLEANER](canvasIdent, x, y, width, height, ...params)}`,
     );
+    return logId;
   }
 
   static async uploadImage(
     modUser, canvasIdent, x, y, width, height, ...params
   ) {
-    await logCanvasModAction(
+    const logId = await logCanvasModAction(
       MODLOG_TYPE.UIMAGE,
       canvasIdent, x, y, width, height, params,
       modUser.id, USERLVL.ANONYM,
@@ -185,6 +189,7 @@ export class ModtoolsLogger {
       // eslint-disable-next-line max-len
       `@[${escapeMd(modUser.name)}](${modUser.id}) ${parseModLogs[MODLOG_TYPE.UIMAGE](canvasIdent, x, y, width, height, ...params)}`,
     );
+    return logId;
   }
 
   static adminTextAction(adminUser, ...params) {
