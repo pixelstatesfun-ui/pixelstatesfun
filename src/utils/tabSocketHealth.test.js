@@ -6,6 +6,7 @@ import {
   DEFAULT_SOCKET_HEALTH_THRESHOLDS,
   evaluateSocketHealth,
   evaluateVisibilityResume,
+  shouldProbeStalledPixelRequest,
   shouldReloadChunksOnOpen,
   computeReconnectDelayMs,
 } from './tabSocketHealth.js';
@@ -166,4 +167,95 @@ test('computeReconnectDelayMs uses slow delay while hidden and fast delay when v
     computeReconnectDelayMs({ now, timeLastConnecting: now - 2000, isHidden: false }),
     DEFAULT_SOCKET_HEALTH_THRESHOLDS.slowReconnectDelayMs,
   );
+  assert.equal(
+    computeReconnectDelayMs({
+      now,
+      timeLastConnecting: now - 2000,
+      isHidden: false,
+      wasDisconnectedAfterHidden: true,
+    }),
+    DEFAULT_SOCKET_HEALTH_THRESHOLDS.hiddenResumeReconnectDelayMs,
+  );
+});
+
+test('evaluateSocketHealth recovers a socket stuck in CLOSING when tab is visible', () => {
+  const now = 300000;
+  const stillClosing = evaluateSocketHealth({
+    now,
+    readyState: WS_READY_STATE.CLOSING,
+    isHidden: false,
+    timeLastClosing: now - 500,
+  });
+  assert.equal(stillClosing.action, 'none');
+
+  const stuckClosing = evaluateSocketHealth({
+    now,
+    readyState: WS_READY_STATE.CLOSING,
+    isHidden: false,
+    timeLastClosing: now - DEFAULT_SOCKET_HEALTH_THRESHOLDS.closingTimeoutMs - 10,
+  });
+  assert.equal(stuckClosing.action, 'reconnect');
+});
+
+test('evaluateVisibilityResume preserves an in-flight probe when focus fires right after visibilitychange', () => {
+  const now = 600000;
+  const visResult = evaluateVisibilityResume({
+    now,
+    readyState: WS_READY_STATE.OPEN,
+    timeLastPing: now - 5000,
+    hiddenDurationMs: 5000,
+    probeSentAt: 0,
+  });
+  assert.equal(visResult.action, 'probe');
+  assert.equal(visResult.nextProbeSentAt, now);
+
+  // Immediately followed by window focus with hiddenDurationMs=0: must keep active probe
+  const focusResult = evaluateVisibilityResume({
+    now: now + 5,
+    readyState: WS_READY_STATE.OPEN,
+    timeLastPing: now - 5000,
+    hiddenDurationMs: 0,
+    probeSentAt: visResult.nextProbeSentAt,
+  });
+  assert.equal(focusResult.action, 'none');
+  assert.equal(focusResult.nextProbeSentAt, now);
+});
+
+test('shouldProbeStalledPixelRequest probes silent half-open sockets before 20s timeout', () => {
+  const sentAt = 100000;
+  // Too early -> no probe yet
+  assert.equal(shouldProbeStalledPixelRequest({
+    now: sentAt + 1000,
+    readyState: WS_READY_STATE.OPEN,
+    requestSentAt: sentAt,
+    timeLastPing: sentAt - 5000,
+    probeSentAt: 0,
+  }), false);
+
+  // Past pixelAckProbeMs with zero server traffic since send -> probe immediately
+  assert.equal(shouldProbeStalledPixelRequest({
+    now: sentAt + DEFAULT_SOCKET_HEALTH_THRESHOLDS.pixelAckProbeMs,
+    readyState: WS_READY_STATE.OPEN,
+    requestSentAt: sentAt,
+    timeLastPing: sentAt - 5000,
+    probeSentAt: 0,
+  }), true);
+
+  // Already probing -> do not duplicate probe
+  assert.equal(shouldProbeStalledPixelRequest({
+    now: sentAt + DEFAULT_SOCKET_HEALTH_THRESHOLDS.pixelAckProbeMs + 500,
+    readyState: WS_READY_STATE.OPEN,
+    requestSentAt: sentAt,
+    timeLastPing: sentAt - 5000,
+    probeSentAt: sentAt + 2000,
+  }), false);
+
+  // Server sent other traffic since request was sent -> socket is alive
+  assert.equal(shouldProbeStalledPixelRequest({
+    now: sentAt + DEFAULT_SOCKET_HEALTH_THRESHOLDS.pixelAckProbeMs + 500,
+    readyState: WS_READY_STATE.OPEN,
+    requestSentAt: sentAt,
+    timeLastPing: sentAt + 100,
+    probeSentAt: 0,
+  }), false);
 });

@@ -49,9 +49,11 @@ import {
   normalizeChannelId,
 } from '../utils/chatMessages.js';
 import {
+  DEFAULT_SOCKET_HEALTH_THRESHOLDS,
   computeReconnectDelayMs,
   evaluateSocketHealth,
   evaluateVisibilityResume,
+  shouldProbeStalledPixelRequest,
   shouldReloadChunksOnOpen,
 } from '../utils/tabSocketHealth.js';
 
@@ -62,11 +64,14 @@ class SocketClient {
   /*
     * properties set in connect and open:
     * this.timeLastConnecting
+    * this.timeLastClosing
     * this.timeLastPing
     * this.timeLastSent
     */
   readyState = WebSocket.CLOSED;
+  timeLastClosing = 0;
   probeSentAt = 0;
+  probeTimer = null;
   hiddenAt = null;
   wasDisconnectedAfterHidden = false;
   reconnectTimer = null;
@@ -120,16 +125,25 @@ class SocketClient {
       && this.ws?.readyState === WebSocket.OPEN;
   }
 
+  isConnecting() {
+    return this.readyState === WebSocket.CONNECTING
+      && this.ws?.readyState === WebSocket.CONNECTING;
+  }
+
   ensureConnected() {
     if (!this.store) {
       return;
     }
     if (this.isOpen()) {
+      const now = Date.now();
+      if (!this.probeSentAt && this.timeLastPing && now - this.timeLastPing >= 8000) {
+        this.#sendHealthProbe(now);
+      }
       return;
     }
-    if (this.readyState === WebSocket.CONNECTING
-      && this.ws?.readyState === WebSocket.CONNECTING
-      && Date.now() - (this.timeLastConnecting || 0) < 6000
+    const connectingAge = Date.now() - (this.timeLastConnecting || 0);
+    if (this.isConnecting()
+      && connectingAge < DEFAULT_SOCKET_HEALTH_THRESHOLDS.connectingTimeoutMs
     ) {
       return;
     }
@@ -181,17 +195,44 @@ class SocketClient {
       timeLastPing: this.timeLastPing || 0,
       timeLastConnecting: this.timeLastConnecting || 0,
       hiddenDurationMs,
+      probeSentAt: this.probeSentAt,
     });
     if (shouldResyncChunks) {
       this.wasDisconnectedAfterHidden = true;
     }
-    this.probeSentAt = nextProbeSentAt;
     if (action === 'reconnect') {
       this.reconnect();
     } else if (action === 'probe' && this.isOpen()) {
-      this.timeLastSent = now;
-      this.send(dehydratePing());
+      this.#sendHealthProbe(now);
+    } else {
+      this.probeSentAt = nextProbeSentAt;
     }
+  }
+
+  #clearProbeTimer() {
+    if (this.probeTimer) {
+      clearTimeout(this.probeTimer);
+      this.probeTimer = null;
+    }
+  }
+
+  #sendHealthProbe(now = Date.now()) {
+    if (!this.isOpen()) {
+      return;
+    }
+    this.probeSentAt = now;
+    this.timeLastSent = now;
+    try {
+      this.ws.send(dehydratePing());
+    } catch {
+      this.reconnect();
+      return;
+    }
+    this.#clearProbeTimer();
+    this.probeTimer = setTimeout(() => {
+      this.probeTimer = null;
+      this.checkHealth();
+    }, DEFAULT_SOCKET_HEALTH_THRESHOLDS.probeGraceMs + 50);
   }
 
   #clearReconnectTimer() {
@@ -223,10 +264,12 @@ class SocketClient {
 
   connect() {
     this.#clearReconnectTimer();
+    this.#clearProbeTimer();
     if (this.ws) {
       this.#detachAndCloseSocket();
     }
     this.readyState = WebSocket.CONNECTING;
+    this.timeLastClosing = 0;
     this.probeSentAt = 0;
     this.timeLastConnecting = Date.now();
     const url = `${
@@ -266,22 +309,22 @@ class SocketClient {
       timeLastPing: this.timeLastPing || 0,
       timeLastSent: this.timeLastSent || 0,
       timeLastConnecting: this.timeLastConnecting || 0,
+      timeLastClosing: this.timeLastClosing || 0,
       probeSentAt: this.probeSentAt,
     });
     this.probeSentAt = nextProbeSentAt;
 
     if (action === 'close') {
       console.log('Server did not respond to health probe, recycling websocket');
-      this.readyState = WebSocket.CLOSING;
-      try {
-        this.ws?.close();
-      } catch {
-        this.reconnect();
-      }
-    } else if (action === 'reconnect') {
-      console.log('WebSocket stuck connecting, restarting connection');
+      // Immediately detach and reconnect instead of waiting for TCP close
+      // handshake on a half-open socket (which can stall 10-30s on CGNAT/ISPs).
       this.reconnect();
-    } else if ((action === 'ping' || action === 'probe') && this.isOpen()) {
+    } else if (action === 'reconnect') {
+      console.log('WebSocket stuck connecting/closing, restarting connection');
+      this.reconnect();
+    } else if (action === 'probe' && this.isOpen()) {
+      this.#sendHealthProbe(now);
+    } else if (action === 'ping' && this.isOpen()) {
       this.send(dehydratePing());
       this.timeLastSent = now;
     }
@@ -346,19 +389,24 @@ class SocketClient {
       const req = {
         type,
         sent: false,
+        sentAt: 0,
         queuedItem: null,
         timerId: null,
+        probeTimerId: null,
         resolve: (arg) => {
           clearTimeout(req.timerId);
+          clearTimeout(req.probeTimerId);
           resolve(arg);
         },
         reject: (err) => {
           clearTimeout(req.timerId);
+          clearTimeout(req.probeTimerId);
           reject(err);
         },
       };
       this.#reqQueue.push(req);
       req.timerId = setTimeout(() => {
+        clearTimeout(req.probeTimerId);
         const pos = this.#reqQueue.indexOf(req);
         if (~pos) this.#reqQueue.splice(pos, 1);
         if (req.queuedItem) {
@@ -370,7 +418,24 @@ class SocketClient {
       }, 20000);
       req.queuedItem = this.sendWhenReady(msg, () => {
         req.sent = true;
+        req.sentAt = Date.now();
         req.queuedItem = null;
+        if (type === 'pu') {
+          clearTimeout(req.probeTimerId);
+          req.probeTimerId = setTimeout(() => {
+            req.probeTimerId = null;
+            const now = Date.now();
+            if (shouldProbeStalledPixelRequest({
+              now,
+              readyState: this.readyState,
+              requestSentAt: req.sentAt,
+              timeLastPing: this.timeLastPing || 0,
+              probeSentAt: this.probeSentAt,
+            })) {
+              this.#sendHealthProbe(now);
+            }
+          }, DEFAULT_SOCKET_HEALTH_THRESHOLDS.pixelAckProbeMs);
+        }
       });
     });
   }
@@ -402,7 +467,9 @@ class SocketClient {
       console.log('Reloading stale chunks after websocket disconnect.');
     }
     this.wasDisconnectedAfterHidden = false;
+    this.timeLastClosing = 0;
     this.probeSentAt = 0;
+    this.#clearProbeTimer();
     this.timeLastPing = now;
     this.timeLastSent = now;
 
@@ -517,6 +584,7 @@ class SocketClient {
   onMessage({ data: message }) {
     this.timeLastPing = Date.now();
     this.probeSentAt = 0;
+    this.#clearProbeTimer();
     try {
       if (typeof message === 'string') {
         this.onTextMessage(message);
@@ -652,7 +720,9 @@ class SocketClient {
     this.store.dispatch(socketClose());
     this.ws = null;
     this.readyState = WebSocket.CLOSED;
+    this.timeLastClosing = 0;
     this.probeSentAt = 0;
+    this.#clearProbeTimer();
     this.lastSentChatViewIds.clear();
     this.#rejectInFlightRequests();
 
@@ -665,6 +735,7 @@ class SocketClient {
       now: Date.now(),
       timeLastConnecting: this.timeLastConnecting || 0,
       isHidden,
+      wasDisconnectedAfterHidden: this.wasDisconnectedAfterHidden,
     });
     console.warn(
       `Socket is closed. Reconnect will be attempted in ${timeout} ms.`,
@@ -683,7 +754,9 @@ class SocketClient {
     }
     console.log('Restarting WebSocket');
     this.#clearReconnectTimer();
+    this.#clearProbeTimer();
     this.readyState = WebSocket.CLOSING;
+    this.timeLastClosing = Date.now();
     this.probeSentAt = 0;
     this.#detachAndCloseSocket();
     this.lastSentChatViewIds.clear();

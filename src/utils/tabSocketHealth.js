@@ -12,14 +12,16 @@ export const WS_READY_STATE = {
 
 export const DEFAULT_SOCKET_HEALTH_THRESHOLDS = {
   pingIntervalMs: 23000,
-  staleSilenceMs: 30000,
-  probeGraceMs: 6000,
-  connectingTimeoutMs: 12000,
+  staleSilenceMs: 25000,
+  probeGraceMs: 3200,
+  connectingTimeoutMs: 6000,
+  closingTimeoutMs: 2500,
+  pixelAckProbeMs: 4000,
   chunkResyncSilenceMs: 150000,
   longTimeoutMs: 15 * 60 * 1000,
   fastReconnectWindowMs: 7000,
-  fastReconnectDelayMs: 1000,
-  slowReconnectDelayMs: 5000,
+  fastReconnectDelayMs: 400,
+  slowReconnectDelayMs: 2500,
   hiddenResumeReconnectDelayMs: 300,
 };
 
@@ -30,9 +32,9 @@ export const DEFAULT_SOCKET_HEALTH_THRESHOLDS = {
  * - While a tab is hidden, browsers throttle timers to >=60s. Never kill a
  *   socket solely because the background interval woke up late.
  * - Once visible (or after silence > staleSilenceMs), first send a probe ping
- *   and allow `probeGraceMs` for the server to reply before closing the socket.
- * - If a socket stays stuck in CONNECTING beyond `connectingTimeoutMs`, close
- *   and recreate it.
+ *   and allow `probeGraceMs` for the server to reply before recycling the socket.
+ * - If a socket stays stuck in CONNECTING beyond `connectingTimeoutMs` or
+ *   CLOSING beyond `closingTimeoutMs`, detach and recreate it immediately.
  */
 export function evaluateSocketHealth({
   now,
@@ -41,6 +43,7 @@ export function evaluateSocketHealth({
   timeLastPing = 0,
   timeLastSent = 0,
   timeLastConnecting = 0,
+  timeLastClosing = 0,
   probeSentAt = 0,
   thresholds = DEFAULT_SOCKET_HEALTH_THRESHOLDS,
 }) {
@@ -53,6 +56,17 @@ export function evaluateSocketHealth({
       return { action: 'reconnect', nextProbeSentAt: 0 };
     }
     return { action: 'none', nextProbeSentAt: probeSentAt };
+  }
+
+  if (readyState === WS_READY_STATE.CLOSING) {
+    if (
+      !isHidden
+      && timeLastClosing > 0
+      && now - timeLastClosing >= thresholds.closingTimeoutMs
+    ) {
+      return { action: 'reconnect', nextProbeSentAt: 0 };
+    }
+    return { action: 'none', nextProbeSentAt: 0 };
   }
 
   if (readyState !== WS_READY_STATE.OPEN) {
@@ -105,6 +119,7 @@ export function evaluateVisibilityResume({
   timeLastPing = 0,
   timeLastConnecting = 0,
   hiddenDurationMs = 0,
+  probeSentAt = 0,
   thresholds = DEFAULT_SOCKET_HEALTH_THRESHOLDS,
 }) {
   if (readyState === WS_READY_STATE.CLOSED || readyState === WS_READY_STATE.CLOSING) {
@@ -127,10 +142,20 @@ export function evaluateVisibilityResume({
     return { action: 'none', nextProbeSentAt: 0, shouldResyncChunks: false };
   }
 
+  // If a probe is already in flight (e.g., focus fired right after visibilitychange),
+  // keep waiting on the existing probe rather than clearing or duplicating it.
+  if (probeSentAt > 0) {
+    return {
+      action: 'none',
+      nextProbeSentAt: probeSentAt,
+      shouldResyncChunks: false,
+    };
+  }
+
   // Socket claims to be OPEN: send an immediate ping probe if we were hidden
   // or silent long enough that the TCP connection may have gone half-open.
   const silenceMs = timeLastPing > 0 ? now - timeLastPing : 0;
-  if (hiddenDurationMs >= 3000 || silenceMs >= 10000) {
+  if (hiddenDurationMs >= 1500 || silenceMs >= 8000) {
     return {
       action: 'probe',
       nextProbeSentAt: now,
@@ -139,6 +164,28 @@ export function evaluateVisibilityResume({
   }
 
   return { action: 'none', nextProbeSentAt: 0, shouldResyncChunks: false };
+}
+
+/**
+ * Decide whether an in-flight pixel request has waited long enough without
+ * any server traffic to trigger an immediate liveness probe. Prevents silent
+ * 20s timeouts on half-open NAT/ISP sockets.
+ */
+export function shouldProbeStalledPixelRequest({
+  now,
+  readyState,
+  requestSentAt = 0,
+  timeLastPing = 0,
+  probeSentAt = 0,
+  thresholds = DEFAULT_SOCKET_HEALTH_THRESHOLDS,
+}) {
+  if (readyState !== WS_READY_STATE.OPEN || requestSentAt <= 0 || probeSentAt > 0) {
+    return false;
+  }
+  if (timeLastPing >= requestSentAt) {
+    return false;
+  }
+  return now - requestSentAt >= thresholds.pixelAckProbeMs;
 }
 
 /**
@@ -170,10 +217,14 @@ export function computeReconnectDelayMs({
   now,
   timeLastConnecting = 0,
   isHidden = false,
+  wasDisconnectedAfterHidden = false,
   thresholds = DEFAULT_SOCKET_HEALTH_THRESHOLDS,
 }) {
   if (isHidden) {
     return thresholds.slowReconnectDelayMs;
+  }
+  if (wasDisconnectedAfterHidden) {
+    return thresholds.hiddenResumeReconnectDelayMs;
   }
   if (timeLastConnecting < now - thresholds.fastReconnectWindowMs) {
     return thresholds.fastReconnectDelayMs;

@@ -56,6 +56,10 @@ class PixelTransferController {
       clearTimeout(this.wsRetryTimer);
       this.wsRetryTimer = null;
       queueMicrotask(this.requestFromQueue);
+      return;
+    }
+    if (this.pixelQueue.length && !this.store?.getState()?.canvas?.fetchingPixel) {
+      queueMicrotask(this.requestFromQueue);
     }
   }
 
@@ -449,11 +453,15 @@ class PixelTransferController {
   ) {
     if (this.socketClient && !this.socketClient.isOpen()) {
       this.socketClient.ensureConnected?.();
-      if (Date.now() - lastReconnectNoticeAt >= 2000) {
-        lastReconnectNoticeAt = Date.now();
-        this.store?.dispatch(notify(t`Reconnecting...`));
+      const canBufferWhileConnecting = Boolean(this.socketClient.isConnecting?.())
+        && this.pixelQueue.length < 10;
+      if (!canBufferWhileConnecting) {
+        if (Date.now() - lastReconnectNoticeAt >= 2000) {
+          lastReconnectNoticeAt = Date.now();
+          this.store?.dispatch(notify(t`Reconnecting...`));
+        }
+        return;
       }
-      return;
     }
     this.getRenderer().renderPixel(i, j, offset, color);
     this.clientPredictions.push([i, j, offset, curColor, color]);
@@ -492,11 +500,15 @@ class PixelTransferController {
   ) {
     if (this.socketClient && !this.socketClient.isOpen()) {
       this.socketClient.ensureConnected?.();
-      if (Date.now() - lastReconnectNoticeAt >= 2000) {
-        lastReconnectNoticeAt = Date.now();
-        this.store?.dispatch(notify(t`Reconnecting...`));
+      const canBufferWhileConnecting = Boolean(this.socketClient.isConnecting?.())
+        && this.pixelQueue.length < 10;
+      if (!canBufferWhileConnecting) {
+        if (Date.now() - lastReconnectNoticeAt >= 2000) {
+          lastReconnectNoticeAt = Date.now();
+          this.store?.dispatch(notify(t`Reconnecting...`));
+        }
+        return;
       }
-      return;
     }
     const renderer = this.getRenderer();
     const predictedPixels = brushPixels.map(([
