@@ -3813,7 +3813,6 @@ router.post('/create', async (req, res) => {
 });
 
 router.post('/me/initialize-governance', async (req, res) => {
-  req.tickRateLimiter?.(2000);
   await ensureEconomyAndWarSchema();
   const governanceValidation = validateFactionGovernanceSelection({
     culture: req.body?.culture,
@@ -3824,50 +3823,76 @@ router.post('/me/initialize-governance', async (req, res) => {
   });
   failIf(!governanceValidation.ok, 400, governanceValidation.error);
   const governance = governanceValidation.normalized;
-  const requestedFactionId = req.body?.factionId !== undefined && req.body?.factionId !== null
+  const requestedFactionId = req.body?.factionId !== undefined && req.body?.factionId !== null && req.body?.factionId !== ''
     ? parseId(req.body.factionId, 'factionId')
     : null;
   const requestedTag = typeof req.body?.tag === 'string'
-    ? req.body.tag.trim().slice(0, 16)
+    ? req.body.tag.trim().slice(0, 16).toUpperCase()
+    : '';
+  const requestedName = typeof req.body?.name === 'string'
+    ? req.body.name.trim().slice(0, 64).toLowerCase()
     : '';
 
   const updatedFactionId = await transaction(async (connection) => {
-    let rows;
+    // Collation-safe, non-locking lookup of the caller's factions; match in JS then lock single row.
+    const candidates = await connection.query(
+      'SELECT f.id, f.name, f.tag, f.ownerId, uf.`role` AS memberRole '
+      + 'FROM Factions f '
+      + 'LEFT JOIN UserFactions uf ON uf.fid = f.id AND uf.uid = ? '
+      + 'WHERE f.ownerId = ? OR uf.uid = ? '
+      + 'ORDER BY f.id DESC LIMIT 25',
+      [req.user.id, req.user.id, req.user.id],
+    );
+    let matched = null;
     if (requestedFactionId) {
-      rows = await connection.query(
-        'SELECT f.id, f.ownerId, f.memberCount, f.governanceInitialized, '
-        + 'TIMESTAMPDIFF(SECOND, COALESCE(f.createdAt, uf.joined, NOW()), NOW()) AS ageSeconds, '
-        + 'uf.`role` AS memberRole '
-        + 'FROM Factions f '
-        + 'LEFT JOIN UserFactions uf ON uf.fid = f.id AND uf.uid = ? '
-        + 'WHERE f.id = ? FOR UPDATE',
-        [req.user.id, requestedFactionId],
-      );
-    } else {
-      rows = await connection.query(
-        'SELECT f.id, f.ownerId, f.memberCount, f.governanceInitialized, '
-        + 'TIMESTAMPDIFF(SECOND, COALESCE(f.createdAt, uf.joined, NOW()), NOW()) AS ageSeconds, '
-        + 'uf.`role` AS memberRole '
-        + 'FROM Factions f '
-        + 'LEFT JOIN UserFactions uf ON uf.fid = f.id AND uf.uid = ? '
-        + 'WHERE f.ownerId = ? OR uf.uid = ? '
-        + 'ORDER BY (? <> \'\' AND UPPER(f.tag) = UPPER(?)) DESC, f.id DESC LIMIT 1 FOR UPDATE',
-        [req.user.id, req.user.id, req.user.id, requestedTag, requestedTag],
-      );
+      matched = candidates.find((c) => Number(c.id) === requestedFactionId) || null;
     }
-    const row = rows[0];
+    if (!matched && requestedTag) {
+      matched = candidates.find(
+        (c) => String(c.tag || '').trim().toUpperCase() === requestedTag,
+      ) || null;
+    }
+    if (!matched && requestedName) {
+      matched = candidates.find(
+        (c) => String(c.name || '').trim().toLowerCase() === requestedName,
+      ) || null;
+    }
+    if (!matched && candidates.length > 0) {
+      [matched] = candidates;
+    }
+    failIf(!matched, 404, 'Newly created faction not found.');
+
+    const lockedRows = await connection.query(
+      'SELECT id, ownerId, memberCount, governanceInitialized, ideologyChangeCount, '
+      + 'LEAST('
+      + '  ABS(TIMESTAMPDIFF(SECOND, createdAt, NOW())),'
+      + '  ABS(TIMESTAMPDIFF(SECOND, createdAt, UTC_TIMESTAMP()))'
+      + ') AS ageSeconds '
+      + 'FROM Factions WHERE id = ? FOR UPDATE',
+      [matched.id],
+    );
+    const row = lockedRows[0];
     failIf(!row, 404, 'Newly created faction not found.');
-    const isFounder = Number(row.ownerId) === Number(req.user.id)
-      || row.memberRole === 'owner'
-      || (row.ownerId === null && Number(row.memberCount || 1) <= 1);
+
+    let isFounder = Number(row.ownerId) === Number(req.user.id)
+      || matched.memberRole === 'owner';
+    if (!isFounder && !Number(row.ownerId)) {
+      const countRows = await connection.query(
+        'SELECT COUNT(*) AS cnt FROM UserFactions WHERE fid = ?',
+        [row.id],
+      );
+      if (Number(countRows[0]?.cnt || 0) <= 1) {
+        isFounder = true;
+      }
+    }
     failIf(!isFounder, 403, 'Only the faction founder can set initial governance.');
     failIf(
-      Boolean(Number(row.governanceInitialized)),
+      Boolean(Number(row.governanceInitialized)) || Number(row.ideologyChangeCount || 0) > 0,
       409,
       'Faction governance has already been initialized.',
     );
     failIf(
-      Number(row.ageSeconds) > 600,
+      row.ageSeconds !== null && row.ageSeconds !== undefined && Number(row.ageSeconds) > 3600,
       409,
       'Initial governance can only be set right after faction creation.',
     );
@@ -3902,13 +3927,19 @@ router.post('/me/initialize-governance', async (req, res) => {
         [row.id],
       );
     }
-    await writeAudit(connection, row.id, req.user.id, 'governance.initialize', null, governance);
+    try {
+      await writeAudit(connection, row.id, req.user.id, 'governance.initialize', null, governance);
+    } catch {
+      // Non-fatal: never roll back governance initialization if audit table differs.
+    }
     return Number(row.id);
   });
 
   await invalidateUserFactionCache(req.user.id);
   const updatedFaction = await getFactionDetails(updatedFactionId);
-  res.json({ success: true, faction: serializeFaction(updatedFaction) });
+  const serialized = serializeFaction(updatedFaction);
+  serialized.role = 'owner';
+  res.json({ success: true, faction: serialized });
 });
 
 router.post('/join', ensureAuthenticated, async (req, res) => {
@@ -4461,14 +4492,18 @@ router.post('/:id/change-ideology', async (req, res) => {
       );
     }
 
-    await writeAudit(connection, factionId, req.user.id, 'ideology.reform', null, {
-      previous: {
-        ideology: factionRow.ideology,
-        subIdeology: factionRow.subIdeology,
-        governmentType: factionRow.governmentType,
-      },
-      next,
-    });
+    try {
+      await writeAudit(connection, factionId, req.user.id, 'ideology.reform', null, {
+        previous: {
+          ideology: factionRow.ideology,
+          subIdeology: factionRow.subIdeology,
+          governmentType: factionRow.governmentType,
+        },
+        next,
+      });
+    } catch {
+      // Non-fatal: never roll back ideology reform if audit table differs.
+    }
     return next;
   });
 

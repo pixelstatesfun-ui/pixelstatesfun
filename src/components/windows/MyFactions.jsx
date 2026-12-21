@@ -1731,15 +1731,29 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
         bannerId,
         wizardSelection,
       );
-      if (patches) {
-        dispatch(applyPatches(patches));
-      }
       if (respErrors) {
+        if (patches) {
+          dispatch(applyPatches(patches));
+        }
         setErrors(respErrors);
       } else {
         let governanceInitError = '';
         if (wizardSelection) {
+          let createdFactionId = null;
+          try {
+            const mineRes = await requestJson('/api/factions/mine');
+            const list = Array.isArray(mineRes?.factions) ? mineRes.factions : [];
+            const upperTag = String(tag || '').trim().toUpperCase();
+            const match = list.find(
+              (item) => String(item?.tag || '').trim().toUpperCase() === upperTag,
+            ) || list[list.length - 1];
+            if (match?.id) createdFactionId = Number(match.id);
+          } catch {
+            // Fall back to tag/name lookup on the server.
+          }
           const initPayload = JSON.stringify({
+            ...(createdFactionId ? { factionId: createdFactionId } : {}),
+            name,
             tag,
             culture: wizardSelection.culture,
             ideology: wizardSelection.ideology,
@@ -1757,7 +1771,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
               setMyFactionDetails(initRes.faction);
             }
           } catch (firstErr) {
-            await new Promise((resolve) => setTimeout(resolve, 300));
+            await new Promise((resolve) => setTimeout(resolve, 350));
             try {
               const retryRes = await tryInitializeGovernance();
               if (retryRes?.faction && isMountedRef.current) {
@@ -1769,7 +1783,11 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
             }
           }
         }
+        if (patches) {
+          dispatch(applyPatches(patches));
+        }
         setErrors(governanceInitError ? [governanceInitError] : []);
+        setIdeologyReformError(governanceInitError || '');
         setWizardConfirmed(false);
         setPage('list');
         setSubTab('home');
@@ -2379,6 +2397,11 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                   {ideologyReformNotice && (
                     <p className="faction-economy-notice" role="status">
                       {ideologyReformNotice}
+                    </p>
+                  )}
+                  {!showIdeologyReformModal && ideologyReformError && (
+                    <p className="errormessage" role="alert">
+                      {ideologyReformError}
                     </p>
                   )}
 
@@ -4080,7 +4103,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                 </div>
               </div>,
             )}
-            {showIdeologyReformModal && isOwner && myFactionDetails && renderPortal(
+            {showIdeologyReformModal && isOwner && myFactionDetails && renderModalPortal(
               <FactionIdeologyReformModal
                 faction={myFactionDetails}
                 submitting={reformingIdeology}
