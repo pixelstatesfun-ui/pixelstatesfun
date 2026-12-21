@@ -14,6 +14,16 @@ import {
   MAX_PINNED_BADGES,
   MAX_PROFILE_BIO_LENGTH,
 } from '../utils/profileAchievements.js';
+import {
+  getCultureById,
+  getCultureThemeStyle,
+  getGovernmentById,
+  getIdeologyById,
+  getLocalizedFactionRankTitle,
+  getLocalizedFactionRoleTitle,
+  getSubIdeologyById,
+} from '../utils/factionGovernance.js';
+import FactionGovernanceEmblem from './FactionGovernanceEmblem.jsx';
 
 function getAchievementMeta(id) {
   switch (id) {
@@ -292,6 +302,14 @@ const ProfileShowcase = ({
     return null;
   }
 
+  const primaryFaction = data?.primaryFaction || null;
+  const primaryCulture = primaryFaction ? getCultureById(primaryFaction.culture) : null;
+  const primaryIdeology = primaryFaction ? getIdeologyById(primaryFaction.ideology) : null;
+  const primarySubIdeology = primaryFaction
+    ? getSubIdeologyById(primaryIdeology.id, primaryFaction.subIdeology)
+    : null;
+  const primaryGovernment = primaryFaction ? getGovernmentById(primaryFaction.governmentType) : null;
+
   return (
     <div className="ps-showcase">
       {error && (
@@ -303,6 +321,44 @@ const ProfileShowcase = ({
         <p className="ps-showcase-msg ps-showcase-msg-ok" role="status">
           {statusMsg}
         </p>
+      )}
+
+      {/* Faction Allegiance & Governance Card */}
+      {primaryFaction && primaryCulture && primaryIdeology && primaryGovernment && (
+        <div
+          className="ps-section ps-faction-governance-card fc-themed-scope"
+          data-faction-culture={primaryCulture.id}
+          style={getCultureThemeStyle(primaryCulture.id)}
+        >
+          <div className="ps-faction-gov-head">
+            <div className="ps-faction-gov-emblem" style={{ color: primaryIdeology.accent }}>
+              <FactionGovernanceEmblem emblemId={primaryIdeology.emblemId} size={22} />
+            </div>
+            <div className="ps-faction-gov-identity">
+              <div className="ps-faction-gov-title-row">
+                <strong>
+                  {primaryFaction.tag ? `[${primaryFaction.tag}] ` : ''}
+                  {primaryFaction.name}
+                </strong>
+                <span className="ps-faction-gov-role">
+                  {getLocalizedFactionRoleTitle(primaryCulture.id, primaryFaction.role)}
+                </span>
+              </div>
+              <div className="ps-faction-gov-meta">
+                <span>{getLocalizedFactionRankTitle(primaryCulture.id, primaryFaction.rankCode, primaryFaction.rankTitle)}</span>
+                <span aria-hidden="true">·</span>
+                <span>{primaryCulture.name}</span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {primaryIdeology.name}
+                  {primarySubIdeology ? ` (${primarySubIdeology.name})` : ''}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{primaryGovernment.name}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Biography Section */}

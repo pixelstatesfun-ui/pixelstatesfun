@@ -9,7 +9,9 @@ import { TILE_SIZE } from './constants.js';
 import { ACTIVITY_CELL_SIZE, getActivePixelZones } from '../data/redis/activePixelZones.js';
 import {
   DEFAULT_FACTION_TAX_PERCENT,
+  MAX_FACTION_WEALTH_TAX_PERCENT,
   PIXELS_PER_COIN,
+  UNION_DAILY_DUES_PERCENT,
   calculateDailyMemberWealthTax,
   calculatePixelCoinAccrual,
   calculateIncrementalMemberTax,
@@ -20,6 +22,12 @@ import {
   resolveEffectiveFactionTaxRate,
   resolveEffectiveFactionWealthTaxRate,
 } from '../utils/economyRules.js';
+import {
+  LIBERAL_DEMOCRACY_MAX_NAP_TRIBUTE,
+  getEffectiveFactionMaxTaxRate,
+  getEffectiveFactionMaxWealthTaxRate,
+  getEffectiveUnionDuesPercent,
+} from '../utils/factionGovernance.js';
 import { getEnemyTerritoryHitMasks } from './warTerritoryMaskServer.js';
 import {
   COMBAT_REGION_MULTIPLIER,
@@ -246,6 +254,37 @@ export function ensureEconomyAndWarSchema() {
     );
     await safeExec(
       'ALTER TABLE WarZoneProgress ADD COLUMN IF NOT EXISTS updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS culture varchar(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'european\'',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS ideology varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'monarchism\'',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS subIdeology varchar(48) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'feudal_monarchy\'',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS governmentType varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'monarchy\'',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS electionTermDays tinyint unsigned NOT NULL DEFAULT 30',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS termStartedAt datetime DEFAULT NULL',
+    );
+    await safeExec(
+      'ALTER TABLE Factions ADD COLUMN IF NOT EXISTS termEndsAt datetime DEFAULT NULL',
+    );
+    await safeExec(
+      'CREATE TABLE IF NOT EXISTS FactionElectionVotes ('
+      + 'factionId bigint unsigned NOT NULL,'
+      + 'voterUserId int unsigned NOT NULL,'
+      + 'candidateUserId int unsigned NOT NULL,'
+      + 'updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,'
+      + 'PRIMARY KEY (factionId, voterUserId),'
+      + 'KEY FactionElectionVotes_candidate (factionId, candidateUserId)'
+      + ')',
     );
     if (!warInactivityTimerStarted) {
       warInactivityTimerStarted = true;
@@ -1361,7 +1400,7 @@ async function settleSingleTribute(tributeId, today) {
     }
     const payerId = Number(rows[0].payerFactionId);
     const receiverId = Number(rows[0].receiverFactionId);
-    const wanted = clampTributeAmount(rows[0].dailyAmount);
+    const wanted = clampTributeAmount(rows[0].dailyAmount, LIBERAL_DEMOCRACY_MAX_NAP_TRIBUTE);
     await connection.query(
       'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?), (?, 0, ?)',
       [payerId, DEFAULT_FACTION_TAX_PERCENT, receiverId, DEFAULT_FACTION_TAX_PERCENT],
@@ -1404,7 +1443,7 @@ async function settleSingleTribute(tributeId, today) {
   }
 }
 
-async function collectSingleMemberUnionDues(connection, unionId, fid) {
+async function collectSingleMemberUnionDues(connection, unionId, fid, duesPercent = UNION_DAILY_DUES_PERCENT) {
   await connection.query(
     'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
     [fid, DEFAULT_FACTION_TAX_PERCENT],
@@ -1413,7 +1452,7 @@ async function collectSingleMemberUnionDues(connection, unionId, fid) {
     'SELECT balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
     [fid],
   );
-  const dues = calculateUnionDailyDues(Number(fRows[0]?.balance || 0));
+  const dues = calculateUnionDailyDues(Number(fRows[0]?.balance || 0), duesPercent);
   if (dues > 0) {
     await connection.query(
       'UPDATE FactionEconomy SET balance = balance - ? WHERE factionId = ?',
@@ -1424,7 +1463,7 @@ async function collectSingleMemberUnionDues(connection, unionId, fid) {
       entityId: fid,
       amount: -dues,
       kind: 'union_dues',
-      note: `Daily 1% Union dues to Union #${unionId}`,
+      note: `Daily ${duesPercent}% Union dues to Union #${unionId}`,
     });
   }
   return dues;
@@ -1439,8 +1478,12 @@ async function settleSingleUnionDues(unionId, today) {
       [unionId],
     );
     const uRows = await connection.query(
-      'SELECT allianceId, DATE_FORMAT(lastDuesDate, \'%Y-%m-%d\') AS lastDuesDate '
-      + 'FROM UnionEconomy WHERE allianceId = ? FOR UPDATE',
+      'SELECT ue.allianceId, DATE_FORMAT(ue.lastDuesDate, \'%Y-%m-%d\') AS lastDuesDate, '
+      + 'f.ideology AS founderIdeology '
+      + 'FROM UnionEconomy ue '
+      + 'LEFT JOIN FactionAlliances a ON a.id = ue.allianceId '
+      + 'LEFT JOIN Factions f ON f.id = a.founderFactionId '
+      + 'WHERE ue.allianceId = ? FOR UPDATE',
       [unionId],
     );
     const lastDues = normalizeUtcDateKey(uRows[0]?.lastDuesDate);
@@ -1448,13 +1491,17 @@ async function settleSingleUnionDues(unionId, today) {
       await connection.commit();
       return;
     }
+    const duesPercent = getEffectiveUnionDuesPercent({
+      basePercent: UNION_DAILY_DUES_PERCENT,
+      founderIdeology: uRows[0]?.founderIdeology,
+    });
     const members = await connection.query(
       'SELECT factionId FROM FactionAllianceMembers WHERE allianceId = ? ORDER BY factionId ASC',
       [unionId],
     );
     const collectedTotal = await members.reduce(
       (chain, m) => chain.then(async (sum) => {
-        const dues = await collectSingleMemberUnionDues(connection, unionId, Number(m.factionId));
+        const dues = await collectSingleMemberUnionDues(connection, unionId, Number(m.factionId), duesPercent);
         return sum + dues;
       }),
       Promise.resolve(0),
@@ -1465,7 +1512,7 @@ async function settleSingleUnionDues(unionId, today) {
         unionId,
         collectedTotal,
         'union_dues',
-        `Daily 1% dues collected from ${members.length} member factions`,
+        `Daily ${duesPercent}% dues collected from ${members.length} member factions`,
         null,
         true,
       );
@@ -1483,7 +1530,13 @@ async function settleSingleUnionDues(unionId, today) {
   }
 }
 
-async function collectSingleMemberWealthTax(factionId, userId, wealthTaxRate, today) {
+async function collectSingleMemberWealthTax(
+  factionId,
+  userId,
+  wealthTaxRate,
+  today,
+  maxWealthTaxRate = MAX_FACTION_WEALTH_TAX_PERCENT,
+) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
@@ -1525,6 +1578,7 @@ async function collectSingleMemberWealthTax(factionId, userId, wealthTaxRate, to
     const taxDue = calculateDailyMemberWealthTax({
       memberBalance,
       wealthTaxRatePercent: wealthTaxRate,
+      maxWealthTaxRate,
       taxExempt,
     });
 
@@ -1569,8 +1623,19 @@ async function collectSingleMemberWealthTax(factionId, userId, wealthTaxRate, to
   }
 }
 
-async function settleSingleFactionWealthTax(factionId, rawWealthTaxRate, today) {
-  const wealthTaxRate = resolveEffectiveFactionWealthTaxRate(rawWealthTaxRate);
+async function settleSingleFactionWealthTax(
+  factionId,
+  rawWealthTaxRate,
+  today,
+  ideology,
+  governmentType,
+) {
+  const maxWealthTaxRate = getEffectiveFactionMaxWealthTaxRate({
+    baseMaxWealthTaxRate: MAX_FACTION_WEALTH_TAX_PERCENT,
+    ideology,
+    governmentType,
+  });
+  const wealthTaxRate = resolveEffectiveFactionWealthTaxRate(rawWealthTaxRate, maxWealthTaxRate);
   if (wealthTaxRate <= 0) return;
 
   const members = await pool.query(
@@ -1589,6 +1654,7 @@ async function settleSingleFactionWealthTax(factionId, rawWealthTaxRate, today) 
       Number(m.uid),
       wealthTaxRate,
       today,
+      maxWealthTaxRate,
     )),
     Promise.resolve(),
   );
@@ -1624,7 +1690,7 @@ export async function settleDailyEconomyDues(force = false) {
     // Non-fatal settlement error
   }
 
-  // 2. Settle Union daily 1% dues from member factions sequentially
+  // 2. Settle Union daily dues from member factions sequentially
   try {
     const activeUnions = await pool.query(
       'SELECT a.id FROM FactionAlliances a '
@@ -1641,13 +1707,13 @@ export async function settleDailyEconomyDues(force = false) {
     // Non-fatal union dues settlement error
   }
 
-  // 3. Settle Faction daily wealth taxes (up to 2%) from members sequentially
+  // 3. Settle Faction daily wealth taxes from members sequentially (Commune skips automatically)
   try {
     const wealthTaxFactions = await pool.query(
-      'SELECT fe.factionId, fe.wealthTaxRate '
+      'SELECT fe.factionId, fe.wealthTaxRate, f.ideology, f.governmentType '
       + 'FROM FactionEconomy fe '
       + 'INNER JOIN Factions f ON f.id = fe.factionId '
-      + 'WHERE fe.wealthTaxRate > 0 '
+      + 'WHERE fe.wealthTaxRate > 0 AND COALESCE(f.governmentType, \'monarchy\') <> \'commune\' '
       + 'AND (fe.lastWealthTaxDate IS NULL OR fe.lastWealthTaxDate < ?) '
       + 'LIMIT 100',
       [today],
@@ -1657,6 +1723,8 @@ export async function settleDailyEconomyDues(force = false) {
         row.factionId,
         row.wealthTaxRate,
         today,
+        row.ideology,
+        row.governmentType,
       )),
       Promise.resolve(),
     );
@@ -2133,16 +2201,21 @@ async function flushUserPixelCoinAccrual(uid, fid, count) {
           [fid, DEFAULT_FACTION_TAX_PERCENT],
         );
         const fRows = await connection.query(
-          'SELECT fe.taxRate, f.rankCode, f.memberCount '
+          'SELECT fe.taxRate, f.rankCode, f.memberCount, f.ideology, f.governmentType '
           + 'FROM FactionEconomy fe '
           + 'LEFT JOIN Factions f ON f.id = fe.factionId '
           + 'WHERE fe.factionId = ? FOR UPDATE',
           [fid],
         );
-        const maxTaxRate = getMaxFactionTaxRateForRank(
+        const baseMaxTax = getMaxFactionTaxRateForRank(
           fRows[0]?.rankCode,
           fRows[0]?.memberCount,
         );
+        const maxTaxRate = getEffectiveFactionMaxTaxRate({
+          baseMaxTaxRate: baseMaxTax,
+          ideology: fRows[0]?.ideology,
+          governmentType: fRows[0]?.governmentType,
+        });
         const taxRate = resolveEffectiveFactionTaxRate(fRows[0]?.taxRate, maxTaxRate);
         if (taxRate > 0) {
           await connection.query(

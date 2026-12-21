@@ -21,6 +21,13 @@ CREATE TABLE IF NOT EXISTS Factions (
   dailyPixels bigint unsigned NOT NULL DEFAULT 0,
   dailyPixelsDate date DEFAULT NULL,
   rankCode varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'chiefdom',
+  culture varchar(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'european',
+  ideology varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'monarchism',
+  subIdeology varchar(48) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'feudal_monarchy',
+  governmentType varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'monarchy',
+  electionTermDays tinyint unsigned NOT NULL DEFAULT 30,
+  termStartedAt datetime DEFAULT NULL,
+  termEndsAt datetime DEFAULT NULL,
 
   createdAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -37,6 +44,20 @@ CREATE TABLE IF NOT EXISTS Factions (
   CONSTRAINT Factions_ibfk_2 FOREIGN KEY (avatar) REFERENCES Media (id) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT Factions_ibfk_3 FOREIGN KEY (ownerId) REFERENCES Users (id) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT Factions_ibfk_4 FOREIGN KEY (banner) REFERENCES Media (id) ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- Democratic Faction Election Votes
+
+CREATE TABLE IF NOT EXISTS FactionElectionVotes (
+  factionId bigint unsigned NOT NULL,
+  voterUserId int unsigned NOT NULL,
+  candidateUserId int unsigned NOT NULL,
+  updatedAt datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (factionId, voterUserId),
+  KEY FactionElectionVotes_candidate (factionId, candidateUserId),
+  CONSTRAINT FactionElectionVotes_faction FOREIGN KEY (factionId) REFERENCES Factions (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT FactionElectionVotes_voter FOREIGN KEY (voterUserId) REFERENCES Users (id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT FactionElectionVotes_candidate_user FOREIGN KEY (candidateUserId) REFERENCES Users (id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 -- Faction Roles

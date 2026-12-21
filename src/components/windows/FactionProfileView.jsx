@@ -13,16 +13,20 @@ import {
   resolveEffectiveFactionTaxRate,
   resolveEffectiveFactionWealthTaxRate,
 } from '../../utils/economyRules.js';
+import {
+  getCultureById,
+  getCultureThemeStyle,
+  getEffectiveFactionMaxTaxRate,
+  getEffectiveFactionMaxWealthTaxRate,
+  getGovernmentById,
+  getIdeologyById,
+  getLocalizedFactionRankTitle,
+  getLocalizedFactionRoleTitle,
+  getSubIdeologyById,
+} from '../../utils/factionGovernance.js';
+import FactionGovernanceEmblem from '../FactionGovernanceEmblem.jsx';
 import NapDetailsModal from './NapDetailsModal.jsx';
 import useLink from '../hooks/link.js';
-
-const ROLE_NAMES = {
-  owner: t`Owner`,
-  leader: t`Leader`,
-  deputy: t`Deputy`,
-  officer: t`Officer`,
-  member: t`Member`,
-};
 
 function resolveMedia(id) {
   if (!id) return null;
@@ -64,6 +68,33 @@ const FactionProfileView = ({
   const displayName = profile.title || profile.name;
   const tagText = profile.tag || '';
 
+  const culture = getCultureById(profile.culture);
+  const ideology = getIdeologyById(profile.ideology);
+  const subIdeology = getSubIdeologyById(ideology.id, profile.subIdeology);
+  const government = getGovernmentById(profile.governmentType);
+  const cultureThemeStyle = getCultureThemeStyle(culture.id);
+  const localizedRankTitle = getLocalizedFactionRankTitle(
+    culture.id,
+    profile.rankCode,
+    profile.rankTitle,
+  );
+  const baseMaxTax = getMaxFactionTaxRateForRank(profile.rankCode, profile.memberCount);
+  const effectiveMaxTax = profile.maxTaxRate ?? getEffectiveFactionMaxTaxRate({
+    baseMaxTaxRate: baseMaxTax,
+    ideology: ideology.id,
+    governmentType: government.id,
+  });
+  const effectiveMaxWealthTax = profile.maxWealthTaxRate ?? getEffectiveFactionMaxWealthTaxRate({
+    ideology: ideology.id,
+    governmentType: government.id,
+  });
+  const displayedIncomeTax = government.id === 'commune'
+    ? 0
+    : resolveEffectiveFactionTaxRate(profile.taxRate, effectiveMaxTax);
+  const displayedWealthTax = government.id === 'commune'
+    ? 0
+    : resolveEffectiveFactionWealthTaxRate(profile.wealthTaxRate, effectiveMaxWealthTax);
+
   const copyTag = async () => {
     const str = `[${tagText}]`;
     try {
@@ -81,7 +112,11 @@ const FactionProfileView = ({
   };
 
   return (
-    <section className="faction-browser faction-unified-infobox">
+    <section
+      className="faction-browser faction-unified-infobox fc-themed-scope"
+      data-faction-culture={culture.id}
+      style={cultureThemeStyle}
+    >
       {onBack && (
         <button type="button" className="faction-back" onClick={onBack}>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -91,12 +126,14 @@ const FactionProfileView = ({
         </button>
       )}
 
-      <article className="faction-profile-card faction-unified-card">
-        {bannerSrc && (
+      <article className="faction-profile-card faction-unified-card fc-themed-card">
+        {bannerSrc ? (
           <div
             className="faction-unified-banner"
             style={{ backgroundImage: `url("${bannerSrc}")` }}
           />
+        ) : (
+          <div className="faction-unified-banner fc-themed-banner-fallback" />
         )}
 
         <div className="faction-unified-hero">
@@ -113,8 +150,8 @@ const FactionProfileView = ({
           <div className="faction-unified-identity">
             <div className="faction-unified-title-row">
               <h2>{displayName}</h2>
-              {profile.rankTitle && (
-                <span className="faction-badge">{profile.rankTitle}</span>
+              {localizedRankTitle && (
+                <span className="faction-badge fc-culture-rank-badge">{localizedRankTitle}</span>
               )}
             </div>
             {tagText && (
@@ -144,6 +181,49 @@ const FactionProfileView = ({
                 ))}
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Unboxed Cultural, Ideological & Constitutional Identity Strip */}
+        <div className="fc-governance-strip" aria-label={t`Faction Culture, Ideology, and Government`}>
+          <div className="fc-governance-cell">
+            <span className="fc-governance-icon" style={{ color: culture.theme.gold || culture.theme.accent }}>
+              <FactionGovernanceEmblem emblemId={culture.emblemId} size={18} />
+            </span>
+            <div className="fc-governance-copy">
+              <span className="fc-governance-label">{t`Culture`}</span>
+              <strong className="fc-governance-value">{culture.name}</strong>
+            </div>
+          </div>
+
+          <div className="fc-governance-cell">
+            <span className="fc-governance-icon" style={{ color: ideology.accent }}>
+              <FactionGovernanceEmblem emblemId={ideology.emblemId} size={18} />
+            </span>
+            <div className="fc-governance-copy">
+              <span className="fc-governance-label">{t`Ideology`}</span>
+              <strong className="fc-governance-value">
+                {ideology.name}
+                {subIdeology ? ` · ${subIdeology.name}` : ''}
+              </strong>
+            </div>
+          </div>
+
+          <div className="fc-governance-cell">
+            <span className="fc-governance-icon" style={{ color: government.accent }}>
+              <FactionGovernanceEmblem emblemId={government.emblemId} size={18} />
+            </span>
+            <div className="fc-governance-copy">
+              <span className="fc-governance-label">{t`Government`}</span>
+              <strong className="fc-governance-value">
+                {government.name}
+                {government.id === 'democracy' && profile.electionTermDays
+                  ? ` (${profile.electionTermDays}d)`
+                  : government.id === 'commune'
+                    ? ` (${t`Tax-Free`})`
+                    : ''}
+              </strong>
+            </div>
           </div>
         </div>
 
@@ -182,16 +262,13 @@ const FactionProfileView = ({
           <div className="faction-unified-stat faction-unified-stat-tax">
             <span className="stattext">{t`Income Tax`}</span>
             <strong className="statvalue">
-              {resolveEffectiveFactionTaxRate(
-                profile.taxRate,
-                profile.maxTaxRate ?? getMaxFactionTaxRateForRank(profile.rankCode, profile.memberCount),
-              )}%
+              {displayedIncomeTax}%
             </strong>
           </div>
           <div className="faction-unified-stat faction-unified-stat-tax">
             <span className="stattext">{t`Wealth Tax`}</span>
             <strong className="statvalue">
-              {resolveEffectiveFactionWealthTaxRate(profile.wealthTaxRate)}%
+              {displayedWealthTax}%
             </strong>
           </div>
         </div>
@@ -248,7 +325,7 @@ const FactionProfileView = ({
                     </span>
                   </span>
                   <span className={`faction-role-badge role-${member.role || 'member'}`} role="cell">
-                    {ROLE_NAMES[member.role] || ROLE_NAMES.member}
+                    {getLocalizedFactionRoleTitle(culture.id, member.role)}
                   </span>
                 </button>
               ))}

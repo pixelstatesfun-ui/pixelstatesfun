@@ -466,9 +466,24 @@ export function requestSearch(type, term) {
 
 export function requestCreateFaction(
   name, tag, title, description, isPrivate, isPublic, avatarId, bannerId,
+  governance = null,
 ) {
   const body = {
-    name, tag, title, description, isPrivate, isPublic, avatarId, bannerId,
+    name,
+    tag,
+    title,
+    description,
+    isPrivate,
+    isPublic,
+    avatarId,
+    bannerId,
+    ...(governance && typeof governance === 'object' ? {
+      culture: governance.culture,
+      ideology: governance.ideology,
+      subIdeology: governance.subIdeology,
+      governmentType: governance.governmentType,
+      electionTermDays: governance.electionTermDays,
+    } : {}),
   };
   return makeAPIPOSTRequest('/api/factioncreate', body);
 }

@@ -142,26 +142,33 @@ export function resolveEffectiveFactionTaxRate(rawRate, maxRate = MAX_FACTION_TA
 }
 
 /**
- * Clamp faction wealth tax percentage to [0, MAX_FACTION_WEALTH_TAX_PERCENT] (up to 2 decimals).
+ * Clamp faction wealth tax percentage to [0, maxRate] (up to 2 decimals).
  */
-export function clampFactionWealthTaxRate(rawRate) {
+export function clampFactionWealthTaxRate(rawRate, maxRate = MAX_FACTION_WEALTH_TAX_PERCENT) {
+  const cap = Math.max(0, Number(maxRate) || 0);
+  if (cap <= 0) return 0;
   const num = Number(rawRate);
   if (!Number.isFinite(num) || num <= 0) return 0;
-  return Math.min(MAX_FACTION_WEALTH_TAX_PERCENT, Math.round(num * 100) / 100);
+  return Math.min(cap, Math.round(num * 100) / 100);
 }
 
 /**
- * Resolves a faction's effective daily wealth tax rate (defaults to 0%, max 2%).
+ * Resolves a faction's effective daily wealth tax rate (defaults to 0%, max cap).
  */
-export function resolveEffectiveFactionWealthTaxRate(rawRate) {
+export function resolveEffectiveFactionWealthTaxRate(
+  rawRate,
+  maxRate = MAX_FACTION_WEALTH_TAX_PERCENT,
+) {
+  const cap = Math.max(0, Number(maxRate) || 0);
+  if (cap <= 0) return 0;
   if (rawRate === null || rawRate === undefined || rawRate === '') {
-    return DEFAULT_FACTION_WEALTH_TAX_PERCENT;
+    return Math.min(DEFAULT_FACTION_WEALTH_TAX_PERCENT, cap);
   }
   const num = Number(rawRate);
   if (!Number.isFinite(num)) {
-    return DEFAULT_FACTION_WEALTH_TAX_PERCENT;
+    return Math.min(DEFAULT_FACTION_WEALTH_TAX_PERCENT, cap);
   }
-  return clampFactionWealthTaxRate(num);
+  return clampFactionWealthTaxRate(num, cap);
 }
 
 /**
@@ -171,24 +178,26 @@ export function resolveEffectiveFactionWealthTaxRate(rawRate) {
 export function calculateDailyMemberWealthTax({
   memberBalance = 0,
   wealthTaxRatePercent = 0,
+  maxWealthTaxRate = MAX_FACTION_WEALTH_TAX_PERCENT,
   taxExempt = false,
 } = {}) {
   if (taxExempt) return 0;
   const bal = Math.max(0, Math.floor(Number(memberBalance) || 0));
-  const rate = clampFactionWealthTaxRate(wealthTaxRatePercent);
+  const rate = clampFactionWealthTaxRate(wealthTaxRatePercent, maxWealthTaxRate);
   if (bal <= 0 || rate <= 0) return 0;
   return Math.floor((bal * rate) / 100);
 }
 
 /**
- * Clamp peace treaty daily tribute amount to [1, 25] integer.
+ * Clamp treaty daily tribute amount to [1, maxTribute] integer (25 standard, 45 for Liberal Democracy).
  */
-export function clampTributeAmount(rawAmount) {
+export function clampTributeAmount(rawAmount, maxTribute = MAX_TRIBUTE_PER_DAY) {
+  const cap = Math.max(1, Math.round(Number(maxTribute) || MAX_TRIBUTE_PER_DAY));
   const num = Number(rawAmount);
   if (!Number.isFinite(num)) return 0;
   const rounded = Math.round(num);
   if (rounded <= 0) return 0;
-  return Math.min(MAX_TRIBUTE_PER_DAY, rounded);
+  return Math.min(cap, rounded);
 }
 
 /**
@@ -313,11 +322,16 @@ export function calculateFactionLeaderSeizure({
 }
 
 /**
- * Calculates daily Union dues (1% of a member faction's treasury).
+ * Calculates daily Union dues (1% standard, 4% for Socialism-founded Unions).
  */
-export function calculateUnionDailyDues(factionTreasuryBalance) {
+export function calculateUnionDailyDues(
+  factionTreasuryBalance,
+  duesPercent = UNION_DAILY_DUES_PERCENT,
+) {
   const bal = Math.max(0, Math.floor(Number(factionTreasuryBalance) || 0));
-  return Math.floor((bal * UNION_DAILY_DUES_PERCENT) / 100);
+  const pct = Math.max(0, Number(duesPercent) || 0);
+  if (bal <= 0 || pct <= 0) return 0;
+  return Math.floor((bal * pct) / 100);
 }
 
 /**

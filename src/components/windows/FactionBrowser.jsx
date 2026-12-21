@@ -7,6 +7,14 @@ import {
   normalizeFactionListItem,
   resolveFactionDirectoryAction,
 } from '../../utils/factionDirectory.js';
+import {
+  getCultureById,
+  getCultureThemeStyle,
+  getGovernmentById,
+  getIdeologyById,
+  getLocalizedFactionRankTitle,
+} from '../../utils/factionGovernance.js';
+import FactionGovernanceEmblem from '../FactionGovernanceEmblem.jsx';
 import FactionProfilePanel from './FactionProfilePanel.jsx';
 
 const PAGE_SIZE = 50;
@@ -199,8 +207,21 @@ const FactionBrowser = ({
             myFaction,
             submittedApplications,
           });
+          const culture = getCultureById(faction.culture);
+          const ideology = getIdeologyById(faction.ideology);
+          const government = getGovernmentById(faction.governmentType);
+          const localizedRank = getLocalizedFactionRankTitle(
+            culture.id,
+            faction.rankCode,
+            faction.rankTitle,
+          );
           return (
-            <article className="faction-directory-card" key={faction.id}>
+            <article
+              className="faction-directory-card fc-directory-themed-card"
+              key={faction.id}
+              data-faction-culture={culture.id}
+              style={getCultureThemeStyle(culture.id)}
+            >
               <button
                 type="button"
                 className="faction-directory-main"
@@ -217,14 +238,26 @@ const FactionBrowser = ({
                         [{faction.tag}]
                       </span>
                     ) : null}
-                    {faction.rankTitle ? (
-                      <span className="faction-badge">{faction.rankTitle}</span>
+                    {localizedRank ? (
+                      <span className="faction-badge fc-culture-rank-badge">{localizedRank}</span>
                     ) : null}
                     {faction.openJoin ? (
                       <span className="faction-directory-status is-open">
                         {t`Open`}
                       </span>
                     ) : null}
+                  </div>
+                  <div className="fc-directory-governance-meta">
+                    <FactionGovernanceEmblem
+                      emblemId={ideology.emblemId}
+                      size={13}
+                      color={ideology.accent}
+                    />
+                    <span>{culture.name}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{ideology.name}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{government.name}</span>
                   </div>
                   <p className="faction-directory-desc">
                     {faction.isPrivate

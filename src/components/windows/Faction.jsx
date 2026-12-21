@@ -151,6 +151,13 @@ const Faction = () => {
               taxRate: data.faction.taxRate,
               wealthTaxRate: data.faction.wealthTaxRate,
               maxTaxRate: data.faction.maxTaxRate,
+              maxWealthTaxRate: data.faction.maxWealthTaxRate,
+              culture: data.faction.culture,
+              ideology: data.faction.ideology,
+              subIdeology: data.faction.subIdeology,
+              governmentType: data.faction.governmentType,
+              electionTermDays: data.faction.electionTermDays,
+              termEndsAt: data.faction.termEndsAt,
               naps: Array.isArray(data.faction.naps) ? data.faction.naps : [],
               alliances: Array.isArray(data.faction.alliances) ? data.faction.alliances : [],
             });
@@ -162,7 +169,9 @@ const Faction = () => {
       || f.alliances === undefined
       || f.treasuryBalance === undefined
       || f.taxRate === undefined
-      || f.wealthTaxRate === undefined;
+      || f.wealthTaxRate === undefined
+      || f.culture === undefined
+      || f.ideology === undefined;
     if (needsEnrichment) {
       fetchProfileMeta();
     }
@@ -855,6 +864,13 @@ const Faction = () => {
       taxRate: faction.taxRate ?? economyFallback?.taxRate,
       wealthTaxRate: faction.wealthTaxRate ?? economyFallback?.wealthTaxRate,
       maxTaxRate: faction.maxTaxRate ?? economyFallback?.maxTaxRate,
+      maxWealthTaxRate: faction.maxWealthTaxRate ?? economyFallback?.maxWealthTaxRate,
+      culture: faction.culture ?? economyFallback?.culture,
+      ideology: faction.ideology ?? economyFallback?.ideology,
+      subIdeology: faction.subIdeology ?? economyFallback?.subIdeology,
+      governmentType: faction.governmentType ?? economyFallback?.governmentType,
+      electionTermDays: faction.electionTermDays ?? economyFallback?.electionTermDays,
+      termEndsAt: faction.termEndsAt ?? economyFallback?.termEndsAt,
     };
     const extraActions = (
       <>

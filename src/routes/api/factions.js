@@ -54,12 +54,34 @@ import {
   COST_DECLARE_WAR,
   COST_UNION_WAR_APPROVAL,
   DEFAULT_FACTION_TAX_PERCENT,
+  MAX_FACTION_WEALTH_TAX_PERCENT,
   clampTributeAmount,
   getMaxFactionTaxRateForRank,
   resolveEffectiveFactionTaxRate,
   resolveEffectiveFactionWealthTaxRate,
 } from '../../utils/economyRules.js';
 import {
+  DEFAULT_DEMOCRACY_TERM_DAYS,
+  DEFAULT_FACTION_CULTURE,
+  DEFAULT_FACTION_GOVERNMENT,
+  DEFAULT_FACTION_IDEOLOGY,
+  DEFAULT_FACTION_SUB_IDEOLOGY,
+  calculateCollectivizeTransfer,
+  calculateFascistConfiscation,
+  calculatePlunderTransfer,
+  canTransferFactionLeadership,
+  evaluateDemocraticElection,
+  getAllowedNapSpecialClauses,
+  getEffectiveDiplomaticCost,
+  getEffectiveFactionMaxTaxRate,
+  getEffectiveFactionMaxWealthTaxRate,
+  getLocalizedFactionRankTitle,
+  getMaxNapTributePerDay,
+  validateFactionGovernanceSelection,
+} from '../../utils/factionGovernance.js';
+import {
+  creditFactionCoins,
+  creditUserCoins,
   debitFactionCoins,
   debitUserCoins,
   ensureEconomyAndWarSchema,
@@ -565,6 +587,8 @@ async function getFactionDetails(factionId) {
   await ensureEconomyAndWarSchema();
   const rows = await pool.query(
     'SELECT f.id, f.tag, f.title AS name, f.description, f.color, f.flagUrl, f.rankCode, '
+    + 'f.culture, f.ideology, f.subIdeology, f.governmentType, '
+    + 'f.electionTermDays, f.termStartedAt, f.termEndsAt, '
     + 'rankThreshold.title AS rankTitle, '
     + 'f.ownerId, f.memberCount, f.flags, f.openJoin, f.coordinationIds, '
     + 'f.createdAt, f.updatedAt, f.cid AS channelId, owner.name AS ownerName, '
@@ -592,7 +616,27 @@ async function getFactionDetails(factionId) {
 function serializeFaction(row) {
   const flagUrl = row.flagUrl || null;
   const memberCount = Number(row.memberCount) || 0;
-  const maxTaxRate = getMaxFactionTaxRateForRank(row.rankCode, memberCount);
+  const culture = row.culture || DEFAULT_FACTION_CULTURE;
+  const ideology = row.ideology || DEFAULT_FACTION_IDEOLOGY;
+  const subIdeology = row.subIdeology || DEFAULT_FACTION_SUB_IDEOLOGY;
+  const governmentType = row.governmentType || DEFAULT_FACTION_GOVERNMENT;
+  const baseMaxTaxRate = getMaxFactionTaxRateForRank(row.rankCode, memberCount);
+  const maxTaxRate = getEffectiveFactionMaxTaxRate({
+    baseMaxTaxRate,
+    ideology,
+    governmentType,
+  });
+  const maxWealthTaxRate = getEffectiveFactionMaxWealthTaxRate({
+    baseMaxWealthTaxRate: MAX_FACTION_WEALTH_TAX_PERCENT,
+    ideology,
+    governmentType,
+  });
+  const rankCode = row.rankCode || 'chiefdom';
+  const localizedRankTitle = getLocalizedFactionRankTitle(
+    culture,
+    rankCode,
+    row.rankTitle || 'Chiefdom',
+  );
   return {
     id: row.id,
     tag: row.tag,
@@ -619,10 +663,18 @@ function serializeFaction(row) {
     memberCount,
     treasuryBalance: Number(row.treasuryBalance || 0),
     taxRate: resolveEffectiveFactionTaxRate(row.taxRate, maxTaxRate),
-    wealthTaxRate: resolveEffectiveFactionWealthTaxRate(row.wealthTaxRate),
+    wealthTaxRate: resolveEffectiveFactionWealthTaxRate(row.wealthTaxRate, maxWealthTaxRate),
     maxTaxRate,
-    rankCode: row.rankCode || 'chiefdom',
-    rankTitle: row.rankTitle || 'Chiefdom',
+    maxWealthTaxRate,
+    rankCode,
+    rankTitle: localizedRankTitle,
+    culture,
+    ideology,
+    subIdeology,
+    governmentType,
+    electionTermDays: Number(row.electionTermDays || DEFAULT_DEMOCRACY_TERM_DAYS),
+    termStartedAt: row.termStartedAt || null,
+    termEndsAt: row.termEndsAt || null,
     isPrivate: Boolean(row.flags & (1 << FACTION_FLAGS.PRIV)),
     openJoin: Boolean(row.openJoin),
     coordinationIds: parseJson(row.coordinationIds, []),
@@ -735,9 +787,11 @@ router.get('/list', async (req, res) => {
       // When cache is unavailable, read data from MariaDB.
     }
   }
+  await ensureEconomyAndWarSchema();
   const rows = await pool.query(
     'SELECT f.id, f.tag, f.title AS name, f.description, f.flagUrl, f.ownerId, '
-    + 'f.createdAt, f.flags, f.openJoin, f.memberCount, rt.title AS rankTitle, '
+    + 'f.createdAt, f.flags, f.openJoin, f.memberCount, f.rankCode, '
+    + 'f.culture, f.ideology, f.subIdeology, f.governmentType, rt.title AS rankTitle, '
     + 'CONCAT(a.shortId, \':\', a.extension) AS legacyFlag '
     + 'FROM Factions f LEFT JOIN Media a ON a.id = f.avatar '
     + 'LEFT JOIN FactionRankThresholds rt ON rt.rankCode = f.rankCode '
@@ -752,6 +806,7 @@ router.get('/list', async (req, res) => {
   const result = {
     factions: rows.map((row) => {
       const isPrivate = Boolean(row.flags & (1 << FACTION_FLAGS.PRIV));
+      const culture = row.culture || DEFAULT_FACTION_CULTURE;
       return {
         id: row.id,
         name: row.name,
@@ -762,7 +817,12 @@ router.get('/list', async (req, res) => {
         ownerId: row.ownerId,
         createdAt: row.createdAt,
         isPrivate,
-        rankTitle: isPrivate ? null : row.rankTitle,
+        culture: isPrivate ? null : culture,
+        ideology: isPrivate ? null : (row.ideology || DEFAULT_FACTION_IDEOLOGY),
+        subIdeology: isPrivate ? null : (row.subIdeology || DEFAULT_FACTION_SUB_IDEOLOGY),
+        governmentType: isPrivate ? null : (row.governmentType || DEFAULT_FACTION_GOVERNMENT),
+        rankCode: row.rankCode || 'chiefdom',
+        rankTitle: isPrivate ? null : getLocalizedFactionRankTitle(culture, row.rankCode, row.rankTitle || 'Chiefdom'),
         openJoin: Boolean(row.openJoin),
         members: Number(row.memberCount) || 0,
       };
@@ -1206,9 +1266,10 @@ async function proposeNap(req, res) {
   const customTerritory = normalizeTerritoryPayload(req.body?.territory);
 
   const napId = await transaction(async (connection) => {
+    await ensureEconomyAndWarSchema();
     const ids = [factionId, otherFactionId].sort((a, b) => a - b);
     const factions = await connection.query(
-      'SELECT id, tag, title, ownerId FROM Factions WHERE id IN (?, ?) ORDER BY id FOR UPDATE', ids,
+      'SELECT id, tag, title, ownerId, ideology, subIdeology, governmentType FROM Factions WHERE id IN (?, ?) ORDER BY id FOR UPDATE', ids,
     );
     failIf(factions.length !== 2, 404, 'Target faction not found.');
     const sourceFaction = factions.find((f) => Number(f.id) === factionId);
@@ -1234,7 +1295,20 @@ async function proposeNap(req, res) {
       }
     }
 
-    const terms = resolveNapTerms(req.body?.terms);
+    const maxTribute = getMaxNapTributePerDay({
+      ideology: sourceFaction?.ideology,
+      subIdeology: sourceFaction?.subIdeology,
+    });
+    const allowedSpecials = new Set(getAllowedNapSpecialClauses(sourceFaction?.ideology));
+    const terms = resolveNapTerms(req.body?.terms, { maxTribute });
+    for (const clause of terms) {
+      if (
+        (clause.type === 'collectivize' || clause.type === 'plunder' || clause.type === 'treasury_confiscation')
+        && !allowedSpecials.has(clause.type)
+      ) {
+        throw httpError(403, `Your faction ideology does not allow the "${clause.type}" NAP clause.`);
+      }
+    }
     const allyIds = [...new Set(terms.filter((term) => term.allyFactionId).map((term) => term.allyFactionId))];
     failIf(allyIds.some((id) => ids.includes(id)), 400, 'A severed ally must be a third faction.');
     if (allyIds.length) {
@@ -1308,9 +1382,11 @@ router.post('/naps/:id/approve', ensureAuthenticated, async (req, res) => {
   req.tickRateLimiter?.(2000);
   const napId = parseId(req.params.id, 'napId');
   const nap = await transaction(async (connection) => {
+    await ensureEconomyAndWarSchema();
     const rows = await connection.query(
       'SELECT n.id, n.factionA, n.factionB, n.status, n.templateId, n.terms, n.territory, n.endDate, '
       + 'a.tag AS tagA, a.title AS titleA, a.ownerId AS ownerIdA, '
+      + 'a.ideology AS ideologyA, a.subIdeology AS subIdeologyA, '
       + 'b.tag AS tagB, b.title AS titleB '
       + 'FROM FactionNaps n '
       + 'INNER JOIN Factions a ON a.id = n.factionA '
@@ -1338,7 +1414,11 @@ router.post('/naps/:id/approve', ensureAuthenticated, async (req, res) => {
       403,
       'Only an authorized leader of the target faction can approve this NAP proposal.',
     );
-    const terms = normalizeTreatyTerms(parseJson(proposal.terms, []));
+    const maxTribute = getMaxNapTributePerDay({
+      ideology: proposal.ideologyA,
+      subIdeology: proposal.subIdeologyA,
+    });
+    const terms = normalizeTreatyTerms(parseJson(proposal.terms, []), { maxTribute });
     failIf(proposal.endDate && new Date(proposal.endDate) < Date.now(),
       409, 'The proposed NAP has expired.');
     await connection.query(
@@ -1346,11 +1426,158 @@ router.post('/naps/:id/approve', ensureAuthenticated, async (req, res) => {
       + 'startDate = COALESCE(startDate, NOW()), decidedAt = NOW() WHERE id = ? AND status = \'pending\'',
       [req.user.id, napId],
     );
-    await connection.query(
+    const logRes = await connection.query(
       'INSERT INTO FactionDiplomacyLogs (factionA, factionB, napId, actorId, eventType, terms) '
       + 'VALUES (?, ?, ?, ?, \'nap_approved\', ?)',
       [proposal.factionA, proposal.factionB, napId, req.user.id, JSON.stringify(terms)],
     );
+
+    // Enforce economic & ideological NAP clauses atomically inside the approval transaction
+    const tributeClause = terms.find((clause) => clause.type === 'tribute' && Number(clause.dailyAmount) > 0);
+    if (tributeClause) {
+      const dailyAmt = clampTributeAmount(tributeClause.dailyAmount, maxTribute);
+      if (dailyAmt > 0) {
+        await connection.query(
+          'INSERT INTO FactionTributes (payerFactionId, receiverFactionId, dailyAmount, active, treatyLogId) '
+          + 'VALUES (?, ?, ?, 1, ?)',
+          [proposal.factionB, proposal.factionA, dailyAmt, logRes.insertId || null],
+        );
+      }
+    }
+
+    const ideologyA = String(proposal.ideologyA || '').toLowerCase();
+    const hasCollectivize = ideologyA === 'communism' && terms.some((c) => c.type === 'collectivize');
+    const hasPlunder = ideologyA === 'anarchism' && terms.some((c) => c.type === 'plunder');
+    const hasConfiscate = ideologyA === 'fascism' && terms.some((c) => c.type === 'treasury_confiscation');
+
+    if (hasCollectivize) {
+      const [targetEco] = await connection.query(
+        'SELECT COALESCE(balance, 0) AS balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+        [proposal.factionB],
+      );
+      const targetMembers = await connection.query(
+        'SELECT uf.uid AS userId, COALESCE(ue.balance, 0) AS balance '
+        + 'FROM UserFactions uf LEFT JOIN UserEconomy ue ON ue.userId = uf.uid '
+        + 'WHERE uf.fid = ? FOR UPDATE',
+        [proposal.factionB],
+      );
+      const commMembers = await connection.query(
+        'SELECT uid FROM UserFactions WHERE fid = ? ORDER BY uid ASC',
+        [proposal.factionA],
+      );
+      const transfer = calculateCollectivizeTransfer({
+        targetTreasury: Number(targetEco?.balance || 0),
+        targetMembers,
+        communistMemberIds: commMembers.map((m) => Number(m.uid)),
+      });
+      if (transfer.treasurySeized > 0) {
+        await debitFactionCoins(
+          connection,
+          proposal.factionB,
+          transfer.treasurySeized,
+          'nap_collectivize',
+          `Collectivized under NAP #${napId} with [${proposal.tagA}]`,
+          req.user.id,
+        );
+      }
+      for (const debit of transfer.playerDebits) {
+        // eslint-disable-next-line no-await-in-loop
+        await debitUserCoins(
+          connection,
+          debit.userId,
+          debit.amount,
+          'nap_collectivize',
+          `Collectivized under NAP #${napId} with [${proposal.tagA}]`,
+        );
+      }
+      if (transfer.communeTreasuryShare > 0) {
+        await creditFactionCoins(
+          connection,
+          proposal.factionA,
+          transfer.communeTreasuryShare,
+          'nap_collectivize',
+          `Commune 25% collectivization share from [${proposal.tagB}] (NAP #${napId})`,
+          req.user.id,
+        );
+      }
+      for (const payout of transfer.memberPayouts) {
+        // eslint-disable-next-line no-await-in-loop
+        await creditUserCoins(
+          connection,
+          payout.userId,
+          payout.amount,
+          'nap_collectivize',
+          `Collectivization redistribution from [${proposal.tagB}] (NAP #${napId})`,
+          req.user.id,
+        );
+      }
+    }
+
+    if (hasPlunder) {
+      const targetMembers = await connection.query(
+        'SELECT uf.uid AS userId, COALESCE(ue.balance, 0) AS balance '
+        + 'FROM UserFactions uf LEFT JOIN UserEconomy ue ON ue.userId = uf.uid '
+        + 'WHERE uf.fid = ? FOR UPDATE',
+        [proposal.factionB],
+      );
+      const anarchistMembers = await connection.query(
+        'SELECT uid FROM UserFactions WHERE fid = ? ORDER BY uid ASC',
+        [proposal.factionA],
+      );
+      const plunder = calculatePlunderTransfer({
+        targetMembers,
+        anarchistMemberIds: anarchistMembers.map((m) => Number(m.uid)),
+      });
+      for (const debit of plunder.playerDebits) {
+        // eslint-disable-next-line no-await-in-loop
+        await debitUserCoins(
+          connection,
+          debit.userId,
+          debit.amount,
+          'nap_plunder',
+          `Plundered (10%) under NAP #${napId} with [${proposal.tagA}]`,
+        );
+      }
+      for (const payout of plunder.memberPayouts) {
+        // eslint-disable-next-line no-await-in-loop
+        await creditUserCoins(
+          connection,
+          payout.userId,
+          payout.amount,
+          'nap_plunder',
+          `Anarchist plunder share from [${proposal.tagB}] (NAP #${napId})`,
+          req.user.id,
+        );
+      }
+    }
+
+    if (hasConfiscate) {
+      const [targetEco] = await connection.query(
+        'SELECT COALESCE(balance, 0) AS balance FROM FactionEconomy WHERE factionId = ? FOR UPDATE',
+        [proposal.factionB],
+      );
+      const conf = calculateFascistConfiscation({
+        targetTreasury: Number(targetEco?.balance || 0),
+      });
+      if (conf.treasurySeized > 0) {
+        await debitFactionCoins(
+          connection,
+          proposal.factionB,
+          conf.treasurySeized,
+          'nap_confiscation',
+          `50% treasury confiscated under NAP #${napId} with [${proposal.tagA}]`,
+          req.user.id,
+        );
+        await creditFactionCoins(
+          connection,
+          proposal.factionA,
+          conf.fascistTreasuryGain,
+          'nap_confiscation',
+          `50% treasury confiscated from [${proposal.tagB}] (NAP #${napId})`,
+          req.user.id,
+        );
+      }
+    }
     // Notify proposing faction leaders that target faction accepted the NAP
     const proposerManagers = await connection.query(
       'SELECT uid, `role`, permissions FROM UserFactions WHERE fid = ?',
@@ -1517,8 +1744,9 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
       requireFactionLeader(membership);
       const factionIds = targetFactionId
         ? [factionId, targetFactionId].sort((a, b) => a - b) : [factionId];
+      await ensureEconomyAndWarSchema();
       const factions = await connection.query(
-        'SELECT id FROM Factions WHERE id IN (?) ORDER BY id FOR UPDATE',
+        'SELECT id, ideology FROM Factions WHERE id IN (?) ORDER BY id FOR UPDATE',
         [factionIds],
       );
       failIf(
@@ -1526,6 +1754,7 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
         404,
         'Faction or coalition target not found.',
       );
+      const founderFaction = factions.find((f) => Number(f.id) === factionId);
       const existingMemberships = await connection.query(
         'SELECT am.allianceId, a.allianceType '
         + 'FROM FactionAllianceMembers am '
@@ -1537,11 +1766,14 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
       failIf(!eligibility.ok, eligibility.status, eligibility.error);
 
       if (allianceType === 'union') {
-        await ensureEconomyAndWarSchema();
+        const effectiveUnionCost = getEffectiveDiplomaticCost(
+          COST_CREATE_UNION,
+          founderFaction?.ideology,
+        );
         const unionPaid = await debitFactionCoins(
           connection,
           factionId,
-          COST_CREATE_UNION,
+          effectiveUnionCost,
           'union_create',
           `Founded Union "${name}"`,
           req.user.id,
@@ -1550,7 +1782,7 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
         failIf(
           !unionPaid,
           400,
-          `Your faction treasury needs ${COST_CREATE_UNION} coins to create a Union.`,
+          `Your faction treasury needs ${effectiveUnionCost} coins to create a Union.`,
         );
       }
 
@@ -2337,10 +2569,18 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
     }
     failIf(!declared, 409, 'These factions are already at war.');
     await ensureEconomyAndWarSchema();
+    const [declarerGov] = await connection.query(
+      'SELECT ideology FROM Factions WHERE id = ? LIMIT 1',
+      [factionId],
+    );
+    const effectiveWarCost = getEffectiveDiplomaticCost(
+      COST_DECLARE_WAR,
+      declarerGov?.ideology,
+    );
     const warPaid = await debitFactionCoins(
       connection,
       factionId,
-      COST_DECLARE_WAR,
+      effectiveWarCost,
       'war_declare',
       `Declared war on faction #${otherFactionId}`,
       req.user.id,
@@ -2349,7 +2589,7 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
     failIf(
       !warPaid,
       400,
-      `Your faction treasury needs ${COST_DECLARE_WAR} coins to declare war.`,
+      `Your faction treasury needs ${effectiveWarCost} coins to declare war.`,
     );
 
     // Notify all allies of attacker & defender + send Union Leader escalation call if declarer is in a Union
@@ -3457,6 +3697,15 @@ router.post('/create', async (req, res) => {
   const description = req.body?.description === undefined
     ? '' : validateString(req.body.description, 'description', 0, 500);
   const color = req.body?.color === undefined ? '#ffffff' : validateColor(req.body.color);
+  const governanceValidation = validateFactionGovernanceSelection({
+    culture: req.body?.culture || DEFAULT_FACTION_CULTURE,
+    ideology: req.body?.ideology || DEFAULT_FACTION_IDEOLOGY,
+    subIdeology: req.body?.subIdeology || DEFAULT_FACTION_SUB_IDEOLOGY,
+    governmentType: req.body?.governmentType || DEFAULT_FACTION_GOVERNMENT,
+    electionTermDays: req.body?.electionTermDays,
+  });
+  failIf(!governanceValidation.ok, 400, governanceValidation.error);
+  const governance = governanceValidation.value;
   const flagBuffer = await imageBufferFromBase64(req.body?.flagBase64);
   let savedFlag = null;
   let factionId;
@@ -3486,13 +3735,21 @@ router.post('/create', async (req, res) => {
       );
       const channelId = channels.insertId;
       if (flagBuffer) savedFlag = await saveFlag(0, flagBuffer);
+      const isDemocracy = governance.governmentType === 'democracy';
+      const termStartedAt = isDemocracy ? new Date() : null;
+      const termEndsAt = isDemocracy
+        ? new Date(Date.now() + governance.electionTermDays * 24 * 60 * 60 * 1000)
+        : null;
       const factions = await connection.query(
         'INSERT INTO Factions (cid, ownerId, name, tag, title, description, color, flagUrl, '
-        + 'openJoin, coordinationIds, flags, memberCount, createdAt) '
-        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 1, NOW())',
+        + 'openJoin, coordinationIds, flags, memberCount, '
+        + 'culture, ideology, subIdeology, governmentType, electionTermDays, termStartedAt, termEndsAt, createdAt) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 1, ?, ?, ?, ?, ?, ?, ?, NOW())',
         [
           channelId, req.user.id, tag.toLowerCase(), tag, name, description,
           color, savedFlag?.url || null, JSON.stringify([]),
+          governance.culture, governance.ideology, governance.subIdeology,
+          governance.governmentType, governance.electionTermDays, termStartedAt, termEndsAt,
         ],
       );
       const newFactionId = factions.insertId;
@@ -3512,9 +3769,10 @@ router.post('/create', async (req, res) => {
         'INSERT INTO UserFactions (uid, fid, `role`) VALUES (?, ?, ?)',
         [req.user.id, newFactionId, 'owner'],
       );
+      const initialTax = governance.governmentType === 'commune' ? 0 : DEFAULT_FACTION_TAX_PERCENT;
       await connection.query(
         'INSERT IGNORE INTO FactionEconomy (factionId, balance, taxRate) VALUES (?, 0, ?)',
-        [newFactionId, DEFAULT_FACTION_TAX_PERCENT],
+        [newFactionId, initialTax],
       );
       await connection.query(
         'INSERT INTO UserChannels (uid, cid, lastRead) VALUES (?, ?, NOW())',
@@ -3526,7 +3784,7 @@ router.post('/create', async (req, res) => {
         await factionRoleId(connection, newFactionId, role);
       }
       await setLegacyFactionRole(connection, newFactionId, req.user.id, 'owner');
-      await writeAudit(connection, newFactionId, req.user.id, 'create', null, { tag });
+      await writeAudit(connection, newFactionId, req.user.id, 'create', null, { tag, ...governance });
       return newFactionId;
     });
   } catch (error) {
@@ -3842,11 +4100,18 @@ router.post('/members/permissions', async (req, res) => {
 
 router.post('/transfer-ownership', async (req, res) => {
   req.tickRateLimiter?.(3000);
+  await ensureEconomyAndWarSchema();
   const factionId = parseId(req.body?.factionId, 'factionId');
   const userId = parseId(req.body?.userId, 'userId');
   await transaction(async (connection) => {
     const actor = await requireMembership(req.user.id, factionId, connection);
     failIf(actor.role !== 'owner' || Number(actor.ownerId) !== Number(req.user.id), 403, 'Only the owner can transfer ownership.');
+    const [factionRow] = await connection.query(
+      'SELECT governmentType FROM Factions WHERE id = ? FOR UPDATE',
+      [factionId],
+    );
+    const transferCheck = canTransferFactionLeadership(factionRow?.governmentType);
+    failIf(!transferCheck.allowed, 403, transferCheck.reason);
     failIf(Number(userId) === Number(req.user.id), 400, 'You are already the owner.');
     const target = await requireMembership(userId, factionId, connection);
     failIf(target.role === 'owner' || Number(target.ownerId) === Number(userId), 409, 'This player is already the owner.');
@@ -3858,6 +4123,143 @@ router.post('/transfer-ownership', async (req, res) => {
     await writeAudit(connection, factionId, req.user.id, 'ownership.transfer', userId);
   });
   res.json({ success: true });
+});
+
+router.get('/:id/elections', async (req, res) => {
+  await ensureEconomyAndWarSchema();
+  const factionId = parseId(req.params.id, 'factionId');
+  await getFactionForRequest(req, factionId);
+  const [factionRow] = await pool.query(
+    'SELECT id, ownerId, governmentType, electionTermDays, termStartedAt, termEndsAt '
+    + 'FROM Factions WHERE id = ? LIMIT 1',
+    [factionId],
+  );
+  failIf(!factionRow, 404, 'Faction not found.');
+  const [members, votes] = await Promise.all([
+    pool.query(
+      'SELECT u.id, u.name, uf.`role` FROM UserFactions uf '
+      + 'INNER JOIN Users u ON u.id = uf.uid WHERE uf.fid = ? ORDER BY u.name ASC',
+      [factionId],
+    ),
+    pool.query(
+      'SELECT voterUserId, candidateUserId FROM FactionElectionVotes WHERE factionId = ?',
+      [factionId],
+    ),
+  ]);
+  const evaluation = evaluateDemocraticElection({
+    governmentType: factionRow.governmentType,
+    termEndsAt: factionRow.termEndsAt,
+    electionTermDays: factionRow.electionTermDays,
+    votes,
+    incumbentOwnerId: factionRow.ownerId,
+  });
+  const myVoteRow = votes.find((v) => Number(v.voterUserId) === Number(req.user.id));
+  const tallyMap = new Map(evaluation.tally.map((item) => [item.candidateUserId, item.voteCount]));
+  res.json({
+    factionId,
+    governmentType: factionRow.governmentType || DEFAULT_FACTION_GOVERNMENT,
+    electionTermDays: evaluation.termDays,
+    termStartedAt: factionRow.termStartedAt || null,
+    termEndsAt: factionRow.termEndsAt || null,
+    electionDue: evaluation.electionDue,
+    msRemaining: evaluation.msRemaining,
+    totalVotes: votes.length,
+    myVoteCandidateId: myVoteRow ? Number(myVoteRow.candidateUserId) : null,
+    winnerUserId: evaluation.winnerUserId,
+    candidates: members.map((m) => ({
+      id: Number(m.id),
+      name: m.name,
+      role: m.role,
+      votes: tallyMap.get(Number(m.id)) || 0,
+    })),
+  });
+});
+
+router.post('/:id/elections/vote', async (req, res) => {
+  req.tickRateLimiter?.(1500);
+  await ensureEconomyAndWarSchema();
+  const factionId = parseId(req.params.id, 'factionId');
+  const candidateUserId = parseId(req.body?.candidateUserId, 'candidateUserId');
+  await transaction(async (connection) => {
+    await requireMembership(req.user.id, factionId, connection);
+    const [factionRow] = await connection.query(
+      'SELECT id, governmentType FROM Factions WHERE id = ? FOR UPDATE',
+      [factionId],
+    );
+    failIf(!factionRow, 404, 'Faction not found.');
+    failIf(
+      String(factionRow.governmentType || '').toLowerCase() !== 'democracy',
+      403,
+      'Only Democracy factions hold leadership elections.',
+    );
+    await requireMembership(candidateUserId, factionId, connection);
+    await connection.query(
+      'INSERT INTO FactionElectionVotes (factionId, voterUserId, candidateUserId) VALUES (?, ?, ?) '
+      + 'ON DUPLICATE KEY UPDATE candidateUserId = VALUES(candidateUserId), updatedAt = CURRENT_TIMESTAMP',
+      [factionId, req.user.id, candidateUserId],
+    );
+  });
+  res.json({ success: true, candidateUserId });
+});
+
+router.post('/:id/elections/finalize', async (req, res) => {
+  req.tickRateLimiter?.(2500);
+  await ensureEconomyAndWarSchema();
+  const factionId = parseId(req.params.id, 'factionId');
+  const outcome = await transaction(async (connection) => {
+    await requireMembership(req.user.id, factionId, connection);
+    const [factionRow] = await connection.query(
+      'SELECT id, ownerId, governmentType, electionTermDays, termEndsAt '
+      + 'FROM Factions WHERE id = ? FOR UPDATE',
+      [factionId],
+    );
+    failIf(!factionRow, 404, 'Faction not found.');
+    failIf(
+      String(factionRow.governmentType || '').toLowerCase() !== 'democracy',
+      403,
+      'Only Democracy factions hold leadership elections.',
+    );
+    const votes = await connection.query(
+      'SELECT voterUserId, candidateUserId FROM FactionElectionVotes WHERE factionId = ? FOR UPDATE',
+      [factionId],
+    );
+    const evaluation = evaluateDemocraticElection({
+      governmentType: factionRow.governmentType,
+      termEndsAt: factionRow.termEndsAt,
+      electionTermDays: factionRow.electionTermDays,
+      votes,
+      incumbentOwnerId: factionRow.ownerId,
+    });
+    failIf(!evaluation.electionDue, 409, 'Current leadership term has not yet ended.');
+    const winnerId = evaluation.winnerUserId;
+    failIf(!winnerId, 400, 'No eligible candidate found for election.');
+    const prevOwnerId = Number(factionRow.ownerId);
+    const nextTermStart = new Date();
+    const nextTermEnd = new Date(Date.now() + evaluation.termDays * 24 * 60 * 60 * 1000);
+    await connection.query(
+      'UPDATE Factions SET ownerId = ?, termStartedAt = ?, termEndsAt = ? WHERE id = ?',
+      [winnerId, nextTermStart, nextTermEnd, factionId],
+    );
+    if (prevOwnerId && prevOwnerId !== winnerId) {
+      await connection.query(
+        'UPDATE UserFactions SET `role` = ? WHERE uid = ? AND fid = ?',
+        ['member', prevOwnerId, factionId],
+      );
+      await setLegacyFactionRole(connection, factionId, prevOwnerId, 'member');
+    }
+    await connection.query(
+      'UPDATE UserFactions SET `role` = ? WHERE uid = ? AND fid = ?',
+      ['owner', winnerId, factionId],
+    );
+    await setLegacyFactionRole(connection, factionId, winnerId, 'owner');
+    await connection.query('DELETE FROM FactionElectionVotes WHERE factionId = ?', [factionId]);
+    await writeAudit(connection, factionId, req.user.id, 'election.finalize', winnerId, {
+      termDays: evaluation.termDays,
+      totalVotes: votes.length,
+    });
+    return { winnerUserId: winnerId, termEndsAt: nextTermEnd.toISOString() };
+  });
+  res.json({ success: true, ...outcome });
 });
 
 async function decideApplication(req, res, accepted) {

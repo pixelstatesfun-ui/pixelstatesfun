@@ -23,6 +23,10 @@ import {
   selectShowcaseItems,
   validateProfileBio,
 } from '../../utils/profileAchievements.js';
+import {
+  getLocalizedFactionRankTitle,
+  getLocalizedFactionRoleTitle,
+} from '../../utils/factionGovernance.js';
 
 const router = express.Router();
 
@@ -205,7 +209,7 @@ async function buildProfileShowcasePayload(uid, { includeLocked = false, viewer 
     };
   }
 
-  const [[showcaseRow], persistedRows, badges] = await Promise.all([
+  const [[showcaseRow], persistedRows, badges, primaryFactionRows] = await Promise.all([
     pool.query(
       'SELECT bio, pinnedAchievements, pinnedBadges FROM UserProfileShowcase WHERE userId = ? LIMIT 1',
       [uid],
@@ -215,7 +219,32 @@ async function buildProfileShowcasePayload(uid, { includeLocked = false, viewer 
       [uid],
     ),
     getBadgesOfUser(uid),
+    pool.query(
+      'SELECT f.id, f.name, f.tag, f.title, f.rankCode, f.culture, f.ideology, f.subIdeology, '
+      + 'f.governmentType, f.flags, uf.`role`, rt.title AS rankTitle '
+      + 'FROM UserFactions uf '
+      + 'INNER JOIN Factions f ON f.id = uf.fid '
+      + 'LEFT JOIN FactionRankThresholds rt ON rt.rankCode = f.rankCode '
+      + 'WHERE uf.uid = ? ORDER BY uf.joined DESC LIMIT 1',
+      [uid],
+    ).catch(() => []),
   ]);
+
+  const pfRow = primaryFactionRows?.[0] || null;
+  const primaryFaction = pfRow ? {
+    id: Number(pfRow.id),
+    name: pfRow.name,
+    tag: pfRow.tag || '',
+    title: pfRow.title || pfRow.name,
+    culture: pfRow.culture || 'european',
+    ideology: pfRow.ideology || 'monarchism',
+    subIdeology: pfRow.subIdeology || 'feudal_monarchy',
+    governmentType: pfRow.governmentType || 'monarchy',
+    rankCode: pfRow.rankCode || 'chiefdom',
+    rankTitle: getLocalizedFactionRankTitle(pfRow.culture, pfRow.rankCode, pfRow.rankTitle || 'Chiefdom'),
+    role: pfRow.role || 'member',
+    localizedRoleTitle: getLocalizedFactionRoleTitle(pfRow.culture, pfRow.role || 'member'),
+  } : null;
 
   const persistedMap = new Map();
   for (let i = 0; i < persistedRows.length; i += 1) {
@@ -292,6 +321,7 @@ async function buildProfileShowcasePayload(uid, { includeLocked = false, viewer 
     totalCount: evaluated.totalCount,
     badges,
     showcasedBadges,
+    primaryFaction,
   };
 }
 

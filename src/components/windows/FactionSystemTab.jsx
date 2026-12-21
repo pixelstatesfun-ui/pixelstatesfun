@@ -5,6 +5,10 @@ import TerritorySelector from './TerritorySelector.jsx';
 import DiplomaticNews from './DiplomaticNews.jsx';
 import NapDetailsModal from './NapDetailsModal.jsx';
 import MusicBroadcastPanel from '../MusicBroadcastPanel.jsx';
+import {
+  getEffectiveDiplomaticCost,
+  getEffectiveUnionDuesPercent,
+} from '../../utils/factionGovernance.js';
 
 async function factionRequest(path, options = {}) {
   const response = await fetch(`/api/factions${path}`, {
@@ -825,6 +829,8 @@ const FactionSystemTab = ({
                     onChange={setNapTerms}
                     targetFactionId={napTarget ? Number(napTarget) : null}
                     targetPacts={getPactsForFaction(napTarget)}
+                    proposerIdeology={viewFaction?.ideology || faction?.ideology}
+                    proposerSubIdeology={viewFaction?.subIdeology || faction?.subIdeology}
                   />
                   <button type="submit" className="faction-btn primary" disabled={!napTarget}>
                     {t`Send NAP / Treaty Proposal`}
@@ -885,7 +891,7 @@ const FactionSystemTab = ({
                 >
                   <h4>{t`Declare War`}</h4>
                   <p className="faction-cost-hint">
-                    {t`Declaring war costs 90 coins from your Faction Treasury.`}
+                    {t`Declaring war costs ${getEffectiveDiplomaticCost(90, viewFaction?.ideology || faction?.ideology)} coins from your Faction Treasury.`}
                   </p>
                   <FactionTargetPicker
                     factionId={faction.id}
@@ -898,7 +904,7 @@ const FactionSystemTab = ({
                     className="faction-btn danger"
                     disabled={!warTarget}
                   >
-                    {t`Declare War (90 Coins)`}
+                    {t`Declare War (${getEffectiveDiplomaticCost(90, viewFaction?.ideology || faction?.ideology)} Coins)`}
                   </button>
                 </form>
               )}
@@ -2039,8 +2045,8 @@ const FactionSystemTab = ({
                   },
                   {
                     id: 'union',
-                    title: t`Union (30 Faction Coins)`,
-                    description: t`Long-term multi-faction bloc grouped on leaderboards with a shared Union Coordination drawing layer and 1% daily Union treasury dues.`,
+                    title: t`Union (${getEffectiveDiplomaticCost(30, viewFaction?.ideology || faction?.ideology)} Faction Coins)`,
+                    description: t`Long-term multi-faction bloc grouped on leaderboards with a shared Union Coordination drawing layer and ${getEffectiveUnionDuesPercent({ founderIdeology: viewFaction?.ideology || faction?.ideology })}% daily Union treasury dues.`,
                     disabled: hasPrimaryBloc,
                   },
                   {

@@ -20,6 +20,9 @@ export const ALLOWED_TREATY_TERM_TYPES = new Set([
   'join_coalition',
   'surrender_restrictions',
   'tribute',
+  'collectivize',
+  'plunder',
+  'treasury_confiscation',
   'custom',
   'protect_area',
   'no_attack',
@@ -224,8 +227,14 @@ export function normalizeTerritoryPayload(raw, fallbackCanvasId = 0) {
   return sanitizeSingleTerritory(raw, fallbackCanvasId);
 }
 
-export function normalizeTreatyTerms(rawTerms, fallbackNotes = '') {
-  const notes = typeof fallbackNotes === 'string' ? fallbackNotes.trim().slice(0, 1000) : '';
+export function normalizeTreatyTerms(rawTerms, fallbackNotesOrOptions = '') {
+  const options = (fallbackNotesOrOptions && typeof fallbackNotesOrOptions === 'object')
+    ? fallbackNotesOrOptions
+    : { fallbackNotes: fallbackNotesOrOptions };
+  const notes = typeof options.fallbackNotes === 'string'
+    ? options.fallbackNotes.trim().slice(0, 1000)
+    : '';
+  const maxTribute = Math.max(1, Math.min(45, Math.round(Number(options.maxTribute) || 25)));
   if (typeof rawTerms === 'string') {
     const trimmed = rawTerms.trim();
     if (!trimmed) {
@@ -275,13 +284,22 @@ export function normalizeTreatyTerms(rawTerms, fallbackNotes = '') {
       clean.coords = sanitizeSingleTerritory(item.coords) || undefined;
     }
     if (type === 'tribute') {
-      const amt = Math.max(1, Math.min(25, Math.round(Number(item.dailyAmount ?? item.amount) || 0)));
+      const amt = Math.max(1, Math.min(maxTribute, Math.round(Number(item.dailyAmount ?? item.amount) || 0)));
       if (amt > 0) {
         clean.dailyAmount = amt;
         if (!clean.description) {
           clean.description = `${amt} coins/day tribute`;
         }
       }
+    }
+    if (type === 'collectivize' && !clean.description) {
+      clean.description = 'Seize 50% of opposing treasury & 50% of top 2 richest players (25% Commune treasury, 75% to members).';
+    }
+    if (type === 'plunder' && !clean.description) {
+      clean.description = 'Seize 10% of every opposing player’s gold and distribute equally to Anarchist members.';
+    }
+    if (type === 'treasury_confiscation' && !clean.description) {
+      clean.description = 'Seize 50% of the opposing faction’s treasury.';
     }
     if (typeof item.severKind === 'string' && ['union', 'coalition', 'bilateral'].includes(item.severKind)) {
       clean.severKind = item.severKind;
@@ -298,8 +316,8 @@ export function normalizeTreatyTerms(rawTerms, fallbackNotes = '') {
  * Resolves NAP terms so a Non-Aggression Pact is always valid even when no
  * optional extra clauses (such as cease_activity or tribute) are added.
  */
-export function resolveNapTerms(rawTerms, fallbackNotes = '') {
-  const normalized = normalizeTreatyTerms(rawTerms, fallbackNotes);
+export function resolveNapTerms(rawTerms, fallbackNotesOrOptions = '') {
+  const normalized = normalizeTreatyTerms(rawTerms, fallbackNotesOrOptions);
   if (normalized.length > 0) {
     return normalized;
   }
@@ -320,6 +338,9 @@ export function summarizeTreatyTerm(term) {
     ['join_coalition', 'Join Coalition'],
     ['surrender_restrictions', 'Surrender Restrictions'],
     ['tribute', 'Daily Tribute'],
+    ['collectivize', 'Collectivize'],
+    ['plunder', 'Plunder'],
+    ['treasury_confiscation', 'Treasury Confiscation'],
     ['protect_area', 'Protected Territory'],
     ['no_attack', 'Non-Aggression'],
     ['border_agreement', 'Border Agreement'],

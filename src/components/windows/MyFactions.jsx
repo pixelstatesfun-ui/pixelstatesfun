@@ -66,6 +66,20 @@ import {
   resolveFactionManagementAccess,
   resolveEffectiveFactionSubTab,
 } from '../../utils/factionConfigAccess.js';
+import {
+  canTransferFactionLeadership,
+  getCultureById,
+  getCultureThemeStyle,
+  getEffectiveFactionMaxTaxRate,
+  getEffectiveFactionMaxWealthTaxRate,
+  getGovernmentById,
+  getIdeologyById,
+  getLocalizedFactionRankTitle,
+  getLocalizedFactionRoleTitle,
+  getSubIdeologyById,
+} from '../../utils/factionGovernance.js';
+import FactionGovernanceEmblem from '../FactionGovernanceEmblem.jsx';
+import FactionCreationWizard from './FactionCreationWizard.jsx';
 
 const EMPTY_ARRAY = [];
 const EMPTY_OBJECT = {};
@@ -136,14 +150,6 @@ function resolveAvatarUrl(avatarVal) {
   const [url] = getUrlsFromMediaIdAndName(avatarVal, 'avatar');
   return url ? cdn`${url}` : null;
 }
-
-const ROLE_NAMES = {
-  owner: t`Owner`,
-  leader: t`Leader`,
-  deputy: t`Deputy`,
-  officer: t`Officer`,
-  member: t`Member`,
-};
 
 const PERMISSION_CONFIG = [
   { key: 'manageFaction', label: t`Manage Faction Settings`, desc: t`Edit title, description, privacy, and open join` },
@@ -361,6 +367,16 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   const [economyNotice, setEconomyNotice] = useState('');
   const [memberTaxExempt, setMemberTaxExempt] = useState(false);
 
+  // Multi-step Faction Creation Wizard state (Culture -> Ideology+SubIdeology -> Government)
+  const [wizardSelection, setWizardSelection] = useState(null);
+  const [wizardConfirmed, setWizardConfirmed] = useState(false);
+
+  // Democratic Elections state (when governmentType === 'democracy')
+  const [electionData, setElectionData] = useState(null);
+  const [electionLoading, setElectionLoading] = useState(false);
+  const [electionBusy, setElectionBusy] = useState(false);
+  const [electionNotice, setElectionNotice] = useState('');
+
   const canCreateFaction = totalPixels >= 50000;
 
   const myFactionId = myFactionDetails?.id || null;
@@ -532,15 +548,82 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
       if (!isMountedRef.current || reqSeqRef.current.economy !== seq) return;
       setFactionEconomy(res);
       if (res?.faction) {
+        const govType = res.faction.governmentType || myFactionDetails?.governmentType;
+        const ideo = res.faction.ideology || myFactionDetails?.ideology;
         const cap = res.faction.maxTaxRate
-          ?? getMaxFactionTaxRateForRank(res.faction.rankCode, res.faction.memberCount);
-        setTaxRateDraft(String(resolveEffectiveFactionTaxRate(res.faction.taxRate, cap)));
-        setWealthTaxRateDraft(String(resolveEffectiveFactionWealthTaxRate(res.faction.wealthTaxRate)));
+          ?? getEffectiveFactionMaxTaxRate({
+            baseMaxTaxRate: getMaxFactionTaxRateForRank(res.faction.rankCode, res.faction.memberCount),
+            ideology: ideo,
+            governmentType: govType,
+          });
+        const wCap = res.faction.maxWealthTaxRate
+          ?? getEffectiveFactionMaxWealthTaxRate({
+            ideology: ideo,
+            governmentType: govType,
+          });
+        setTaxRateDraft(String(govType === 'commune' ? 0 : resolveEffectiveFactionTaxRate(res.faction.taxRate, cap)));
+        setWealthTaxRateDraft(String(govType === 'commune' ? 0 : resolveEffectiveFactionWealthTaxRate(res.faction.wealthTaxRate, wCap)));
       }
     } catch {
       // ignore economy fetch error if guest
     }
-  }, [currentUserId]);
+  }, [currentUserId, myFactionDetails?.governmentType, myFactionDetails?.ideology]);
+
+  const loadElections = useCallback(async () => {
+    if (!myFactionId || myFactionDetails?.governmentType !== 'democracy') {
+      setElectionData(null);
+      return;
+    }
+    setElectionLoading(true);
+    try {
+      const res = await requestJson(`/api/factions/${myFactionId}/elections`);
+      if (isMountedRef.current) {
+        setElectionData(res);
+      }
+    } catch {
+      // ignore election load error
+    } finally {
+      if (isMountedRef.current) setElectionLoading(false);
+    }
+  }, [myFactionId, myFactionDetails?.governmentType]);
+
+  const handleCastElectionVote = useCallback(async (candidateUserId) => {
+    if (!myFactionId || electionBusy) return;
+    setElectionBusy(true);
+    setElectionNotice('');
+    setErrors([]);
+    try {
+      await requestJson(`/api/factions/${myFactionId}/elections/vote`, {
+        method: 'POST',
+        body: JSON.stringify({ candidateUserId }),
+      });
+      setElectionNotice(t`Your vote has been recorded.`);
+      await loadElections();
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setElectionBusy(false);
+    }
+  }, [myFactionId, electionBusy, loadElections]);
+
+  const handleFinalizeElection = useCallback(async () => {
+    if (!myFactionId || electionBusy) return;
+    setElectionBusy(true);
+    setElectionNotice('');
+    setErrors([]);
+    try {
+      const res = await requestJson(`/api/factions/${myFactionId}/elections/finalize`, {
+        method: 'POST',
+        body: '{}',
+      });
+      setElectionNotice(res.message || t`Election finalized and new leadership term started.`);
+      await Promise.all([loadMyFaction(), loadMembers(), loadElections()]);
+    } catch (err) {
+      setErrors([err.message]);
+    } finally {
+      setElectionBusy(false);
+    }
+  }, [myFactionId, electionBusy, loadElections, loadMembers, loadMyFaction]);
 
   useEffect(() => {
     if (page === 'diplomacy') {
@@ -554,6 +637,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
     if (subTab === 'members') {
       loadMembers();
       loadFactionEconomy();
+      loadElections();
     } else if (subTab === 'notifications') loadApplications();
     else if (subTab === 'naps' || (subTab === 'diplomacy' && diplomacyTab === 'naps')) {
       loadNaps();
@@ -564,6 +648,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
       loadFactionEconomy();
     } else if (subTab === 'home') {
       loadFactionEconomy();
+      loadElections();
     }
   }, [
     isDiplomacyMode,
@@ -575,6 +660,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
     loadNaps,
     loadTemplate,
     loadFactionEconomy,
+    loadElections,
   ]);
 
   useEffect(() => {
@@ -1242,11 +1328,27 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
     setEconomyNotice('');
     setErrors([]);
     try {
+      const govType = myFactionDetails?.governmentType || factionEconomy?.faction?.governmentType;
+      const ideo = myFactionDetails?.ideology || factionEconomy?.faction?.ideology;
+      if (govType === 'commune') {
+        setErrors([t`Commune governments cannot collect taxes (0% tax enforced).`]);
+        return;
+      }
       const tierMaxTax = factionEconomy?.faction?.maxTaxRate
         ?? myFactionDetails?.maxTaxRate
-        ?? getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, myFactionDetails?.memberCount);
+        ?? getEffectiveFactionMaxTaxRate({
+          baseMaxTaxRate: getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, myFactionDetails?.memberCount),
+          ideology: ideo,
+          governmentType: govType,
+        });
+      const tierMaxWealthTax = factionEconomy?.faction?.maxWealthTaxRate
+        ?? myFactionDetails?.maxWealthTaxRate
+        ?? getEffectiveFactionMaxWealthTaxRate({
+          ideology: ideo,
+          governmentType: govType,
+        });
       const rate = Math.max(0, Math.min(tierMaxTax, Number(taxRateDraft) || 0));
-      const wealthRate = Math.max(0, Math.min(MAX_FACTION_WEALTH_TAX_PERCENT, Number(wealthTaxRateDraft) || 0));
+      const wealthRate = Math.max(0, Math.min(tierMaxWealthTax, Number(wealthTaxRateDraft) || 0));
       const res = await requestJson(`/api/factions/economy/faction/${myFactionDetails.id}/tax-config`, {
         method: 'POST',
         body: JSON.stringify({ taxRate: rate, wealthTaxRate: wealthRate }),
@@ -1461,6 +1563,9 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   const changePage = useCallback((newPage) => () => {
     setSubmitting(false);
     setErrors([]);
+    if (newPage === 'create') {
+      setWizardConfirmed(false);
+    }
     if (isDiplomacyMode && (newPage === 'directory' || newPage === 'stats')) {
       link('MYFACTIONS', {
         target: 'parent',
@@ -1577,7 +1682,15 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
       }
 
       const { errors: respErrors, patches } = await requestCreateFaction(
-        name, tag, title, description, isPrivate, isPublic, avatarId, bannerId,
+        name,
+        tag,
+        title,
+        description,
+        isPrivate,
+        isPublic,
+        avatarId,
+        bannerId,
+        wizardSelection,
       );
       if (patches) {
         dispatch(applyPatches(patches));
@@ -1586,6 +1699,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
         setErrors(respErrors);
       } else {
         setErrors([]);
+        setWizardConfirmed(false);
         setPage('list');
         setSubTab('home');
         await loadMyFaction();
@@ -1595,7 +1709,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
     } finally {
       setSubmitting(false);
     }
-  }, [submitting, dispatch, loadMyFaction]);
+  }, [submitting, dispatch, loadMyFaction, wizardSelection]);
 
   const safeNapsList = Array.isArray(napsList) ? napsList : EMPTY_ARRAY;
   const safeMembersList = Array.isArray(membersList) ? membersList : EMPTY_ARRAY;
@@ -1717,19 +1831,52 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   } = factionAccess;
   const effectiveSubTab = resolveEffectiveFactionSubTab(subTab, factionAccess);
 
+  const myCulture = getCultureById(myFactionDetails?.culture || factionEconomy?.faction?.culture);
+  const myIdeology = getIdeologyById(myFactionDetails?.ideology || factionEconomy?.faction?.ideology);
+  const mySubIdeology = getSubIdeologyById(
+    myIdeology.id,
+    myFactionDetails?.subIdeology || factionEconomy?.faction?.subIdeology,
+  );
+  const myGovernment = getGovernmentById(
+    myFactionDetails?.governmentType || factionEconomy?.faction?.governmentType,
+  );
+  const myCultureThemeStyle = getCultureThemeStyle(myCulture.id);
+  const isCommuneGov = myGovernment.id === 'commune';
+  const isTyrannyGov = myGovernment.id === 'tyranny';
+  const isDemocracyGov = myGovernment.id === 'democracy';
+  const leadershipTransferCheck = canTransferFactionLeadership(myGovernment.id);
+
   const effectiveMaxTax = factionEconomy?.faction?.maxTaxRate
     ?? myFactionDetails?.maxTaxRate
-    ?? getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, memberCount);
-  const effectiveRankTitle = factionEconomy?.faction?.rankTitle
-    || myFactionDetails?.rankTitle
-    || t`Chiefdom`;
-  const currentIncomeTax = resolveEffectiveFactionTaxRate(
-    factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate,
-    effectiveMaxTax,
+    ?? getEffectiveFactionMaxTaxRate({
+      baseMaxTaxRate: getMaxFactionTaxRateForRank(myFactionDetails?.rankCode, memberCount),
+      ideology: myIdeology.id,
+      governmentType: myGovernment.id,
+    });
+  const effectiveMaxWealthTax = factionEconomy?.faction?.maxWealthTaxRate
+    ?? myFactionDetails?.maxWealthTaxRate
+    ?? getEffectiveFactionMaxWealthTaxRate({
+      baseMaxWealthTaxRate: MAX_FACTION_WEALTH_TAX_PERCENT,
+      ideology: myIdeology.id,
+      governmentType: myGovernment.id,
+    });
+  const effectiveRankTitle = getLocalizedFactionRankTitle(
+    myCulture.id,
+    factionEconomy?.faction?.rankCode || myFactionDetails?.rankCode,
+    factionEconomy?.faction?.rankTitle || myFactionDetails?.rankTitle || t`Chiefdom`,
   );
-  const currentWealthTax = resolveEffectiveFactionWealthTaxRate(
-    factionEconomy?.faction?.wealthTaxRate ?? myFactionDetails?.wealthTaxRate,
-  );
+  const currentIncomeTax = isCommuneGov
+    ? 0
+    : resolveEffectiveFactionTaxRate(
+      factionEconomy?.faction?.taxRate ?? myFactionDetails?.taxRate,
+      effectiveMaxTax,
+    );
+  const currentWealthTax = isCommuneGov
+    ? 0
+    : resolveEffectiveFactionWealthTaxRate(
+      factionEconomy?.faction?.wealthTaxRate ?? myFactionDetails?.wealthTaxRate,
+      effectiveMaxWealthTax,
+    );
   const tributesReceiving = Array.isArray(factionEconomy?.faction?.tributesReceiving)
     ? factionEconomy.faction.tributesReceiving
     : EMPTY_ARRAY;
@@ -1776,13 +1923,93 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
     </nav>
   );
 
-  const renderCreatePage = () => (
-    <div key="page-create">
-      <p className="faction-requirement">
-        {t`Creating a faction requires at least 50,000 placed pixels.`}
-        {` ${Number(totalPixels || 0).toLocaleString()} / 50,000`}
-      </p>
-      <form onSubmit={submitCreateFaction} className="client-form">
+  const renderCreatePage = () => {
+    if (!wizardConfirmed) {
+      return (
+        <div key="page-create-wizard">
+          <FactionCreationWizard
+            initialSelection={wizardSelection}
+            onComplete={(selection) => {
+              setWizardSelection(selection);
+              setWizardConfirmed(true);
+              setErrors([]);
+            }}
+            onCancel={changePage('list')}
+          />
+        </div>
+      );
+    }
+
+    const chosenCulture = getCultureById(wizardSelection?.culture);
+    const chosenIdeology = getIdeologyById(wizardSelection?.ideology);
+    const chosenSubIdeology = getSubIdeologyById(chosenIdeology.id, wizardSelection?.subIdeology);
+    const chosenGovernment = getGovernmentById(wizardSelection?.governmentType);
+
+    return (
+      <div
+        key="page-create-details"
+        className="fc-themed-scope"
+        data-faction-culture={chosenCulture.id}
+        style={getCultureThemeStyle(chosenCulture.id)}
+      >
+        <div className="fc-selected-doctrine-banner">
+          <div className="fc-selected-doctrine-items">
+            <div className="fc-doctrine-item">
+              <FactionGovernanceEmblem
+                emblemId={chosenCulture.emblemId}
+                size={18}
+                color={chosenCulture.theme.gold || chosenCulture.theme.accent}
+              />
+              <div>
+                <span>{t`Culture`}</span>
+                <strong>{chosenCulture.name}</strong>
+              </div>
+            </div>
+            <div className="fc-doctrine-item">
+              <FactionGovernanceEmblem
+                emblemId={chosenIdeology.emblemId}
+                size={18}
+                color={chosenIdeology.accent}
+              />
+              <div>
+                <span>{t`Ideology`}</span>
+                <strong>
+                  {chosenIdeology.name}
+                  {chosenSubIdeology ? ` · ${chosenSubIdeology.name}` : ''}
+                </strong>
+              </div>
+            </div>
+            <div className="fc-doctrine-item">
+              <FactionGovernanceEmblem
+                emblemId={chosenGovernment.emblemId}
+                size={18}
+                color={chosenGovernment.accent}
+              />
+              <div>
+                <span>{t`Government`}</span>
+                <strong>
+                  {chosenGovernment.name}
+                  {chosenGovernment.id === 'democracy' && wizardSelection?.electionTermDays
+                    ? ` (${wizardSelection.electionTermDays}d)`
+                    : ''}
+                </strong>
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="faction-btn sm"
+            onClick={() => setWizardConfirmed(false)}
+          >
+            {t`Change`}
+          </button>
+        </div>
+
+        <p className="faction-requirement">
+          {t`Creating a faction requires at least 50,000 placed pixels.`}
+          {` ${Number(totalPixels || 0).toLocaleString()} / 50,000`}
+        </p>
+        <form onSubmit={submitCreateFaction} className="client-form">
             <div className="form-group">
               <label>{t`Name`}:
                 <input
@@ -1904,13 +2131,19 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
               </button>
             </div>
           </form>
-    </div>
-  );
+      </div>
+    );
+  };
 
   const renderMyFactionPanel = () => {
     if (!isDedicatedDiplomacyPage && effectiveSubTab === 'home') {
       return (
-        <div key="subpanel-home" className="faction-home-card faction-home-profile-card">
+        <div
+          key="subpanel-home"
+          className="faction-home-card faction-home-profile-card fc-themed-card"
+          data-faction-culture={myCulture.id}
+          style={myCultureThemeStyle}
+        >
                 <div
                   className="faction-home-card-banner"
                   style={bannerUrl ? { backgroundImage: `url("${bannerUrl}")` } : undefined}
@@ -1991,6 +2224,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                 <div className="faction-home-info">
                   <div className="faction-home-title">
                     <span>[{factionTag}] {factionTitle} #{factionId}</span>
+                    <span className="faction-badge fc-culture-rank-badge">{effectiveRankTitle}</span>
                     <button
                       type="button"
                       className="faction-icon-btn"
@@ -2004,6 +2238,49 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     {copiedTag && <span className="faction-copied-hint">{t`Copied!`}</span>}
                   </div>
 
+                  {/* Culture, Ideology (with Emblem & Sub-Ideology) & Government Strip */}
+                  <div className="fc-governance-strip fc-governance-strip-home">
+                    <div className="fc-governance-cell">
+                      <span className="fc-governance-icon" style={{ color: myCulture.theme.gold || myCulture.theme.accent }}>
+                        <FactionGovernanceEmblem emblemId={myCulture.emblemId} size={18} />
+                      </span>
+                      <div className="fc-governance-copy">
+                        <span className="fc-governance-label">{t`Culture`}</span>
+                        <strong className="fc-governance-value">{myCulture.name}</strong>
+                      </div>
+                    </div>
+                    <div className="fc-governance-cell">
+                      <span className="fc-governance-icon" style={{ color: myIdeology.accent }}>
+                        <FactionGovernanceEmblem emblemId={myIdeology.emblemId} size={18} />
+                      </span>
+                      <div className="fc-governance-copy">
+                        <span className="fc-governance-label">{t`Ideology`}</span>
+                        <strong className="fc-governance-value">
+                          {myIdeology.name}
+                          {mySubIdeology ? ` · ${mySubIdeology.name}` : ''}
+                        </strong>
+                      </div>
+                    </div>
+                    <div className="fc-governance-cell">
+                      <span className="fc-governance-icon" style={{ color: myGovernment.accent }}>
+                        <FactionGovernanceEmblem emblemId={myGovernment.emblemId} size={18} />
+                      </span>
+                      <div className="fc-governance-copy">
+                        <span className="fc-governance-label">{t`Government`}</span>
+                        <strong className="fc-governance-value">
+                          {myGovernment.name}
+                          {isDemocracyGov && (myFactionDetails?.electionTermDays || electionData?.termDays)
+                            ? ` (${myFactionDetails?.electionTermDays || electionData?.termDays}d)`
+                            : isCommuneGov
+                              ? ` (${t`Tax-Free`})`
+                              : isTyrannyGov
+                                ? ` (${t`Permanent Ruler`})`
+                                : ''}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="faction-home-stat">{t`Pixels`}: {formatPixels(totalPixelsCount)}</div>
                   <div className="faction-home-stat">{t`Today placed pixels`}: {formatPixels(todayPixelsCount)}</div>
                   <div className="faction-home-stat">{t`Members`}: {memberCount}</div>
@@ -2013,13 +2290,73 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     {t`coins`}
                   </div>
                   <div className="faction-home-stat">
-                    {t`Income Tax`}: {currentIncomeTax}% ({t`max`} {effectiveMaxTax}%)
+                    {t`Income Tax`}: {currentIncomeTax}% ({isCommuneGov ? t`Commune: 0% enforced` : `${t`max`} ${effectiveMaxTax}%`})
                   </div>
                   <div className="faction-home-stat">
-                    {t`Wealth Tax`}: {currentWealthTax}% ({t`max`} {MAX_FACTION_WEALTH_TAX_PERCENT}%)
+                    {t`Wealth Tax`}: {currentWealthTax}% ({isCommuneGov ? t`Commune: 0% enforced` : `${t`max`} ${effectiveMaxWealthTax}%`})
                   </div>
                   <div className="faction-home-stat">{t`Created date`}: {formatFactionDate(createdDate)}</div>
                   <div className="faction-home-desc">{descriptionText}</div>
+
+                  {/* Democratic Elections Panel for Democracy Governments */}
+                  {isDemocracyGov && (
+                    <section className="fc-election-panel" aria-label={t`Democratic Leadership Elections`}>
+                      <div className="fc-election-head">
+                        <div>
+                          <h4>{t`Democratic Leadership Elections`}</h4>
+                          <small>
+                            {electionData?.electionDue
+                              ? t`Current term has ended — cast your ballot or finalize the election.`
+                              : electionData?.termEndsAt
+                                ? `${t`Term ends`} ${formatDateOnly(electionData.termEndsAt)} (${electionData.termDays || myFactionDetails?.electionTermDays || 30} ${t`days`})`
+                                : t`Leaders are elected after each term (14–60 days).`}
+                          </small>
+                        </div>
+                        {electionData?.electionDue && (
+                          <button
+                            type="button"
+                            className="faction-btn primary sm"
+                            disabled={electionBusy}
+                            onClick={handleFinalizeElection}
+                          >
+                            {electionBusy ? t`Finalizing...` : t`Finalize Election`}
+                          </button>
+                        )}
+                      </div>
+                      {electionNotice && (
+                        <p className="faction-economy-notice" role="status">{electionNotice}</p>
+                      )}
+                      {electionLoading && !electionData ? (
+                        <p className="faction-empty">{t`Loading election ballot...`}</p>
+                      ) : Array.isArray(electionData?.candidates) && electionData.candidates.length > 0 ? (
+                        <div className="fc-election-ballot">
+                          {electionData.candidates.map((cand) => {
+                            const isMyVote = Number(electionData.myVoteCandidateId) === Number(cand.userId);
+                            return (
+                              <div key={cand.userId} className={`fc-election-row${isMyVote ? ' is-voted' : ''}`}>
+                                <div className="fc-election-candidate">
+                                  <strong>{cand.name}</strong>
+                                  <span>
+                                    {getLocalizedFactionRoleTitle(myCulture.id, cand.role)} · {cand.votes} {cand.votes === 1 ? t`vote` : t`votes`}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  className={`faction-btn sm${isMyVote ? ' primary' : ''}`}
+                                  disabled={electionBusy || isMyVote}
+                                  onClick={() => handleCastElectionVote(cand.userId)}
+                                >
+                                  {isMyVote ? t`Voted` : t`Vote`}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="faction-empty">{t`No eligible candidates yet.`}</p>
+                      )}
+                    </section>
+                  )}
                 </div>
 
                 <button
@@ -2107,7 +2444,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                             </td>
                             <td>
                               <span className={`faction-role-pill ${member.role || 'member'}`}>
-                                {ROLE_NAMES[member.role] || member.role}
+                                {getLocalizedFactionRoleTitle(myCulture.id, member.role)}
                               </span>
                             </td>
                             <td>{member.total === undefined ? '—' : formatPixels(member.total)}</td>
@@ -2507,12 +2844,25 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                         <div className="faction-economy-stat">
                           <span className="faction-economy-stat-label">{t`Wealth Tax`}:</span>
                           <strong className="faction-economy-stat-value">{currentWealthTax}%</strong>
-                          <span className="faction-economy-stat-meta">({t`max`} {MAX_FACTION_WEALTH_TAX_PERCENT}%)</span>
+                          <span className="faction-economy-stat-meta">({t`max`} {effectiveMaxWealthTax}%)</span>
                         </div>
                       </div>
-                      <p className="faction-economy-hint">
-                        {t`Higher faction tiers unlock higher income tax caps (3% Chiefdom → 10% Princedom → 20% Empire). Daily wealth tax (up to 2%) is collected from member coin balances. Only the Faction Leader can withdraw up to 10% of the treasury once per day.`}
-                      </p>
+                      {isCommuneGov ? (
+                        <p className="faction-economy-hint" role="note">
+                          <strong>{t`Commune Government:`}</strong>{' '}
+                          {t`Communes cannot collect income or wealth taxes (0% tax enforced).`}
+                        </p>
+                      ) : (
+                        <p className="faction-economy-hint">
+                          {t`Higher faction tiers unlock higher income tax caps (3% Chiefdom → 10% Princedom → 20% Empire). Socialism adds +3% tax capacity and Democracy adds +1%. Only the Faction Leader can withdraw up to 10% of the treasury once per day.`}
+                        </p>
+                      )}
+                      {!leadershipTransferCheck.allowed && (
+                        <p className="faction-economy-hint" role="note">
+                          <strong>{t`Tyranny Government:`}</strong>{' '}
+                          {t`Leadership is permanently bound to the founding ruler and cannot be transferred.`}
+                        </p>
+                      )}
                       {economyNotice && <p className="faction-economy-notice" role="status">{economyNotice}</p>}
                       {(tributesReceiving.length > 0 || tributesPaying.length > 0) && (
                         <div className="faction-tribute-summary">
@@ -2530,7 +2880,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                       )}
                     </div>
                     <div className="faction-economy-controls">
-                      {canEditTaxPolicy && (
+                      {canEditTaxPolicy && !isCommuneGov && (
                         <form className="faction-economy-inline-form" onSubmit={handleSaveTaxRate}>
                           <label>
                             <span>{t`Income Tax %`} (0–{effectiveMaxTax})</span>
@@ -2544,11 +2894,11 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                             />
                           </label>
                           <label>
-                            <span>{t`Wealth Tax %`} (0–{MAX_FACTION_WEALTH_TAX_PERCENT})</span>
+                            <span>{t`Wealth Tax %`} (0–{effectiveMaxWealthTax})</span>
                             <input
                               type="number"
                               min="0"
-                              max={String(MAX_FACTION_WEALTH_TAX_PERCENT)}
+                              max={String(effectiveMaxWealthTax)}
                               step="0.25"
                               value={wealthTaxRateDraft}
                               onInput={(e) => setWealthTaxRateDraft(e.currentTarget.value)}
@@ -3223,6 +3573,8 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                             onChange={setNapConditions}
                             targetFactionId={matchedFactionId}
                             targetPacts={matchedTargetPacts}
+                            proposerIdeology={myFactionDetails?.ideology}
+                            proposerSubIdeology={myFactionDetails?.subIdeology}
                           />
                         );
                       })()}
@@ -3506,7 +3858,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                     <div>
                       <strong style={{ fontSize: '1rem', display: 'block' }}>{selectedMember.name || selectedMember.username}</strong>
                       <span style={{ fontSize: '0.8rem', color: 'var(--caption-txt-color, #6b7280)' }}>
-                        {t`Current Role`}: {ROLE_NAMES[selectedMember.role] || selectedMember.role}
+                        {t`Current Role`}: {getLocalizedFactionRoleTitle(myCulture.id, selectedMember.role)}
                       </span>
                     </div>
                   </div>
@@ -3518,10 +3870,10 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                         value={memberRole}
                         onChange={(e) => handleRoleChange(e.target.value)}
                       >
-                        <option value="member">{t`Member (Regular)`}</option>
-                        <option value="officer">{t`Officer (Moderator)`}</option>
-                        <option value="deputy">{t`Deputy (Administrator)`}</option>
-                        <option value="leader">{t`Leader (Co-Leader)`}</option>
+                        <option value="member">{getLocalizedFactionRoleTitle(myCulture.id, 'member')} ({t`Member`})</option>
+                        <option value="officer">{getLocalizedFactionRoleTitle(myCulture.id, 'officer')} ({t`Officer`})</option>
+                        <option value="deputy">{getLocalizedFactionRoleTitle(myCulture.id, 'deputy')} ({t`Deputy`})</option>
+                        <option value="leader">{getLocalizedFactionRoleTitle(myCulture.id, 'leader')} ({t`Leader`})</option>
                       </select>
                       <small style={{ color: 'var(--caption-txt-color, #6b7280)', fontSize: '0.78rem' }}>
                         {t`Changing role automatically updates default permission presets below.`}
@@ -3675,7 +4027,12 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
         ))}
 
         {myFactionDetails ? (
-          <div key="my-faction-member" className="my-faction-container">
+          <div
+            key="my-faction-member"
+            className="my-faction-container fc-themed-scope"
+            data-faction-culture={myCulture.id}
+            style={myCultureThemeStyle}
+          >
             {!isDedicatedDiplomacyPage && (
               <nav className="faction-subtabs">
                 <button
