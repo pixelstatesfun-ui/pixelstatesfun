@@ -17,6 +17,7 @@ import {
   TILE_ZOOM_LEVEL,
 } from './constants.js';
 import { mod, getMaxTiledZoom } from './utils.js';
+import { createDeduplicatedQueue } from '../utils/serverPerf.js';
 
 
 const CanvasUpdaters = {};
@@ -27,21 +28,33 @@ const CanvasUpdaters = {};
 const worker = new Worker(path.resolve('workers', 'tilewriter.js'));
 
 /*
- * queue of tasks that is worked on in FIFO
+ * queue of tasks that is worked on in FIFO (O(1) enqueue/dequeue)
  */
-const taskQueue = [];
+let taskQueue = [];
+let taskQueueHead = 0;
 
 function enqueueTask(task) {
-  if (!taskQueue.length) {
+  const isEmpty = taskQueueHead >= taskQueue.length;
+  taskQueue.push(task);
+  if (isEmpty) {
     worker.postMessage(task);
   }
-  taskQueue.push(task);
 }
 
 worker.on('message', () => {
-  taskQueue.shift();
-  if (taskQueue.length) {
-    worker.postMessage(taskQueue[0]);
+  if (taskQueueHead < taskQueue.length) {
+    taskQueue[taskQueueHead] = undefined;
+    taskQueueHead += 1;
+  }
+  if (taskQueueHead < taskQueue.length) {
+    worker.postMessage(taskQueue[taskQueueHead]);
+    if (taskQueueHead >= 64 && taskQueueHead * 2 >= taskQueue.length) {
+      taskQueue = taskQueue.slice(taskQueueHead);
+      taskQueueHead = 0;
+    }
+  } else {
+    taskQueue.length = 0;
+    taskQueueHead = 0;
   }
 });
 
@@ -69,11 +82,11 @@ class CanvasUpdater {
   /*
    * @param zoom tilezoomlevel to update
    */
-  async updateZoomlevelTiles(zoom) {
+  updateZoomlevelTiles(zoom) {
     const queue = this.TileLoadingQueues[zoom];
     if (typeof queue === 'undefined') return;
 
-    const tile = queue.shift();
+    const tile = queue.dequeue();
     if (typeof tile !== 'undefined') {
       const width = TILE_ZOOM_LEVEL ** zoom;
       const cx = mod(tile, width);
@@ -113,8 +126,7 @@ class CanvasUpdater {
         const [ucx, ucy] = [cx, cy].map((z) => Math.floor(z / TILE_ZOOM_LEVEL));
         const upperTile = ucx + ucy * (TILE_ZOOM_LEVEL ** (zoom - 1));
         const upperQueue = this.TileLoadingQueues[zoom - 1];
-        if (~upperQueue.indexOf(upperTile)) return;
-        upperQueue.push(upperTile);
+        if (!upperQueue.enqueue(upperTile)) return;
         logger.info(`Tiling: Enqueued ${zoom - 1}, ${ucx}, ${ucy} for reload`);
       }
     }
@@ -128,15 +140,10 @@ class CanvasUpdater {
     const queue = this.TileLoadingQueues[Math.max(this.maxTiledZoom - 1, 0)];
     if (typeof queue === 'undefined') return;
 
-    const [cx, cy] = chunk.map((z) => Math.floor(z / TILE_ZOOM_LEVEL));
+    const cx = Math.floor(chunk[0] / TILE_ZOOM_LEVEL);
+    const cy = Math.floor(chunk[1] / TILE_ZOOM_LEVEL);
     const chunkOffset = cx + cy * this.firstZoomtileWidth;
-    if (~queue.indexOf(chunkOffset)) return;
-    queue.push(chunkOffset);
-    /*
-    logger.info(
-      `Tiling: Enqueued ${cx}, ${cy} / ${this.id} for basezoom reload`,
-    );
-    */
+    queue.enqueue(chunkOffset);
   }
 
   /*
@@ -163,24 +170,28 @@ class CanvasUpdater {
       });
     }
     for (let c = 0; c < this.maxTiledZoom; c += 1) {
-      this.TileLoadingQueues.push([]);
+      this.TileLoadingQueues.push(createDeduplicatedQueue());
       const invZoom = this.maxTiledZoom - c;
       // eslint-disable-next-line max-len
       const timeout = TILE_ZOOM_LEVEL ** (2 * invZoom) * (6 / TILE_ZOOM_LEVEL ** 2) * 1000;
       logger.info(
         `Tiling: Set interval for zoomlevel ${c} update to ${timeout / 1000}`,
       );
-      setTimeout(() => {
-        setInterval(this.updateZoomlevelTiles, timeout, c);
+      const startTimer = setTimeout(() => {
+        const interval = setInterval(this.updateZoomlevelTiles, timeout, c);
+        if (typeof interval.unref === 'function') interval.unref();
       }, Math.floor(Math.random() * timeout));
+      if (typeof startTimer.unref === 'function') startTimer.unref();
     }
     if (this.maxTiledZoom === 0) {
       // in the case of canvasSize == 256
-      this.TileLoadingQueues.push([]);
+      this.TileLoadingQueues.push(createDeduplicatedQueue());
       const timeout = 5 * 60 * 1000;
-      setTimeout(() => {
-        setInterval(this.updateZoomlevelTiles, timeout, 0);
+      const startTimer = setTimeout(() => {
+        const interval = setInterval(this.updateZoomlevelTiles, timeout, 0);
+        if (typeof interval.unref === 'function') interval.unref();
       }, Math.floor(Math.random() * timeout));
+      if (typeof startTimer.unref === 'function') startTimer.unref();
     }
   }
 }

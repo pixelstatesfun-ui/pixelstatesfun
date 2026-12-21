@@ -375,8 +375,9 @@ export class Ranks {
     const histStats = await getTopDailyHistory();
     const hisUsers = await populateUserIdObj(histStats.users);
     histStats.users = hisUsers.filter((r) => r.name);
+    const validHistUserIds = new Set(histStats.users.map((u) => u.id));
     histStats.stats = histStats.stats.map((day) => day.filter(
-      (r) => histStats.users.some((u) => u.id === r.id),
+      (r) => validHistUserIds.has(r.id),
     ));
     const ret = {
       prevTop,

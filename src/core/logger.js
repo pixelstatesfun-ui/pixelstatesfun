@@ -338,33 +338,42 @@ export class PixelLogger {
   static #writeQueue = [];
   static #writeTimeout = null;
   static #pauseTill = null;
+  static #maxQueueSize = 10_000;
+
+  static #cleanupOldLogsAsync(logdir) {
+    const cutoffTime = Date.now() - (14 * 24 * 60 * 60 * 1000);
+    fs.promises.readdir(logdir)
+      .then((files) => Promise.all(files.map(async (file) => {
+        if (file.startsWith(PixelLogger.prefix)
+          && !file.endsWith('.log') && !file.endsWith('.log.gz')
+        ) {
+          return;
+        }
+        const filePath = path.join(logdir, file);
+        try {
+          const stats = await fs.promises.stat(filePath);
+          if (stats.mtimeMs < cutoffTime) {
+            await fs.promises.rm(filePath, { force: true });
+          }
+        } catch {
+          /* may be reached if a different process removed the file already */
+        }
+      })))
+      .catch(() => {
+        /* ignore cleanup errors */
+      });
+  }
 
   static prepareLogFile() {
     try {
       const logdir = path.resolve(import.meta.dirname, 'log');
       if (!fs.existsSync(logdir)) {
-        fs.mkdirSync(logdir);
+        fs.mkdirSync(logdir, { recursive: true });
       }
       /*
-      * also deletes old logfiles and prepares a new one if day passed
-      */
-      const cutoffTime = Date.now() - (14 * 24 * 60 * 60 * 1000);
-      fs.readdirSync(logdir).forEach((file) => {
-        if (file.startsWith(PixelLogger.prefix)
-          && !file.endsWith('.log') && !file.endsWith('.log.gz')
-        ) {
-          return;
-        };
-        const filePath = path.join(logdir, file);
-        try {
-          const stats = fs.statSync(filePath);
-          if (stats.mtimeMs < cutoffTime) {
-            fs.rmSync(filePath);
-          }
-        } catch {
-          /* may be reached if a different process removed the file already */
-        }
-      });
+       * asynchronously deletes old logfiles without blocking the event loop
+       */
+      PixelLogger.#cleanupOldLogsAsync(logdir);
 
       const date = new Date();
       const year = date.getUTCFullYear();
@@ -402,8 +411,9 @@ export class PixelLogger {
     }
   }
 
-  static async processQueue() {
+  static processQueue() {
     const writeQueue = PixelLogger.#writeQueue;
+    PixelLogger.#writeTimeout = null;
     if (writeQueue.length === 0) {
       return;
     }
@@ -411,7 +421,6 @@ export class PixelLogger {
 
     const lines = writeQueue.join('\n') + '\n';
     writeQueue.length = 0;
-    PixelLogger.#writeTimeout = null;
 
     /*
      * losing some pixel logs is fine
@@ -442,15 +451,25 @@ export class PixelLogger {
   }
 
   static log(message) {
+    if (PixelLogger.#pauseTill && PixelLogger.#pauseTill > Date.now()) {
+      return;
+    }
+    if (PixelLogger.#writeQueue.length >= PixelLogger.#maxQueueSize) {
+      return;
+    }
     PixelLogger.#writeQueue.push(message);
     if (!PixelLogger.#writeTimeout) {
-      PixelLogger.#writeTimeout = setTimeout(PixelLogger.processQueue, 100);
+      PixelLogger.#writeTimeout = setTimeout(PixelLogger.processQueue, 250);
+      if (typeof PixelLogger.#writeTimeout.unref === 'function') {
+        PixelLogger.#writeTimeout.unref();
+      }
     }
   }
 
   static close() {
     if (PixelLogger.#writeTimeout) {
       clearTimeout(PixelLogger.#writeTimeout);
+      PixelLogger.#writeTimeout = null;
     }
     if (PixelLogger.fileStream && !PixelLogger.fileStream.destroyed) {
       PixelLogger.fileStream.end();

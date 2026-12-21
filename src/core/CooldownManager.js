@@ -826,15 +826,11 @@ export async function initialize() {
   });
 
   if (!expiryInterval) {
-    expiryInterval = setInterval(async () => {
-      if (cachedChaosEvent && cachedChaosEvent.active) {
-        if (Date.now() >= cachedChaosEvent.endsAt) {
-          try {
-            await stopChaos(null, true);
-          } catch (err) {
-            logger.error(`Error auto-stopping Chaos Event: ${err.message}`);
-          }
-        }
+    expiryInterval = setInterval(() => {
+      if (cachedChaosEvent && cachedChaosEvent.active && Date.now() >= cachedChaosEvent.endsAt) {
+        stopChaos(null, true).catch((err) => {
+          logger.error(`Error auto-stopping Chaos Event: ${err.message}`);
+        });
       }
     }, 1000);
     expiryInterval.unref();

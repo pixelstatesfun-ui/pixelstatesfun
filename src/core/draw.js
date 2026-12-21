@@ -212,12 +212,21 @@ export default async function drawByOffsets(
           resolveLiveDrawVip(user),
         ])
       : [null, 0];
-    const effectiveUser = user
+    const nextCdBoost = activeBoosts?.cdBoostExpires ?? user?.cdBoostExpires;
+    const nextBrush13 = activeBoosts?.brush13Expires ?? user?.brush13Expires;
+    const effectiveUser = (
+      user
+      && (
+        user.vipTier !== liveVipTier
+        || user.cdBoostExpires !== nextCdBoost
+        || user.brush13Expires !== nextBrush13
+      )
+    )
       ? {
           ...user,
           vipTier: liveVipTier,
-          cdBoostExpires: activeBoosts?.cdBoostExpires ?? user.cdBoostExpires,
-          brush13Expires: activeBoosts?.brush13Expires ?? user.brush13Expires,
+          cdBoostExpires: nextCdBoost,
+          brush13Expires: nextBrush13,
         }
       : user;
     const canSkipBlankCooldown = isAdmin || canCleanWithoutCooldown

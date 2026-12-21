@@ -10,6 +10,7 @@ import { commandOptions } from 'redis';
 
 import client from './client.js';
 import RedisCanvas from './RedisCanvas.js';
+import { createTtlSingleFlightCache } from '../../utils/serverPerf.js';
 
 const EVENT_SUCCESS_KEY = 'evt:succ';
 const EVENT_TIMESTAMP_KEY = 'evt:time';
@@ -19,6 +20,10 @@ const EVENT_BACKUP_PREFIX = 'evt:bck';
 // Note: Events always happen on canvas 0
 export const CANVAS_ID = '0';
 
+const eventStateCache = createTtlSingleFlightCache({
+  ttlMs: 2_000,
+  maxEntries: 8,
+});
 
 /*
  * set success status of event
@@ -54,22 +59,28 @@ export function setEventTimestamp(timestamp) {
 }
 
 export function setEventActive(active) {
-  return client.set(EVENT_ACTIVE_KEY, active ? '1' : '0');
+  const isActive = Boolean(active);
+  eventStateCache.set('active', isActive);
+  return client.set(EVENT_ACTIVE_KEY, isActive ? '1' : '0');
 }
 
-export async function getEventActive() {
-  return (await client.get(EVENT_ACTIVE_KEY)) === '1';
+export function getEventActive() {
+  return eventStateCache.getOrLoad('active', async () => (
+    (await client.get(EVENT_ACTIVE_KEY)) === '1'
+  ));
 }
 
 /*
  * @return cell of chunk coordinates of event
  */
-export async function getEventArea() {
-  const pos = await client.get(EVENT_POSITION_KEY);
-  if (pos) {
-    return pos.toString().split(':').map((z) => Number(z));
-  }
-  return null;
+export function getEventArea() {
+  return eventStateCache.getOrLoad('area', async () => {
+    const pos = await client.get(EVENT_POSITION_KEY);
+    if (pos) {
+      return pos.toString().split(':').map((z) => Number(z));
+    }
+    return null;
+  });
 }
 
 /*
@@ -118,6 +129,7 @@ export async function clearOldEvent() {
       }
     }
     await client.del(EVENT_POSITION_KEY);
+    eventStateCache.set('area', null);
   }
 }
 
@@ -149,6 +161,7 @@ export async function setNextEvent(minutes, i, j) {
     }
   }
   await client.set(EVENT_POSITION_KEY, `${i}:${j}`);
+  eventStateCache.set('area', [Number(i), Number(j)]);
   const timestamp = Date.now() + minutes * 60 * 1000;
   await client.set(EVENT_TIMESTAMP_KEY, timestamp);
 }

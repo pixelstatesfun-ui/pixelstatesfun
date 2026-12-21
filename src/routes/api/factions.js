@@ -93,9 +93,13 @@ import {
 } from '../../core/economy.js';
 import { isAutoEndedWarPayload } from '../../utils/warInactivityRules.js';
 import { encodeWarDeclarationEvent } from '../../utils/warDeclaration.js';
+import { createTtlSingleFlightCache } from '../../utils/serverPerf.js';
 import factionEconomyAndWarRouter from './factionEconomyAndWar.js';
 
 const router = express.Router();
+const publicDiplomaticNewsCache = createTtlSingleFlightCache({ ttlMs: 8_000, maxEntries: 16 });
+const publicFactionRankingsCache = createTtlSingleFlightCache({ ttlMs: 15_000, maxEntries: 4 });
+const publicAlliancesCache = createTtlSingleFlightCache({ ttlMs: 10_000, maxEntries: 8 });
 
 let diplomacySchemaPromise = null;
 function ensureDiplomacySchema() {
@@ -854,25 +858,28 @@ router.get('/diplomatic-news', async (req, res) => {
   const limit = Number.isFinite(limitRaw)
     ? Math.max(1, Math.min(200, Math.round(limitRaw)))
     : 100;
-  const rows = await pool.query(
-    'SELECT l.id, l.factionA, l.factionB, l.allianceId, l.napId, l.eventType, '
-    + 'l.terms, l.createdAt, '
-    + 'a.tag AS tagA, a.title AS nameA, '
-    + 'b.tag AS tagB, b.title AS nameB, '
-    + 'al.name AS allianceName, al.allianceType, '
-    + 'n.status AS napStatus, n.terms AS napTerms, n.territory AS napTerritory, '
-    + 'n.startDate AS napStartDate, n.endDate AS napEndDate, n.decidedAt AS napDecidedAt '
-    + 'FROM FactionDiplomacyLogs l '
-    + 'INNER JOIN Factions a ON a.id = l.factionA '
-    + 'INNER JOIN Factions b ON b.id = l.factionB '
-    + 'LEFT JOIN FactionAlliances al ON al.id = l.allianceId '
-    + 'LEFT JOIN FactionNaps n ON n.id = l.napId '
-    + 'ORDER BY l.createdAt DESC, l.id DESC LIMIT ?',
-    [limit],
-  );
-  res.json({
-    news: rows.map((row) => formatDiplomaticNewsItem(row)),
+  const payload = await publicDiplomaticNewsCache.getOrLoad(String(limit), async () => {
+    const rows = await pool.query(
+      'SELECT l.id, l.factionA, l.factionB, l.allianceId, l.napId, l.eventType, '
+      + 'l.terms, l.createdAt, '
+      + 'a.tag AS tagA, a.title AS nameA, '
+      + 'b.tag AS tagB, b.title AS nameB, '
+      + 'al.name AS allianceName, al.allianceType, '
+      + 'n.status AS napStatus, n.terms AS napTerms, n.territory AS napTerritory, '
+      + 'n.startDate AS napStartDate, n.endDate AS napEndDate, n.decidedAt AS napDecidedAt '
+      + 'FROM FactionDiplomacyLogs l '
+      + 'INNER JOIN Factions a ON a.id = l.factionA '
+      + 'INNER JOIN Factions b ON b.id = l.factionB '
+      + 'LEFT JOIN FactionAlliances al ON al.id = l.allianceId '
+      + 'LEFT JOIN FactionNaps n ON n.id = l.napId '
+      + 'ORDER BY l.createdAt DESC, l.id DESC LIMIT ?',
+      [limit],
+    );
+    return {
+      news: rows.map((row) => formatDiplomaticNewsItem(row)),
+    };
   });
+  res.json(payload);
 });
 
 const RECENT_WARS_CACHE_KEY = 'faction:war:recent:feed:v1';
@@ -1144,14 +1151,17 @@ router.get('/configs/active', ensureAuthenticated, async (req, res) => {
 
 router.get('/rankings', async (req, res) => {
   req.tickRateLimiter?.(1500);
-  const all = await getFactionRankingEntities();
-  const overall = all.filter((entity) => entity.totalPixels > 0)
-    .sort((a, b) => b.totalPixels - a.totalPixels)
-    .slice(0, 100);
-  const daily = all.filter((entity) => entity.todayPixels > 0)
-    .sort((a, b) => b.todayPixels - a.todayPixels)
-    .slice(0, 100);
-  res.json({ overall, daily });
+  const payload = await publicFactionRankingsCache.getOrLoad('rankings', async () => {
+    const all = await getFactionRankingEntities();
+    const overall = all.filter((entity) => entity.totalPixels > 0)
+      .sort((a, b) => b.totalPixels - a.totalPixels)
+      .slice(0, 100);
+    const daily = all.filter((entity) => entity.todayPixels > 0)
+      .sort((a, b) => b.todayPixels - a.todayPixels)
+      .slice(0, 100);
+    return { overall, daily };
+  });
+  res.json(payload);
 });
 
 router.get('/stats/members', ensureAuthenticated, async (req, res) => {
@@ -1834,50 +1844,53 @@ router.get('/alliances', async (req, res) => {
   const category = typeof req.query.category === 'string'
     && ['alliance', 'coalition', 'union'].includes(req.query.category)
     ? req.query.category : '';
-  const rows = await pool.query(
-    'SELECT a.id, a.name, a.tag, a.terms, a.allianceType, a.targetFactionId, '
-    + 'a.avatarFileName, a.bannerFileName, '
-    + 'a.sharedCoordinationEnabled, a.coordinationDrawMode, '
-    + 'a.founderFactionId, '
-    + 'COALESCE(ue.balance, 0) AS treasuryBalance, '
-    + '(SELECT COUNT(*) FROM FactionAllianceMembers am WHERE am.allianceId = a.id) AS memberCount '
-    + 'FROM FactionAlliances a '
-    + 'LEFT JOIN UnionEconomy ue ON ue.allianceId = a.id '
-    + 'WHERE a.status = \'active\' '
-    + 'AND (? = \'\' OR a.allianceType = ?) ORDER BY a.createdAt DESC LIMIT 100',
-    [category, category],
-  );
-  const memberRows = rows.length ? await pool.query(
-    'SELECT am.allianceId, f.id AS factionId, f.tag, f.title AS name '
-    + 'FROM FactionAllianceMembers am INNER JOIN Factions f ON f.id = am.factionId '
-    + 'WHERE am.allianceId IN (?) ORDER BY am.allianceId, f.tag',
-    [rows.map((row) => row.id)],
-  ) : [];
-  const membersByAlliance = new Map();
-  for (const member of memberRows) {
-    const members = membersByAlliance.get(Number(member.allianceId)) || [];
-    members.push({
-      factionId: Number(member.factionId),
-      tag: member.tag,
-      name: member.name,
-    });
-    membersByAlliance.set(Number(member.allianceId), members);
-  }
-  res.json({
-    alliances: rows.map((row) => {
-      const members = membersByAlliance.get(Number(row.id)) || [];
-      return {
-        ...row,
-        sharedCoordinationEnabled: row.sharedCoordinationEnabled !== 0,
-        coordinationDrawMode: row.coordinationDrawMode || 'all_members',
-        terms: parseJson(row.terms, []),
-        memberCount: Number(row.memberCount) || 0,
-        treasuryBalance: row.allianceType === 'union' ? Number(row.treasuryBalance || 0) : null,
-        members,
-        memberFactionIds: members.map((m) => m.factionId),
-      };
-    }),
+  const payload = await publicAlliancesCache.getOrLoad(category || 'all', async () => {
+    const rows = await pool.query(
+      'SELECT a.id, a.name, a.tag, a.terms, a.allianceType, a.targetFactionId, '
+      + 'a.avatarFileName, a.bannerFileName, '
+      + 'a.sharedCoordinationEnabled, a.coordinationDrawMode, '
+      + 'a.founderFactionId, '
+      + 'COALESCE(ue.balance, 0) AS treasuryBalance, '
+      + '(SELECT COUNT(*) FROM FactionAllianceMembers am WHERE am.allianceId = a.id) AS memberCount '
+      + 'FROM FactionAlliances a '
+      + 'LEFT JOIN UnionEconomy ue ON ue.allianceId = a.id '
+      + 'WHERE a.status = \'active\' '
+      + 'AND (? = \'\' OR a.allianceType = ?) ORDER BY a.createdAt DESC LIMIT 100',
+      [category, category],
+    );
+    const memberRows = rows.length ? await pool.query(
+      'SELECT am.allianceId, f.id AS factionId, f.tag, f.title AS name '
+      + 'FROM FactionAllianceMembers am INNER JOIN Factions f ON f.id = am.factionId '
+      + 'WHERE am.allianceId IN (?) ORDER BY am.allianceId, f.tag',
+      [rows.map((row) => row.id)],
+    ) : [];
+    const membersByAlliance = new Map();
+    for (const member of memberRows) {
+      const members = membersByAlliance.get(Number(member.allianceId)) || [];
+      members.push({
+        factionId: Number(member.factionId),
+        tag: member.tag,
+        name: member.name,
+      });
+      membersByAlliance.set(Number(member.allianceId), members);
+    }
+    return {
+      alliances: rows.map((row) => {
+        const members = membersByAlliance.get(Number(row.id)) || [];
+        return {
+          ...row,
+          sharedCoordinationEnabled: row.sharedCoordinationEnabled !== 0,
+          coordinationDrawMode: row.coordinationDrawMode || 'all_members',
+          terms: parseJson(row.terms, []),
+          memberCount: Number(row.memberCount) || 0,
+          treasuryBalance: row.allianceType === 'union' ? Number(row.treasuryBalance || 0) : null,
+          members,
+          memberFactionIds: members.map((m) => m.factionId),
+        };
+      }),
+    };
   });
+  res.json(payload);
 });
 
 router.get('/wars/status', (req, res) => {
@@ -3822,7 +3835,7 @@ router.post('/me/initialize-governance', async (req, res) => {
     electionTermDays: req.body?.electionTermDays,
   });
   failIf(!governanceValidation.ok, 400, governanceValidation.error);
-  const governance = governanceValidation.normalized;
+  const governance = governanceValidation.value;
   const requestedFactionId = req.body?.factionId !== undefined && req.body?.factionId !== null && req.body?.factionId !== ''
     ? parseId(req.body.factionId, 'factionId')
     : null;
@@ -3836,7 +3849,7 @@ router.post('/me/initialize-governance', async (req, res) => {
   const updatedFactionId = await transaction(async (connection) => {
     // Collation-safe, non-locking lookup of the caller's factions; match in JS then lock single row.
     const candidates = await connection.query(
-      'SELECT f.id, f.name, f.tag, f.ownerId, uf.`role` AS memberRole '
+      'SELECT f.id, f.name, f.title, f.tag, f.ownerId, uf.`role` AS memberRole '
       + 'FROM Factions f '
       + 'LEFT JOIN UserFactions uf ON uf.fid = f.id AND uf.uid = ? '
       + 'WHERE f.ownerId = ? OR uf.uid = ? '
@@ -3854,7 +3867,8 @@ router.post('/me/initialize-governance', async (req, res) => {
     }
     if (!matched && requestedName) {
       matched = candidates.find(
-        (c) => String(c.name || '').trim().toLowerCase() === requestedName,
+        (c) => String(c.name || '').trim().toLowerCase() === requestedName
+          || String(c.title || '').trim().toLowerCase() === requestedName,
       ) || null;
     }
     if (!matched && candidates.length > 0) {
@@ -3937,6 +3951,7 @@ router.post('/me/initialize-governance', async (req, res) => {
 
   await invalidateUserFactionCache(req.user.id);
   const updatedFaction = await getFactionDetails(updatedFactionId);
+  failIf(!updatedFaction, 404, 'Faction not found.');
   const serialized = serializeFaction(updatedFaction);
   serialized.role = 'owner';
   res.json({ success: true, faction: serialized });
@@ -4436,7 +4451,7 @@ router.post('/:id/change-ideology', async (req, res) => {
     });
     failIf(!check.ok, check.code === 'LIMIT_REACHED' ? 409 : 400, check.error);
 
-    const next = check.normalized;
+    const next = check.value;
     const isDemocracy = next.governmentType === 'democracy';
     const termStartedAt = isDemocracy ? new Date() : null;
     const termEndsAt = isDemocracy
@@ -4509,6 +4524,7 @@ router.post('/:id/change-ideology', async (req, res) => {
 
   await invalidateUserFactionCache(req.user.id);
   const updatedFaction = await getFactionDetails(factionId);
+  failIf(!updatedFaction, 404, 'Faction not found.');
   res.json({
     success: true,
     governance: reformResult,

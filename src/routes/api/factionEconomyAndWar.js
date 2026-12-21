@@ -71,6 +71,7 @@ import {
 import { parseMusicUrl } from '../../utils/musicRules.js';
 import { classifyWarSideFactions } from '../../utils/warTerritoryMask.js';
 import { computeControlledTerritoryMask } from '../../core/warTerritoryMaskServer.js';
+import { createTtlSingleFlightCache } from '../../utils/serverPerf.js';
 import inventoryAndMarketRouter from './inventoryAndMarket.js';
 import blackjackRouter from './blackjack.js';
 import rouletteRouter from './roulette.js';
@@ -79,6 +80,9 @@ import profileShowcaseRouter from './profileShowcase.js';
 import patreonRouter from './patreon.js';
 
 const router = express.Router();
+const publicEconomyLeaderboardCache = createTtlSingleFlightCache({ ttlMs: 20_000, maxEntries: 4 });
+const publicActiveWarsCache = createTtlSingleFlightCache({ ttlMs: 5_000, maxEntries: 4 });
+const warTopologyCache = createTtlSingleFlightCache({ ttlMs: 5_000, maxEntries: 4 });
 router.use('/', inventoryAndMarketRouter);
 router.use('/', blackjackRouter);
 router.use('/', rouletteRouter);
@@ -501,80 +505,84 @@ router.get('/economy/player/:uid', async (req, res) => {
 router.get('/economy/leaderboard', ensureAuth, async (req, res) => {
   await ensureEconomyAndWarSchema();
   await settleDailyEconomyDues();
-  const hiddenFlag = 0x01 << USER_FACTION_FLAGS.HIDDEN;
+  const payload = await publicEconomyLeaderboardCache.getOrLoad('leaderboard', async () => {
+    const hiddenFlag = 0x01 << USER_FACTION_FLAGS.HIDDEN;
 
-  const [factionRows, unionRows, playerRows] = await Promise.all([
-    pool.query(
-      'SELECT f.id, f.name AS slug, f.tag, f.title AS name, f.memberCount, f.rankCode, '
-      + 'f.culture, f.ideology, f.governmentType, '
-      + 'COALESCE(fe.balance, 0) AS balance, fe.taxRate AS taxRate, fe.wealthTaxRate AS wealthTaxRate '
-      + 'FROM Factions f '
-      + 'LEFT JOIN FactionEconomy fe ON fe.factionId = f.id '
-      + 'ORDER BY COALESCE(fe.balance, 0) DESC, f.memberCount DESC, f.id ASC '
-      + 'LIMIT 25',
-    ),
-    pool.query(
-      'SELECT a.id, a.name, a.tag, COALESCE(ue.balance, 0) AS balance, '
-      + '(SELECT COUNT(*) FROM FactionAllianceMembers am WHERE am.allianceId = a.id) AS memberCount '
-      + 'FROM FactionAlliances a '
-      + 'LEFT JOIN UnionEconomy ue ON ue.allianceId = a.id '
-      + 'WHERE a.status = \'active\' AND a.allianceType = \'union\' '
-      + 'ORDER BY COALESCE(ue.balance, 0) DESC, a.id ASC '
-      + 'LIMIT 25',
-    ),
-    pool.query(
-      'SELECT u.id, u.name, COALESCE(ue.balance, 0) AS balance, '
-      + '(SELECT f.tag FROM UserFactions uf '
-      + '  INNER JOIN Factions f ON f.id = uf.fid '
-      + '  WHERE uf.uid = u.id AND (uf.flags & ?) = 0 '
-      + '  ORDER BY uf.joined DESC LIMIT 1) AS factionTag '
-      + 'FROM UserEconomy ue '
-      + 'INNER JOIN Users u ON u.id = ue.userId '
-      + 'ORDER BY COALESCE(ue.balance, 0) DESC, u.id ASC '
-      + 'LIMIT 25',
-      [hiddenFlag],
-    ),
-  ]);
+    const [factionRows, unionRows, playerRows] = await Promise.all([
+      pool.query(
+        'SELECT f.id, f.name AS slug, f.tag, f.title AS name, f.memberCount, f.rankCode, '
+        + 'f.culture, f.ideology, f.governmentType, '
+        + 'COALESCE(fe.balance, 0) AS balance, fe.taxRate AS taxRate, fe.wealthTaxRate AS wealthTaxRate '
+        + 'FROM Factions f '
+        + 'LEFT JOIN FactionEconomy fe ON fe.factionId = f.id '
+        + 'ORDER BY COALESCE(fe.balance, 0) DESC, f.memberCount DESC, f.id ASC '
+        + 'LIMIT 25',
+      ),
+      pool.query(
+        'SELECT a.id, a.name, a.tag, COALESCE(ue.balance, 0) AS balance, '
+        + '(SELECT COUNT(*) FROM FactionAllianceMembers am WHERE am.allianceId = a.id) AS memberCount '
+        + 'FROM FactionAlliances a '
+        + 'LEFT JOIN UnionEconomy ue ON ue.allianceId = a.id '
+        + 'WHERE a.status = \'active\' AND a.allianceType = \'union\' '
+        + 'ORDER BY COALESCE(ue.balance, 0) DESC, a.id ASC '
+        + 'LIMIT 25',
+      ),
+      pool.query(
+        'SELECT u.id, u.name, COALESCE(ue.balance, 0) AS balance, '
+        + '(SELECT f.tag FROM UserFactions uf '
+        + '  INNER JOIN Factions f ON f.id = uf.fid '
+        + '  WHERE uf.uid = u.id AND (uf.flags & ?) = 0 '
+        + '  ORDER BY uf.joined DESC LIMIT 1) AS factionTag '
+        + 'FROM UserEconomy ue '
+        + 'INNER JOIN Users u ON u.id = ue.userId '
+        + 'ORDER BY COALESCE(ue.balance, 0) DESC, u.id ASC '
+        + 'LIMIT 25',
+        [hiddenFlag],
+      ),
+    ]);
 
-  res.json({
-    factions: factionRows.map((row) => {
-      const baseMaxTax = getMaxFactionTaxRateForRank(row.rankCode, row.memberCount);
-      const maxTaxRate = getEffectiveFactionMaxTaxRate({
-        baseMaxTaxRate: baseMaxTax,
-        ideology: row.ideology,
-        governmentType: row.governmentType,
-      });
-      const maxWealthTaxRate = getEffectiveFactionMaxWealthTaxRate({
-        baseMaxWealthTaxRate: MAX_FACTION_WEALTH_TAX_PERCENT,
-        ideology: row.ideology,
-        governmentType: row.governmentType,
-      });
-      return {
+    return {
+      factions: factionRows.map((row) => {
+        const baseMaxTax = getMaxFactionTaxRateForRank(row.rankCode, row.memberCount);
+        const maxTaxRate = getEffectiveFactionMaxTaxRate({
+          baseMaxTaxRate: baseMaxTax,
+          ideology: row.ideology,
+          governmentType: row.governmentType,
+        });
+        const maxWealthTaxRate = getEffectiveFactionMaxWealthTaxRate({
+          baseMaxWealthTaxRate: MAX_FACTION_WEALTH_TAX_PERCENT,
+          ideology: row.ideology,
+          governmentType: row.governmentType,
+        });
+        return {
+          id: Number(row.id),
+          slug: row.slug || String(row.tag || '').toLowerCase(),
+          tag: row.tag || '',
+          name: row.name || row.tag || '',
+          memberCount: Number(row.memberCount || 0),
+          balance: Number(row.balance || 0),
+          taxRate: resolveEffectiveFactionTaxRate(row.taxRate, maxTaxRate),
+          wealthTaxRate: resolveEffectiveFactionWealthTaxRate(row.wealthTaxRate, maxWealthTaxRate),
+          maxTaxRate,
+        };
+      }),
+      unions: unionRows.map((row) => ({
         id: Number(row.id),
-        slug: row.slug || String(row.tag || '').toLowerCase(),
-        tag: row.tag || '',
-        name: row.name || row.tag || '',
+        name: row.name || '',
+        tag: row.tag || null,
         memberCount: Number(row.memberCount || 0),
         balance: Number(row.balance || 0),
-        taxRate: resolveEffectiveFactionTaxRate(row.taxRate, maxTaxRate),
-        wealthTaxRate: resolveEffectiveFactionWealthTaxRate(row.wealthTaxRate, maxWealthTaxRate),
-        maxTaxRate,
-      };
-    }),
-    unions: unionRows.map((row) => ({
-      id: Number(row.id),
-      name: row.name || '',
-      tag: row.tag || null,
-      memberCount: Number(row.memberCount || 0),
-      balance: Number(row.balance || 0),
-    })),
-    players: playerRows.map((row) => ({
-      id: Number(row.id),
-      name: row.name || '',
-      factionTag: row.factionTag || null,
-      balance: Number(row.balance || 0),
-    })),
+      })),
+      players: playerRows.map((row) => ({
+        id: Number(row.id),
+        name: row.name || '',
+        factionTag: row.factionTag || null,
+        balance: Number(row.balance || 0),
+      })),
+    };
   });
+
+  res.json(payload);
 });
 
 // Personal in-game VIP shop (1h PrinceVIP / KingVIP / EmperorVIP - no Discord required)
@@ -960,270 +968,274 @@ router.get('/diplomacy/active-wars', async (req, res) => {
   await ensureEconomyAndWarSchema();
   await settleInactiveWars().catch(() => {});
 
-  const [warRows, progressRows, unionEscRows, coalitionRows, allianceMemberRows] = await Promise.all([
-    pool.query(
-      'SELECT l.id, l.factionA, l.factionB, l.createdAt, '
-      + 'UNIX_TIMESTAMP(l.createdAt) AS createdUnix, '
-      + 'UNIX_TIMESTAMP(NOW()) AS nowUnix, '
-      + 'a.tag AS tagA, a.title AS nameA, a.flagUrl AS flagUrlA, CONCAT(ma.shortId, \':\', ma.extension) AS avatarIdA, '
-      + 'b.tag AS tagB, b.title AS nameB, b.flagUrl AS flagUrlB, CONCAT(mb.shortId, \':\', mb.extension) AS avatarIdB '
-      + 'FROM FactionDiplomacyLogs l '
-      + 'INNER JOIN Factions a ON a.id = l.factionA '
-      + 'INNER JOIN Factions b ON b.id = l.factionB '
-      + 'LEFT JOIN Media ma ON ma.id = a.avatar '
-      + 'LEFT JOIN Media mb ON mb.id = b.avatar '
-      + 'WHERE l.eventType = \'war_declared\' '
-      + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
-      + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
-      + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
-      + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
-      + 'AND newer.id > l.id) '
-      + 'ORDER BY l.createdAt DESC, l.id DESC',
-    ),
-    pool.query('SELECT warLogId, side, pixels, UNIX_TIMESTAMP(updatedAt) AS updatedUnix FROM WarZoneProgress'),
-    pool.query(
-      'SELECT uwe.warLogId, uwe.allianceId, uwe.side, a.name, a.tag, a.avatarFileName '
-      + 'FROM UnionWarEscalations uwe '
-      + 'INNER JOIN FactionAlliances a ON a.id = uwe.allianceId',
-    ),
-    pool.query(
-      'SELECT id, name, tag, targetFactionId, founderFactionId, avatarFileName '
-      + 'FROM FactionAlliances WHERE status = \'active\' AND allianceType = \'coalition\'',
-    ),
-    pool.query(
-      'SELECT am.allianceId, am.factionId, a.allianceType, a.name, a.tag, a.avatarFileName '
-      + 'FROM FactionAllianceMembers am INNER JOIN FactionAlliances a ON a.id = am.allianceId '
-      + 'WHERE a.status = \'active\'',
-    ),
-  ]);
+  const payload = await publicActiveWarsCache.getOrLoad('active-wars', async () => {
+    const [warRows, progressRows, unionEscRows, coalitionRows, allianceMemberRows] = await Promise.all([
+      pool.query(
+        'SELECT l.id, l.factionA, l.factionB, l.createdAt, '
+        + 'UNIX_TIMESTAMP(l.createdAt) AS createdUnix, '
+        + 'UNIX_TIMESTAMP(NOW()) AS nowUnix, '
+        + 'a.tag AS tagA, a.title AS nameA, a.flagUrl AS flagUrlA, CONCAT(ma.shortId, \':\', ma.extension) AS avatarIdA, '
+        + 'b.tag AS tagB, b.title AS nameB, b.flagUrl AS flagUrlB, CONCAT(mb.shortId, \':\', mb.extension) AS avatarIdB '
+        + 'FROM FactionDiplomacyLogs l '
+        + 'INNER JOIN Factions a ON a.id = l.factionA '
+        + 'INNER JOIN Factions b ON b.id = l.factionB '
+        + 'LEFT JOIN Media ma ON ma.id = a.avatar '
+        + 'LEFT JOIN Media mb ON mb.id = b.avatar '
+        + 'WHERE l.eventType = \'war_declared\' '
+        + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+        + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+        + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+        + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+        + 'AND newer.id > l.id) '
+        + 'ORDER BY l.createdAt DESC, l.id DESC',
+      ),
+      pool.query('SELECT warLogId, side, pixels, UNIX_TIMESTAMP(updatedAt) AS updatedUnix FROM WarZoneProgress'),
+      pool.query(
+        'SELECT uwe.warLogId, uwe.allianceId, uwe.side, a.name, a.tag, a.avatarFileName '
+        + 'FROM UnionWarEscalations uwe '
+        + 'INNER JOIN FactionAlliances a ON a.id = uwe.allianceId',
+      ),
+      pool.query(
+        'SELECT id, name, tag, targetFactionId, founderFactionId, avatarFileName '
+        + 'FROM FactionAlliances WHERE status = \'active\' AND allianceType = \'coalition\'',
+      ),
+      pool.query(
+        'SELECT am.allianceId, am.factionId, a.allianceType, a.name, a.tag, a.avatarFileName '
+        + 'FROM FactionAllianceMembers am INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+        + 'WHERE a.status = \'active\'',
+      ),
+    ]);
 
-  const progressByWar = new Map();
-  for (const p of progressRows) {
-    const wid = Number(p.warLogId);
-    if (!progressByWar.has(wid)) {
-      progressByWar.set(wid, { attacker: 0, defender: 0, lastActivityMs: null });
-    }
-    const entry = progressByWar.get(wid);
-    if (p.side === 'attacker') entry.attacker += Number(p.pixels || 0);
-    else if (p.side === 'defender') entry.defender += Number(p.pixels || 0);
-    if (p.updatedUnix !== null && p.updatedUnix !== undefined) {
-      const uMs = Number(p.updatedUnix) * 1000;
-      if (Number.isFinite(uMs) && (entry.lastActivityMs === null || uMs > entry.lastActivityMs)) {
-        entry.lastActivityMs = uMs;
+    const progressByWar = new Map();
+    for (const p of progressRows) {
+      const wid = Number(p.warLogId);
+      if (!progressByWar.has(wid)) {
+        progressByWar.set(wid, { attacker: 0, defender: 0, lastActivityMs: null });
+      }
+      const entry = progressByWar.get(wid);
+      if (p.side === 'attacker') entry.attacker += Number(p.pixels || 0);
+      else if (p.side === 'defender') entry.defender += Number(p.pixels || 0);
+      if (p.updatedUnix !== null && p.updatedUnix !== undefined) {
+        const uMs = Number(p.updatedUnix) * 1000;
+        if (Number.isFinite(uMs) && (entry.lastActivityMs === null || uMs > entry.lastActivityMs)) {
+          entry.lastActivityMs = uMs;
+        }
       }
     }
-  }
 
-  const unionEscByWar = new Map();
-  for (const u of unionEscRows) {
-    unionEscByWar.set(Number(u.warLogId), u);
-  }
-
-  // Map faction -> active coalitions it belongs to (against a specific target)
-  const coalitionMembersMap = new Map();
-  for (const row of allianceMemberRows) {
-    if (row.allianceType === 'coalition') {
-      const aid = Number(row.allianceId);
-      if (!coalitionMembersMap.has(aid)) coalitionMembersMap.set(aid, new Set());
-      coalitionMembersMap.get(aid).add(Number(row.factionId));
+    const unionEscByWar = new Map();
+    for (const u of unionEscRows) {
+      unionEscByWar.set(Number(u.warLogId), u);
     }
-  }
 
-  const factionUnionsMap = new Map();
-  for (const row of allianceMemberRows) {
-    if (row.allianceType === 'union') {
-      factionUnionsMap.set(Number(row.factionId), {
-        id: Number(row.allianceId),
-        name: row.name,
-        tag: row.tag || null,
-        flagUrl: row.avatarFileName ? `/api/factions/alliances/${row.allianceId}/image/avatar` : null,
+    // Map faction -> active coalitions it belongs to (against a specific target)
+    const coalitionMembersMap = new Map();
+    for (const row of allianceMemberRows) {
+      if (row.allianceType === 'coalition') {
+        const aid = Number(row.allianceId);
+        if (!coalitionMembersMap.has(aid)) coalitionMembersMap.set(aid, new Set());
+        coalitionMembersMap.get(aid).add(Number(row.factionId));
+      }
+    }
+
+    const factionUnionsMap = new Map();
+    for (const row of allianceMemberRows) {
+      if (row.allianceType === 'union') {
+        factionUnionsMap.set(Number(row.factionId), {
+          id: Number(row.allianceId),
+          name: row.name,
+          tag: row.tag || null,
+          flagUrl: row.avatarFileName ? `/api/factions/alliances/${row.allianceId}/image/avatar` : null,
+        });
+      }
+    }
+
+    // Group Coalition wars & Union-escalated wars so one Active War card represents the conflict cleanly
+    const grouped = new Map();
+
+    for (const w of warRows) {
+      const warId = Number(w.id);
+      const fidA = Number(w.factionA);
+      const fidB = Number(w.factionB);
+      const prog = progressByWar.get(warId) || { attacker: 0, defender: 0 };
+
+      // Check if this war is a Coalition war against coalition target
+      const matchedCoalition = coalitionRows.find((c) => {
+        const targetId = Number(c.targetFactionId);
+        const members = coalitionMembersMap.get(Number(c.id));
+        if (!members) return false;
+        return (targetId === fidB && members.has(fidA)) || (targetId === fidA && members.has(fidB));
       });
-    }
-  }
 
-  // Group Coalition wars & Union-escalated wars so one Active War card represents the conflict cleanly
-  const grouped = new Map();
+      // Check if this war (or an allied union escalation against the same opponent) is a Union war
+      const directUnionEsc = unionEscByWar.get(warId);
+      const unionA = factionUnionsMap.get(fidA);
+      const unionB = factionUnionsMap.get(fidB);
+      let escalatedUnionLeft = null;
+      let escalatedUnionRight = null;
 
-  for (const w of warRows) {
-    const warId = Number(w.id);
-    const fidA = Number(w.factionA);
-    const fidB = Number(w.factionB);
-    const prog = progressByWar.get(warId) || { attacker: 0, defender: 0 };
-
-    // Check if this war is a Coalition war against coalition target
-    const matchedCoalition = coalitionRows.find((c) => {
-      const targetId = Number(c.targetFactionId);
-      const members = coalitionMembersMap.get(Number(c.id));
-      if (!members) return false;
-      return (targetId === fidB && members.has(fidA)) || (targetId === fidA && members.has(fidB));
-    });
-
-    // Check if this war (or an allied union escalation against the same opponent) is a Union war
-    const directUnionEsc = unionEscByWar.get(warId);
-    const unionA = factionUnionsMap.get(fidA);
-    const unionB = factionUnionsMap.get(fidB);
-    let escalatedUnionLeft = null;
-    let escalatedUnionRight = null;
-
-    if (directUnionEsc) {
-      const uInfo = {
-        id: Number(directUnionEsc.allianceId),
-        type: 'union',
-        name: directUnionEsc.name,
-        tag: directUnionEsc.tag || 'UNION',
-        flagUrl: directUnionEsc.avatarFileName
-          ? `/api/factions/alliances/${directUnionEsc.allianceId}/image/avatar`
-          : null,
-        avatarId: null,
-      };
-      if (directUnionEsc.side === 'defender') escalatedUnionRight = uInfo;
-      else escalatedUnionLeft = uInfo;
-    } else {
-      // Also check if another war log in this union was escalated against the same enemy
-      for (const esc of unionEscRows) {
-        if (unionA && Number(esc.allianceId) === unionA.id) {
-          escalatedUnionLeft = {
-            id: unionA.id,
-            type: 'union',
-            name: unionA.name,
-            tag: unionA.tag || 'UNION',
-            flagUrl: unionA.flagUrl,
-            avatarId: null,
-          };
-        }
-        if (unionB && Number(esc.allianceId) === unionB.id) {
-          escalatedUnionRight = {
-            id: unionB.id,
-            type: 'union',
-            name: unionB.name,
-            tag: unionB.tag || 'UNION',
-            flagUrl: unionB.flagUrl,
-            avatarId: null,
-          };
-        }
-      }
-    }
-
-    let leftSide = {
-      id: fidA,
-      type: 'faction',
-      tag: w.tagA || '',
-      name: w.nameA || `Faction #${fidA}`,
-      flagUrl: w.flagUrlA || null,
-      avatarId: w.avatarIdA || null,
-    };
-    let rightSide = {
-      id: fidB,
-      type: 'faction',
-      tag: w.tagB || '',
-      name: w.nameB || `Faction #${fidB}`,
-      flagUrl: w.flagUrlB || null,
-      avatarId: w.avatarIdB || null,
-    };
-
-    let groupKey = `war:${warId}`;
-    let leftPixels = prog.attacker;
-    let rightPixels = prog.defender;
-
-    if (matchedCoalition) {
-      const cId = Number(matchedCoalition.id);
-      const targetId = Number(matchedCoalition.targetFactionId);
-      const coalitionSide = {
-        id: cId,
-        type: 'coalition',
-        tag: matchedCoalition.tag || 'COAL',
-        name: matchedCoalition.name,
-        flagUrl: matchedCoalition.avatarFileName
-          ? `/api/factions/alliances/${cId}/image/avatar`
-          : null,
-        avatarId: null,
-      };
-      groupKey = `coalition:${cId}:target:${targetId}`;
-      if (targetId === fidB) {
-        leftSide = coalitionSide;
-      } else {
-        // Flip so coalition is always left, target is right
-        leftSide = coalitionSide;
-        rightSide = {
-          id: fidA,
-          type: 'faction',
-          tag: w.tagA || '',
-          name: w.nameA || `Faction #${fidA}`,
-          flagUrl: w.flagUrlA || null,
-          avatarId: w.avatarIdA || null,
+      if (directUnionEsc) {
+        const uInfo = {
+          id: Number(directUnionEsc.allianceId),
+          type: 'union',
+          name: directUnionEsc.name,
+          tag: directUnionEsc.tag || 'UNION',
+          flagUrl: directUnionEsc.avatarFileName
+            ? `/api/factions/alliances/${directUnionEsc.allianceId}/image/avatar`
+            : null,
+          avatarId: null,
         };
-        const tmp = leftPixels;
-        leftPixels = rightPixels;
-        rightPixels = tmp;
+        if (directUnionEsc.side === 'defender') escalatedUnionRight = uInfo;
+        else escalatedUnionLeft = uInfo;
+      } else {
+        // Also check if another war log in this union was escalated against the same enemy
+        for (const esc of unionEscRows) {
+          if (unionA && Number(esc.allianceId) === unionA.id) {
+            escalatedUnionLeft = {
+              id: unionA.id,
+              type: 'union',
+              name: unionA.name,
+              tag: unionA.tag || 'UNION',
+              flagUrl: unionA.flagUrl,
+              avatarId: null,
+            };
+          }
+          if (unionB && Number(esc.allianceId) === unionB.id) {
+            escalatedUnionRight = {
+              id: unionB.id,
+              type: 'union',
+              name: unionB.name,
+              tag: unionB.tag || 'UNION',
+              flagUrl: unionB.flagUrl,
+              avatarId: null,
+            };
+          }
+        }
       }
-    } else if (escalatedUnionLeft || escalatedUnionRight) {
-      if (escalatedUnionLeft) leftSide = escalatedUnionLeft;
-      if (escalatedUnionRight) rightSide = escalatedUnionRight;
-      groupKey = `union:${leftSide.type}-${leftSide.id}:vs:${rightSide.type}-${rightSide.id}`;
+
+      let leftSide = {
+        id: fidA,
+        type: 'faction',
+        tag: w.tagA || '',
+        name: w.nameA || `Faction #${fidA}`,
+        flagUrl: w.flagUrlA || null,
+        avatarId: w.avatarIdA || null,
+      };
+      let rightSide = {
+        id: fidB,
+        type: 'faction',
+        tag: w.tagB || '',
+        name: w.nameB || `Faction #${fidB}`,
+        flagUrl: w.flagUrlB || null,
+        avatarId: w.avatarIdB || null,
+      };
+
+      let groupKey = `war:${warId}`;
+      let leftPixels = prog.attacker;
+      let rightPixels = prog.defender;
+
+      if (matchedCoalition) {
+        const cId = Number(matchedCoalition.id);
+        const targetId = Number(matchedCoalition.targetFactionId);
+        const coalitionSide = {
+          id: cId,
+          type: 'coalition',
+          tag: matchedCoalition.tag || 'COAL',
+          name: matchedCoalition.name,
+          flagUrl: matchedCoalition.avatarFileName
+            ? `/api/factions/alliances/${cId}/image/avatar`
+            : null,
+          avatarId: null,
+        };
+        groupKey = `coalition:${cId}:target:${targetId}`;
+        if (targetId === fidB) {
+          leftSide = coalitionSide;
+        } else {
+          // Flip so coalition is always left, target is right
+          leftSide = coalitionSide;
+          rightSide = {
+            id: fidA,
+            type: 'faction',
+            tag: w.tagA || '',
+            name: w.nameA || `Faction #${fidA}`,
+            flagUrl: w.flagUrlA || null,
+            avatarId: w.avatarIdA || null,
+          };
+          const tmp = leftPixels;
+          leftPixels = rightPixels;
+          rightPixels = tmp;
+        }
+      } else if (escalatedUnionLeft || escalatedUnionRight) {
+        if (escalatedUnionLeft) leftSide = escalatedUnionLeft;
+        if (escalatedUnionRight) rightSide = escalatedUnionRight;
+        groupKey = `union:${leftSide.type}-${leftSide.id}:vs:${rightSide.type}-${rightSide.id}`;
+      }
+
+      const warCreatedMs = w.createdUnix !== null && w.createdUnix !== undefined
+        ? Number(w.createdUnix) * 1000
+        : (w.createdAt ? Date.parse(w.createdAt) : Date.now());
+      const warNowMs = w.nowUnix !== null && w.nowUnix !== undefined
+        ? Number(w.nowUnix) * 1000
+        : Date.now();
+      const warLastActivityMs = prog.lastActivityMs !== null && prog.lastActivityMs !== undefined
+        ? Math.max(warCreatedMs, prog.lastActivityMs)
+        : warCreatedMs;
+
+      if (!grouped.has(groupKey)) {
+        grouped.set(groupKey, {
+          id: groupKey,
+          warLogId: warId,
+          createdAt: w.createdAt,
+          createdMs: warCreatedMs,
+          lastActivityMs: warLastActivityMs,
+          nowMs: warNowMs,
+          left: leftSide,
+          right: rightSide,
+          leftPixels,
+          rightPixels,
+          belligerentCount: 1,
+        });
+      } else {
+        const existing = grouped.get(groupKey);
+        existing.leftPixels += leftPixels;
+        existing.rightPixels += rightPixels;
+        existing.belligerentCount += 1;
+        if (warLastActivityMs > existing.lastActivityMs) {
+          existing.lastActivityMs = warLastActivityMs;
+        }
+        if (warNowMs > existing.nowMs) {
+          existing.nowMs = warNowMs;
+        }
+      }
     }
 
-    const warCreatedMs = w.createdUnix !== null && w.createdUnix !== undefined
-      ? Number(w.createdUnix) * 1000
-      : (w.createdAt ? Date.parse(w.createdAt) : Date.now());
-    const warNowMs = w.nowUnix !== null && w.nowUnix !== undefined
-      ? Number(w.nowUnix) * 1000
-      : Date.now();
-    const warLastActivityMs = prog.lastActivityMs !== null && prog.lastActivityMs !== undefined
-      ? Math.max(warCreatedMs, prog.lastActivityMs)
-      : warCreatedMs;
-
-    if (!grouped.has(groupKey)) {
-      grouped.set(groupKey, {
-        id: groupKey,
-        warLogId: warId,
-        createdAt: w.createdAt,
-        createdMs: warCreatedMs,
-        lastActivityMs: warLastActivityMs,
-        nowMs: warNowMs,
-        left: leftSide,
-        right: rightSide,
-        leftPixels,
-        rightPixels,
-        belligerentCount: 1,
+    const activeWars = [...grouped.values()].map((item) => {
+      const inactivity = evaluateWarInactivity({
+        warCreatedAt: item.createdMs,
+        lastActivityAt: item.lastActivityMs,
+        now: item.nowMs,
+        attackerPixels: item.leftPixels,
+        defenderPixels: item.rightPixels,
       });
-    } else {
-      const existing = grouped.get(groupKey);
-      existing.leftPixels += leftPixels;
-      existing.rightPixels += rightPixels;
-      existing.belligerentCount += 1;
-      if (warLastActivityMs > existing.lastActivityMs) {
-        existing.lastActivityMs = warLastActivityMs;
-      }
-      if (warNowMs > existing.nowMs) {
-        existing.nowMs = warNowMs;
-      }
-    }
-  }
-
-  const activeWars = [...grouped.values()].map((item) => {
-    const inactivity = evaluateWarInactivity({
-      warCreatedAt: item.createdMs,
-      lastActivityAt: item.lastActivityMs,
-      now: item.nowMs,
-      attackerPixels: item.leftPixels,
-      defenderPixels: item.rightPixels,
+      return {
+        id: item.id,
+        warLogId: item.warLogId,
+        createdAt: item.createdAt,
+        lastActivityAt: Number.isFinite(item.lastActivityMs)
+          ? new Date(item.lastActivityMs).toISOString()
+          : null,
+        inactivityRemainingMs: inactivity.remainingMs,
+        left: item.left,
+        right: item.right,
+        belligerentCount: item.belligerentCount,
+        progress: calculateWarProgress(item.leftPixels, item.rightPixels),
+      };
     });
-    return {
-      id: item.id,
-      warLogId: item.warLogId,
-      createdAt: item.createdAt,
-      lastActivityAt: Number.isFinite(item.lastActivityMs)
-        ? new Date(item.lastActivityMs).toISOString()
-        : null,
-      inactivityRemainingMs: inactivity.remainingMs,
-      left: item.left,
-      right: item.right,
-      belligerentCount: item.belligerentCount,
-      progress: calculateWarProgress(item.leftPixels, item.rightPixels),
-    };
+
+    return { wars: activeWars };
   });
 
-  res.json({ wars: activeWars });
+  res.json(payload);
 });
 
 // ---------------------------------------------------------------------------
@@ -1246,23 +1258,26 @@ router.get('/diplomacy/war-territories', ensureAuth, async (req, res) => {
   }
   const myFactionId = Number(myRows[0].fid);
 
-  const [activeWars, activeAllianceRows] = await Promise.all([
-    pool.query(
-      'SELECT l.factionA, l.factionB FROM FactionDiplomacyLogs l '
-      + 'WHERE l.eventType = \'war_declared\' '
-      + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
-      + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
-      + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
-      + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
-      + 'AND newer.id > l.id)',
-    ),
-    pool.query(
-      'SELECT am.allianceId, a.allianceType, am.factionId '
-      + 'FROM FactionAllianceMembers am '
-      + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
-      + 'WHERE a.status = \'active\'',
-    ),
-  ]);
+  const { activeWars, activeAllianceRows } = await warTopologyCache.getOrLoad('topology', async () => {
+    const [wars, allianceRows] = await Promise.all([
+      pool.query(
+        'SELECT l.factionA, l.factionB FROM FactionDiplomacyLogs l '
+        + 'WHERE l.eventType = \'war_declared\' '
+        + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+        + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+        + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+        + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+        + 'AND newer.id > l.id)',
+      ),
+      pool.query(
+        'SELECT am.allianceId, a.allianceType, am.factionId '
+        + 'FROM FactionAllianceMembers am '
+        + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+        + 'WHERE a.status = \'active\'',
+      ),
+    ]);
+    return { activeWars: wars, activeAllianceRows: allianceRows };
+  });
 
   const sides = classifyWarSideFactions({
     myFactionId,

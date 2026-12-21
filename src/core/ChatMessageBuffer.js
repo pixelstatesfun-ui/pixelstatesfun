@@ -17,13 +17,18 @@ import {
   appendChannelMessage,
 } from '../utils/chatMessages.js';
 import { pruneExpiringMap } from '../utils/memoryBudget.js';
+import { createSingleFlight } from '../utils/pixelDrawReliability.js';
 
 const MAX_BUFFER_TIME = 600000;
 const MAX_RANK_CACHE = 5_000;
 const MAX_BUFFERED_CHANNELS = 100;
+const FACTION_BANNER_CACHE_TTL_MS = 30_000;
 const registrationRankCache = new Map();
 const pixelRankCache = new Map();
 const factionBannerCache = new Map();
+const bannerFlight = createSingleFlight();
+const registrationRankFlight = createSingleFlight();
+const pixelRankFlight = createSingleFlight();
 
 function setBoundedStaticCache(map, key, value, maxSize) {
   if (map.has(key)) {
@@ -39,53 +44,89 @@ function setBoundedStaticCache(map, key, value, maxSize) {
 
 async function getFactionBannerUrl(uid) {
   const userId = Number(uid);
+  if (!Number.isSafeInteger(userId) || userId <= 0) return null;
   const now = Date.now();
   const cached = factionBannerCache.get(userId);
   if (cached && cached.expiresAt > now) return cached.bannerUrl;
-  const factionStyle = await getFactionChatStyleForUser(userId);
-  const bannerUrl = factionStyle?.bannerUrl || null;
-  factionBannerCache.set(userId, {
-    bannerUrl,
-    expiresAt: now + 2_000,
+  return bannerFlight.run(userId, async () => {
+    const freshNow = Date.now();
+    const rechecked = factionBannerCache.get(userId);
+    if (rechecked && rechecked.expiresAt > freshNow) return rechecked.bannerUrl;
+    const factionStyle = await getFactionChatStyleForUser(userId);
+    const bannerUrl = factionStyle?.bannerUrl || null;
+    factionBannerCache.set(userId, {
+      bannerUrl,
+      expiresAt: freshNow + FACTION_BANNER_CACHE_TTL_MS,
+    });
+    if (factionBannerCache.size > MAX_RANK_CACHE) {
+      pruneExpiringMap(factionBannerCache, freshNow, MAX_RANK_CACHE);
+    }
+    return bannerUrl;
   });
-  if (factionBannerCache.size > MAX_RANK_CACHE) {
-    pruneExpiringMap(factionBannerCache, now, MAX_RANK_CACHE);
-  }
-  return bannerUrl;
 }
 
 async function attachFactionBanners(messages) {
-  return Promise.all(messages.map(async (message) => {
-    if (message[15] !== undefined) return message;
-    return [...message, await getFactionBannerUrl(message[3])];
-  }));
+  const missingUids = new Set();
+  for (let i = 0; i < messages.length; i += 1) {
+    if (messages[i][15] === undefined) {
+      missingUids.add(messages[i][3]);
+    }
+  }
+  if (!missingUids.size) return messages;
+  const uidList = Array.from(missingUids);
+  const bannerResults = await Promise.all(uidList.map((uid) => getFactionBannerUrl(uid)));
+  const bannerByUid = new Map();
+  for (let i = 0; i < uidList.length; i += 1) {
+    bannerByUid.set(uidList[i], bannerResults[i]);
+  }
+  return messages.map((message) => (
+    message[15] !== undefined
+      ? message
+      : [...message, bannerByUid.get(message[3]) ?? null]
+  ));
 }
 
 async function getRegistrationRank(uid) {
   const userId = Number(uid);
   if (!Number.isSafeInteger(userId) || userId <= 0) return 0;
   if (registrationRankCache.has(userId)) return registrationRankCache.get(userId);
-  try {
-    const rows = await pool.query(
-      'SELECT COUNT(*) AS rank FROM Users WHERE id <= ?',
-      [userId],
-    );
-    const rank = Number(rows[0]?.rank || 0);
-    if (rank > 0) {
-      setBoundedStaticCache(registrationRankCache, userId, rank, MAX_RANK_CACHE);
+  return registrationRankFlight.run(userId, async () => {
+    if (registrationRankCache.has(userId)) return registrationRankCache.get(userId);
+    try {
+      const rows = await pool.query(
+        'SELECT COUNT(*) AS rank FROM Users WHERE id <= ?',
+        [userId],
+      );
+      const rank = Number(rows[0]?.rank || 0);
+      if (rank > 0) {
+        setBoundedStaticCache(registrationRankCache, userId, rank, MAX_RANK_CACHE);
+      }
+      return rank;
+    } catch {
+      return 0;
     }
-    return rank;
-  } catch {
-    return 0;
-  }
+  });
 }
 
 async function attachRegistrationRanks(messages) {
-  return Promise.all(messages.map(async (message) => {
-    if (message[9] !== undefined) return message;
-    const registrationRank = await getRegistrationRank(message[3]);
-    return [...message, registrationRank];
-  }));
+  const missingUids = new Set();
+  for (let i = 0; i < messages.length; i += 1) {
+    if (messages[i][9] === undefined) {
+      missingUids.add(messages[i][3]);
+    }
+  }
+  if (!missingUids.size) return messages;
+  const uidList = Array.from(missingUids);
+  const ranks = await Promise.all(uidList.map((uid) => getRegistrationRank(uid)));
+  const rankByUid = new Map();
+  for (let i = 0; i < uidList.length; i += 1) {
+    rankByUid.set(uidList[i], ranks[i]);
+  }
+  return messages.map((message) => (
+    message[9] !== undefined
+      ? message
+      : [...message, rankByUid.get(message[3]) ?? 0]
+  ));
 }
 
 async function getUserPixelRank(uid) {
@@ -94,20 +135,39 @@ async function getUserPixelRank(uid) {
   const now = Date.now();
   const cached = pixelRankCache.get(userId);
   if (cached && cached.expiresAt > now) return cached.rankId;
-  const [totalPixels] = await getUserRanks(userId);
-  const rankId = getPixelRank(totalPixels).id;
-  pixelRankCache.set(userId, { rankId, expiresAt: now + 60_000 });
-  if (pixelRankCache.size > MAX_RANK_CACHE) {
-    pruneExpiringMap(pixelRankCache, now, MAX_RANK_CACHE);
-  }
-  return rankId;
+  return pixelRankFlight.run(userId, async () => {
+    const freshNow = Date.now();
+    const rechecked = pixelRankCache.get(userId);
+    if (rechecked && rechecked.expiresAt > freshNow) return rechecked.rankId;
+    const [totalPixels] = await getUserRanks(userId);
+    const rankId = getPixelRank(totalPixels).id;
+    pixelRankCache.set(userId, { rankId, expiresAt: freshNow + 60_000 });
+    if (pixelRankCache.size > MAX_RANK_CACHE) {
+      pruneExpiringMap(pixelRankCache, freshNow, MAX_RANK_CACHE);
+    }
+    return rankId;
+  });
 }
 
 async function attachPixelRanks(messages) {
-  return Promise.all(messages.map(async (message) => {
-    if (message[14] !== undefined) return message;
-    return [...message, await getUserPixelRank(message[3])];
-  }));
+  const missingUids = new Set();
+  for (let i = 0; i < messages.length; i += 1) {
+    if (messages[i][14] === undefined) {
+      missingUids.add(messages[i][3]);
+    }
+  }
+  if (!missingUids.size) return messages;
+  const uidList = Array.from(missingUids);
+  const pixelRanks = await Promise.all(uidList.map((uid) => getUserPixelRank(uid)));
+  const pixelRankByUid = new Map();
+  for (let i = 0; i < uidList.length; i += 1) {
+    pixelRankByUid.set(uidList[i], pixelRanks[i]);
+  }
+  return messages.map((message) => (
+    message[14] !== undefined
+      ? message
+      : [...message, pixelRankByUid.get(message[3]) ?? 0]
+  ));
 }
 
 class ChatMessageBuffer {
@@ -117,6 +177,9 @@ class ChatMessageBuffer {
 
     this.cleanBuffer = this.cleanBuffer.bind(this);
     this.cleanLoop = setInterval(this.cleanBuffer, 3 * 60 * 1000);
+    if (typeof this.cleanLoop.unref === 'function') {
+      this.cleanLoop.unref();
+    }
     this.addMessage = this.addMessage.bind(this);
     this.resetBuffers = this.resetBuffers.bind(this);
     this.socketEvents = socketEvents;

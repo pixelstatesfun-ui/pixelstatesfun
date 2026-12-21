@@ -4,13 +4,35 @@
  */
 
 import socketEvents from '../socket/socketEvents.js';
-import { packPixelRecordsToBuffer } from '../utils/memoryBudget.js';
+
+const FLUSH_INTERVAL_MS = 50;
+
+function packFlatPixelPairsToBuffer(flatPairs) {
+  const pairCount = flatPairs.length >>> 1;
+  if (!pairCount) {
+    return Buffer.alloc(0);
+  }
+  const out = Buffer.allocUnsafe(pairCount * 4);
+  for (let i = 0; i < pairCount; i += 1) {
+    const offset = flatPairs[i * 2];
+    const color = flatPairs[i * 2 + 1];
+    const base = i * 4;
+    out[base] = (offset >>> 16) & 0xFF;
+    out[base + 1] = (offset >>> 8) & 0xFF;
+    out[base + 2] = offset & 0xFF;
+    out[base + 3] = color & 0xFF;
+  }
+  return out;
+}
 
 class PixelCache {
   PXL_CACHE;
 
+  flushTimer;
+
   constructor() {
     this.PXL_CACHE = new Map();
+    this.flushTimer = null;
     this.flushCache = this.flushCache.bind(this);
   }
 
@@ -22,7 +44,7 @@ class PixelCache {
    * @param offset Offset of pixel within chunk
    * @param color color index of pixel
    */
-  async append(
+  append(
     canvasId,
     color,
     i,
@@ -37,10 +59,21 @@ class PixelCache {
       records = [];
       PXL_CACHE.set(chunkCanvasId, records);
     }
-    records.push([offset, color]);
+    records.push(offset, color);
+
+    if (this.flushTimer === null) {
+      this.flushTimer = setTimeout(this.flushCache, FLUSH_INTERVAL_MS);
+      if (typeof this.flushTimer.unref === 'function') {
+        this.flushTimer.unref();
+      }
+    }
   }
 
-  async flushCache() {
+  flushCache() {
+    if (this.flushTimer !== null) {
+      clearTimeout(this.flushTimer);
+      this.flushTimer = null;
+    }
     const { PXL_CACHE: cache } = this;
     if (!cache.size) return;
     this.PXL_CACHE = new Map();
@@ -48,7 +81,7 @@ class PixelCache {
     cache.forEach((records, chunkCanvasId) => {
       const canvasId = (chunkCanvasId & 0xFF0000) >> 16;
       const chunkId = chunkCanvasId & 0x00FFFF;
-      const pxls = packPixelRecordsToBuffer(records);
+      const pxls = packFlatPixelPairsToBuffer(records);
       if (pxls.length) {
         socketEvents.broadcastPixels(canvasId, chunkId, pxls);
       }
@@ -57,7 +90,5 @@ class PixelCache {
 }
 
 const pixelCache = new PixelCache();
-// send pixels from cache to websockets every 50ms
-setInterval(pixelCache.flushCache, 50);
 
 export default pixelCache;

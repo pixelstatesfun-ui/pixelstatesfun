@@ -31,6 +31,7 @@ import {
   createBoundedByteCache,
   pruneExpiringMap,
 } from '../utils/memoryBudget.js';
+import { runWithConcurrencyLimit } from '../utils/serverPerf.js';
 
 // Keep libvips/Sharp native RSS bounded outside V8 heap
 sharp.cache({ memory: 32, files: 10, items: 50 });
@@ -190,9 +191,11 @@ async function computeTerritoryCacheEntryUncached(
     }
   }
 
-  const chunks = await Promise.all(
-    chunkCoords.map(([cx, cy]) => RedisCanvas.getChunk(canvasId, cx, cy, expectedChunkLen)
-      .catch(() => null)),
+  const chunks = await runWithConcurrencyLimit(
+    chunkCoords,
+    12,
+    ([cx, cy]) => RedisCanvas.getChunk(canvasId, cx, cy, expectedChunkLen)
+      .catch(() => null),
   );
 
   for (let c = 0; c < chunkCoords.length; c += 1) {
@@ -277,7 +280,7 @@ async function computeTerritoryCacheEntryUncached(
     const pngBuf = await sharp(rgba, {
       raw: { width: transport.width, height: transport.height, channels: 4 },
     })
-      .png({ compressionLevel: 9, palette: true, colours: 2 })
+      .png({ compressionLevel: 6, palette: true, colours: 2 })
       .toBuffer();
     maskDataUrl = `data:image/png;base64,${pngBuf.toString('base64')}`;
   } catch {
@@ -377,35 +380,64 @@ export async function computeControlledTerritoryMask(
   return entry ? entry.payload : null;
 }
 
-async function getActiveTemplatesForFaction(factionId, canvasId) {
-  const fid = Number(factionId);
+async function getActiveTemplatesForFactions(factionIds, canvasId) {
   const cid = Number(canvasId);
-  if (!fid) return [];
-  const cacheKey = `${cid}:${fid}`;
   const now = Date.now();
-  const cached = factionTemplatesCache.get(cacheKey);
-  if (cached && cached.expiresAt > now) {
-    return cached.rows;
+  const results = [];
+  const missingFids = [];
+
+  for (let i = 0; i < factionIds.length; i += 1) {
+    const fid = Number(factionIds[i]);
+    if (!fid) continue;
+    const cacheKey = `${cid}:${fid}`;
+    const cached = factionTemplatesCache.get(cacheKey);
+    if (cached && cached.expiresAt > now) {
+      for (let j = 0; j < cached.rows.length; j += 1) {
+        results.push(cached.rows[j]);
+      }
+    } else {
+      missingFids.push(fid);
+    }
   }
 
-  try {
-    const rows = await pool.query(
-      'SELECT id, factionId, fileName, canvasId, x, y '
-      + 'FROM FactionTemplates '
-      + 'WHERE factionId = ? AND canvasId = ? AND isActive = 1 AND fileName IS NOT NULL',
-      [fid, cid],
-    );
-    const normalized = Array.isArray(rows) ? rows : [];
-    setBoundedCache(
-      factionTemplatesCache,
-      cacheKey,
-      { expiresAt: now + FACTION_TPL_QUERY_TTL_MS, rows: normalized },
-      MAX_FACTION_TPL_CACHE,
-    );
-    return normalized;
-  } catch {
-    return [];
+  if (missingFids.length > 0) {
+    try {
+      const rows = await pool.query(
+        'SELECT id, factionId, fileName, canvasId, x, y '
+        + 'FROM FactionTemplates '
+        + 'WHERE factionId IN (?) AND canvasId = ? AND isActive = 1 AND fileName IS NOT NULL',
+        [missingFids, cid],
+      );
+      const grouped = new Map();
+      for (let i = 0; i < missingFids.length; i += 1) {
+        grouped.set(missingFids[i], []);
+      }
+      if (Array.isArray(rows)) {
+        for (let i = 0; i < rows.length; i += 1) {
+          const row = rows[i];
+          const fid = Number(row.factionId);
+          if (grouped.has(fid)) {
+            grouped.get(fid).push(row);
+          }
+          results.push(row);
+        }
+      }
+      const cacheNow = Date.now();
+      grouped.forEach((tplRows, fid) => {
+        setBoundedCache(
+          factionTemplatesCache,
+          `${cid}:${fid}`,
+          { expiresAt: cacheNow + FACTION_TPL_QUERY_TTL_MS, rows: tplRows },
+          MAX_FACTION_TPL_CACHE,
+          cacheNow,
+        );
+      });
+    } catch {
+      // Non-fatal template lookup error
+    }
   }
+
+  return results;
 }
 
 /**
@@ -421,15 +453,14 @@ export async function getEnemyTerritoryHitMasks(factionIds, canvasId, combatZone
   if (!uniqueIds.length) return [];
 
   try {
-    const tplLists = await Promise.all(
-      uniqueIds.map((fid) => getActiveTemplatesForFaction(fid, canvasId)),
-    );
-    const allTemplates = tplLists.flat();
+    const allTemplates = await getActiveTemplatesForFactions(uniqueIds, canvasId);
     if (!allTemplates.length) return [];
 
-    const entries = await Promise.all(
-      allTemplates.map((tpl) => computeTerritoryCacheEntry(tpl, canvasId, combatZones)
-        .catch(() => null)),
+    const entries = await runWithConcurrencyLimit(
+      allTemplates,
+      4,
+      (tpl) => computeTerritoryCacheEntry(tpl, canvasId, combatZones)
+        .catch(() => null),
     );
 
     const hitMasks = [];

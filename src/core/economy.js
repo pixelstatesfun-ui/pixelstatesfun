@@ -53,6 +53,10 @@ import {
   buildAutoWarEndPayload,
   evaluateWarInactivity,
 } from '../utils/warInactivityRules.js';
+import {
+  buildIndexedWarGraph,
+  createTtlSingleFlightCache,
+} from '../utils/serverPerf.js';
 
 let economySchemaPromise = null;
 let warInactivityTimerStarted = false;
@@ -895,7 +899,8 @@ export async function getUserVipStatusSnapshot(userId) {
 }
 
 const userVipCache = new Map();
-const USER_VIP_CACHE_TTL_MS = 3000;
+const USER_VIP_CACHE_TTL_MS = 30_000;
+const userVipFlight = createSingleFlight();
 
 export function invalidateUserVipCache(userId) {
   const uid = Number(userId) || 0;
@@ -933,24 +938,38 @@ export async function getUserLiveVipState(userId, fallbackVipTier = 0) {
     };
   }
   try {
-    const resolved = await reconcileUserVipIfExpired(uid);
-    const entry = {
+    const resolved = await userVipFlight.run(uid, async () => {
+      const freshNow = Date.now();
+      const rechecked = userVipCache.get(uid);
+      if (isLiveVipCacheValid(rechecked, freshNow)) {
+        return {
+          vipTier: rechecked.vipTier,
+          vipExpires: rechecked.vipExpires,
+          isPermanent: rechecked.isPermanent,
+          updated: false,
+          restored: false,
+        };
+      }
+      const next = await reconcileUserVipIfExpired(uid);
+      const entry = {
+        vipTier: next.vipTier,
+        vipExpires: next.vipExpires || null,
+        isPermanent: Boolean(next.isPermanent),
+        cachedUntil: Date.now() + USER_VIP_CACHE_TTL_MS,
+      };
+      userVipCache.set(uid, entry);
+      if (userVipCache.size > 5000) {
+        userVipCache.delete(userVipCache.keys().next().value);
+      }
+      return next;
+    });
+    return {
       vipTier: resolved.vipTier,
       vipExpires: resolved.vipExpires || null,
       isPermanent: Boolean(resolved.isPermanent),
-      cachedUntil: Date.now() + USER_VIP_CACHE_TTL_MS,
-    };
-    userVipCache.set(uid, entry);
-    if (userVipCache.size > 5000) {
-      userVipCache.delete(userVipCache.keys().next().value);
-    }
-    return {
-      vipTier: entry.vipTier,
-      vipExpires: entry.vipExpires,
-      isPermanent: entry.isPermanent,
       reconciled: Boolean(resolved.updated || resolved.restored),
       changed: Boolean(resolved.updated || resolved.restored)
-        || entry.vipTier !== fallbackTier,
+        || resolved.vipTier !== fallbackTier,
     };
   } catch {
     return {
@@ -964,7 +983,8 @@ export async function getUserLiveVipState(userId, fallbackVipTier = 0) {
 }
 
 const userBoostCache = new Map();
-const USER_BOOST_CACHE_TTL_MS = 3000;
+const USER_BOOST_CACHE_TTL_MS = 30_000;
+const userBoostFlight = createSingleFlight();
 
 export function invalidateUserBoostCache(userId) {
   const uid = Number(userId) || 0;
@@ -996,30 +1016,42 @@ export async function getUserActiveBoosts(userId) {
     };
   }
   try {
-    await ensureEconomyAndWarSchema();
-    const rows = await pool.query(
-      'SELECT cdBoostExpires, brush13Expires FROM UserActiveBoosts WHERE userId = ? LIMIT 1',
-      [uid],
-    );
-    const cdBoostExpires = rows[0]?.cdBoostExpires ? new Date(rows[0].cdBoostExpires) : null;
-    const brush13Expires = rows[0]?.brush13Expires ? new Date(rows[0].brush13Expires) : null;
-    const validCd = cdBoostExpires && Number.isFinite(cdBoostExpires.getTime()) && cdBoostExpires.getTime() > now
-      ? cdBoostExpires : null;
-    const validBrush = brush13Expires && Number.isFinite(brush13Expires.getTime()) && brush13Expires.getTime() > now
-      ? brush13Expires : null;
-    userBoostCache.set(uid, {
-      cdBoostExpires: validCd,
-      brush13Expires: validBrush,
-      expiresAt: now + USER_BOOST_CACHE_TTL_MS,
+    const entry = await userBoostFlight.run(uid, async () => {
+      const freshNow = Date.now();
+      const rechecked = userBoostCache.get(uid);
+      if (rechecked && rechecked.expiresAt > freshNow) {
+        return rechecked;
+      }
+      await ensureEconomyAndWarSchema();
+      const rows = await pool.query(
+        'SELECT cdBoostExpires, brush13Expires FROM UserActiveBoosts WHERE userId = ? LIMIT 1',
+        [uid],
+      );
+      const cdBoostExpires = rows[0]?.cdBoostExpires ? new Date(rows[0].cdBoostExpires) : null;
+      const brush13Expires = rows[0]?.brush13Expires ? new Date(rows[0].brush13Expires) : null;
+      const validCd = cdBoostExpires && Number.isFinite(cdBoostExpires.getTime()) && cdBoostExpires.getTime() > freshNow
+        ? cdBoostExpires : null;
+      const validBrush = brush13Expires && Number.isFinite(brush13Expires.getTime()) && brush13Expires.getTime() > freshNow
+        ? brush13Expires : null;
+      const next = {
+        cdBoostExpires: validCd,
+        brush13Expires: validBrush,
+        expiresAt: freshNow + USER_BOOST_CACHE_TTL_MS,
+      };
+      userBoostCache.set(uid, next);
+      if (userBoostCache.size > 5000) {
+        userBoostCache.delete(userBoostCache.keys().next().value);
+      }
+      return next;
     });
-    if (userBoostCache.size > 5000) {
-      userBoostCache.delete(userBoostCache.keys().next().value);
-    }
+    const checkNow = Date.now();
+    const cdExp = entry.cdBoostExpires;
+    const brExp = entry.brush13Expires;
     return {
-      cdBoostExpires: validCd,
-      brush13Expires: validBrush,
-      cdBoostActive: Boolean(validCd),
-      brush13Active: Boolean(validBrush),
+      cdBoostExpires: cdExp,
+      brush13Expires: brExp,
+      cdBoostActive: Boolean(cdExp && cdExp.getTime() > checkNow),
+      brush13Active: Boolean(brExp && brExp.getTime() > checkNow),
     };
   } catch {
     return {
@@ -2025,12 +2057,25 @@ export async function settleInactiveWars(force = false) {
   });
 }
 
-// Short-lived in-memory cache of active wars & ally graph for low-latency pixel war-progress tracking
-let warGraphCache = { expiresAt: 0, wars: [], allyMap: new Map() };
+// Short-lived in-memory cache of active wars & pre-indexed ally graph for low-latency pixel war-progress tracking
+const WAR_GRAPH_CACHE_TTL_MS = 15_000;
+let warGraphCache = {
+  expiresAt: 0,
+  wars: [],
+  allyMap: new Map(),
+  factionWarMatches: new Map(),
+  factionAllOpposingArrays: new Map(),
+};
 const warGraphFlight = createSingleFlight();
 
 export function invalidateWarGraphCache() {
-  warGraphCache = { expiresAt: 0, wars: [], allyMap: new Map() };
+  warGraphCache = {
+    expiresAt: 0,
+    wars: [],
+    allyMap: new Map(),
+    factionWarMatches: new Map(),
+    factionAllOpposingArrays: new Map(),
+  };
 }
 
 async function getActiveWarGraph() {
@@ -2044,21 +2089,23 @@ async function getActiveWarGraph() {
       return warGraphCache;
     }
     await ensureEconomyAndWarSchema();
-    const wars = await pool.query(
-      'SELECT l.id, l.factionA, l.factionB '
-      + 'FROM FactionDiplomacyLogs l '
-      + 'WHERE l.eventType = \'war_declared\' '
-      + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
-      + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
-      + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
-      + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
-      + 'AND newer.id > l.id)',
-    );
-    const allianceRows = await pool.query(
-      'SELECT am.allianceId, am.factionId FROM FactionAllianceMembers am '
-      + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
-      + 'WHERE a.status = \'active\'',
-    );
+    const [wars, allianceRows] = await Promise.all([
+      pool.query(
+        'SELECT l.id, l.factionA, l.factionB '
+        + 'FROM FactionDiplomacyLogs l '
+        + 'WHERE l.eventType = \'war_declared\' '
+        + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+        + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+        + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+        + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+        + 'AND newer.id > l.id)',
+      ),
+      pool.query(
+        'SELECT am.allianceId, am.factionId FROM FactionAllianceMembers am '
+        + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+        + 'WHERE a.status = \'active\'',
+      ),
+    ]);
     const byAlliance = new Map();
     for (const row of allianceRows) {
       const aid = Number(row.allianceId);
@@ -2077,14 +2124,18 @@ async function getActiveWarGraph() {
         }
       }
     }
+    const normalizedWars = wars.map((w) => ({
+      id: Number(w.id),
+      factionA: Number(w.factionA),
+      factionB: Number(w.factionB),
+    }));
+    const indexed = buildIndexedWarGraph(normalizedWars, allyMap, buildWarSideSets);
     warGraphCache = {
-      expiresAt: freshNow + 5000,
-      wars: wars.map((w) => ({
-        id: Number(w.id),
-        factionA: Number(w.factionA),
-        factionB: Number(w.factionB),
-      })),
+      expiresAt: freshNow + WAR_GRAPH_CACHE_TTL_MS,
+      wars: normalizedWars,
       allyMap,
+      factionWarMatches: indexed.factionWarMatches,
+      factionAllOpposingArrays: indexed.factionAllOpposingArrays,
     };
     return warGraphCache;
   });
@@ -2092,6 +2143,74 @@ async function getActiveWarGraph() {
 
 const COMBAT_BUCKET_MS = 60_000;
 const COMBAT_TTL_SECONDS = 300; // 5 minutes of combat engagement memory
+const COMBAT_REGIONS_CACHE_TTL_MS = 2_500;
+const combatRegionsCache = createTtlSingleFlightCache({
+  ttlMs: COMBAT_REGIONS_CACHE_TTL_MS,
+  maxEntries: 32,
+});
+
+const warCombatRedisFlusher = createCoalescedCounterFlusher({
+  flushIntervalMs: 1000,
+  maxConcurrency: 2,
+  maxRetries: 1,
+  mergePayload: (existing, incoming) => {
+    incoming.fields.forEach((cnt, field) => {
+      existing.fields.set(field, (existing.fields.get(field) || 0) + cnt);
+    });
+    return existing;
+  },
+  onFlush: async (combatKey, { fields }) => {
+    if (!fields.size) return;
+    const multi = redis.multi();
+    fields.forEach((cnt, field) => {
+      multi.hIncrBy(combatKey, field, cnt);
+    });
+    multi.expire(combatKey, COMBAT_TTL_SECONDS);
+    await multi.exec();
+  },
+  onError: () => {
+    // Redis combat footprint is best-effort
+  },
+});
+
+async function getCombatRegionFactions(canvasId) {
+  const key = String(canvasId);
+  return combatRegionsCache.getOrLoad(key, async () => {
+    const regionFactions = new Map();
+    try {
+      const currentBucket = Math.floor(Date.now() / COMBAT_BUCKET_MS);
+      const multi = redis.multi();
+      for (let offset = 0; offset < 4; offset += 1) {
+        multi.hGetAll(`warcombat:${canvasId}:${currentBucket - offset}`);
+      }
+      const hashes = await multi.exec();
+      if (Array.isArray(hashes)) {
+        for (let b = 0; b < hashes.length; b += 1) {
+          const hash = hashes[b];
+          if (!hash || typeof hash !== 'object') continue;
+          for (const [field, val] of Object.entries(hash)) {
+            if (Number(val) <= 0) continue;
+            const firstColon = field.indexOf(':');
+            const secondColon = field.indexOf(':', firstColon + 1);
+            if (firstColon <= 0 || secondColon <= firstColon + 1) continue;
+            const actorFid = Number(field.slice(secondColon + 1));
+            if (!actorFid) continue;
+            const rKey = field.slice(0, secondColon);
+            let set = regionFactions.get(rKey);
+            if (!set) {
+              set = new Set();
+              regionFactions.set(rKey, set);
+            }
+            set.add(actorFid);
+          }
+        }
+      }
+    } catch {
+      // Redis optional for combat zone detection
+    }
+    return regionFactions;
+  });
+}
 
 /**
  * Returns active combat region bounding boxes where TWO opposing warring factions
@@ -2121,47 +2240,30 @@ export async function getActiveCombatZonesForFaction(canvasId, factionId, canvas
     }
   }
   const combatZones = [];
-  try {
-    const currentBucket = Math.floor(Date.now() / COMBAT_BUCKET_MS);
-    const regionFactions = new Map();
-    for (let offset = 0; offset < 4; offset += 1) {
-      const bucket = currentBucket - offset;
-      // eslint-disable-next-line no-await-in-loop
-      const hash = await redis.hGetAll(`warcombat:${canvasId}:${bucket}`);
-      for (const [field, val] of Object.entries(hash || {})) {
-        if (Number(val) <= 0) continue;
-        const [rx, ry, actorFidStr] = field.split(':');
-        const actorFid = Number(actorFidStr);
-        const rKey = `${rx}:${ry}`;
-        if (!regionFactions.has(rKey)) regionFactions.set(rKey, new Set());
-        regionFactions.get(rKey).add(actorFid);
-      }
+  const regionFactions = await getCombatRegionFactions(canvasId);
+  const half = canvasSize / 2;
+  const regionPx = ACTIVITY_CELL_SIZE * 4;
+  for (const [rKey, fids] of regionFactions.entries()) {
+    let hasFriendly = false;
+    let hasEnemy = false;
+    for (const f of fids) {
+      if (alliedSet.has(f)) hasFriendly = true;
+      if (enemyFactions.has(f)) hasEnemy = true;
+      if (hasFriendly && hasEnemy) break;
     }
-    const half = canvasSize / 2;
-    const regionPx = ACTIVITY_CELL_SIZE * 4;
-    for (const [rKey, fids] of regionFactions.entries()) {
-      let hasFriendly = false;
-      let hasEnemy = false;
-      for (const f of fids) {
-        if (alliedSet.has(f)) hasFriendly = true;
-        if (enemyFactions.has(f)) hasEnemy = true;
-      }
-      if (hasFriendly && hasEnemy) {
-        const [rx, ry] = rKey.split(':').map(Number);
-        const minX = rx * regionPx - half;
-        const minY = ry * regionPx - half;
-        combatZones.push({
-          minX,
-          minY,
-          maxX: minX + regionPx,
-          maxY: minY + regionPx,
-          x: minX + regionPx / 2,
-          y: minY + regionPx / 2,
-        });
-      }
+    if (hasFriendly && hasEnemy) {
+      const [rx, ry] = rKey.split(':').map(Number);
+      const minX = rx * regionPx - half;
+      const minY = ry * regionPx - half;
+      combatZones.push({
+        minX,
+        minY,
+        maxX: minX + regionPx,
+        maxY: minY + regionPx,
+        x: minX + regionPx / 2,
+        y: minY + regionPx / 2,
+      });
     }
-  } catch {
-    // Redis optional for combat zone detection
   }
   return {
     isAtWar: directWars.length > 0,
@@ -2354,37 +2456,18 @@ export async function recordPixelCoinsAndWarProgress({
     const graph = await getActiveWarGraph();
     if (!graph.wars.length) return;
 
-    // Find all active wars where this player's faction OR any of its allies is on attacker or defender side
-    const warMatches = [];
-    const allOpposingFids = new Set();
-    for (const w of graph.wars) {
-      const { attackerSide, defenderSide } = buildWarSideSets(w, graph.allyMap);
-      const onAttacker = attackerSide.has(fid);
-      const onDefender = defenderSide.has(fid);
-      if (onAttacker && !onDefender) {
-        warMatches.push({
-          warLogId: w.id,
-          side: 'attacker',
-          opposingFactions: defenderSide,
-        });
-        defenderSide.forEach((oid) => allOpposingFids.add(oid));
-      } else if (onDefender && !onAttacker) {
-        warMatches.push({
-          warLogId: w.id,
-          side: 'defender',
-          opposingFactions: attackerSide,
-        });
-        attackerSide.forEach((oid) => allOpposingFids.add(oid));
-      }
-    }
-    if (!warMatches.length) return;
+    // O(1) lookup from pre-indexed war graph (zero per-pixel Set allocations)
+    const warMatches = graph.factionWarMatches.get(fid);
+    if (!warMatches || !warMatches.length) return;
+    const allOpposingFids = graph.factionAllOpposingArrays.get(fid) || [];
 
-    // Record combat region footprint in Redis
+    // Coalesce combat region footprint writes in memory (flushed to Redis every 1s)
     const bucket = Math.floor(Date.now() / COMBAT_BUCKET_MS);
     const combatKey = `warcombat:${canvasId}:${bucket}`;
     const touchedRegions = new Map();
+    const touchedRegionKeys = new Set();
     const half = canvasSize / 2;
-    const worldPts = [];
+    const worldPts = new Array(pixels.length);
     for (let i = 0; i < pixels.length; i += 1) {
       const [chunkX, chunkY, offset] = pixels[i];
       const px = chunkX * TILE_SIZE + (offset % TILE_SIZE);
@@ -2393,57 +2476,42 @@ export async function recordPixelCoinsAndWarProgress({
       const cellY = Math.floor(py / ACTIVITY_CELL_SIZE);
       const regionX = Math.floor(cellX / COMBAT_REGION_MULTIPLIER);
       const regionY = Math.floor(cellY / COMBAT_REGION_MULTIPLIER);
-      const field = `${regionX}:${regionY}:${fid}`;
+      const rKey = `${regionX}:${regionY}`;
+      const field = `${rKey}:${fid}`;
       touchedRegions.set(field, (touchedRegions.get(field) || 0) + 1);
-      worldPts.push([px - half, py - half]);
+      touchedRegionKeys.add(rKey);
+      worldPts[i] = [px - half, py - half];
     }
-    try {
-      const multi = redis.multi();
-      touchedRegions.forEach((cnt, field) => {
-        multi.hIncrBy(combatKey, field, cnt);
-      });
-      multi.expire(combatKey, COMBAT_TTL_SECONDS);
-      await multi.exec();
-    } catch {
-      // Redis optional
-    }
+    warCombatRedisFlusher.enqueue(combatKey, { fields: touchedRegions });
 
-    // Gather recent combat region activity (last 4 minutes) + active pixel zones + cached enemy territory hit-masks
-    const bucketOffsets = [0, 1, 2, 3];
-    const [combatHashes, activePixelZones, allEnemyHitMasks] = await Promise.all([
-      Promise.all(
-        bucketOffsets.map((offset) => (
-          redis.hGetAll(`warcombat:${canvasId}:${bucket - offset}`).catch(() => ({}))
-        )),
-      ),
+    // Gather cached combat region snapshot (2.5s TTL) + cached active pixel zones + cached enemy territory hit-masks
+    const [activeRegionFactions, activePixelZones, allEnemyHitMasks] = await Promise.all([
+      getCombatRegionFactions(canvasId),
       getActivePixelZones(canvasId).catch(() => []),
-      getEnemyTerritoryHitMasks([...allOpposingFids], canvasId).catch(() => []),
+      getEnemyTerritoryHitMasks(allOpposingFids, canvasId).catch(() => []),
     ]);
 
-    const activeRegionFactions = new Map();
-    for (let b = 0; b < combatHashes.length; b += 1) {
-      const hash = combatHashes[b];
-      if (!hash) continue;
-      for (const [field, val] of Object.entries(hash)) {
-        if (Number(val) <= 0) continue;
-        const [rx, ry, actorFidStr] = field.split(':');
-        const actorFid = Number(actorFidStr);
-        if (!actorFid) continue;
-        const rKey = `${rx}:${ry}`;
-        if (!activeRegionFactions.has(rKey)) {
-          activeRegionFactions.set(rKey, new Set());
+    // Immediately reflect this batch's local combat presence into the cached snapshot
+    if (activeRegionFactions && touchedRegionKeys.size > 0) {
+      touchedRegionKeys.forEach((rKey) => {
+        let fids = activeRegionFactions.get(rKey);
+        if (!fids) {
+          fids = new Set();
+          activeRegionFactions.set(rKey, fids);
         }
-        activeRegionFactions.get(rKey).add(actorFid);
-      }
+        fids.add(fid);
+      });
     }
 
     // Rule 1 (opposing combat anywhere) OR Rule 2 (enemy-held territory),
     // with Rule 3 strict deduplication (each unique pixel counted at most ONCE per war).
     for (let i = 0; i < warMatches.length; i += 1) {
       const match = warMatches[i];
-      const enemyTerritories = allEnemyHitMasks.filter(
-        (mask) => match.opposingFactions.has(mask.factionId),
-      );
+      const enemyTerritories = warMatches.length === 1
+        ? allEnemyHitMasks
+        : allEnemyHitMasks.filter(
+            (mask) => match.opposingFactions.has(mask.factionId),
+          );
       const qualified = countQualifiedWarPixelsForBatch({
         worldPoints: worldPts,
         opposingFactions: match.opposingFactions,
