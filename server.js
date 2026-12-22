@@ -917,7 +917,12 @@ function formatNapForFaction(nap, fid) {
 
 const app = express();
 app.use(compression());
-app.use(express.json({ limit: '6mb' }));
+app.use(express.json({
+  limit: '6mb',
+  verify: (req, _res, buf) => {
+    req.rawBody = buf;
+  },
+}));
 app.use(fileUpload({ limits: { fileSize: 6 * 1024 * 1024 } }));
 
 // Dynamic SVG emblems so avatars & banners never break

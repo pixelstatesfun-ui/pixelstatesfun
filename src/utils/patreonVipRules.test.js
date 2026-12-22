@@ -12,7 +12,9 @@ import {
   parsePatreonCampaignTiers,
   parsePatreonWebhookMemberPayload,
   resolvePatreonVipTier,
+  serializePythonJsonDumps,
   stripHtmlToPlainLines,
+  verifyPatreonWebhookRequest,
   verifyPatreonWebhookSignature,
 } from './patreonVipRules.js';
 
@@ -112,6 +114,70 @@ test('verifyPatreonWebhookSignature validates HMAC-MD5 signatures in constant ti
   assert.equal(verifyPatreonWebhookSignature(rawBody, '0'.repeat(32), secret), false);
   assert.equal(verifyPatreonWebhookSignature(rawBody, 'short', secret), false);
   assert.equal(verifyPatreonWebhookSignature(rawBody, validSig, ''), false);
+});
+
+test('verifyPatreonWebhookRequest verifies Python json.dumps payloads even when upstream express.json loses req.rawBody', () => {
+  const secret = 'patreon-prod-secret';
+  const payloadObj = {
+    data: {
+      id: 'mem-42',
+      type: 'member',
+      attributes: {
+        full_name: 'Çağrı',
+        patron_status: 'active_patron',
+        currently_entitled_amount_cents: 1000,
+      },
+    },
+    included: [],
+  };
+
+  // Exact Python json.dumps(payloadObj) output (spaces after : and , + \uXXXX ASCII escapes)
+  const pythonBody = '{"data": {"id": "mem-42", "type": "member", "attributes": {"full_name": "\\u00c7a\\u011fr\\u0131", "patron_status": "active_patron", "currently_entitled_amount_cents": 1000}}, "included": []}';
+  assert.equal(serializePythonJsonDumps(payloadObj, { ensureAscii: true }), pythonBody);
+
+  const pythonSig = crypto.createHmac('md5', secret).update(pythonBody, 'utf8').digest('hex');
+
+  // Direct rawBuffer verification succeeds
+  assert.equal(
+    verifyPatreonWebhookRequest({
+      rawBody: Buffer.from(pythonBody, 'utf8'),
+      parsedBody: null,
+      signatureHeader: pythonSig,
+      webhookSecret: secret,
+    }),
+    true,
+  );
+
+  // Parsed object fallback (when upstream express.json did not preserve req.rawBody) also succeeds
+  assert.equal(
+    verifyPatreonWebhookRequest({
+      rawBody: null,
+      parsedBody: payloadObj,
+      signatureHeader: pythonSig,
+      webhookSecret: secret,
+    }),
+    true,
+  );
+
+  // Wrong secret or forged signature still strictly fails
+  assert.equal(
+    verifyPatreonWebhookRequest({
+      rawBody: null,
+      parsedBody: payloadObj,
+      signatureHeader: pythonSig,
+      webhookSecret: 'wrong-secret',
+    }),
+    false,
+  );
+  assert.equal(
+    verifyPatreonWebhookRequest({
+      rawBody: null,
+      parsedBody: { ...payloadObj, tampered: true },
+      signatureHeader: pythonSig,
+      webhookSecret: secret,
+    }),
+    false,
+  );
 });
 
 test('parsePatreonWebhookMemberPayload extracts user ID and active/revoked tier', () => {

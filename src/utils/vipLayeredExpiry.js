@@ -9,6 +9,39 @@
 
 export const MIN_VIP_TIER = 1;
 export const MAX_VIP_TIER = 3;
+export const DEFAULT_MAX_FACTIONS_PER_USER = 1;
+export const MONTHLY_VIP_MAX_FACTIONS_PER_USER = 2;
+
+/**
+ * Returns true when a player holds an active paid/monthly/permanent VIP
+ * membership (Patreon subscription or Admin/monthly grant — NOT a temporary
+ * 1-hour shop/chest VIP pass alone).
+ */
+export function isMonthlyVipEligible(vipSnapshot = {}) {
+  if (!vipSnapshot || typeof vipSnapshot !== 'object') {
+    return false;
+  }
+  const tier = Math.floor(Number(vipSnapshot.vipTier ?? vipSnapshot.tier ?? 0));
+  if (!Number.isInteger(tier) || tier < MIN_VIP_TIER) {
+    return false;
+  }
+  if (vipSnapshot.hasPatreonVip || vipSnapshot.hasAdminVip || vipSnapshot.hasMonthlyVip) {
+    return true;
+  }
+  const source = vipSnapshot.vipSource ?? vipSnapshot.source ?? null;
+  return source === 'patreon' || source === 'admin';
+}
+
+/**
+ * Computes the maximum number of simultaneous factions a user can belong to.
+ * Monthly/paid VIP members (Patreon or Admin VIP) can join up to 2 factions;
+ * standard players and temporary shop-only VIP passes remain capped at 1.
+ */
+export function getMaxFactionsForUser(vipSnapshot = {}) {
+  return isMonthlyVipEligible(vipSnapshot)
+    ? MONTHLY_VIP_MAX_FACTIONS_PER_USER
+    : DEFAULT_MAX_FACTIONS_PER_USER;
+}
 
 function toValidDate(value) {
   if (value === null || value === undefined) return null;

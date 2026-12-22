@@ -2,10 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  DEFAULT_MAX_FACTIONS_PER_USER,
+  MONTHLY_VIP_MAX_FACTIONS_PER_USER,
   applyExplicitVipGrant,
   applyPatreonVipSync,
   applyTemporaryVipGrant,
+  getMaxFactionsForUser,
   isLiveVipCacheValid,
+  isMonthlyVipEligible,
   mergeVipEntitlements,
   resolveHighestActiveVip,
   resolvePostExpiryVip,
@@ -528,5 +532,79 @@ test('applyPatreonVipSync revocation preserves underlying Admin VIP and active S
   assert.equal(afterShopEnd.vipSource, 'admin');
   assert.equal(afterShopEnd.isPermanent, true);
 });
+
+test('getMaxFactionsForUser grants 2 factions to monthly Patreon/Admin VIPs and 1 to non-VIP or shop-only VIPs', () => {
+  assert.equal(DEFAULT_MAX_FACTIONS_PER_USER, 1);
+  assert.equal(MONTHLY_VIP_MAX_FACTIONS_PER_USER, 2);
+
+  // Standard player (no VIP)
+  assert.equal(isMonthlyVipEligible({ tier: 0, hasAdminVip: false, hasPatreonVip: false }), false);
+  assert.equal(getMaxFactionsForUser({ tier: 0, hasAdminVip: false, hasPatreonVip: false }), 1);
+
+  // Temporary 1-hour shop/chest VIP only -> stays at 1 faction
+  assert.equal(isMonthlyVipEligible({
+    tier: 3,
+    hasAdminVip: false,
+    hasPatreonVip: false,
+    vipSource: 'shop',
+  }), false);
+  assert.equal(getMaxFactionsForUser({
+    tier: 3,
+    hasAdminVip: false,
+    hasPatreonVip: false,
+    vipSource: 'shop',
+  }), 1);
+
+  // Patreon monthly VIP -> 2 factions
+  assert.equal(isMonthlyVipEligible({
+    tier: 1,
+    hasAdminVip: false,
+    hasPatreonVip: true,
+    vipSource: 'patreon',
+  }), true);
+  assert.equal(getMaxFactionsForUser({
+    tier: 1,
+    hasAdminVip: false,
+    hasPatreonVip: true,
+    vipSource: 'patreon',
+  }), 2);
+
+  // Admin / monthly grant VIP -> 2 factions
+  assert.equal(isMonthlyVipEligible({
+    tier: 2,
+    hasAdminVip: true,
+    hasPatreonVip: false,
+    vipSource: 'admin',
+  }), true);
+  assert.equal(getMaxFactionsForUser({
+    tier: 2,
+    hasAdminVip: true,
+    hasPatreonVip: false,
+    vipSource: 'admin',
+  }), 2);
+
+  // Layered: 1h shop Emperor VIP on top of monthly Patreon Prince VIP -> STILL 2 factions!
+  assert.equal(isMonthlyVipEligible({
+    tier: 3,
+    hasAdminVip: false,
+    hasPatreonVip: true,
+    vipSource: 'shop',
+  }), true);
+  assert.equal(getMaxFactionsForUser({
+    tier: 3,
+    hasAdminVip: false,
+    hasPatreonVip: true,
+    vipSource: 'shop',
+  }), 2);
+
+  // Expired VIP (tier 0 even if stale flags) -> 1 faction
+  assert.equal(getMaxFactionsForUser({
+    tier: 0,
+    hasAdminVip: true,
+    hasPatreonVip: true,
+    vipSource: 'patreon',
+  }), 1);
+});
+
 
 

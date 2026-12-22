@@ -88,9 +88,11 @@ import {
   debitFactionCoins,
   debitUserCoins,
   ensureEconomyAndWarSchema,
+  getUserVipStatusSnapshot,
   invalidateWarGraphCache,
   settleInactiveWars,
 } from '../../core/economy.js';
+import { getMaxFactionsForUser } from '../../utils/vipLayeredExpiry.js';
 import { isAutoEndedWarPayload } from '../../utils/warInactivityRules.js';
 import { encodeWarDeclarationEvent } from '../../utils/warDeclaration.js';
 import { createTtlSingleFlightCache } from '../../utils/serverPerf.js';
@@ -468,11 +470,28 @@ async function setLegacyFactionRole(connection, factionId, userId, role) {
   );
 }
 
+async function getUserMaxFactions(userId) {
+  const vipStatus = await getUserVipStatusSnapshot(userId);
+  return getMaxFactionsForUser(vipStatus);
+}
+
 async function addMember(connection, factionId, userId) {
   const users = await connection.query('SELECT id FROM Users WHERE id = ? FOR UPDATE', [userId]);
   failIf(!users.length, 404, 'Player not found.');
-  const members = await connection.query('SELECT uid FROM UserFactions WHERE uid = ? FOR UPDATE', [userId]);
-  failIf(members.length, 409, 'Player is already in a faction.');
+  const maxFactions = await getUserMaxFactions(userId);
+  const members = await connection.query('SELECT fid FROM UserFactions WHERE uid = ? FOR UPDATE', [userId]);
+  failIf(
+    members.some((member) => Number(member.fid) === Number(factionId)),
+    409,
+    'Player is already in this faction.',
+  );
+  failIf(
+    members.length >= maxFactions,
+    409,
+    maxFactions > 1
+      ? `Player can only be in up to ${maxFactions} factions.`
+      : 'Player is already in a faction.',
+  );
   const factions = await connection.query('SELECT id, cid, ownerId FROM Factions WHERE id = ? FOR UPDATE', [factionId]);
   failIf(!factions.length, 404, 'Faction not found.');
   const [countRow] = await connection.query('SELECT COUNT(*) AS count FROM UserFactions WHERE fid = ?', [factionId]);
@@ -744,13 +763,16 @@ async function getFactionStats(factionId) {
 }
 
 router.get('/mine', ensureAuthenticated, async (req, res) => {
-  const rows = await pool.query(
-    'SELECT f.id, f.tag, f.title AS name, f.flagUrl, '
-    + 'CONCAT(a.shortId, \':\', a.extension) AS legacyFlag, f.ownerId '
-    + 'FROM UserFactions uf INNER JOIN Factions f ON f.id = uf.fid '
-    + 'LEFT JOIN Media a ON a.id = f.avatar WHERE uf.uid = ? ORDER BY uf.joined',
-    [req.user.id],
-  );
+  const [rows, maxFactions] = await Promise.all([
+    pool.query(
+      'SELECT f.id, f.tag, f.title AS name, f.flagUrl, '
+      + 'CONCAT(a.shortId, \':\', a.extension) AS legacyFlag, f.ownerId '
+      + 'FROM UserFactions uf INNER JOIN Factions f ON f.id = uf.fid '
+      + 'LEFT JOIN Media a ON a.id = f.avatar WHERE uf.uid = ? ORDER BY uf.joined',
+      [req.user.id],
+    ),
+    getUserMaxFactions(req.user.id),
+  ]);
   res.json({
     factions: rows.map((row) => ({
       id: row.id,
@@ -760,6 +782,7 @@ router.get('/mine', ensureAuthenticated, async (req, res) => {
       flagUrl: row.flagUrl || null,
       ownerId: row.ownerId,
     })),
+    maxFactions,
   });
 });
 
@@ -3737,8 +3760,15 @@ router.post('/create', async (req, res) => {
     factionId = await transaction(async (connection) => {
       const users = await connection.query('SELECT id FROM Users WHERE id = ? FOR UPDATE', [req.user.id]);
       failIf(!users.length, 401, 'User account not found or invalid.');
+      const maxFactions = await getUserMaxFactions(req.user.id);
       const memberships = await connection.query('SELECT fid FROM UserFactions WHERE uid = ? FOR UPDATE', [req.user.id]);
-      failIf(memberships.length, 409, 'You can only be in one faction.');
+      failIf(
+        memberships.length >= maxFactions,
+        409,
+        maxFactions > 1
+          ? `You can only be in up to ${maxFactions} factions.`
+          : 'You can only be in one faction.',
+      );
       await ensureEconomyAndWarSchema();
       const paidFactionCost = await debitUserCoins(
         connection,
@@ -4006,8 +4036,20 @@ router.post('/apply', ensureAuthenticated, async (req, res) => {
       403,
       'This faction is private.',
     );
+    const maxFactions = await getUserMaxFactions(req.user.id);
     const memberships = await connection.query('SELECT fid FROM UserFactions WHERE uid = ? FOR UPDATE', [req.user.id]);
-    failIf(memberships.length, 409, 'You are already in a faction.');
+    failIf(
+      memberships.some((member) => Number(member.fid) === Number(factionId)),
+      409,
+      'You are already in this faction.',
+    );
+    failIf(
+      memberships.length >= maxFactions,
+      409,
+      maxFactions > 1
+        ? `You can only be in up to ${maxFactions} factions.`
+        : 'You are already in a faction.',
+    );
     const applications = await connection.query(
       'SELECT id FROM FactionApplications WHERE factionId = ? AND userId = ? AND status = ? FOR UPDATE',
       [factionId, req.user.id, 'pending'],
@@ -4068,8 +4110,20 @@ router.post('/invite', async (req, res) => {
     failIf(userId === req.user.id, 400, 'You cannot invite yourself.');
     const users = await connection.query('SELECT id FROM Users WHERE id = ? FOR UPDATE', [userId]);
     failIf(!users.length, 404, 'Player not found.');
+    const maxFactions = await getUserMaxFactions(userId);
     const targetMembership = await connection.query('SELECT fid FROM UserFactions WHERE uid = ? FOR UPDATE', [userId]);
-    failIf(targetMembership.length, 409, 'Player is already in a faction.');
+    failIf(
+      targetMembership.some((member) => Number(member.fid) === Number(factionId)),
+      409,
+      'Player is already in this faction.',
+    );
+    failIf(
+      targetMembership.length >= maxFactions,
+      409,
+      maxFactions > 1
+        ? `Player can only be in up to ${maxFactions} factions.`
+        : 'Player is already in a faction.',
+    );
     try {
       await connection.query(
         'INSERT INTO FactionUserInvites (factionId, userId, invitedBy) VALUES (?, ?, ?)',
@@ -4444,6 +4498,7 @@ router.post('/:id/change-ideology', async (req, res) => {
       currentSubIdeology: factionRow.subIdeology,
       currentGovernmentType: factionRow.governmentType,
       ideologyChangeCount: factionRow.ideologyChangeCount,
+      nextCulture: req.body?.culture,
       nextIdeology: req.body?.ideology,
       nextSubIdeology: req.body?.subIdeology,
       nextGovernmentType: req.body?.governmentType,
@@ -4459,11 +4514,12 @@ router.post('/:id/change-ideology', async (req, res) => {
       : null;
 
     await connection.query(
-      'UPDATE Factions SET ideology = ?, subIdeology = ?, governmentType = ?, '
+      'UPDATE Factions SET culture = ?, ideology = ?, subIdeology = ?, governmentType = ?, '
       + 'electionTermDays = ?, termStartedAt = ?, termEndsAt = ?, '
       + 'governanceInitialized = 1, ideologyChangeCount = ideologyChangeCount + 1, '
       + 'ideologyChangedAt = NOW() WHERE id = ?',
       [
+        next.culture,
         next.ideology,
         next.subIdeology,
         next.governmentType,
@@ -4510,6 +4566,7 @@ router.post('/:id/change-ideology', async (req, res) => {
     try {
       await writeAudit(connection, factionId, req.user.id, 'ideology.reform', null, {
         previous: {
+          culture: factionRow.culture,
           ideology: factionRow.ideology,
           subIdeology: factionRow.subIdeology,
           governmentType: factionRow.governmentType,
@@ -5114,7 +5171,10 @@ router.delete('/template', async (req, res) => {
     [req.user.id],
   );
   failIf(!memberRows.length, 403, 'You are not a member of any faction.');
-  const factionId = memberRows[0].fid;
+  const requestedFactionId = req.query?.factionId ?? req.body?.factionId;
+  const factionId = requestedFactionId
+    ? parseId(requestedFactionId, 'factionId')
+    : memberRows[0].fid;
   await transaction(async (connection) => {
     const membership = await requireMembership(req.user.id, factionId, connection);
     requirePermission(membership, 'manageTemplates');

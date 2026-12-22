@@ -73,7 +73,8 @@ const FactionBrowser = ({
   const [openOnly, setOpenOnly] = useState(false);
   const [offset, setOffset] = useState(0);
   const [selectedFactionId, setSelectedFactionId] = useState(initialFactionId);
-  const [myFaction, setMyFaction] = useState(null);
+  const [myFactions, setMyFactions] = useState([]);
+  const [maxFactions, setMaxFactions] = useState(1);
   const [submittedApplications, setSubmittedApplications] = useState({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -85,15 +86,31 @@ const FactionBrowser = ({
     }
   }, [initialFactionId]);
 
-  useEffect(() => {
+  const loadMyFactions = useCallback(() => {
     if (!userId) {
-      setMyFaction(null);
+      setMyFactions([]);
+      setMaxFactions(1);
       return;
     }
     requestJson('/api/factions/mine')
-      .then((result) => setMyFaction(result.factions?.[0] || null))
-      .catch(() => setMyFaction(null));
+      .then((result) => {
+        setMyFactions(Array.isArray(result.factions) ? result.factions : []);
+        setMaxFactions(Math.max(1, Number(result.maxFactions) || 1));
+      })
+      .catch(() => {
+        setMyFactions([]);
+        setMaxFactions(1);
+      });
   }, [userId]);
+
+  useEffect(() => {
+    loadMyFactions();
+  }, [loadMyFactions]);
+
+  useEffect(() => {
+    window.addEventListener('factionmembershipchange', loadMyFactions);
+    return () => window.removeEventListener('factionmembershipchange', loadMyFactions);
+  }, [loadMyFactions]);
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -133,7 +150,11 @@ const FactionBrowser = ({
           method: 'POST',
           body: JSON.stringify({ factionId: faction.id }),
         });
-        setMyFaction(faction);
+        setMyFactions((current) => (
+          current.some((item) => Number(item.id) === Number(faction.id))
+            ? current
+            : [...current, faction]
+        ));
         window.dispatchEvent(new Event('factionmembershipchange'));
         setError(t`You joined the faction.`);
       } else {
@@ -204,7 +225,8 @@ const FactionBrowser = ({
         {normalizedFactions.map((faction) => {
           const action = resolveFactionDirectoryAction(faction, {
             userId,
-            myFaction,
+            myFactions,
+            maxFactions,
             submittedApplications,
           });
           const culture = getCultureById(faction.culture);

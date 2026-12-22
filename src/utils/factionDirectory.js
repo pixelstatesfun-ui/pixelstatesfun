@@ -54,19 +54,35 @@ export function resolveFactionDirectoryAction(
   {
     userId = 0,
     myFaction = null,
+    myFactions = null,
+    maxFactions = 1,
     submittedApplications = null,
   } = {},
 ) {
   const isLoggedIn = Number(userId) > 0;
-  const myFactionId = myFaction ? Number(myFaction.id) : 0;
+  const joinedIds = new Set();
+  if (Array.isArray(myFactions)) {
+    for (let i = 0; i < myFactions.length; i += 1) {
+      const entry = myFactions[i];
+      const id = Number(typeof entry === 'object' && entry !== null ? entry.id : entry);
+      if (Number.isFinite(id) && id > 0) {
+        joinedIds.add(id);
+      }
+    }
+  }
+  const singleId = myFaction ? Number(myFaction.id) : 0;
+  if (Number.isFinite(singleId) && singleId > 0) {
+    joinedIds.add(singleId);
+  }
+  const effectiveMaxFactions = Math.max(1, Math.floor(Number(maxFactions) || 1));
 
   if (faction.isPrivate) {
     return { kind: 'private', disabled: true };
   }
-  if (myFactionId > 0 && myFactionId === Number(faction.id)) {
+  if (joinedIds.has(Number(faction.id))) {
     return { kind: 'member', disabled: false };
   }
-  if (isLoggedIn && myFactionId <= 0) {
+  if (isLoggedIn && joinedIds.size < effectiveMaxFactions) {
     if (submittedApplications && submittedApplications[faction.id]) {
       return { kind: 'applied', disabled: true };
     }

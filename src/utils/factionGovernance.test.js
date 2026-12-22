@@ -20,6 +20,7 @@ import {
   evaluateIdeologyChangeRequest,
   getAllowedGovernmentsForIdeology,
   getAllowedNapSpecialClauses,
+  getDefaultSubIdeologyFor,
   getEffectiveDiplomaticCost,
   getEffectiveFactionMaxTaxRate,
   getEffectiveFactionMaxWealthTaxRate,
@@ -29,17 +30,18 @@ import {
   getMaxNapTributePerDay,
   isLiberalDemocracy,
   validateFactionGovernanceSelection,
+  validatePlayerIdeologySelection,
 } from './factionGovernance.js';
 
-test('catalog completeness: 15 cultures, 6 ideologies with sub-ideologies, 4 governments', () => {
-  assert.equal(FACTION_CULTURES.length, 15);
+test('catalog completeness: 16 cultures, 6 ideologies with sub-ideologies, 4 governments', () => {
+  assert.equal(FACTION_CULTURES.length, 16);
   assert.equal(FACTION_IDEOLOGIES.length, 6);
   assert.equal(FACTION_GOVERNMENTS.length, 4);
 
   const expectedCultureIds = [
     'european', 'anglo_saxon', 'hungarian', 'french', 'german',
     'latinx', 'slavic', 'islamic', 'ottoman', 'iranian',
-    'central_asian_turkic', 'chinese', 'far_eastern', 'indian', 'native_american',
+    'central_asian_turkic', 'chinese', 'far_eastern', 'indian', 'native_american', 'armenian',
   ];
   assert.deepEqual(FACTION_CULTURES.map((c) => c.id), expectedCultureIds);
 
@@ -56,6 +58,10 @@ test('catalog completeness: 15 cultures, 6 ideologies with sub-ideologies, 4 gov
     seenAllCultureAndIdeologyPortraits.add(culture.portraitUrl);
     const diskPath = path.resolve(process.cwd(), 'public', culture.portraitUrl.replace(/^\//, ''));
     assert.equal(fs.existsSync(diskPath), true, `Missing asset on disk: ${diskPath}`);
+    if (culture.bannerUrl) {
+      const bannerDiskPath = path.resolve(process.cwd(), 'public', culture.bannerUrl.replace(/^\//, ''));
+      assert.equal(fs.existsSync(bannerDiskPath), true, `Missing banner asset on disk: ${bannerDiskPath}`);
+    }
     for (const rankCode of FACTION_RANK_CODES) {
       assert.ok(culture.ranks[rankCode], `Culture ${culture.id} missing rank ${rankCode}`);
     }
@@ -84,16 +90,21 @@ test('catalog completeness: 15 cultures, 6 ideologies with sub-ideologies, 4 gov
     const diskPath = path.resolve(process.cwd(), 'public', ideology.portraitUrl.replace(/^\//, ''));
     assert.equal(fs.existsSync(diskPath), true, `Missing asset on disk: ${diskPath}`);
   }
-  assert.equal(seenAllCultureAndIdeologyPortraits.size, 21);
+  assert.equal(seenAllCultureAndIdeologyPortraits.size, 22);
 });
 
-test('localization of ranks and roles per culture', () => {
+test('localization of ranks and roles per culture including Armenian', () => {
   assert.equal(getLocalizedFactionRankTitle('ottoman', 'empire'), 'Devlet-i Aliyye');
   assert.equal(getLocalizedFactionRoleTitle('ottoman', 'owner'), 'Padishah');
   assert.equal(getLocalizedFactionRankTitle('french', 'kingdom'), 'Royaume');
   assert.equal(getLocalizedFactionRoleTitle('french', 'owner'), 'Empereur');
   assert.equal(getLocalizedFactionRankTitle('central_asian_turkic', 'empire'), 'Khaganate');
   assert.equal(getLocalizedFactionRoleTitle('slavic', 'sovereign'), 'Tsar');
+  assert.equal(getLocalizedFactionRankTitle('armenian', 'kingdom'), 'Tagavorutyun');
+  assert.equal(getLocalizedFactionRankTitle('armenian', 'empire'), 'Haykakan Kaysrutyun');
+  assert.equal(getLocalizedFactionRoleTitle('armenian', 'owner'), 'Tagavor');
+  assert.equal(getLocalizedFactionRoleTitle('armenian', 'leader'), 'Sparapet');
+  assert.equal(getDefaultSubIdeologyFor('monarchism', 'armenian').id, 'armenian_kingdom');
 });
 
 test('ideology-government compatibility and mandatory sub-ideology validation', () => {
@@ -163,6 +174,28 @@ test('ideology-government compatibility and mandatory sub-ideology validation', 
     governmentType: 'tyranny',
   });
   assert.equal(validTyranny.ok, true);
+
+  // Communism, Socialism, Anarchism, and Fascism MUST NOT allow Monarchy government
+  assert.deepEqual(getAllowedGovernmentsForIdeology('monarchism'), ['monarchy']);
+  assert.deepEqual(getAllowedGovernmentsForIdeology('communism'), ['commune']);
+  assert.deepEqual(getAllowedGovernmentsForIdeology('socialism'), ['democracy']);
+  assert.deepEqual(getAllowedGovernmentsForIdeology('anarchism'), ['commune']);
+  assert.deepEqual(getAllowedGovernmentsForIdeology('fascism'), ['tyranny']);
+
+  for (const [ideo, sub] of [
+    ['communism', 'marxism_leninism'],
+    ['socialism', 'democratic_socialism'],
+    ['anarchism', 'anarcho_communism'],
+    ['fascism', 'classical_fascism'],
+  ]) {
+    const forbiddenMonarchy = validateFactionGovernanceSelection({
+      culture: 'armenian',
+      ideology: ideo,
+      subIdeology: sub,
+      governmentType: 'monarchy',
+    });
+    assert.equal(forbiddenMonarchy.ok, false, `${ideo} should not allow monarchy`);
+  }
 });
 
 test('gameplay modifiers: taxes, union dues, diplomatic costs, NAP tribute, leadership transfer', () => {
@@ -344,7 +377,7 @@ test('once-per-lifetime ideology reform allows exactly one valid change and bloc
   assert.equal(noop.ok, false);
   assert.equal(noop.code, 'NO_CHANGE');
 
-  // Incompatible government is rejected
+  // Incompatible government is rejected (including Monarchy for Communism/Fascism/Socialism/Anarchism)
   const badGov = evaluateIdeologyChangeRequest({
     currentCulture: 'german',
     currentIdeology: 'monarchism',
@@ -357,4 +390,78 @@ test('once-per-lifetime ideology reform allows exactly one valid change and bloc
   });
   assert.equal(badGov.ok, false);
   assert.equal(badGov.code, 'INVALID_SELECTION');
+
+  const communistMonarchy = evaluateIdeologyChangeRequest({
+    currentCulture: 'slavic',
+    currentIdeology: 'monarchism',
+    currentSubIdeology: 'tsardom',
+    currentGovernmentType: 'monarchy',
+    ideologyChangeCount: 0,
+    nextIdeology: 'communism',
+    nextSubIdeology: 'marxism_leninism',
+    nextGovernmentType: 'monarchy',
+  });
+  assert.equal(communistMonarchy.ok, false);
+  assert.equal(communistMonarchy.code, 'INVALID_SELECTION');
+
+  // Culture-only reform succeeds (e.g., switching to Armenian culture)
+  const cultureOnly = evaluateIdeologyChangeRequest({
+    currentCulture: 'european',
+    currentIdeology: 'monarchism',
+    currentSubIdeology: 'feudal_monarchy',
+    currentGovernmentType: 'monarchy',
+    ideologyChangeCount: 0,
+    nextCulture: 'armenian',
+    nextIdeology: 'monarchism',
+    nextSubIdeology: 'armenian_kingdom',
+    nextGovernmentType: 'monarchy',
+  });
+  assert.equal(cultureOnly.ok, true);
+  assert.equal(cultureOnly.value.culture, 'armenian');
+  assert.equal(cultureOnly.value.subIdeology, 'armenian_kingdom');
+
+  // Unknown culture is rejected
+  const badCulture = evaluateIdeologyChangeRequest({
+    currentCulture: 'european',
+    currentIdeology: 'monarchism',
+    currentSubIdeology: 'feudal_monarchy',
+    currentGovernmentType: 'monarchy',
+    ideologyChangeCount: 0,
+    nextCulture: 'atlantean',
+    nextIdeology: 'democracy',
+    nextSubIdeology: 'liberal_democracy',
+    nextGovernmentType: 'democracy',
+  });
+  assert.equal(badCulture.ok, false);
+  assert.equal(badCulture.code, 'INVALID_SELECTION');
 });
+
+test('player personal ideology selection validates main/sub-ideology and allows clearing', () => {
+  const cleared = validatePlayerIdeologySelection({ ideology: null, subIdeology: null });
+  assert.equal(cleared.ok, true);
+  assert.deepEqual(cleared.value, { ideology: null, subIdeology: null });
+
+  const mainOnly = validatePlayerIdeologySelection({ ideology: 'communism', subIdeology: '' });
+  assert.equal(mainOnly.ok, true);
+  assert.deepEqual(mainOnly.value, { ideology: 'communism', subIdeology: null });
+
+  const withSub = validatePlayerIdeologySelection({
+    ideology: 'monarchism',
+    subIdeology: 'armenian_kingdom',
+  });
+  assert.equal(withSub.ok, true);
+  assert.deepEqual(withSub.value, { ideology: 'monarchism', subIdeology: 'armenian_kingdom' });
+
+  const invalidIdeo = validatePlayerIdeologySelection({
+    ideology: 'not_real',
+    subIdeology: 'kemalism',
+  });
+  assert.equal(invalidIdeo.ok, false);
+
+  const mismatchedSub = validatePlayerIdeologySelection({
+    ideology: 'democracy',
+    subIdeology: 'juche',
+  });
+  assert.equal(mismatchedSub.ok, false);
+});
+

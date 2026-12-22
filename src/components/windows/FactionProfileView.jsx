@@ -43,6 +43,8 @@ const FactionProfileView = ({
   backLabel = null,
   userId = null,
   myFaction = null,
+  myFactions = null,
+  canJoinOrApply = null,
   busy = false,
   applicationSent = false,
   onJoinOrApply = null,
@@ -62,7 +64,14 @@ const FactionProfileView = ({
   if (!profile) return null;
 
   const isPrivate = Boolean(profile.isPrivate);
-  const sameFaction = myFaction && Number(myFaction.id) === Number(profile.id);
+  const sameFaction = (
+    (Array.isArray(myFactions)
+      && myFactions.some((item) => Number(item?.id) === Number(profile.id)))
+    || (myFaction && Number(myFaction.id) === Number(profile.id))
+  );
+  const showJoinOrApply = canJoinOrApply === null
+    ? (!myFaction && !sameFaction)
+    : Boolean(canJoinOrApply && !sameFaction);
   const avatarSrc = resolveMedia(profile.flag || profile.avatarId || profile.avatar);
   const bannerSrc = resolveMedia(profile.bannerId || profile.banner);
   const displayName = profile.title || profile.name;
@@ -274,7 +283,7 @@ const FactionProfileView = ({
         </div>
 
         <div className="form-actions faction-unified-actions">
-          {!isPrivate && userId && !myFaction && onJoinOrApply && (
+          {!isPrivate && userId && showJoinOrApply && onJoinOrApply && (
             <button
               type="button"
               disabled={busy || applicationSent}

@@ -832,6 +832,8 @@ export async function getUserVipStatusSnapshot(userId) {
       expiresAt: null,
       isPermanent: false,
       hasAdminVip: false,
+      hasPatreonVip: false,
+      hasMonthlyVip: false,
       vipSource: null,
       fallbackVip: null,
     };
@@ -839,7 +841,8 @@ export async function getUserVipStatusSnapshot(userId) {
   const current = await reconcileUserVipIfExpired(uid);
   let fallbackVip = current.fallbackVip;
   let hasAdminVip = Boolean(current.isPermanent);
-  let vipSource = current.vipTier > 0 ? (current.isPermanent ? 'admin' : 'admin') : null;
+  let hasPatreonVip = false;
+  let vipSource = current.vipTier > 0 ? 'admin' : null;
 
   if (current.vipTier > 0) {
     try {
@@ -856,6 +859,7 @@ export async function getUserVipStatusSnapshot(userId) {
           return 'admin';
         };
         hasAdminVip = entRows.some((r) => resolveRowSource(r) === 'admin');
+        hasPatreonVip = entRows.some((r) => resolveRowSource(r) === 'patreon');
         const topEnt = entRows[0];
         vipSource = resolveRowSource(topEnt);
         if (!fallbackVip) {
@@ -888,11 +892,15 @@ export async function getUserVipStatusSnapshot(userId) {
       expiresAt: fallbackVip.expiresAt.toISOString(),
     };
   }
+  const activeAdminVip = current.vipTier > 0 ? hasAdminVip : false;
+  const activePatreonVip = current.vipTier > 0 ? hasPatreonVip : false;
   return {
     tier: current.vipTier,
     expiresAt: current.vipExpires ? current.vipExpires.toISOString() : null,
     isPermanent: Boolean(current.isPermanent),
-    hasAdminVip: current.vipTier > 0 ? hasAdminVip : false,
+    hasAdminVip: activeAdminVip,
+    hasPatreonVip: activePatreonVip,
+    hasMonthlyVip: Boolean(activeAdminVip || activePatreonVip),
     vipSource: current.vipTier > 0 ? vipSource : null,
     fallbackVip: fallbackVip || null,
   };

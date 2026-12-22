@@ -266,6 +266,15 @@ const FactionCreationWizard = ({
             {/* Step 1 Details: Culture Localized Ranks & Roles */}
             {activeStep === 'culture' && (
               <div className="fc-wizard-detail-block">
+                {selectedCulture.bannerUrl ? (
+                  <div className="fc-culture-heritage-banner">
+                    <img
+                      src={selectedCulture.bannerUrl}
+                      alt={`${selectedCulture.name} ${t`Heritage`}`}
+                      className="fc-culture-heritage-banner-img"
+                    />
+                  </div>
+                ) : null}
                 <div className="fc-wizard-meta-pair">
                   <span className="fc-wizard-meta-label">{t`Tier Progression`}</span>
                   <p className="fc-wizard-meta-value">

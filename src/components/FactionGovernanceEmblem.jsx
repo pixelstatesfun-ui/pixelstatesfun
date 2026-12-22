@@ -98,6 +98,19 @@ const EMBLEM_PATHS = {
       <path d="M12 3c3.2 2.6 5 6.3 5 10.6 0 2.1-.6 3.9-1.7 5.2L13 16.5V21h-2v-4.5l-2.3 2.3C7.6 17.5 7 15.7 7 13.6 7 9.3 8.8 5.6 12 3Z" />
     </>
   ),
+  armenian_eternity: (
+    <>
+      <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="12" cy="12" r="1.9" />
+      <path
+        d="M12 4.4c1.9.6 3.1 2.2 2.9 4.2M17.4 6.6c.9 1.8.6 3.8-.9 5.1M19.6 12c-.6 1.9-2.2 3.1-4.2 2.9M17.4 17.4c-1.8.9-3.8.6-5.1-.9M12 19.6c-1.9-.6-3.1-2.2-2.9-4.2M6.6 17.4c-.9-1.8-.6-3.8.9-5.1M4.4 12c.6-1.9 2.2-3.1 4.2-2.9M6.6 6.6c1.8-.9 3.8-.6 5.1.9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </>
+  ),
 
   // Ideologies (6)
   crown: (

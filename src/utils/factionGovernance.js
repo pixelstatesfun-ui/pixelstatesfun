@@ -559,6 +559,42 @@ export const FACTION_CULTURES = Object.freeze([
       member: 'Brave',
     },
   },
+  {
+    id: 'armenian',
+    name: 'Armenian',
+    shortLabel: 'Armenian',
+    tagline: 'Highland citadels beneath Mount Ararat, royal nakharar houses, and carved stone monasteries.',
+    portraitUrl: '/assets/factions/armenian_king.jpg',
+    bannerUrl: '/assets/factions/armenian_banner.jpg',
+    portraitPosition: '50% 18%',
+    emblemId: 'armenian_eternity',
+    theme: {
+      accent: '#d9483b',
+      accentStrong: '#9f1d22',
+      accentSoft: 'rgba(217, 72, 59, 0.16)',
+      border: 'rgba(242, 168, 75, 0.48)',
+      headerBg: 'linear-gradient(135deg, rgba(127, 29, 29, 0.84) 0%, rgba(30, 58, 138, 0.78) 54%, rgba(194, 106, 26, 0.80) 100%), url("/assets/factions/armenian_banner.jpg") center / cover no-repeat',
+      surfaceTint: 'rgba(217, 72, 59, 0.08)',
+      gold: '#f59e0b',
+    },
+    ranks: {
+      chiefdom: 'Gyugh',
+      tribe: 'Gavar',
+      baronship: 'Nakhararutyun',
+      princedom: 'Ishkhanutyun',
+      horde: 'Sparapetutyun',
+      kingdom: 'Tagavorutyun',
+      'great-kingdom': 'Mets Hayk',
+      empire: 'Haykakan Kaysrutyun',
+    },
+    roles: {
+      owner: 'Tagavor',
+      leader: 'Sparapet',
+      deputy: 'Ishkhan',
+      officer: 'Nakharar',
+      member: 'Azat',
+    },
+  },
 ]);
 
 export const FACTION_IDEOLOGIES = Object.freeze([
@@ -593,6 +629,7 @@ export const FACTION_IDEOLOGIES = Object.freeze([
       { id: 'shogunate', name: 'Shogunate', cultureHint: 'far_eastern', description: 'Military regency coordinating daimyo clans under the imperial court.' },
       { id: 'maharajadhiraja', name: 'Raj / Maharajadhiraja', cultureHint: 'indian', description: 'Great King of Kings presiding over federated princely realms.' },
       { id: 'chieftaincy', name: 'Paramount Chieftaincy', cultureHint: 'native_american', description: 'Hereditary paramount leadership guided by ancestral councils.' },
+      { id: 'armenian_kingdom', name: 'Armenian Kingdom', cultureHint: 'armenian', description: 'Bagratid and Artaxiad highland crown uniting royal nakharar houses beneath Mount Ararat.' },
     ],
   },
   {
@@ -632,10 +669,10 @@ export const FACTION_IDEOLOGIES = Object.freeze([
     portraitPosition: '50% 14%',
     emblemId: 'gear_wheat',
     accent: '#ef4444',
-    allowedGovernments: ['commune', 'monarchy'],
+    allowedGovernments: ['commune'],
     defaultGovernment: 'commune',
     modifiers: [
-      'Can adopt Commune government (tax-free collective rule).',
+      'Exclusive to Commune government (tax-free collective rule).',
       'NAP "Collectivize" clause: seizes 50% of enemy treasury + 50% of top 2 richest enemy players (25% Commune treasury, 75% split to members).',
     ],
     subIdeologies: [
@@ -659,9 +696,10 @@ export const FACTION_IDEOLOGIES = Object.freeze([
     portraitPosition: '50% 16%',
     emblemId: 'rose_gear',
     accent: '#f43f5e',
-    allowedGovernments: ['democracy', 'monarchy'],
+    allowedGovernments: ['democracy'],
     defaultGovernment: 'democracy',
     modifiers: [
+      'Exclusive to Democracy government (elected leaders with stacked tax authority).',
       '50% lower cost to found a Union (15 coins) and declare War (45 coins).',
       '+3% higher daily tax rate across both Faction taxes and Union daily dues.',
     ],
@@ -685,10 +723,10 @@ export const FACTION_IDEOLOGIES = Object.freeze([
     portraitPosition: '50% 18%',
     emblemId: 'circle_a',
     accent: '#fb923c',
-    allowedGovernments: ['commune', 'monarchy'],
+    allowedGovernments: ['commune'],
     defaultGovernment: 'commune',
     modifiers: [
-      'Can adopt Commune government (0% taxation).',
+      'Exclusive to Commune government (0% taxation).',
       'NAP "Plunder" clause: seizes 10% of every opposing faction member’s gold and distributes it among Anarchist members.',
     ],
     subIdeologies: [
@@ -710,10 +748,10 @@ export const FACTION_IDEOLOGIES = Object.freeze([
     portraitPosition: '50% 15%',
     emblemId: 'iron_bastion',
     accent: '#b91c1c',
-    allowedGovernments: ['tyranny', 'monarchy'],
+    allowedGovernments: ['tyranny'],
     defaultGovernment: 'tyranny',
     modifiers: [
-      'Can adopt Tyranny government (faction leadership can never be transferred).',
+      'Exclusive to Tyranny government (faction leadership can never be transferred).',
       'NAP "Treasury Confiscation" clause: seizes 50% of the opposing faction’s treasury.',
     ],
     subIdeologies: [
@@ -739,7 +777,7 @@ export const FACTION_GOVERNMENTS = Object.freeze([
     emblemId: 'crown',
     accent: '#eab308',
     rules: [
-      'Default government model.',
+      'Exclusive to Monarchism factions.',
       'Standard leadership transfer and rank-based daily taxation.',
     ],
   },
@@ -1283,12 +1321,13 @@ export function evaluateDemocraticElection({
 export const MAX_FACTION_IDEOLOGY_CHANGES = 1;
 
 /**
- * Pure domain validator for a faction's once-per-lifetime ideology reform.
+ * Pure domain validator for a faction's once-per-lifetime culture & ideology reform.
  * Enforces:
- * - Maximum 1 ideology change over the entire lifetime of the faction.
- * - Mandatory valid sub-ideology and compatible government type.
- * - Must actually change the ideology/sub-ideology/government so the one-time reform is never wasted on a no-op.
- * - Preserves the faction's existing culture.
+ * - Maximum 1 reform over the entire lifetime of the faction.
+ * - Valid culture (defaults to existing culture when omitted), valid ideology,
+ *   mandatory valid sub-ideology, and compatible government type.
+ * - Must actually change the culture, ideology, sub-ideology, or government so the
+ *   one-time reform is never wasted on a no-op.
  */
 export function evaluateIdeologyChangeRequest({
   currentCulture = DEFAULT_FACTION_CULTURE,
@@ -1296,6 +1335,7 @@ export function evaluateIdeologyChangeRequest({
   currentSubIdeology = DEFAULT_FACTION_SUB_IDEOLOGY,
   currentGovernmentType = DEFAULT_FACTION_GOVERNMENT,
   ideologyChangeCount = 0,
+  nextCulture,
   nextIdeology,
   nextSubIdeology,
   nextGovernmentType,
@@ -1306,11 +1346,14 @@ export function evaluateIdeologyChangeRequest({
     return {
       ok: false,
       code: 'LIMIT_REACHED',
-      error: 'This faction has already used its one-time lifetime ideology change.',
+      error: 'This faction has already used its one-time lifetime culture & ideology reform.',
     };
   }
 
-  const normalizedCulture = getCultureById(currentCulture).id;
+  const curCulture = getCultureById(currentCulture).id;
+  const rawNextCulture = nextCulture === undefined || nextCulture === null || String(nextCulture).trim() === ''
+    ? curCulture
+    : String(nextCulture).trim().toLowerCase();
   const targetIdeology = String(nextIdeology || '').trim().toLowerCase();
   const targetSub = String(nextSubIdeology || '').trim().toLowerCase();
   const resolvedGovernment = String(
@@ -1318,7 +1361,7 @@ export function evaluateIdeologyChangeRequest({
   ).trim().toLowerCase();
 
   const validation = validateFactionGovernanceSelection({
-    culture: normalizedCulture,
+    culture: rawNextCulture,
     ideology: targetIdeology,
     subIdeology: targetSub,
     governmentType: resolvedGovernment,
@@ -1337,14 +1380,15 @@ export function evaluateIdeologyChangeRequest({
   const curGov = String(currentGovernmentType || DEFAULT_FACTION_GOVERNMENT).trim().toLowerCase();
 
   if (
-    validation.value.ideology === curIdeo
+    validation.value.culture === curCulture
+    && validation.value.ideology === curIdeo
     && validation.value.subIdeology === curSub
     && validation.value.governmentType === curGov
   ) {
     return {
       ok: false,
       code: 'NO_CHANGE',
-      error: 'Select a different ideology, sub-ideology, or government before confirming your one-time reform.',
+      error: 'Select a different culture, ideology, sub-ideology, or government before confirming your one-time reform.',
     };
   }
 
@@ -1357,4 +1401,65 @@ export function evaluateIdeologyChangeRequest({
     },
   };
 }
+
+/**
+ * Pure domain validator for an individual player's personal profile ideology choice.
+ * Players may either clear their ideology (null/empty) or choose one of the main ideologies
+ * with an optional matching sub-ideology.
+ */
+export function validatePlayerIdeologySelection({
+  ideology,
+  subIdeology,
+} = {}) {
+  const rawIdeology = ideology === undefined || ideology === null
+    ? ''
+    : String(ideology).trim().toLowerCase();
+  if (!rawIdeology) {
+    return {
+      ok: true,
+      value: {
+        ideology: null,
+        subIdeology: null,
+      },
+    };
+  }
+
+  const ideoObj = IDEOLOGY_BY_ID[rawIdeology];
+  if (!ideoObj) {
+    return {
+      ok: false,
+      error: 'Select a valid personal ideology.',
+    };
+  }
+
+  const rawSub = subIdeology === undefined || subIdeology === null
+    ? ''
+    : String(subIdeology).trim().toLowerCase();
+  if (!rawSub) {
+    return {
+      ok: true,
+      value: {
+        ideology: ideoObj.id,
+        subIdeology: null,
+      },
+    };
+  }
+
+  const subObj = ideoObj.subIdeologies.find((sub) => sub.id === rawSub) || null;
+  if (!subObj) {
+    return {
+      ok: false,
+      error: `Select a valid sub-ideology for ${ideoObj.name}.`,
+    };
+  }
+
+  return {
+    ok: true,
+    value: {
+      ideology: ideoObj.id,
+      subIdeology: subObj.id,
+    },
+  };
+}
+
 

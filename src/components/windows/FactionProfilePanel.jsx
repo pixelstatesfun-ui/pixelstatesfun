@@ -36,6 +36,8 @@ const FactionProfilePanel = ({
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [myFaction, setMyFaction] = useState(null);
+  const [myFactions, setMyFactions] = useState([]);
+  const [maxFactions, setMaxFactions] = useState(1);
   const [myPermissions, setMyPermissions] = useState(null);
   const [naps, setNaps] = useState([]);
   const [napsEnabled, setNapsEnabled] = useState(false);
@@ -48,6 +50,8 @@ const FactionProfilePanel = ({
     setLoading(true);
     setProfile(null);
     setMyFaction(null);
+    setMyFactions([]);
+    setMaxFactions(1);
     setMyPermissions(null);
     setNaps([]);
     setError('');
@@ -79,8 +83,13 @@ const FactionProfilePanel = ({
       setProfile(profileResult.faction || null);
 
       if (!userId) return;
-      const mineResult = await requestJson('/api/factions/mine').catch(() => ({ factions: [] }));
-      const own = mineResult.factions?.[0] || null;
+      const mineResult = await requestJson('/api/factions/mine').catch(() => ({ factions: [], maxFactions: 1 }));
+      const ownList = Array.isArray(mineResult.factions) ? mineResult.factions : [];
+      setMyFactions(ownList);
+      setMaxFactions(Math.max(1, Number(mineResult.maxFactions) || 1));
+      const own = ownList.find((item) => Number(item.id) !== Number(resolvedId))
+        || ownList[0]
+        || null;
       if (!own) return;
       setMyFaction(own);
 
@@ -157,7 +166,12 @@ const FactionProfilePanel = ({
           method: 'POST',
           body: JSON.stringify({ factionId: faction.id }),
         });
-        setMyFaction(faction);
+        setMyFactions((current) => (
+          current.some((item) => Number(item.id) === Number(faction.id))
+            ? current
+            : [...current, faction]
+        ));
+        setMyFaction((current) => current || faction);
         window.dispatchEvent(new Event('factionmembershipchange'));
         setError(t`You joined the faction.`);
       } else {
@@ -214,8 +228,9 @@ const FactionProfilePanel = ({
   }
 
   const canManageNaps = Boolean(myPermissions?.manageNaps);
-  const sameFaction = Number(myFaction?.id) === Number(profile.id);
-  const canProposeNap = napsEnabled && canManageNaps && !sameFaction;
+  const sameFaction = myFactions.some((item) => Number(item?.id) === Number(profile.id));
+  const canJoinOrApply = !sameFaction && myFactions.length < maxFactions;
+  const canProposeNap = napsEnabled && canManageNaps && Boolean(myFaction) && !sameFaction;
   const profileNaps = mergeFactionProfileNaps(
     profile.naps,
     naps,
@@ -230,6 +245,8 @@ const FactionProfilePanel = ({
       backLabel={backLabel || t`Back to list`}
       userId={userId}
       myFaction={myFaction}
+      myFactions={myFactions}
+      canJoinOrApply={canJoinOrApply}
       busy={busy}
       applicationSent={Boolean(submittedApplications[profile.id])}
       onJoinOrApply={submitApplication}

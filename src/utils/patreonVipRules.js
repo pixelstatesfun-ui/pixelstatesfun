@@ -422,6 +422,81 @@ export function verifyPatreonWebhookSignature(rawBody, signatureHeader, webhookS
   );
 }
 
+function escapeJsonStringAscii(str) {
+  return JSON.stringify(str).replace(/[\u007f-\uffff]/g, (ch) => (
+    `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`
+  ));
+}
+
+/**
+ * Serializes a JS value using Python's default json.dumps() formatting
+ * (separators=(', ', ': '), optional ensure_ascii=True), which Patreon's
+ * webhook dispatcher uses when computing X-Patreon-Signature.
+ */
+export function serializePythonJsonDumps(value, { ensureAscii = true } = {}) {
+  const serString = (str) => (ensureAscii ? escapeJsonStringAscii(str) : JSON.stringify(str));
+  const walk = (val) => {
+    if (val === null) return 'null';
+    const type = typeof val;
+    if (type === 'boolean') return val ? 'true' : 'false';
+    if (type === 'number') return Number.isFinite(val) ? String(val) : 'null';
+    if (type === 'string') return serString(val);
+    if (Array.isArray(val)) {
+      if (val.length === 0) return '[]';
+      return `[${val.map((item) => (item === undefined ? 'null' : walk(item))).join(', ')}]`;
+    }
+    if (type === 'object') {
+      const keys = Object.keys(val);
+      const parts = [];
+      for (let i = 0; i < keys.length; i += 1) {
+        const k = keys[i];
+        const v = val[k];
+        if (v !== undefined) {
+          parts.push(`${serString(k)}: ${walk(v)}`);
+        }
+      }
+      if (parts.length === 0) return '{}';
+      return `{${parts.join(', ')}}`;
+    }
+    return 'null';
+  };
+  return walk(value);
+}
+
+/**
+ * Verifies a Patreon webhook request signature.
+ * Prefers the exact raw byte buffer (req.rawBody / express.raw Buffer).
+ * If an upstream express.json() middleware parsed req.body without preserving
+ * req.rawBody, falls back to testing canonical JSON and Python json.dumps
+ * representations against the secret HMAC-MD5.
+ */
+export function verifyPatreonWebhookRequest({
+  rawBody = null,
+  parsedBody = null,
+  signatureHeader = '',
+  webhookSecret = '',
+} = {}) {
+  if (!webhookSecret || !signatureHeader || typeof signatureHeader !== 'string') {
+    return false;
+  }
+  if (Buffer.isBuffer(rawBody) || (typeof rawBody === 'string' && rawBody.length > 0)) {
+    return verifyPatreonWebhookSignature(rawBody, signatureHeader, webhookSecret);
+  }
+  if (parsedBody && typeof parsedBody === 'object') {
+    const candidates = [
+      serializePythonJsonDumps(parsedBody, { ensureAscii: true }),
+      serializePythonJsonDumps(parsedBody, { ensureAscii: false }),
+      JSON.stringify(parsedBody),
+    ];
+    for (let i = 0; i < candidates.length; i += 1) {
+      if (verifyPatreonWebhookSignature(candidates[i], signatureHeader, webhookSecret)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function parsePatreonWebhookMemberPayload(payload, config = {}) {
   const member = payload?.data;
   if (!member || member.type !== 'member') {

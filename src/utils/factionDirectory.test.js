@@ -90,3 +90,54 @@ test('resolveFactionDirectoryAction never leaks falsy numeric state when logged 
     { kind: 'view', disabled: false },
   );
 });
+
+test('resolveFactionDirectoryAction allows monthly VIP (maxFactions=2) to join or apply to a 2nd faction', () => {
+  const factionA = { id: 10, isPrivate: false, openJoin: true };
+  const factionB = { id: 20, isPrivate: false, openJoin: true };
+  const factionC = { id: 30, isPrivate: false, openJoin: false };
+
+  // Already in 1 faction with maxFactions=2 -> member on factionA, join on factionB, apply on factionC
+  assert.deepEqual(
+    resolveFactionDirectoryAction(factionA, {
+      userId: 7,
+      myFactions: [{ id: 10 }],
+      maxFactions: 2,
+    }),
+    { kind: 'member', disabled: false },
+  );
+  assert.deepEqual(
+    resolveFactionDirectoryAction(factionB, {
+      userId: 7,
+      myFactions: [{ id: 10 }],
+      maxFactions: 2,
+    }),
+    { kind: 'join', disabled: false },
+  );
+  assert.deepEqual(
+    resolveFactionDirectoryAction(factionC, {
+      userId: 7,
+      myFactions: [{ id: 10 }],
+      maxFactions: 2,
+    }),
+    { kind: 'apply', disabled: false },
+  );
+
+  // Already in 2 factions with maxFactions=2 -> member on A & B, view on C
+  assert.deepEqual(
+    resolveFactionDirectoryAction(factionB, {
+      userId: 7,
+      myFactions: [{ id: 10 }, { id: 20 }],
+      maxFactions: 2,
+    }),
+    { kind: 'member', disabled: false },
+  );
+  assert.deepEqual(
+    resolveFactionDirectoryAction(factionC, {
+      userId: 7,
+      myFactions: [{ id: 10 }, { id: 20 }],
+      maxFactions: 2,
+    }),
+    { kind: 'view', disabled: false },
+  );
+});
+

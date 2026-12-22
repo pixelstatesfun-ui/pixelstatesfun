@@ -15,6 +15,8 @@ import {
   MAX_PROFILE_BIO_LENGTH,
 } from '../utils/profileAchievements.js';
 import {
+  FACTION_IDEOLOGIES,
+  IDEOLOGY_BY_ID,
   getCultureById,
   getCultureThemeStyle,
   getGovernmentById,
@@ -138,6 +140,11 @@ const ProfileShowcase = ({
   const [editingBio, setEditingBio] = useState(false);
   const [bioDraft, setBioDraft] = useState('');
 
+  // Personal ideology editor state
+  const [editingIdeology, setEditingIdeology] = useState(false);
+  const [ideologyDraft, setIdeologyDraft] = useState('');
+  const [subIdeologyDraft, setSubIdeologyDraft] = useState('');
+
   // Showcase manager drawer state
   const [manageMode, setManageMode] = useState(null); // null | 'achievements' | 'badges'
   const [pinnedAchDraft, setPinnedAchDraft] = useState([]);
@@ -162,6 +169,8 @@ const ProfileShowcase = ({
       const json = await res.json();
       setData(json);
       setBioDraft(json.bio || '');
+      setIdeologyDraft(json.ideology || '');
+      setSubIdeologyDraft(json.subIdeology || '');
       setPinnedAchDraft(Array.isArray(json.pinnedAchievements) ? json.pinnedAchievements : []);
       setPinnedBadgeDraft(Array.isArray(json.pinnedBadges) ? json.pinnedBadges : []);
     } catch {
@@ -193,6 +202,8 @@ const ProfileShowcase = ({
       }
       setData(json);
       setBioDraft(json.bio || '');
+      setIdeologyDraft(json.ideology || '');
+      setSubIdeologyDraft(json.subIdeology || '');
       setPinnedAchDraft(Array.isArray(json.pinnedAchievements) ? json.pinnedAchievements : []);
       setPinnedBadgeDraft(Array.isArray(json.pinnedBadges) ? json.pinnedBadges : []);
       if (successText) {
@@ -217,6 +228,40 @@ const ProfileShowcase = ({
       setEditingBio(false);
     }
   }, [bioDraft, saveShowcaseUpdate]);
+
+  const handleSelectPersonalIdeology = useCallback((nextId) => {
+    setIdeologyDraft(nextId);
+    const ideoObj = IDEOLOGY_BY_ID[nextId];
+    if (!ideoObj) {
+      setSubIdeologyDraft('');
+      return;
+    }
+    const existingSub = ideoObj.subIdeologies.find((s) => s.id === subIdeologyDraft);
+    setSubIdeologyDraft(existingSub ? existingSub.id : (ideoObj.subIdeologies[0]?.id || ''));
+  }, [subIdeologyDraft]);
+
+  const handleSaveIdeology = useCallback(async () => {
+    const ok = await saveShowcaseUpdate(
+      {
+        ideology: ideologyDraft || null,
+        subIdeology: ideologyDraft ? (subIdeologyDraft || null) : null,
+      },
+      ideologyDraft ? t`Personal ideology updated.` : t`Personal ideology cleared.`,
+    );
+    if (ok) {
+      setEditingIdeology(false);
+    }
+  }, [ideologyDraft, subIdeologyDraft, saveShowcaseUpdate]);
+
+  const handleClearIdeology = useCallback(async () => {
+    const ok = await saveShowcaseUpdate(
+      { ideology: null, subIdeology: null },
+      t`Personal ideology cleared.`,
+    );
+    if (ok) {
+      setEditingIdeology(false);
+    }
+  }, [saveShowcaseUpdate]);
 
   const togglePinAchievement = useCallback((achId) => {
     setPinnedAchDraft((prev) => {
@@ -310,6 +355,18 @@ const ProfileShowcase = ({
     : null;
   const primaryGovernment = primaryFaction ? getGovernmentById(primaryFaction.governmentType) : null;
 
+  const personalIdeologyId = data?.ideology && IDEOLOGY_BY_ID[data.ideology] ? data.ideology : null;
+  const personalIdeology = personalIdeologyId ? IDEOLOGY_BY_ID[personalIdeologyId] : null;
+  const personalSubIdeology = personalIdeology && data?.subIdeology
+    ? getSubIdeologyById(personalIdeology.id, data.subIdeology)
+    : null;
+  const draftIdeologyObj = ideologyDraft && IDEOLOGY_BY_ID[ideologyDraft]
+    ? IDEOLOGY_BY_ID[ideologyDraft]
+    : null;
+  const draftSubIdeologyObj = draftIdeologyObj && subIdeologyDraft
+    ? getSubIdeologyById(draftIdeologyObj.id, subIdeologyDraft)
+    : null;
+
   return (
     <div className="ps-showcase">
       {error && (
@@ -321,6 +378,176 @@ const ProfileShowcase = ({
         <p className="ps-showcase-msg ps-showcase-msg-ok" role="status">
           {statusMsg}
         </p>
+      )}
+
+      {/* Personal Ideology Card (shown to everyone when set; editable on own profile) */}
+      {(editable || personalIdeology) && (
+        <div
+          className={`ps-section ps-personal-ideology-card${personalIdeology ? ' has-ideology' : ''}`}
+          style={personalIdeology ? { '--ps-ideo-accent': personalIdeology.accent } : undefined}
+        >
+          <div className="ps-section-head">
+            <h3 className="ps-section-title">{t`Personal Ideology`}</h3>
+            {editable && !editingIdeology && (
+              <button
+                type="button"
+                className="ps-link-btn"
+                onClick={() => {
+                  setError('');
+                  setStatusMsg('');
+                  setIdeologyDraft(personalIdeology?.id || FACTION_IDEOLOGIES[0].id);
+                  setSubIdeologyDraft(
+                    personalSubIdeology?.id
+                    || (personalIdeology || FACTION_IDEOLOGIES[0]).subIdeologies[0]?.id
+                    || '',
+                  );
+                  setEditingIdeology(true);
+                }}
+              >
+                {personalIdeology ? t`Change Ideology` : t`Choose Ideology`}
+              </button>
+            )}
+          </div>
+
+          {editingIdeology ? (
+            <div className="ps-ideo-editor">
+              <div className="ps-ideo-grid" role="radiogroup" aria-label={t`Personal Ideology`}>
+                {FACTION_IDEOLOGIES.map((ideo) => {
+                  const isSelected = ideo.id === ideologyDraft;
+                  return (
+                    <button
+                      key={ideo.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isSelected}
+                      className={`ps-ideo-option${isSelected ? ' is-selected' : ''}`}
+                      style={{ '--ps-ideo-accent': ideo.accent }}
+                      disabled={saving}
+                      onClick={() => handleSelectPersonalIdeology(ideo.id)}
+                    >
+                      <span className="ps-ideo-option-thumb">
+                        <img
+                          src={ideo.portraitUrl}
+                          alt=""
+                          loading="lazy"
+                          style={{ objectPosition: ideo.portraitPosition }}
+                        />
+                      </span>
+                      <span className="ps-ideo-option-copy">
+                        <span className="ps-ideo-option-head">
+                          <FactionGovernanceEmblem
+                            emblemId={ideo.emblemId}
+                            size={14}
+                            color={ideo.accent}
+                          />
+                          <strong>{ideo.name}</strong>
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {draftIdeologyObj && (
+                <div className="ps-ideo-sub-block">
+                  <div className="ps-ideo-sub-head">
+                    <span className="ps-ideo-sub-label">{t`Branch / Sub-Ideology`}</span>
+                    <span className="ps-ideo-sub-current">
+                      {draftSubIdeologyObj ? draftSubIdeologyObj.name : t`General`}
+                    </span>
+                  </div>
+                  <div className="ps-ideo-sub-list" role="radiogroup" aria-label={t`Sub-Ideology`}>
+                    {draftIdeologyObj.subIdeologies.map((sub) => {
+                      const isActive = sub.id === subIdeologyDraft;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isActive}
+                          className={`ps-ideo-sub-btn${isActive ? ' is-selected' : ''}`}
+                          disabled={saving}
+                          onClick={() => setSubIdeologyDraft(sub.id)}
+                        >
+                          {sub.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {draftSubIdeologyObj?.description && (
+                    <p className="ps-ideo-sub-desc">{draftSubIdeologyObj.description}</p>
+                  )}
+                </div>
+              )}
+
+              <div className="ps-ideo-editor-footer">
+                {personalIdeology ? (
+                  <button
+                    type="button"
+                    className="ps-link-btn ps-ideo-clear-btn"
+                    disabled={saving}
+                    onClick={handleClearIdeology}
+                  >
+                    {t`Remove`}
+                  </button>
+                ) : <span />}
+                <div className="ps-btn-row">
+                  <button
+                    type="button"
+                    className="ps-btn-secondary"
+                    disabled={saving}
+                    onClick={() => {
+                      setEditingIdeology(false);
+                      setIdeologyDraft(personalIdeology?.id || '');
+                      setSubIdeologyDraft(personalSubIdeology?.id || '');
+                    }}
+                  >
+                    {t`Cancel`}
+                  </button>
+                  <button
+                    type="button"
+                    className="ps-btn-primary"
+                    disabled={saving || !ideologyDraft}
+                    onClick={handleSaveIdeology}
+                  >
+                    {saving ? t`Saving...` : t`Save Ideology`}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : personalIdeology ? (
+            <div className="ps-ideo-display">
+              <div className="ps-ideo-portrait">
+                <img
+                  src={personalIdeology.portraitUrl}
+                  alt={personalIdeology.name}
+                  style={{ objectPosition: personalIdeology.portraitPosition }}
+                />
+                <span className="ps-ideo-portrait-emblem" style={{ color: personalIdeology.accent }}>
+                  <FactionGovernanceEmblem emblemId={personalIdeology.emblemId} size={16} />
+                </span>
+              </div>
+              <div className="ps-ideo-identity">
+                <div className="ps-ideo-title-row">
+                  <strong>{personalIdeology.name}</strong>
+                  {personalSubIdeology && (
+                    <>
+                      <span aria-hidden="true" className="ps-ideo-sep">·</span>
+                      <span className="ps-ideo-sub-name">{personalSubIdeology.name}</span>
+                    </>
+                  )}
+                </div>
+                <p className="ps-ideo-desc">
+                  {personalSubIdeology?.description || personalIdeology.tagline}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="ps-empty-note">
+              {t`No personal ideology chosen yet. Pick your political alignment to display it on your profile.`}
+            </p>
+          )}
+        </div>
       )}
 
       {/* Faction Allegiance & Governance Card */}

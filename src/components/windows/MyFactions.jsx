@@ -233,6 +233,9 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   }, [requestedDiplomacyTab]);
   const [copiedTag, setCopiedTag] = useState(false);
   const [myFactionDetails, setMyFactionDetails] = useState(null);
+  const [myFactionsList, setMyFactionsList] = useState([]);
+  const [selectedMyFactionId, setSelectedMyFactionId] = useState(null);
+  const [maxFactions, setMaxFactions] = useState(1);
   const [membersList, setMembersList] = useState([]);
   const [memberStatsError, setMemberStatsError] = useState('');
   const [applicationsList, setApplicationsList] = useState([]);
@@ -394,8 +397,16 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
     try {
       const mineResult = await requestJson('/api/factions/mine');
       if (!isMountedRef.current || reqSeqRef.current.myFaction !== seq) return;
-      const own = mineResult.factions?.[0];
+      const ownList = Array.isArray(mineResult.factions) ? mineResult.factions : [];
+      setMyFactionsList(ownList);
+      setMaxFactions(Math.max(1, Number(mineResult.maxFactions) || 1));
+      const own = ownList.find(
+        (item) => Number(item?.id) === Number(selectedMyFactionId),
+      ) || ownList[0];
       if (own?.id) {
+        if (Number(selectedMyFactionId) !== Number(own.id)) {
+          setSelectedMyFactionId(Number(own.id));
+        }
         const detailResult = await requestJson(`/api/factions/my?factionId=${own.id}`);
         if (!isMountedRef.current || reqSeqRef.current.myFaction !== seq) return;
         setMyFactionDetails(detailResult.faction || null);
@@ -441,7 +452,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
         setMyFactionDetails(null);
       }
     }
-  }, [currentUserId, profileFactions]);
+  }, [currentUserId, profileFactions, selectedMyFactionId]);
 
   useEffect(() => {
     loadMyFaction();
@@ -651,13 +662,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
       if (isMountedRef.current) {
         setShowIdeologyReformModal(false);
         setIdeologyReformNotice(
-          t`Faction ideology has been permanently reformed. This one-time reform is now used.`,
+          t`Faction culture & ideology have been permanently reformed. This one-time reform is now used.`,
         );
       }
       await Promise.all([loadMyFaction(), loadFactionEconomy(), loadElections()]);
     } catch (err) {
       if (isMountedRef.current) {
-        setIdeologyReformError(err.message || t`Failed to reform faction ideology.`);
+        setIdeologyReformError(err.message || t`Failed to reform faction culture & ideology.`);
       }
     } finally {
       if (isMountedRef.current) setReformingIdeology(false);
@@ -2385,11 +2396,11 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                             setShowIdeologyReformModal(true);
                           }}
                         >
-                          {t`Reform Ideology`} ({t`1 lifetime use`})
+                          {t`Reform Culture & Ideology`} ({t`1 lifetime use`})
                         </button>
                       ) : (
                         <span className="fc-gov-reform-used">
-                          {t`Ideology reform used (1/1 lifetime limit)`}
+                          {t`Culture & ideology reform used (1/1 lifetime limit)`}
                         </span>
                       )}
                     </div>
@@ -4171,6 +4182,39 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
             data-faction-culture={myCulture.id}
             style={myCultureThemeStyle}
           >
+            {(myFactionsList.length > 1 || (maxFactions > 1 && myFactionsList.length > 0)) && (
+              <div
+                className="faction-subtabs"
+                role="tablist"
+                aria-label={t`Your Factions`}
+                style={{ marginBottom: '6px' }}
+              >
+                {myFactionsList.map((entry) => {
+                  const isActiveEntry = Number(entry.id) === Number(myFactionDetails?.id);
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActiveEntry}
+                      className={isActiveEntry ? 'active' : ''}
+                      onClick={() => setSelectedMyFactionId(Number(entry.id))}
+                    >
+                      {entry.tag ? `[${entry.tag}] ` : ''}{entry.name}
+                    </button>
+                  );
+                })}
+                {!isDiplomacyMode && myFactionsList.length < maxFactions && (
+                  <button
+                    type="button"
+                    onClick={changePage('browse')}
+                    title={t`Monthly VIP perk: join up to ${maxFactions} factions`}
+                  >
+                    + {t`Join 2nd Faction`}
+                  </button>
+                )}
+              </div>
+            )}
             {!isDedicatedDiplomacyPage && (
               <nav className="faction-subtabs">
                 <button

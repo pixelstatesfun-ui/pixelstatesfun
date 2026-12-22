@@ -27,7 +27,7 @@ import {
   parsePatreonCampaignTiers,
   parsePatreonWebhookMemberPayload,
   resolvePatreonVipTier,
-  verifyPatreonWebhookSignature,
+  verifyPatreonWebhookRequest,
 } from '../../utils/patreonVipRules.js';
 
 const router = express.Router();
@@ -816,26 +816,48 @@ router.post('/patreon/unlink', ensureAuth, ensureStrictOrigin, async (req, res, 
   }
 });
 
-router.post('/patreon/webhook', async (req, res) => {
+const webhookRawParser = express.raw({ type: '*/*', limit: '2mb' });
+
+async function handlePatreonWebhook(req, res) {
   try {
     const config = getPatreonConfig();
     if (!config.webhookSecret) {
+      console.warn('Patreon webhook rejected (503): PATREON_WEBHOOK_SECRET is not set.');
       res.status(503).json({ error: 'Webhook secret not configured.' });
       return;
     }
 
     const signature = String(req.headers['x-patreon-signature'] || '').trim();
-    const rawBody = req.rawBody
-      || (Buffer.isBuffer(req.body) ? req.body : JSON.stringify(req.body || {}));
+    const eventName = String(req.headers['x-patreon-event'] || '').trim();
+    const rawBody = Buffer.isBuffer(req.rawBody) || typeof req.rawBody === 'string'
+      ? req.rawBody
+      : (Buffer.isBuffer(req.body) || typeof req.body === 'string' ? req.body : null);
+    const parsedBody = (!Buffer.isBuffer(req.body) && req.body && typeof req.body === 'object')
+      ? req.body
+      : null;
 
-    if (!verifyPatreonWebhookSignature(rawBody, signature, config.webhookSecret)) {
+    const sigValid = verifyPatreonWebhookRequest({
+      rawBody,
+      parsedBody,
+      signatureHeader: signature,
+      webhookSecret: config.webhookSecret,
+    });
+    if (!sigValid) {
+      console.warn(
+        `Patreon webhook rejected (401): invalid signature (event=${eventName || 'unknown'}, `
+        + `hasSignature=${Boolean(signature)}, hasRawBody=${Boolean(rawBody)}, `
+        + `contentType=${req.headers['content-type'] || 'none'})`,
+      );
       res.status(401).json({ error: 'Invalid webhook signature.' });
       return;
     }
 
-    const payload = Buffer.isBuffer(req.body)
-      ? JSON.parse(req.body.toString('utf8'))
-      : req.body;
+    let payload = parsedBody;
+    if (!payload) {
+      const text = Buffer.isBuffer(rawBody) ? rawBody.toString('utf8') : String(rawBody || '');
+      payload = text ? JSON.parse(text) : {};
+    }
+
     const parsed = parsePatreonWebhookMemberPayload(payload, config);
     if (!parsed) {
       res.status(200).json({ ok: true, ignored: true });
@@ -871,6 +893,9 @@ router.post('/patreon/webhook', async (req, res) => {
     console.error('Patreon webhook error:', err?.message || err);
     res.status(500).json({ error: 'Webhook processing failed.' });
   }
-});
+}
+
+router.post('/patreon/webhook', webhookRawParser, handlePatreonWebhook);
+router.post('/patreon/webhook/', webhookRawParser, handlePatreonWebhook);
 
 export default router;

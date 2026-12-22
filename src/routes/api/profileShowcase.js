@@ -26,6 +26,7 @@ import {
 import {
   getLocalizedFactionRankTitle,
   getLocalizedFactionRoleTitle,
+  validatePlayerIdeologySelection,
 } from '../../utils/factionGovernance.js';
 
 const router = express.Router();
@@ -78,11 +79,25 @@ function ensureProfileShowcaseSchema() {
       'CREATE TABLE IF NOT EXISTS UserProfileShowcase ('
       + 'userId int unsigned NOT NULL PRIMARY KEY,'
       + 'bio varchar(300) NOT NULL DEFAULT \'\','
+      + 'ideology varchar(24) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,'
+      + 'subIdeology varchar(48) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL,'
       + 'pinnedAchievements text NULL,'
       + 'pinnedBadges text NULL,'
       + 'updatedAt timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP'
       + ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
     );
+    await pool.query(
+      'ALTER TABLE UserProfileShowcase '
+      + 'ADD COLUMN IF NOT EXISTS ideology varchar(24) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL',
+    ).catch((err) => {
+      if (err?.code !== 'ER_DUP_FIELDNAME') throw err;
+    });
+    await pool.query(
+      'ALTER TABLE UserProfileShowcase '
+      + 'ADD COLUMN IF NOT EXISTS subIdeology varchar(48) CHARACTER SET ascii COLLATE ascii_bin NULL DEFAULT NULL',
+    ).catch((err) => {
+      if (err?.code !== 'ER_DUP_FIELDNAME') throw err;
+    });
     await pool.query(
       'CREATE TABLE IF NOT EXISTS UserAchievements ('
       + 'userId int unsigned NOT NULL,'
@@ -198,6 +213,8 @@ async function buildProfileShowcasePayload(uid, { includeLocked = false, viewer 
       uid,
       isPrivate: true,
       bio: '',
+      ideology: null,
+      subIdeology: null,
       pinnedAchievements: [],
       pinnedBadges: [],
       achievements: [],
@@ -211,7 +228,8 @@ async function buildProfileShowcasePayload(uid, { includeLocked = false, viewer 
 
   const [[showcaseRow], persistedRows, badges, primaryFactionRows] = await Promise.all([
     pool.query(
-      'SELECT bio, pinnedAchievements, pinnedBadges FROM UserProfileShowcase WHERE userId = ? LIMIT 1',
+      'SELECT bio, ideology, subIdeology, pinnedAchievements, pinnedBadges '
+      + 'FROM UserProfileShowcase WHERE userId = ? LIMIT 1',
       [uid],
     ),
     pool.query(
@@ -309,10 +327,20 @@ async function buildProfileShowcasePayload(uid, { includeLocked = false, viewer 
     'id',
   );
 
+  const rawIdeologyCheck = validatePlayerIdeologySelection({
+    ideology: showcaseRow?.ideology || null,
+    subIdeology: showcaseRow?.subIdeology || null,
+  });
+  const playerIdeology = rawIdeologyCheck.ok
+    ? rawIdeologyCheck.value
+    : { ideology: null, subIdeology: null };
+
   return {
     uid,
     isPrivate: false,
     bio: showcaseRow?.bio ? String(showcaseRow.bio) : '',
+    ideology: playerIdeology.ideology,
+    subIdeology: playerIdeology.subIdeology,
     pinnedAchievements,
     pinnedBadges,
     achievements: includeLocked ? evaluated.achievements : unlockedAchievements,
@@ -355,6 +383,24 @@ router.put('/profile/me', ensureAuth, ensureSameOrigin, async (req, res, next) =
       nextBio = bioCheck.bio;
     }
 
+    let nextIdeology = current.ideology || null;
+    let nextSubIdeology = current.subIdeology || null;
+    const hasIdeologyProp = Boolean(req.body && Object.prototype.hasOwnProperty.call(req.body, 'ideology'));
+    const hasSubIdeologyProp = Boolean(req.body && Object.prototype.hasOwnProperty.call(req.body, 'subIdeology'));
+    if (hasIdeologyProp || hasSubIdeologyProp) {
+      const candidateIdeology = hasIdeologyProp ? req.body.ideology : current.ideology;
+      const candidateSubIdeology = hasSubIdeologyProp
+        ? req.body.subIdeology
+        : (hasIdeologyProp && candidateIdeology !== current.ideology ? null : current.subIdeology);
+      const ideoCheck = validatePlayerIdeologySelection({
+        ideology: candidateIdeology,
+        subIdeology: candidateSubIdeology,
+      });
+      failIf(!ideoCheck.ok, 400, ideoCheck.error || 'Invalid personal ideology.');
+      nextIdeology = ideoCheck.value.ideology;
+      nextSubIdeology = ideoCheck.value.subIdeology;
+    }
+
     const unlockedIdSet = new Set(
       current.achievements.filter((a) => a.unlocked).map((a) => a.id),
     );
@@ -377,14 +423,18 @@ router.put('/profile/me', ensureAuth, ensureSameOrigin, async (req, res, next) =
       : current.pinnedBadges;
 
     await pool.query(
-      'INSERT INTO UserProfileShowcase (userId, bio, pinnedAchievements, pinnedBadges) '
-      + 'VALUES (?, ?, ?, ?) '
+      'INSERT INTO UserProfileShowcase (userId, bio, ideology, subIdeology, pinnedAchievements, pinnedBadges) '
+      + 'VALUES (?, ?, ?, ?, ?, ?) '
       + 'ON DUPLICATE KEY UPDATE bio = VALUES(bio), '
+      + 'ideology = VALUES(ideology), '
+      + 'subIdeology = VALUES(subIdeology), '
       + 'pinnedAchievements = VALUES(pinnedAchievements), '
       + 'pinnedBadges = VALUES(pinnedBadges), updatedAt = CURRENT_TIMESTAMP',
       [
         uid,
         nextBio,
+        nextIdeology,
+        nextSubIdeology,
         JSON.stringify(nextPinnedAchievements),
         JSON.stringify(nextPinnedBadges),
       ],
