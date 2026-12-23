@@ -686,7 +686,8 @@ const TimelapseMaker = () => {
       return t`Area must be at least 2×2 pixels.`;
     }
     if (parsedArea.error === 'area_too_large') {
-      return t`Area exceeds max size (${parsedArea.width}×${parsedArea.height}; limit ${TIMELAPSE_MAX_DIMENSION}px side, ${TIMELAPSE_MAX_AREA_PIXELS.toLocaleString()} px total).`;
+      const maxAreaLabel = TIMELAPSE_MAX_AREA_PIXELS.toLocaleString();
+      return t`Area exceeds max size (${parsedArea.width}×${parsedArea.height}; limit ${TIMELAPSE_MAX_DIMENSION}px side, ${maxAreaLabel} px total).`;
     }
     return t`Enter coordinates as X, Y (or paste a map URL).`;
   }, [startXY, endXY, parsedArea]);
