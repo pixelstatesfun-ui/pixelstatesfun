@@ -62,6 +62,7 @@ import {
   getTileCacheBucket,
 } from '../utils/tileCache.js';
 import { computeOffscreenCanvasDimensions } from '../utils/memoryBudget.js';
+import { getViewportSize } from '../utils/browserCompat.js';
 
 function releaseCanvasElement(canvas) {
   if (!canvas) return;
@@ -186,6 +187,7 @@ class Renderer2D extends Renderer {
     document.body.appendChild(this.viewport);
     this.onWindowResize = this.onWindowResize.bind(this);
     window.addEventListener('resize', this.onWindowResize);
+    window.addEventListener('orientationchange', this.onWindowResize);
     window.visualViewport?.addEventListener('resize', this.onWindowResize);
     // --
     this.updateCanvasData(store.getState());
@@ -200,6 +202,7 @@ class Renderer2D extends Renderer {
     releaseWarTerritoryBuffers(true);
     this.controls.dispose();
     window.removeEventListener('resize', this.onWindowResize);
+    window.removeEventListener('orientationchange', this.onWindowResize);
     window.visualViewport?.removeEventListener(
       'resize', this.onWindowResize,
     );
@@ -386,15 +389,18 @@ class Renderer2D extends Renderer {
   }
 
   onWindowResize() {
-    this.viewport.width = window.innerWidth;
-    this.viewport.height = window.innerHeight;
+    const { width: viewportWidth, height: viewportHeight } = getViewportSize();
+    const safeWidth = Math.max(1, viewportWidth || window.innerWidth || 1);
+    const safeHeight = Math.max(1, viewportHeight || window.innerHeight || 1);
+    this.viewport.width = safeWidth;
+    this.viewport.height = safeHeight;
     // dimensions of offscreen canvas sized to viewport (not full physical monitor)
     const {
       width: canvasWidth,
       height: canvasHeight,
     } = computeOffscreenCanvasDimensions({
-      innerWidth: window.innerWidth,
-      innerHeight: window.innerHeight,
+      innerWidth: safeWidth,
+      innerHeight: safeHeight,
       screenWidth: window.screen?.width || 0,
       screenHeight: window.screen?.height || 0,
       margin: TILE_ZOOM_LEVEL * TILE_SIZE,

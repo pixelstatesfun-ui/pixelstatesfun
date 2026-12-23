@@ -4,16 +4,22 @@
  */
 import { t } from 'ttag';
 
+import {
+  safeRequestNotificationPermission,
+  safeShowNotification,
+} from '../../utils/browserCompat.js';
+
 export default (store) => (next) => (action) => {
   try {
     if (!document.hasFocus()) {
       switch (action.type) {
         case 's/REC_ME': {
-          if (window.Notification
+          if (typeof window !== 'undefined'
+            && window.Notification
             && Notification.permission !== 'granted'
             && Notification.permission !== 'denied'
           ) {
-            Notification.requestPermission();
+            safeRequestNotificationPermission();
           }
           break;
         }
@@ -28,14 +34,12 @@ export default (store) => (next) => (action) => {
             break;
           }
 
-          if (window.Notification && Notification.permission === 'granted') {
-            new Notification(t`Your next pixels are ready`, {
-              icon: '/tile.png',
-              silent: false,
-              vibrate: [200, 100],
-              body: t`You can now place more on PixelStates :)`,
-            });
-          }
+          safeShowNotification(t`Your next pixels are ready`, {
+            icon: '/tile.png',
+            silent: false,
+            vibrate: [200, 100],
+            body: t`You can now place more on PixelStates :)`,
+          });
           break;
         }
 

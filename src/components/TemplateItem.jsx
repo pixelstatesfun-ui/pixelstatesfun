@@ -11,6 +11,7 @@ import templateLoader from '../ui/templateLoader.js';
 import { changeTemplate } from '../store/actions/templates.js';
 import { selectCanvas, setViewCoordinates } from '../store/actions/index.js';
 import { startTemplatePlacement } from '../ui/TemplatePlacementOverlay.js';
+import { renderSourceToCanvas } from '../utils/browserCompat.js';
 
 const TemplateItem = ({
   enabled, title, canvasId, x, y, width, height, imageId, startEditing,
@@ -20,19 +21,20 @@ const TemplateItem = ({
   const dispatch = useDispatch();
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       if (!imageId || !imgRef.current) {
         return;
       }
       const previewImg = await templateLoader.getTemplate(imageId);
-      if (!previewImg) {
+      if (cancelled || !previewImg || !imgRef.current) {
         return;
       }
-      const bitmap = await createImageBitmap(previewImg);
-      imgRef.current.getContext('bitmaprenderer')
-        .transferFromImageBitmap(bitmap);
-      bitmap.close();
+      await renderSourceToCanvas(imgRef.current, previewImg);
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [imageId]);
 
   const handleMoveOnCanvas = async (evt) => {

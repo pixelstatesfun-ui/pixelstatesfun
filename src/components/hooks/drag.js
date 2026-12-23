@@ -1,10 +1,18 @@
 /*
- * mouse dragging
+ * mouse and touch dragging
  */
 
-
-
 import { useEffect, useCallback, useState } from 'preact/hooks';
+
+function getEventPoint(event) {
+  if (!event) {
+    return null;
+  }
+  if (event.touches) {
+    return event.touches[0] || event.changedTouches?.[0] || null;
+  }
+  return event;
+}
 
 /**
  * Follow dragging and clicking of element
@@ -17,7 +25,13 @@ function useDrag(elRef, startHandler, diffHandler, doubleClickHandler) {
   const [lastPressTs, setLastPressTs] = useState(0);
 
   const startDrag = useCallback((event) => {
-    event.preventDefault();
+    const startPoint = getEventPoint(event);
+    if (!startPoint) {
+      return;
+    }
+    if (event.cancelable) {
+      event.preventDefault();
+    }
     event.stopPropagation();
 
     /* double click */
@@ -31,17 +45,23 @@ function useDrag(elRef, startHandler, diffHandler, doubleClickHandler) {
     let {
       clientX: startX,
       clientY: startY,
-    } = event.touches ? event.touches[0] : event;
+    } = startPoint;
 
     if (startHandler) startHandler(startX, startY);
 
     const drag = (evt) => {
-      evt.preventDefault();
+      const movePoint = getEventPoint(evt);
+      if (!movePoint) {
+        return;
+      }
+      if (evt.cancelable) {
+        evt.preventDefault();
+      }
       evt.stopPropagation();
       const {
         clientX: curX,
         clientY: curY,
-      } = evt.touches ? evt.touches[0] : evt;
+      } = movePoint;
       const skipReset = diffHandler(
         curX - startX, curY - startY, startX, startY,
       );

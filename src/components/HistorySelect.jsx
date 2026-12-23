@@ -13,6 +13,7 @@ import {
 } from '../core/utils.js';
 import { selectHistoricalTime } from '../store/actions/index.js';
 import { requestHistoricalTimes } from '../store/actions/fetch.js';
+import { shiftIsoDate } from '../utils/browserCompat.js';
 
 const TIME_CACHE = new Map();
 
@@ -90,12 +91,19 @@ const HistorySelect = ({ id }) => {
     const newPos = times.indexOf(stringToTime(historicalTime)) + diff;
     let date = dateSelect.current.value;
     if (newPos >= times.length || newPos < 0) {
-      if (newPos < 0) {
-        dateSelect.current.stepDown(1);
-      } else {
-        dateSelect.current.stepUp(1);
+      const nextDate = shiftIsoDate(
+        date,
+        newPos < 0 ? -1 : 1,
+        canvasStartDate,
+        canvasEndDate || max,
+      );
+      if (!nextDate || nextDate === date) {
+        return;
       }
-      date = dateSelect.current.value;
+      date = nextDate;
+      if (dateSelect.current) {
+        dateSelect.current.value = date;
+      }
       const newTimes = await handleDateChange(date);
       if (newTimes === null) {
         return;
@@ -111,7 +119,15 @@ const HistorySelect = ({ id }) => {
       return;
     }
     setTime(date, times[newPos]);
-  }, [historicalTime, times, handleDateChange, setTime]);
+  }, [
+    historicalTime,
+    times,
+    handleDateChange,
+    setTime,
+    canvasStartDate,
+    canvasEndDate,
+    max,
+  ]);
 
   // account for store getting changed somewhere else
   useEffect(() => {

@@ -159,6 +159,19 @@ test('verifyPatreonWebhookRequest verifies Python json.dumps payloads even when 
     true,
   );
 
+  // Sorted-key Python json.dumps(..., sort_keys=True) fallback also succeeds
+  const sortedPythonBody = serializePythonJsonDumps(payloadObj, { ensureAscii: true, sortKeys: true });
+  const sortedPythonSig = crypto.createHmac('md5', secret).update(sortedPythonBody, 'utf8').digest('hex');
+  assert.equal(
+    verifyPatreonWebhookRequest({
+      rawBody: null,
+      parsedBody: payloadObj,
+      signatureHeader: sortedPythonSig,
+      webhookSecret: secret,
+    }),
+    true,
+  );
+
   // Wrong secret or forged signature still strictly fails
   assert.equal(
     verifyPatreonWebhookRequest({

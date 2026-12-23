@@ -120,6 +120,15 @@ let config = {};
     ['RATE_LIMIT_CMD', 'string', null],
     ['TIMEBLOCKS', 'array', null],
     ['OIDC_URL', 'string', null],
+    ['APP_URL', 'string', null],
+    ['PATREON_CLIENT_ID', 'string', null],
+    ['PATREON_CLIENT_SECRET', 'string', null],
+    ['PATREON_CREATOR_ACCESS_TOKEN', 'string', null],
+    ['PATREON_WEBHOOK_SECRET', 'string', null],
+    ['PATREON_CAMPAIGN_ID', 'string', null],
+    ['PATREON_TIER_PRINCE_ID', 'string', null],
+    ['PATREON_TIER_KING_ID', 'string', null],
+    ['PATREON_TIER_EMPEROR_ID', 'string', null],
   ];
 
   /*
@@ -155,7 +164,9 @@ let config = {};
   }
 
   const envFileValues = {};
-  const envFile = path.resolve('.env');
+  const cwdEnvFile = path.resolve('.env');
+  const parentEnvFile = path.resolve('..', '.env');
+  const envFile = fs.existsSync(cwdEnvFile) ? cwdEnvFile : parentEnvFile;
   if (fs.existsSync(envFile)) {
     fs.readFileSync(envFile, 'utf8')
       .replace(/^\uFEFF/, '')
@@ -451,6 +462,15 @@ export const {
   TIMEBLOCK_IPS,
   TIMEBLOCK_USERS,
   OIDC_URL,
+  APP_URL,
+  PATREON_CLIENT_ID,
+  PATREON_CLIENT_SECRET,
+  PATREON_CREATOR_ACCESS_TOKEN,
+  PATREON_WEBHOOK_SECRET,
+  PATREON_CAMPAIGN_ID,
+  PATREON_TIER_PRINCE_ID,
+  PATREON_TIER_KING_ID,
+  PATREON_TIER_EMPEROR_ID,
   AVAILABLE_TP,
 } = config;
 

@@ -25,6 +25,7 @@ import {
   resolveEffectiveFactionWealthTaxRate,
 } from '../../utils/economyRules.js';
 import { api, cdn } from '../../utils/utag.js';
+import copyTextToClipboard from '../../utils/clipboard.js';
 import { getUrlsFromMediaIdAndName } from '../../utils/media/utils.js';
 import {
   changeProfile, fetchStats,
@@ -1643,18 +1644,11 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
   const handleCopyTag = useCallback(async () => {
     const tag = myFactionDetails?.tag;
     if (!tag) return;
-    try {
-      await navigator.clipboard.writeText(`[${tag}]`);
-    } catch {
-      const field = document.createElement('textarea');
-      field.value = `[${tag}]`;
-      document.body.appendChild(field);
-      field.select();
-      document.execCommand('copy');
-      field.remove();
+    const copied = await copyTextToClipboard(`[${tag}]`);
+    if (copied) {
+      setCopiedTag(true);
+      setTimeout(() => setCopiedTag(false), 1500);
     }
-    setCopiedTag(true);
-    setTimeout(() => setCopiedTag(false), 1500);
   }, [myFactionDetails]);
 
   const handleLeaveFaction = useCallback(async () => {

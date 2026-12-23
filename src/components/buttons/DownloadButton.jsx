@@ -9,11 +9,12 @@ import fileDownload from 'js-file-download';
 import { t } from 'ttag';
 
 import { getRenderer } from '../../ui/rendererFactory.js';
+import { safeCanvasToBlob } from '../../utils/browserCompat.js';
 
 /**
  * https://jsfiddle.net/AbdiasSoftware/7PRNN/
  */
-function download(view) {
+async function download(view) {
   const renderer = getRenderer();
   const viewport = renderer.getViewport();
   if (!viewport) return;
@@ -21,7 +22,10 @@ function download(view) {
   const [x, y] = view.map(Math.round);
   const filename = `pixelstates-${x}-${y}.png`;
 
-  viewport.toBlob((blob) => fileDownload(blob, filename));
+  const blob = await safeCanvasToBlob(viewport, 'image/png');
+  if (blob) {
+    fileDownload(blob, filename);
+  }
 }
 
 

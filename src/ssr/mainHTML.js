@@ -106,11 +106,11 @@ export default function generateMainHTML(
       <meta property="og:video:type" content="video/mp4" />` : ''}
     <meta name="google" content="nopagereadaloud" />
     <meta name="theme-color" content="#cae3ff" />
-    <meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta name="viewport" content="user-scalable=no, width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
     <link rel="icon" href="${BASENAME}/favicon.ico" type="image/x-icon" />
     <link rel="apple-touch-icon" href="${BASENAME}/apple-touch-icon.png" />
     <script>${headScript}</script>
-    <style>html, body { position: fixed; top: 0; left: 0; bottom: 0; right: 0; overflow: hidden; user-select: none; margin: 0; }</style>
+    <style>html, body { position: fixed; top: 0; left: 0; bottom: 0; right: 0; width: 100%; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; margin: 0; }</style>
     <link rel="stylesheet" type="text/css" id="globcss" href="${BASENAME}${getThemeCssAssets().default}" />
   </head>
   <body>

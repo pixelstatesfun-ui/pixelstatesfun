@@ -209,7 +209,7 @@ const UserArea = () => {
     ['notifications', t`Notifications`],
     ['factions', t`Factions`],
   ];
-  if (totalPixels >= 300000) {
+  if (totalPixels >= 300000 || userlvl >= USERLVL.ADMIN) {
     tabs.push(['timelapse', t`Timelapse`]);
   }
   if (userlvl >= USERLVL.CHATMOD) {
@@ -445,7 +445,8 @@ const UserArea = () => {
         </section>
       )}
 
-      {activeTab === 'timelapse' && totalPixels >= 300000 && (
+      {activeTab === 'timelapse'
+        && (totalPixels >= 300000 || userlvl >= USERLVL.ADMIN) && (
         <TimelapseMaker />
       )}
 

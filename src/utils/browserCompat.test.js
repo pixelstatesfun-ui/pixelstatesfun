@@ -13,6 +13,13 @@ import {
   safeRequestSubmit,
   safeBlurActiveElement,
   safeRequestNotificationPermission,
+  safeShowNotification,
+  getViewportSize,
+  shiftIsoDate,
+  safeCanvasToBlob,
+  safeBlobToArrayBuffer,
+  safeBlobToText,
+  renderSourceToCanvas,
 } from './browserCompat.js';
 import { validateEMail, validateName } from './validation.js';
 
@@ -139,4 +146,109 @@ test('safeRequestNotificationPermission handles modern Promise and legacy Safari
 
   const missingResult = await safeRequestNotificationPermission(null);
   assert.equal(missingResult, 'denied');
+});
+
+test('safeShowNotification falls back on Safari option errors and suppresses Android Illegal constructor', () => {
+  const received = [];
+  function SafariLikeNotification(title, opts) {
+    if (opts && 'vibrate' in opts) {
+      throw new TypeError('vibrate unsupported');
+    }
+    received.push({ title, opts });
+  }
+  SafariLikeNotification.permission = 'granted';
+
+  const instance = safeShowNotification(
+    'Ready',
+    { body: 'Done', icon: '/tile.png', vibrate: [200, 100] },
+    SafariLikeNotification,
+  );
+  assert.ok(instance);
+  assert.equal(received.length, 1);
+  assert.deepEqual(received[0], { title: 'Ready', opts: { body: 'Done', icon: '/tile.png' } });
+
+  function AndroidChromeNotification() {
+    throw new TypeError('Illegal constructor');
+  }
+  AndroidChromeNotification.permission = 'granted';
+  assert.equal(safeShowNotification('Ready', { body: 'Done' }, AndroidChromeNotification), null);
+
+  function DeniedNotification() {
+    throw new Error('Should not be called');
+  }
+  DeniedNotification.permission = 'denied';
+  assert.equal(safeShowNotification('Ready', {}, DeniedNotification), null);
+});
+
+test('getViewportSize prefers visualViewport and falls back to innerWidth/clientWidth', () => {
+  assert.deepEqual(
+    getViewportSize({
+      visualViewport: { width: 390.4, height: 664.8 },
+      innerWidth: 390,
+      innerHeight: 844,
+    }),
+    { width: 390, height: 665 },
+  );
+  assert.deepEqual(
+    getViewportSize({ innerWidth: 1280, innerHeight: 720 }),
+    { width: 1280, height: 720 },
+  );
+  assert.deepEqual(
+    getViewportSize({}, { documentElement: { clientWidth: 1024, clientHeight: 768 } }),
+    { width: 1024, height: 768 },
+  );
+});
+
+test('shiftIsoDate steps across month/leap boundaries and clamps to min/max', () => {
+  assert.equal(shiftIsoDate('2026-03-01', -1), '2026-02-28');
+  assert.equal(shiftIsoDate('2024-02-28', 1), '2024-02-29');
+  assert.equal(shiftIsoDate('2026-05-01', -1, '2026-05-01', '2026-05-10'), '2026-05-01');
+  assert.equal(shiftIsoDate('2026-05-10', 1, '2026-05-01', '2026-05-10'), '2026-05-10');
+  assert.equal(shiftIsoDate('not-a-date', 1), null);
+});
+
+test('safeCanvasToBlob falls back to toDataURL when toBlob returns null or is missing', async () => {
+  const sampleDataUrl = 'data:image/png;base64,iVBORw0KGgo=';
+  const fallbackCanvas = {
+    toBlob(cb) {
+      cb(null);
+    },
+    toDataURL() {
+      return sampleDataUrl;
+    },
+  };
+  const blob = await safeCanvasToBlob(fallbackCanvas, 'image/png');
+  assert.ok(blob instanceof Blob);
+  assert.equal(blob.type, 'image/png');
+  assert.ok(blob.size > 0);
+});
+
+test('safeBlobToArrayBuffer and safeBlobToText support native Blob methods', async () => {
+  const blob = new Blob(['pixelstates'], { type: 'text/plain' });
+  const text = await safeBlobToText(blob);
+  assert.equal(text, 'pixelstates');
+  const buf = await safeBlobToArrayBuffer(blob);
+  assert.equal(new TextDecoder().decode(buf), 'pixelstates');
+});
+
+test('renderSourceToCanvas draws via 2D context without bitmaprenderer', async () => {
+  const drawCalls = [];
+  const fakeCanvas = {
+    width: 0,
+    height: 0,
+    getContext(type) {
+      if (type !== '2d') return null;
+      return {
+        imageSmoothingEnabled: true,
+        clearRect: () => {},
+        drawImage: (...args) => drawCalls.push(args),
+      };
+    },
+  };
+  const fakeImage = { naturalWidth: 64, naturalHeight: 48 };
+  const dims = await renderSourceToCanvas(fakeCanvas, fakeImage);
+  assert.deepEqual(dims, { width: 64, height: 48 });
+  assert.equal(fakeCanvas.width, 64);
+  assert.equal(fakeCanvas.height, 48);
+  assert.equal(drawCalls.length, 1);
 });

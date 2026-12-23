@@ -15,6 +15,7 @@ import {
 } from '../store/actions/templates.js';
 import { pAlert } from '../store/actions/index.js';
 import { bufferToBase64, base64ToBuffer } from '../core/utils.js';
+import { safeBlobToText } from '../utils/browserCompat.js';
 import Template from './Template.js';
 
 const STORE_NAME = 'templates';
@@ -316,7 +317,7 @@ class TemplateLoader {
   }
 
   async importTemplates(file) {
-    const tDataList = JSON.parse(await file.text());
+    const tDataList = JSON.parse(await safeBlobToText(file));
     if (!tDataList.length || tDataList.length > 20) {
       this.#store.dispatch(pAlert(
         t`Error :(`,

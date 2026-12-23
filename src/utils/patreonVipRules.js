@@ -433,8 +433,13 @@ function escapeJsonStringAscii(str) {
  * (separators=(', ', ': '), optional ensure_ascii=True), which Patreon's
  * webhook dispatcher uses when computing X-Patreon-Signature.
  */
-export function serializePythonJsonDumps(value, { ensureAscii = true } = {}) {
+export function serializePythonJsonDumps(
+  value,
+  { ensureAscii = true, sortKeys = false, compact = false } = {},
+) {
   const serString = (str) => (ensureAscii ? escapeJsonStringAscii(str) : JSON.stringify(str));
+  const itemSep = compact ? ',' : ', ';
+  const kvSep = compact ? ':' : ': ';
   const walk = (val) => {
     if (val === null) return 'null';
     const type = typeof val;
@@ -443,20 +448,23 @@ export function serializePythonJsonDumps(value, { ensureAscii = true } = {}) {
     if (type === 'string') return serString(val);
     if (Array.isArray(val)) {
       if (val.length === 0) return '[]';
-      return `[${val.map((item) => (item === undefined ? 'null' : walk(item))).join(', ')}]`;
+      return `[${val.map((item) => (item === undefined ? 'null' : walk(item))).join(itemSep)}]`;
     }
     if (type === 'object') {
       const keys = Object.keys(val);
+      if (sortKeys) {
+        keys.sort();
+      }
       const parts = [];
       for (let i = 0; i < keys.length; i += 1) {
         const k = keys[i];
         const v = val[k];
         if (v !== undefined) {
-          parts.push(`${serString(k)}: ${walk(v)}`);
+          parts.push(`${serString(k)}${kvSep}${walk(v)}`);
         }
       }
       if (parts.length === 0) return '{}';
-      return `{${parts.join(', ')}}`;
+      return `{${parts.join(itemSep)}}`;
     }
     return 'null';
   };
@@ -486,7 +494,10 @@ export function verifyPatreonWebhookRequest({
     const candidates = [
       serializePythonJsonDumps(parsedBody, { ensureAscii: true }),
       serializePythonJsonDumps(parsedBody, { ensureAscii: false }),
+      serializePythonJsonDumps(parsedBody, { ensureAscii: true, sortKeys: true }),
+      serializePythonJsonDumps(parsedBody, { ensureAscii: false, sortKeys: true }),
       JSON.stringify(parsedBody),
+      serializePythonJsonDumps(parsedBody, { ensureAscii: false, sortKeys: true, compact: true }),
     ];
     for (let i = 0; i < candidates.length; i += 1) {
       if (verifyPatreonWebhookSignature(candidates[i], signatureHeader, webhookSecret)) {

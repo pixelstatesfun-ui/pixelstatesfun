@@ -4,12 +4,15 @@ import { shallowEqual, useSelector } from '../store/react-redux/index.js';
 import { CANVAS_TYPES } from '../core/constants.js';
 import { t } from 'ttag';
 import socketClient from '../socket/SocketClient.js';
+import useWindowSize from './hooks/resize.js';
+import { getViewportSize } from '../utils/browserCompat.js';
 
 function projectPoint(point, view) {
   const scale = view[2] || 1;
+  const { width, height } = getViewportSize();
   return [
-    window.innerWidth / 2 + (point[0] - view[0]) * scale,
-    window.innerHeight / 2 + (point[1] - view[1]) * scale,
+    width / 2 + (point[0] - view[0]) * scale,
+    height / 2 + (point[1] - view[1]) * scale,
   ];
 }
 
@@ -142,6 +145,7 @@ const FactionCoordination = () => {
   const [color, setColor] = useState('#e50000');
   const [width, setWidth] = useState(4);
   const [opacity, setOpacity] = useState(100);
+  const windowSize = useWindowSize();
   const [currentPoints, setCurrentPoints] = useState([]);
   const [error, setError] = useState('');
   const [overlayView, setOverlayView] = useState(view);
@@ -1085,12 +1089,15 @@ const FactionCoordination = () => {
       )}
       <svg
         aria-label={t`Faction and Union coordination marks`}
-        viewBox={`0 0 ${window.innerWidth} ${window.innerHeight}`}
+        viewBox={`0 0 ${windowSize.width || window.innerWidth} ${windowSize.height || window.innerHeight}`}
         style={{
           position: 'fixed',
-          inset: 0,
-          width: '100vw',
-          height: '100vh',
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
           zIndex: 2,
           pointerEvents: activeCanDraw && enabled ? 'auto' : 'none',
           touchAction: 'none',

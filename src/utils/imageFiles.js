@@ -2,6 +2,11 @@
  * function relating image and files
  */
 
+import {
+  safeBlobToArrayBuffer,
+  safeCanvasToBlob,
+} from './browserCompat.js';
+
 /*
  * read image element into canvas
  * @param img image element
@@ -54,12 +59,12 @@ export function bufferToCanvas(buffer, type) {
  * @param type optional, defaults to image/png
  * @return buffer
  */
-export function canvasToBuffer(canvas, type) {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      blob.arrayBuffer().then(resolve).catch(reject);
-    }, type);
-  });
+export async function canvasToBuffer(canvas, type) {
+  const blob = await safeCanvasToBlob(canvas, type || 'image/png');
+  if (!blob) {
+    throw new Error('Could not encode canvas image');
+  }
+  return safeBlobToArrayBuffer(blob);
 }
 
 /*

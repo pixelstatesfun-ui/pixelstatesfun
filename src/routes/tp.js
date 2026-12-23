@@ -1,5 +1,5 @@
 /*
- * third party logins with passport
+ * third party logins with arctic OAuth2
  */
 import express from 'express';
 import { parse as parseCookie } from 'cookie';
@@ -9,7 +9,7 @@ import {
 } from 'arctic';
 
 import { AuthLogger } from '../core/logger.js';
-import { sign, unsign, generateTinyToken } from '../utils/hash.js';
+import { sign, unsign } from '../utils/hash.js';
 import generateName from '../utils/generateName.js';
 import {
   openSession, ensureLoggedIn, verifySession,
@@ -26,6 +26,17 @@ import { getIIDofIP } from '../data/sql/IP.js';
 import {
   addOrReplaceTpid, linkDiscordTpid,
 } from '../data/sql/ThreePID.js';
+import redis from '../data/redis/client.js';
+import {
+  OAUTH_STATE_TTL_MS,
+  OAUTH_STATE_TTL_SECONDS,
+  buildOAuthCookieOptions,
+  generateOAuthStateToken,
+  getCanonicalOAuthStartRedirectUrl,
+  hashOAuthClientIp,
+  isHttpsRequest,
+  resolveOAuthCallbackState,
+} from '../utils/oauthState.js';
 
 import {
   THREEPID_ABBR, USERLVL, THREEPID_PROVIDERS,
@@ -43,6 +54,80 @@ const TESTER_COOKIE = 'ppfun.tester';
 const TESTER_AUTH_ORIGIN = '/_tester_gate/';
 const DISCORD_LINK_ORIGIN = '/_discord_link/:';
 const TESTER_ACCESS_MS = 60 * 60 * 1000;
+const OAUTH_STATE_REDIS_PREFIX = 'oauth:tp:state:';
+const MAX_MEMORY_OAUTH_STATES = 2000;
+
+const memoryOAuthStates = new Map();
+
+function pruneMemoryOAuthStates(nowMs = Date.now()) {
+  for (const [key, entry] of memoryOAuthStates.entries()) {
+    if (!entry || entry.expiresAt <= nowMs) {
+      memoryOAuthStates.delete(key);
+    }
+  }
+  while (memoryOAuthStates.size >= MAX_MEMORY_OAUTH_STATES) {
+    const oldestKey = memoryOAuthStates.keys().next().value;
+    if (oldestKey === undefined) break;
+    memoryOAuthStates.delete(oldestKey);
+  }
+}
+
+async function saveOAuthState(state, { abbr, codeVerifier, origin, clientIp }) {
+  const nowMs = Date.now();
+  const record = {
+    abbr,
+    codeVerifier,
+    origin,
+    ipHash: hashOAuthClientIp(clientIp),
+    expiresAt: nowMs + OAUTH_STATE_TTL_MS,
+  };
+  const serialized = JSON.stringify(record);
+  let storedInRedis = false;
+  try {
+    await redis.set(`${OAUTH_STATE_REDIS_PREFIX}${state}`, serialized, {
+      EX: OAUTH_STATE_TTL_SECONDS,
+    });
+    storedInRedis = true;
+  } catch (error) {
+    console.warn(`OAuth state Redis store fallback: ${error?.message || error}`);
+  }
+  if (!storedInRedis) {
+    pruneMemoryOAuthStates(nowMs);
+    memoryOAuthStates.set(state, record);
+  }
+}
+
+async function consumeOAuthState(state) {
+  if (typeof state !== 'string' || !state) {
+    return null;
+  }
+  const redisKey = `${OAUTH_STATE_REDIS_PREFIX}${state}`;
+  let record = null;
+  try {
+    let raw = null;
+    if (typeof redis.getDel === 'function') {
+      raw = await redis.getDel(redisKey);
+    } else {
+      raw = await redis.get(redisKey);
+      if (raw) {
+        await redis.del(redisKey);
+      }
+    }
+    if (raw) {
+      record = JSON.parse(raw);
+    }
+  } catch (error) {
+    console.warn(`OAuth state Redis consume fallback: ${error?.message || error}`);
+  }
+  const memRecord = memoryOAuthStates.get(state) || null;
+  if (memRecord) {
+    memoryOAuthStates.delete(state);
+    if (!record) {
+      record = memRecord;
+    }
+  }
+  return record;
+}
 
 function isTesterUsername(username) {
   if (typeof username !== 'string' || !username.trim()) {
@@ -75,7 +160,7 @@ function isSafeReturnTo(returnTo) {
 function getTesterCookieOptions(req) {
   return {
     httpOnly: true,
-    secure: req.secure === true,
+    secure: isHttpsRequest(req, DISCORD_R_URI),
     sameSite: 'lax',
     path: '/',
   };
@@ -135,15 +220,6 @@ export function testerSiteGate(req, res, next) {
   );
 }
 
-function getOAuthCookieOptions() {
-  return {
-    httpOnly: true,
-    secure: false,
-    sameSite: 'lax',
-    path: '/',
-  };
-}
-
 /*
  * available providers
  */
@@ -155,7 +231,17 @@ const abbrToProvider = {
   /* eslint-enable max-len */
 };
 
-router.get('/link/discord', verifySession, ensureLoggedIn, (req, res) => {
+const abbrToRedirectUri = {
+  d: DISCORD_R_URI,
+  g: GOOGLE_R_URI,
+  vk: VK_R_URI,
+};
+
+function getOAuthCookieOptions(req, abbr) {
+  return buildOAuthCookieOptions(req, abbrToRedirectUri[abbr] || '');
+}
+
+router.get('/link/discord', verifySession, ensureLoggedIn, async (req, res) => {
   req.tickRateLimiter(5000);
   if (req.csrfPossible) {
     res.status(403).type('text/plain').send('Request from this origin denied.');
@@ -168,19 +254,30 @@ router.get('/link/discord', verifySession, ensureLoggedIn, (req, res) => {
     );
     return;
   }
+  const canonicalUrl = getCanonicalOAuthStartRedirectUrl(req, DISCORD_R_URI);
+  if (canonicalUrl) {
+    res.redirect(canonicalUrl);
+    return;
+  }
   const returnTo = req.query.returnTo || '/';
   if (!isSafeReturnTo(returnTo)) {
     res.status(400).type('text/plain').send('Invalid return path');
     return;
   }
-  const state = generateTinyToken();
+  const state = generateOAuthStateToken();
   const codeVerifier = generateCodeVerifier();
   const origin = `${DISCORD_LINK_ORIGIN}${req.user.id}:${
     encodeURIComponent(returnTo)
   }`;
+  await saveOAuthState(state, {
+    abbr: 'd',
+    codeVerifier,
+    origin,
+    clientIp: req.ip?.ipString,
+  });
   res.cookie(`oa${state}`, sign(`${codeVerifier}:${origin}`), {
-    ...getOAuthCookieOptions(req),
-    expires: new Date(Date.now() + 900 * 1000),
+    ...getOAuthCookieOptions(req, 'd'),
+    expires: new Date(Date.now() + OAUTH_STATE_TTL_MS),
   });
   res.redirect(provider.createAuthorizationURL(
     state, codeVerifier, ['identify', 'email'],
@@ -190,34 +287,44 @@ router.get('/link/discord', verifySession, ensureLoggedIn, (req, res) => {
 /*
  * get into auth flow
  */
-router.get('/:abbr', (req, res) => {
+router.get('/:abbr', async (req, res) => {
   req.tickRateLimiter(5000);
   res.set({
     'Cache-Control': 'no-cache, no-store, must-revalidate',
     Expires: '0',
   });
 
-  const provider = abbrToProvider[req.params.abbr];
+  const { abbr } = req.params;
+  const provider = abbrToProvider[abbr];
   if (!provider) {
     throw new Error('No such oauth provider configured');
   }
 
-  const state = generateTinyToken();
+  const canonicalUrl = getCanonicalOAuthStartRedirectUrl(req, abbrToRedirectUri[abbr]);
+  if (canonicalUrl) {
+    res.redirect(canonicalUrl);
+    return;
+  }
+
+  const state = generateOAuthStateToken();
   /* Only allow local return paths after authentication. */
   const origin = isSafeReturnTo(req.query.o) ? req.query.o : '/';
-  /*
-   * pkce challenge, would be better to store it in a database, but a signed
-   * cookie shall be alright, especially since others don't use it at all
-   */
   const codeVerifier = generateCodeVerifier();
 
+  await saveOAuthState(state, {
+    abbr,
+    codeVerifier,
+    origin,
+    clientIp: req.ip?.ipString,
+  });
+
   res.cookie(`oa${state}`, sign(`${codeVerifier}:${origin}`), {
-    ...getOAuthCookieOptions(req),
-    expires: new Date(Date.now() + 900 * 1000),
+    ...getOAuthCookieOptions(req, abbr),
+    expires: new Date(Date.now() + OAUTH_STATE_TTL_MS),
   });
 
   let url;
-  switch (req.params.abbr) {
+  switch (abbr) {
     case 'd': {
       const scopes = ['identify', 'email'];
       url = provider.createAuthorizationURL(state, codeVerifier, scopes);
@@ -259,21 +366,27 @@ async function handleOAuthCallback(req, res, abbr = req.params.abbr) {
   }
 
   const { query } = req;
-  const { state } = query;
+  const state = typeof query.state === 'string' ? query.state.trim() : '';
 
   const cookies = parseCookie(req.headers.cookie || '');
-  const cookieName = `oa${state}`;
-  const oauthCookie = unsign(cookies[cookieName]);
-  res.clearCookie(cookieName, getOAuthCookieOptions(req));
-
-  /* eslint-disable max-len */
-  if (!oauthCookie) {
-    throw new Error(
-      'Either your browser does not support cookies or the third party provider sent a bad return.',
-    );
+  const cookieName = state ? `oa${state}` : '';
+  const oauthCookie = cookieName ? unsign(cookies[cookieName]) : null;
+  if (cookieName) {
+    res.clearCookie(cookieName, getOAuthCookieOptions(req, abbr));
   }
 
+  const storedRecord = state ? await consumeOAuthState(state) : null;
+
   if (query.error) {
+    if (query.error === 'access_denied') {
+      const safeOrigin = isSafeReturnTo(storedRecord?.origin)
+        && !String(storedRecord.origin).startsWith(DISCORD_LINK_ORIGIN)
+        && !String(storedRecord.origin).startsWith(TESTER_AUTH_ORIGIN)
+        ? storedRecord.origin
+        : '/';
+      res.redirect(safeOrigin);
+      return;
+    }
     if (query.error_description) {
       const error = new Error(query.error_description);
       error.title = query.error;
@@ -282,14 +395,23 @@ async function handleOAuthCallback(req, res, abbr = req.params.abbr) {
     throw new Error(query.error);
   }
 
-  const seperator = oauthCookie.indexOf(':');
-  if (seperator === -1) {
+  const resolvedState = resolveOAuthCallbackState({
+    abbr,
+    cookiePayload: oauthCookie,
+    storedRecord,
+    clientIp: req.ip?.ipString,
+    discordLinkPrefix: DISCORD_LINK_ORIGIN,
+  });
+
+  /* eslint-disable max-len */
+  if (!resolvedState.ok) {
     throw new Error(
-      'I do not know how this can even happen without you deliberately messing with it',
+      'Either your browser does not support cookies or the third party provider sent a bad return. Please try logging in again from your main browser.',
     );
   }
-  const codeVerifier = oauthCookie.substring(0, seperator);
-  let origin = oauthCookie.substring(seperator + 1);
+
+  const { codeVerifier } = resolvedState;
+  let { origin } = resolvedState;
   if (!origin) {
     origin = '/';
   }
@@ -335,6 +457,9 @@ async function handleOAuthCallback(req, res, abbr = req.params.abbr) {
     }
   }
   const { code } = query;
+  if (!code || typeof code !== 'string') {
+    throw new Error('Missing authorization code from third party provider.');
+  }
   const providerName = THREEPID_ABBR[abbr];
 
   let tpid;
@@ -640,7 +765,7 @@ router.get('/r/:abbr', parseDevice, handleOAuthCallback);
 router.use(errorPage);
 
 export const oauthCallbackRouter = express.Router();
-oauthCallbackRouter.get('/tester', (req, res) => {
+oauthCallbackRouter.get('/tester', async (req, res) => {
   if (!TESTER_GATE_ENABLED) {
     res.status(404).end();
     return;
@@ -650,6 +775,12 @@ oauthCallbackRouter.get('/tester', (req, res) => {
     'Cache-Control': 'no-cache, no-store, must-revalidate',
     Expires: '0',
   });
+
+  const canonicalUrl = getCanonicalOAuthStartRedirectUrl(req, DISCORD_R_URI);
+  if (canonicalUrl) {
+    res.redirect(canonicalUrl);
+    return;
+  }
 
   const returnTo = req.query.returnTo || '/';
   if (!isSafeReturnTo(returnTo)) {
@@ -664,12 +795,18 @@ oauthCallbackRouter.get('/tester', (req, res) => {
     return;
   }
 
-  const state = generateTinyToken();
+  const state = generateOAuthStateToken();
   const codeVerifier = generateCodeVerifier();
   const origin = `${TESTER_AUTH_ORIGIN}${encodeURIComponent(returnTo)}`;
+  await saveOAuthState(state, {
+    abbr: 'd',
+    codeVerifier,
+    origin,
+    clientIp: req.ip?.ipString,
+  });
   res.cookie(`oa${state}`, sign(`${codeVerifier}:${origin}`), {
-    ...getOAuthCookieOptions(req),
-    expires: new Date(Date.now() + 900 * 1000),
+    ...getOAuthCookieOptions(req, 'd'),
+    expires: new Date(Date.now() + OAUTH_STATE_TTL_MS),
   });
   const url = provider.createAuthorizationURL(
     state, codeVerifier, ['identify', 'email'],

@@ -14,6 +14,7 @@ import { coordsFromString } from '../core/utils.js';
 import { selectCanvas, setViewCoordinates } from '../store/actions/index.js';
 import { startTemplatePlacement } from '../ui/TemplatePlacementOverlay.js';
 import { deriveDefaultTemplateTitle } from '../utils/templatePlacement.js';
+import { renderSourceToCanvas } from '../utils/browserCompat.js';
 
 const TemplateItemEdit = ({
   title: initTitle,
@@ -53,39 +54,39 @@ const TemplateItemEdit = ({
   const [canvasId, selectTargetCanvas] = useState(initCanvasId ?? storeCanvasId);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       if (!imageId || !imgRef.current) {
         return;
       }
       const previewImg = await templateLoader.getTemplate(imageId);
-      if (!previewImg) {
+      if (cancelled || !previewImg || !imgRef.current) {
         return;
       }
-      const bitmap = await createImageBitmap(previewImg);
-      const canvas = imgRef.current;
-      const { width, height } = bitmap;
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap);
-      setDimensions([width, height]);
-      bitmap.close();
+      const rendered = await renderSourceToCanvas(imgRef.current, previewImg);
+      if (!cancelled && rendered) {
+        setDimensions([rendered.width, rendered.height]);
+      }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [imageId]);
 
   useEffect(() => {
     if (!file || !imgRef.current) {
-      return;
+      return undefined;
     }
+    let cancelled = false;
     (async () => {
-      const bitmap = await createImageBitmap(file);
-      const canvas = imgRef.current;
-      const { width, height } = bitmap;
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext('bitmaprenderer').transferFromImageBitmap(bitmap);
-      setDimensions([width, height]);
-      bitmap.close();
+      const rendered = await renderSourceToCanvas(imgRef.current, file);
+      if (!cancelled && rendered) {
+        setDimensions([rendered.width, rendered.height]);
+      }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [file]);
 
   const canPlaceOnCanvas = Boolean((file || imageId) && !placingBusy);

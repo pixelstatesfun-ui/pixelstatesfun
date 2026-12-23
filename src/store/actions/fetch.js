@@ -8,6 +8,7 @@ import { t } from 'ttag';
 
 import { dateToString, stringToTime } from '../../core/utils.js';
 import { api } from '../../utils/utag.js';
+import { safeBlobToArrayBuffer } from '../../utils/browserCompat.js';
 
 /*
  * Adds customizable timeout to fetch
@@ -713,7 +714,7 @@ export async function requestFileUploadPreflight(
         formData.append('size', encodeURIComponent(file.size));
         let hash = '';
         if (file.size < 1024 * 1024 * 1024) {
-          const arrayBuffer = await file.arrayBuffer();
+          const arrayBuffer = await safeBlobToArrayBuffer(file);
           const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
           const hashArray = Array.from(new Uint8Array(hashBuffer));
           hash = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');

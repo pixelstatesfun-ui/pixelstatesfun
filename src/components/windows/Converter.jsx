@@ -17,6 +17,7 @@ import {
 import { fileToCanvas } from '../../utils/imageFiles.js';
 import printGIMPPalette from '../../core/exportGPL.js';
 import { copyCanvasToClipboard } from '../../utils/clipboard.js';
+import { safeCanvasToBlob } from '../../utils/browserCompat.js';
 function Converter() {
   const [
     canvasId,
@@ -566,22 +567,22 @@ function Converter() {
               <p>
                 <canvas
                   ref={outputCanvasRef}
-                  style={{ width: '80%', imageRendering: 'crisp-edges' }}
+                  className="converter-output-canvas"
+                  style={{ width: '80%' }}
                 />
               </p>
               <button
                 type="button"
                 disabled={isConverting}
-                onClick={() => {
+                onClick={async () => {
                   const output = outputCanvasRef.current;
                   if (!output) return;
-                  output.toBlob((blob) => {
-                    if (blob) {
-                      fileDownload(blob, 'ppfunconvert.png');
-                    } else {
-                      setConversionError(t`Could not create the converted image file.`);
-                    }
-                  });
+                  const blob = await safeCanvasToBlob(output, 'image/png');
+                  if (blob) {
+                    fileDownload(blob, 'ppfunconvert.png');
+                  } else {
+                    setConversionError(t`Could not create the converted image file.`);
+                  }
                 }}
               >
                 {t`Download Template`}
