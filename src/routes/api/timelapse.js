@@ -808,7 +808,9 @@ function serializeJobProgress(job) {
     fileSize: job.fileSize || 0,
     mimeType: job.mimeType || 'video/mp4',
     filename: job.filename,
-    downloadUrl: job.status === 'completed' ? `/api/timelapse/download/${job.id}` : null,
+    downloadUrl: job.status === 'completed'
+      ? `/api/timelapse/progress/${job.id}?stream=1`
+      : null,
     error: job.error || null,
   };
 }
@@ -857,6 +859,7 @@ export async function getTimelapseDates(req, res) {
     canvasId,
     totalSnapshots,
     availableDays,
+    daysWithSnapshots: availableDays,
     days: perDay,
   });
 }
@@ -871,12 +874,16 @@ export async function createTimelapse(req, res) {
     sendError(res, 401, t`You must be logged in`);
     return;
   }
+  const body = req.body || {};
+  if (body.action === 'cancel') {
+    cancelTimelapse(req, res);
+    return;
+  }
   if (!BACKUP_DIR && !BACKUP_URL) {
     sendError(res, 503, t`Timelapses are not available`);
     return;
   }
 
-  const body = req.body || {};
   const canvasId = String(body.canvasId ?? '').trim();
   const canvas = canvases[canvasId];
   if (!canvas || canvas.v || canvas.hid || canvas.ed) {
@@ -1064,18 +1071,26 @@ export async function createTimelapse(req, res) {
   fs.createReadStream(job.outputPath).pipe(res);
 }
 
-export function timelapseProgress(req, res) {
+export async function timelapseProgress(req, res) {
   const t = getT(req);
+  const rawId = String(req.params.progressId || req.params.jobId || '').trim();
+  if (rawId === 'dates') {
+    await getTimelapseDates(req, res);
+    return;
+  }
+  if (req.query?.stream === '1' || req.query?.download === '1') {
+    await downloadTimelapse(req, res);
+    return;
+  }
   if (!req.user) {
     sendError(res, 401, t`You must be logged in`);
     return;
   }
-  const jobId = String(req.params.progressId || req.params.jobId || '').trim();
-  if (!isValidJobId(jobId)) {
+  if (!isValidJobId(rawId)) {
     sendError(res, 400, t`Invalid timelapse request`);
     return;
   }
-  const job = jobs.get(jobId);
+  const job = jobs.get(rawId);
   if (!job || job.uid !== req.user.id) {
     sendError(res, 404, t`Timelapse progress not found`);
     return;
@@ -1084,13 +1099,15 @@ export function timelapseProgress(req, res) {
   res.json(serializeJobProgress(job));
 }
 
+export const getTimelapseProgress = timelapseProgress;
+
 export async function downloadTimelapse(req, res) {
   const t = getT(req);
   if (!req.user) {
     sendError(res, 401, t`You must be logged in`);
     return;
   }
-  const jobId = String(req.params.jobId || '').trim();
+  const jobId = String(req.params.jobId || req.params.progressId || '').trim();
   if (!isValidJobId(jobId)) {
     sendError(res, 400, t`Invalid timelapse request`);
     return;
@@ -1152,7 +1169,9 @@ export function cancelTimelapse(req, res) {
     sendError(res, 401, t`You must be logged in`);
     return;
   }
-  const jobId = String(req.params.jobId || '').trim();
+  const jobId = String(
+    req.params?.jobId || req.params?.progressId || req.body?.jobId || '',
+  ).trim();
   if (!isValidJobId(jobId)) {
     sendError(res, 400, t`Invalid timelapse request`);
     return;
@@ -1181,4 +1200,14 @@ router.get('/progress/:progressId', timelapseProgress);
 router.get('/download/:jobId', downloadTimelapse);
 router.post('/cancel/:jobId', cancelTimelapse);
 
-export default router;
+/*
+ * Default export supports both:
+ *  - router.post('/timelapse', timelapse)       (direct handler mount)
+ *  - router.use('/timelapse', timelapse)        (sub-router mount)
+ */
+export default function timelapseHandler(req, res, next) {
+  if (req.method === 'POST' && (req.path === '/' || req.path === '/timelapse')) {
+    return createTimelapse(req, res, next);
+  }
+  return router(req, res, next);
+}

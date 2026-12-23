@@ -273,7 +273,7 @@ const TimelapseMaker = () => {
           startDate,
           endDate,
         }).toString();
-        const res = await fetch(`${api`/api/timelapse/dates`}?${qs}`, {
+        const res = await fetch(`${api`/api/timelapse/progress/dates`}?${qs}`, {
           credentials: 'include',
           signal: controller?.signal,
         });
@@ -403,9 +403,11 @@ const TimelapseMaker = () => {
     setProgress({ percent: 0, stage: t`Cancelled`, processedFrames: 0, frameCount: 0 });
     if (jobId) {
       try {
-        await fetch(api`/api/timelapse/cancel/${jobId}`, {
+        await fetch(api`/api/timelapse`, {
           method: 'POST',
           credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'cancel', jobId }),
         });
       } catch {
         // Ignore network errors while cancelling
@@ -478,8 +480,9 @@ const TimelapseMaker = () => {
         });
 
         if (data.status === 'completed') {
-          const streamUrl = api`/api/timelapse/download/${jobId}`;
-          const downloadUrl = `${streamUrl}?download=1`;
+          const baseProgressUrl = api`/api/timelapse/progress/${jobId}`;
+          const streamUrl = `${baseProgressUrl}?stream=1`;
+          const downloadUrl = `${baseProgressUrl}?download=1`;
           revokeOldBlobUrl();
           setVideoResult({
             previewUrl: streamUrl,
