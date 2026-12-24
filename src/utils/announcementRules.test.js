@@ -5,13 +5,21 @@ import { USERLVL } from '../core/constants.js';
 import {
   ANNOUNCEMENT_TITLE_MAX,
   ANNOUNCEMENT_CONTENT_MAX,
+  ANNOUNCEMENT_MAX_MEDIA,
+  ANNOUNCEMENT_MEDIA_CAPTION_MAX,
   canEditAnnouncement,
   canManageAnnouncements,
+  extractYouTubeVideoId,
   getAnnouncementCooldownMs,
   getAnnouncementRole,
   getAnnouncementRoleLabel,
+  inferAnnouncementMediaType,
+  isSafeAnnouncementMediaUrl,
   normalizeAnnouncementCategory,
+  normalizeAnnouncementMediaItem,
+  parseAnnouncementMediaJson,
   validateAnnouncementInput,
+  validateAnnouncementMediaList,
   sortAnnouncements,
   filterActiveAnnouncements,
   computeAnnouncementsSignature,
@@ -101,6 +109,7 @@ test('validateAnnouncementInput validates required fields, lengths, and category
     category: 'event',
     pinned: true,
     active: true,
+    media: [],
   });
 
   // Unknown category falls back to general
@@ -170,4 +179,108 @@ test('splitAnnouncementParagraphs splits paragraphs cleanly while preserving sin
     ['First line\nSecond line', 'Second paragraph', 'Third'],
   );
   assert.deepEqual(splitAnnouncementParagraphs('   '), []);
+});
+
+test('isSafeAnnouncementMediaUrl allows local media paths and HTTPS URLs while blocking dangerous schemes and traversal', () => {
+  assert.equal(isSafeAnnouncementMediaUrl('/m/Ab12Cd/banner.png'), true);
+  assert.equal(isSafeAnnouncementMediaUrl('/api/media/abc123/photo'), true);
+  assert.equal(isSafeAnnouncementMediaUrl('/assets/promo.webp'), true);
+  assert.equal(isSafeAnnouncementMediaUrl('https://cdn.example.com/images/event.jpg'), true);
+
+  // Dangerous schemes, insecure HTTP, protocol-relative, path traversal, and invalid paths
+  assert.equal(isSafeAnnouncementMediaUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('data:image/svg+xml,<svg onload=alert(1)>'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('blob:https://example.com/123'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('http://cdn.example.com/photo.png'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('//evil.example.com/img.png'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('/m/../../etc/passwd'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('/m/%2e%2e/secret.png'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('/other/path.png'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('https://user:pass@cdn.example.com/a.png'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('https://localhost/a.png'), false);
+  assert.equal(isSafeAnnouncementMediaUrl('https://cdn.example.com/a b.png'), false);
+});
+
+test('extractYouTubeVideoId and normalizeAnnouncementMediaItem canonicalize YouTube embeds and reject spoofed iframes', () => {
+  assert.equal(extractYouTubeVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(extractYouTubeVideoId('https://youtu.be/dQw4w9WgXcQ?t=42'), 'dQw4w9WgXcQ');
+  assert.equal(extractYouTubeVideoId('https://youtube.com/shorts/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(extractYouTubeVideoId('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(extractYouTubeVideoId('https://evil.example.com/watch?v=dQw4w9WgXcQ'), null);
+  assert.equal(extractYouTubeVideoId('https://youtu.be/short'), null);
+
+  const ytItem = normalizeAnnouncementMediaItem({
+    url: 'https://youtu.be/dQw4w9WgXcQ',
+    caption: '  Season   trailer  ',
+  });
+  assert.deepEqual(ytItem, {
+    type: 'youtube',
+    url: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+    thumbUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+    caption: 'Season trailer',
+  });
+
+  // Never allow arbitrary URL to pose as a youtube embed
+  assert.equal(
+    normalizeAnnouncementMediaItem({
+      type: 'youtube',
+      url: 'https://evil.example.com/embed/123',
+    }),
+    null,
+  );
+});
+
+test('inferAnnouncementMediaType and validateAnnouncementMediaList enforce limits, captions, and deduplication', () => {
+  assert.equal(inferAnnouncementMediaType('/m/Ab12Cd/clip.mp4'), 'video');
+  assert.equal(inferAnnouncementMediaType('/m/Ab12Cd/pic.webp'), 'image');
+  assert.equal(inferAnnouncementMediaType('/api/media/id1/file', 'video/webm'), 'video');
+  assert.equal(inferAnnouncementMediaType('https://youtu.be/dQw4w9WgXcQ'), 'youtube');
+
+  const valid = validateAnnouncementMediaList([
+    { url: '/m/Ab12Cd/banner.png', thumbUrl: '/m/t/Ab12Cd/banner.png.webp', caption: 'New map', mediaId: 'Ab12Cd:png' },
+    { url: '/m/Ab12Cd/banner.png', caption: 'Duplicate ignored' },
+    { url: 'https://cdn.example.com/teaser.mp4', caption: 'Teaser clip' },
+  ]);
+  assert.equal(valid.ok, true);
+  assert.equal(valid.value.length, 2);
+  assert.equal(valid.value[0].type, 'image');
+  assert.equal(valid.value[0].mediaId, 'Ab12Cd:png');
+  assert.equal(valid.value[1].type, 'video');
+
+  // Exceeds max media items
+  const tooMany = Array.from({ length: ANNOUNCEMENT_MAX_MEDIA + 1 }, (_, i) => ({
+    url: `https://cdn.example.com/img-${i}.png`,
+  }));
+  assert.equal(validateAnnouncementMediaList(tooMany).ok, false);
+
+  // Caption too long
+  assert.equal(
+    validateAnnouncementMediaList([
+      { url: 'https://cdn.example.com/ok.png', caption: 'a'.repeat(ANNOUNCEMENT_MEDIA_CAPTION_MAX + 1) },
+    ]).ok,
+    false,
+  );
+
+  // Invalid URL rejected inside validateAnnouncementInput
+  assert.equal(
+    validateAnnouncementInput({
+      title: 'Test',
+      content: 'Body',
+      media: [{ url: 'javascript:alert(1)' }],
+    }).ok,
+    false,
+  );
+});
+
+test('parseAnnouncementMediaJson safely parses stored JSON and drops malformed or unsafe items', () => {
+  assert.deepEqual(parseAnnouncementMediaJson(null), []);
+  assert.deepEqual(parseAnnouncementMediaJson('{not valid json'), []);
+  const stored = JSON.stringify([
+    { type: 'image', url: '/m/Ab12Cd/map.png', caption: 'Map' },
+    { type: 'image', url: 'javascript:alert(1)', caption: 'Bad' },
+    { type: 'youtube', url: 'https://evil.example.com/frame' },
+  ]);
+  assert.deepEqual(parseAnnouncementMediaJson(stored), [
+    { type: 'image', url: '/m/Ab12Cd/map.png', caption: 'Map' },
+  ]);
 });

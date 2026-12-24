@@ -15,7 +15,26 @@ export const ANNOUNCEMENT_CATEGORIES = [
 
 export const ANNOUNCEMENT_TITLE_MAX = 160;
 export const ANNOUNCEMENT_CONTENT_MAX = 4000;
+export const ANNOUNCEMENT_MAX_MEDIA = 6;
+export const ANNOUNCEMENT_MEDIA_CAPTION_MAX = 160;
+export const ANNOUNCEMENT_MEDIA_URL_MAX = 1024;
+export const ANNOUNCEMENT_MEDIA_TYPES = ['image', 'video', 'youtube'];
 export const ANNOUNCEMENT_DISMISSED_STORAGE_KEY = 'pixelstates.announcements.dismissedSig';
+
+const SAFE_RELATIVE_MEDIA_PREFIXES = ['/m/', '/api/media/', '/assets/'];
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtu.be',
+  'www.youtu.be',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+]);
+const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|ogv|ogg)$/i;
+const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|avif|bmp)$/i;
+const SAFE_MEDIA_ID_RE = /^[a-zA-Z0-9:._-]{1,80}$/;
 
 // Roles that can publish announcements, highest first.
 export const ANNOUNCEMENT_ROLES = Object.freeze({
@@ -72,6 +91,210 @@ export function normalizeAnnouncementCategory(category) {
   return ANNOUNCEMENT_CATEGORIES.includes(cleaned) ? cleaned : 'general';
 }
 
+function hasControlOrWhitespace(str) {
+  if (/\s/.test(str)) return true;
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
+export function isSafeAnnouncementMediaUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return false;
+  const url = rawUrl.trim();
+  if (!url || url.length > ANNOUNCEMENT_MEDIA_URL_MAX) return false;
+  if (hasControlOrWhitespace(url)) return false;
+
+  if (url.startsWith('/')) {
+    if (url.startsWith('//') || url.includes('\\')) return false;
+    if (!SAFE_RELATIVE_MEDIA_PREFIXES.some((prefix) => url.startsWith(prefix))) {
+      return false;
+    }
+    const pathOnly = url.split(/[?#]/, 1)[0];
+    if (/(^|\/)\.\.(\/|$)/.test(pathOnly) || /%2e%2e/i.test(pathOnly)) {
+      return false;
+    }
+    return true;
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') return false;
+  if (parsed.username || parsed.password) return false;
+  const host = parsed.hostname.toLowerCase();
+  if (!host || !host.includes('.') || host === 'localhost' || host.endsWith('.local')) {
+    return false;
+  }
+  return true;
+}
+
+export function extractYouTubeVideoId(rawUrl) {
+  if (typeof rawUrl !== 'string') return null;
+  const url = rawUrl.trim();
+  if (!url || url.startsWith('/')) return null;
+
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:') return null;
+  const host = parsed.hostname.toLowerCase();
+  if (!YOUTUBE_HOSTS.has(host)) return null;
+
+  const segments = parsed.pathname.split('/').filter(Boolean);
+  let candidate = '';
+  if (host === 'youtu.be' || host === 'www.youtu.be') {
+    candidate = segments[0] || '';
+  } else if (segments[0] === 'watch') {
+    candidate = parsed.searchParams.get('v') || '';
+  } else if (
+    (segments[0] === 'embed' || segments[0] === 'shorts' || segments[0] === 'live')
+    && segments[1]
+  ) {
+    candidate = segments[1];
+  }
+
+  return YOUTUBE_ID_RE.test(candidate) ? candidate : null;
+}
+
+export function inferAnnouncementMediaType(rawUrl, mimeType = '') {
+  if (extractYouTubeVideoId(rawUrl)) return 'youtube';
+  if (typeof mimeType === 'string') {
+    const normalizedMime = mimeType.trim().toLowerCase();
+    if (normalizedMime.startsWith('video/')) return 'video';
+    if (normalizedMime.startsWith('image/')) return 'image';
+  }
+  if (typeof rawUrl === 'string') {
+    const pathOnly = rawUrl.trim().split(/[?#]/, 1)[0];
+    if (VIDEO_EXT_RE.test(pathOnly)) return 'video';
+    if (IMAGE_EXT_RE.test(pathOnly)) return 'image';
+  }
+  return 'image';
+}
+
+export function normalizeAnnouncementMediaItem(raw) {
+  const rawUrl = typeof raw === 'string'
+    ? raw.trim()
+    : (typeof raw?.url === 'string' ? raw.url.trim() : '');
+  if (!isSafeAnnouncementMediaUrl(rawUrl)) return null;
+
+  const caption = typeof raw?.caption === 'string'
+    ? raw.caption.replace(/\s+/g, ' ').trim().slice(0, ANNOUNCEMENT_MEDIA_CAPTION_MAX)
+    : '';
+  const rawMediaId = typeof raw?.mediaId === 'string' ? raw.mediaId.trim() : '';
+  const mediaId = SAFE_MEDIA_ID_RE.test(rawMediaId) ? rawMediaId : '';
+
+  const ytId = extractYouTubeVideoId(rawUrl);
+  if (ytId) {
+    return {
+      type: 'youtube',
+      url: `https://www.youtube-nocookie.com/embed/${ytId}`,
+      thumbUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+      caption,
+    };
+  }
+
+  const requestedType = typeof raw?.type === 'string' ? raw.type.trim().toLowerCase() : '';
+  if (requestedType === 'youtube') {
+    // Reject arbitrary non-YouTube URLs claiming to be YouTube embeds.
+    return null;
+  }
+
+  const type = requestedType === 'image' || requestedType === 'video'
+    ? requestedType
+    : inferAnnouncementMediaType(rawUrl, raw?.mimeType);
+
+  const rawThumb = typeof raw?.thumbUrl === 'string' ? raw.thumbUrl.trim() : '';
+  const thumbUrl = rawThumb && isSafeAnnouncementMediaUrl(rawThumb) ? rawThumb : '';
+
+  const item = {
+    type,
+    url: rawUrl,
+    caption,
+  };
+  if (thumbUrl) item.thumbUrl = thumbUrl;
+  if (mediaId) item.mediaId = mediaId;
+  return item;
+}
+
+export function validateAnnouncementMediaList(rawMedia) {
+  if (rawMedia === undefined || rawMedia === null) {
+    return { ok: true, value: [] };
+  }
+  if (!Array.isArray(rawMedia)) {
+    return { ok: false, error: 'Announcement media must be a list.' };
+  }
+  if (rawMedia.length > ANNOUNCEMENT_MAX_MEDIA) {
+    return {
+      ok: false,
+      error: `You can attach up to ${ANNOUNCEMENT_MAX_MEDIA} media items per announcement.`,
+    };
+  }
+
+  const items = [];
+  const seenUrls = new Set();
+  for (let i = 0; i < rawMedia.length; i += 1) {
+    const entry = rawMedia[i];
+    if (entry && typeof entry === 'object' && typeof entry.caption === 'string') {
+      const cleanedCaption = entry.caption.replace(/\s+/g, ' ').trim();
+      if (cleanedCaption.length > ANNOUNCEMENT_MEDIA_CAPTION_MAX) {
+        return {
+          ok: false,
+          error: `Media captions must be ${ANNOUNCEMENT_MEDIA_CAPTION_MAX} characters or fewer.`,
+        };
+      }
+    }
+    const normalized = normalizeAnnouncementMediaItem(entry);
+    if (!normalized) {
+      return {
+        ok: false,
+        error: 'Each media item must be an uploaded file, an HTTPS image/video URL, or a valid YouTube link.',
+      };
+    }
+    if (!seenUrls.has(normalized.url)) {
+      seenUrls.add(normalized.url);
+      items.push(normalized);
+    }
+  }
+
+  return { ok: true, value: items };
+}
+
+export function parseAnnouncementMediaJson(raw) {
+  let list = null;
+  if (Array.isArray(raw)) {
+    list = raw;
+  } else if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        list = parsed;
+      }
+    } catch {
+      return [];
+    }
+  }
+  if (!list) return [];
+
+  const result = [];
+  const seen = new Set();
+  for (let i = 0; i < list.length && result.length < ANNOUNCEMENT_MAX_MEDIA; i += 1) {
+    const normalized = normalizeAnnouncementMediaItem(list[i]);
+    if (normalized && !seen.has(normalized.url)) {
+      seen.add(normalized.url);
+      result.push(normalized);
+    }
+  }
+  return result;
+}
+
 export function validateAnnouncementInput(payload) {
   if (!payload || typeof payload !== 'object') {
     return { ok: false, error: 'Invalid announcement payload.' };
@@ -101,6 +324,11 @@ export function validateAnnouncementInput(payload) {
     };
   }
 
+  const mediaCheck = validateAnnouncementMediaList(payload.media);
+  if (!mediaCheck.ok) {
+    return { ok: false, error: mediaCheck.error };
+  }
+
   const category = normalizeAnnouncementCategory(payload.category);
   const pinned = Boolean(payload.pinned);
   const active = payload.active === undefined ? true : Boolean(payload.active);
@@ -113,6 +341,7 @@ export function validateAnnouncementInput(payload) {
       category,
       pinned,
       active,
+      media: mediaCheck.value,
     },
   };
 }

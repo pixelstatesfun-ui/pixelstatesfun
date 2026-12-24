@@ -2,23 +2,34 @@
  * Announcement Management panel for staff (trial mod, mod, admin).
  * Every role has its own cooldown between publishes, see announcementRules.js.
  */
+/* eslint-disable jsx-a11y/media-has-caption */
 
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { memo } from 'preact/compat';
 import { t } from 'ttag';
 
 import { useSelector } from '../store/react-redux/index.js';
 import { api } from '../utils/utag.js';
+import { getUrlsFromMediaIdAndName } from '../utils/media/utils.js';
 import {
   ANNOUNCEMENT_CATEGORIES,
   ANNOUNCEMENT_CONTENT_MAX,
+  ANNOUNCEMENT_MAX_MEDIA,
+  ANNOUNCEMENT_MEDIA_CAPTION_MAX,
+  ANNOUNCEMENT_MEDIA_URL_MAX,
   ANNOUNCEMENT_TITLE_MAX,
   canManageAnnouncements,
   getAnnouncementCooldownMs,
+  normalizeAnnouncementMediaItem,
+  parseAnnouncementMediaJson,
   sortAnnouncements,
   validateAnnouncementInput,
 } from '../utils/announcementRules.js';
-import AnnouncementCard, { getCategoryLabel } from './AnnouncementCard.jsx';
+import AnnouncementCard, {
+  getCategoryLabel,
+  resolveAnnouncementMediaUrl,
+} from './AnnouncementCard.jsx';
+import FileUpload from './FileUpload.jsx';
 
 const INITIAL_FORM = {
   title: '',
@@ -26,7 +37,36 @@ const INITIAL_FORM = {
   category: 'general',
   pinned: false,
   active: true,
+  media: [],
 };
+
+function mediaItemFromUploadedFile(fileInfo) {
+  if (!fileInfo || typeof fileInfo !== 'object') return null;
+  const mediaId = fileInfo.shortId && fileInfo.extension
+    ? `${fileInfo.shortId}:${fileInfo.extension}`
+    : (fileInfo.mediaId || '');
+  const name = fileInfo.name || fileInfo.originalFilename || 'media';
+  const [fullUrl, thumbUrl] = getUrlsFromMediaIdAndName(mediaId, name);
+  if (!fullUrl) return null;
+  return normalizeAnnouncementMediaItem({
+    url: fullUrl,
+    thumbUrl: thumbUrl && thumbUrl !== fullUrl ? thumbUrl : undefined,
+    mimeType: fileInfo.mimeType || '',
+    mediaId,
+    caption: '',
+  });
+}
+
+function getMediaTypeLabel(type) {
+  switch (type) {
+    case 'video':
+      return t`Video`;
+    case 'youtube':
+      return t`YouTube`;
+    default:
+      return t`Photo`;
+  }
+}
 
 /*
  * Small wrapper around the announcements API.
@@ -50,7 +90,7 @@ async function requestAnnouncements(method, path = '', body = null) {
 
 /* seconds left until `until` (timestamp), updates every second */
 function useCountdown(until) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (until <= Date.now()) return undefined;
     setNow(Date.now());
@@ -71,11 +111,15 @@ function AnnouncementTools({ onChanged = null }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [editingId, setEditingId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [form, setForm] = useState(INITIAL_FORM);
+  const [mediaUrlInput, setMediaUrlInput] = useState('');
+  const [uploaderResetKey, setUploaderResetKey] = useState(0);
+  const mediaUploadRef = useRef(null);
 
   const loadAnnouncements = useCallback(async () => {
     if (!isStaff) return;
@@ -98,22 +142,150 @@ function AnnouncementTools({ onChanged = null }) {
   const resetForm = useCallback(() => {
     setForm(INITIAL_FORM);
     setEditingId(null);
+    setMediaUrlInput('');
+    setUploaderResetKey((prev) => prev + 1);
   }, []);
+
+  const handleUploadErrors = useCallback((errs) => {
+    if (Array.isArray(errs) && errs.length > 0) {
+      setError(errs.filter(Boolean).join(' '));
+    } else if (typeof errs === 'string' && errs) {
+      setError(errs);
+    }
+  }, []);
+
+  const mergeMediaItems = useCallback((baseList, incomingList) => {
+    const merged = [...baseList];
+    const seen = new Set(merged.map((entry) => entry.url));
+    for (let i = 0; i < incomingList.length; i += 1) {
+      const item = incomingList[i];
+      if (item && !seen.has(item.url) && merged.length < ANNOUNCEMENT_MAX_MEDIA) {
+        seen.add(item.url);
+        merged.push(item);
+      }
+    }
+    return merged;
+  }, []);
+
+  const flushPendingUploads = useCallback(async () => {
+    if (typeof mediaUploadRef.current !== 'function') {
+      return [];
+    }
+    const uploadedFiles = await mediaUploadRef.current();
+    if (!Array.isArray(uploadedFiles) || uploadedFiles.length === 0) {
+      return [];
+    }
+    return uploadedFiles
+      .map(mediaItemFromUploadedFile)
+      .filter(Boolean);
+  }, []);
+
+  const handleAttachUploadedFiles = async () => {
+    if (submitting || uploadingMedia) return;
+    if (form.media.length >= ANNOUNCEMENT_MAX_MEDIA) {
+      const limit = ANNOUNCEMENT_MAX_MEDIA;
+      setError(t`You can attach up to ${limit} media items per announcement.`);
+      return;
+    }
+    setError('');
+    setUploadingMedia(true);
+    try {
+      const added = await flushPendingUploads();
+      if (added.length === 0) {
+        setError(t`Select a photo or video file first, then click Attach Files.`);
+        return;
+      }
+      setForm((prev) => ({
+        ...prev,
+        media: mergeMediaItems(prev.media, added),
+      }));
+    } catch (err) {
+      setError(err?.message || t`Failed to upload media file.`);
+    } finally {
+      setUploadingMedia(false);
+    }
+  };
+
+  const handleAddMediaUrl = () => {
+    if (submitting || uploadingMedia) return;
+    const raw = mediaUrlInput.trim();
+    if (!raw) return;
+    setError('');
+
+    if (form.media.length >= ANNOUNCEMENT_MAX_MEDIA) {
+      const limit = ANNOUNCEMENT_MAX_MEDIA;
+      setError(t`You can attach up to ${limit} media items per announcement.`);
+      return;
+    }
+    const normalized = normalizeAnnouncementMediaItem({ url: raw });
+    if (!normalized) {
+      setError(t`Enter a valid HTTPS image/video URL or YouTube link.`);
+      return;
+    }
+    if (form.media.some((entry) => entry.url === normalized.url)) {
+      setError(t`That media item is already attached.`);
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      media: [...prev.media, normalized],
+    }));
+    setMediaUrlInput('');
+  };
+
+  const handleCaptionChange = (index, value) => {
+    setForm((prev) => ({
+      ...prev,
+      media: prev.media.map((entry, i) => (
+        i === index ? { ...entry, caption: value } : entry
+      )),
+    }));
+  };
+
+  const handleMoveMedia = (index, direction) => {
+    setForm((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.media.length) return prev;
+      const nextMedia = [...prev.media];
+      const [moved] = nextMedia.splice(index, 1);
+      nextMedia.splice(target, 0, moved);
+      return { ...prev, media: nextMedia };
+    });
+  };
+
+  const handleRemoveMedia = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      media: prev.media.filter((_, i) => i !== index),
+    }));
+  };
 
   const handleSubmit = async (evt) => {
     evt.preventDefault();
-    if (submitting) return;
+    if (submitting || uploadingMedia) return;
     setError('');
     setFeedback('');
 
-    const checked = validateAnnouncementInput(form);
-    if (!checked.ok) {
-      setError(checked.error);
-      return;
-    }
-
     setSubmitting(true);
     try {
+      // Automatically upload any files still queued in FileUpload so staff
+      // don't lose selected photos if they click Publish directly.
+      let combinedMedia = form.media;
+      const pendingUploaded = await flushPendingUploads();
+      if (pendingUploaded.length > 0) {
+        combinedMedia = mergeMediaItems(form.media, pendingUploaded);
+        setForm((prev) => ({ ...prev, media: combinedMedia }));
+      }
+
+      const checked = validateAnnouncementInput({
+        ...form,
+        media: combinedMedia,
+      });
+      if (!checked.ok) {
+        setError(checked.error);
+        return;
+      }
+
       const isEdit = editingId !== null;
       if (isEdit) {
         await requestAnnouncements('PUT', `/${editingId}`, checked.value);
@@ -144,7 +316,10 @@ function AnnouncementTools({ onChanged = null }) {
       category: item.category || 'general',
       pinned: Boolean(item.pinned),
       active: Boolean(item.active),
+      media: parseAnnouncementMediaJson(item.media),
     });
+    setMediaUrlInput('');
+    setUploaderResetKey((prev) => prev + 1);
     setError('');
     setFeedback('');
     setConfirmDeleteId(null);
@@ -204,6 +379,10 @@ function AnnouncementTools({ onChanged = null }) {
       </div>
     );
   }
+
+  const mediaCount = form.media.length;
+  const remainingMediaSlots = Math.max(0, ANNOUNCEMENT_MAX_MEDIA - mediaCount);
+  const busy = submitting || uploadingMedia;
 
   return (
     <div className="content margin-container announcements-admin-wrap">
@@ -270,7 +449,7 @@ function AnnouncementTools({ onChanged = null }) {
                 ...prev,
                 title: evt.currentTarget.value,
               }))}
-              disabled={submitting}
+              disabled={busy}
               required
             />
           </label>
@@ -283,7 +462,7 @@ function AnnouncementTools({ onChanged = null }) {
                 ...prev,
                 category: evt.currentTarget.value,
               }))}
-              disabled={submitting}
+              disabled={busy}
             >
               {ANNOUNCEMENT_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -307,10 +486,150 @@ function AnnouncementTools({ onChanged = null }) {
               ...prev,
               content: evt.currentTarget.value,
             }))}
-            disabled={submitting}
+            disabled={busy}
             required
           />
         </label>
+
+        <div className="announcements-media-editor">
+          <div className="announcements-media-editor-head">
+            <span className="announcements-media-editor-title">
+              {t`Photos & Media`} ({mediaCount}/{ANNOUNCEMENT_MAX_MEDIA})
+            </span>
+            <span className="announcements-media-editor-hint">
+              {t`Upload photos/videos or paste an HTTPS image, video, or YouTube URL.`}
+            </span>
+          </div>
+
+          {remainingMediaSlots > 0 && (
+            <div className="announcements-media-inputs">
+              <div className="announcements-media-upload-row">
+                <FileUpload
+                  key={`ann-upload-${uploaderResetKey}`}
+                  acceptedTypes="image/*,video/*"
+                  maxFiles={remainingMediaSlots}
+                  uploadRef={mediaUploadRef}
+                  printErrors={handleUploadErrors}
+                />
+                <button
+                  type="button"
+                  className="announcements-btn-secondary"
+                  onClick={handleAttachUploadedFiles}
+                  disabled={busy}
+                >
+                  {uploadingMedia ? t`Uploading...` : t`Attach Files`}
+                </button>
+              </div>
+
+              <div className="announcements-media-url-row">
+                <input
+                  type="url"
+                  maxLength={ANNOUNCEMENT_MEDIA_URL_MAX}
+                  placeholder={t`https://... (image, video, or YouTube link)`}
+                  value={mediaUrlInput}
+                  onInput={(evt) => setMediaUrlInput(evt.currentTarget.value)}
+                  onKeyDown={(evt) => {
+                    if (evt.key === 'Enter') {
+                      evt.preventDefault();
+                      handleAddMediaUrl();
+                    }
+                  }}
+                  disabled={busy}
+                  aria-label={t`External media URL`}
+                />
+                <button
+                  type="button"
+                  className="announcements-btn-secondary"
+                  onClick={handleAddMediaUrl}
+                  disabled={busy || !mediaUrlInput.trim()}
+                >
+                  {t`Add Link`}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {mediaCount > 0 && (
+            <div className="announcements-media-draft-list">
+              {form.media.map((item, idx) => {
+                const previewUrl = resolveAnnouncementMediaUrl(
+                  item.thumbUrl || item.url,
+                );
+                return (
+                  <div
+                    key={`${item.url}-${idx}`}
+                    className="announcements-media-draft-card"
+                  >
+                    <div className="announcements-media-draft-thumb">
+                      {item.type === 'video' && !item.thumbUrl ? (
+                        <video
+                          src={resolveAnnouncementMediaUrl(item.url)}
+                          muted
+                          playsInline
+                          preload="metadata"
+                        />
+                      ) : (
+                        <img
+                          src={previewUrl}
+                          alt={item.caption || getMediaTypeLabel(item.type)}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
+                      <span className={`announcements-media-type-tag is-${item.type}`}>
+                        {getMediaTypeLabel(item.type)}
+                      </span>
+                    </div>
+
+                    <div className="announcements-media-draft-meta">
+                      <input
+                        type="text"
+                        maxLength={ANNOUNCEMENT_MEDIA_CAPTION_MAX}
+                        placeholder={t`Optional caption...`}
+                        value={item.caption || ''}
+                        onInput={(evt) => handleCaptionChange(idx, evt.currentTarget.value)}
+                        disabled={busy}
+                        aria-label={t`Media caption`}
+                      />
+                      <div className="announcements-media-draft-actions">
+                        <button
+                          type="button"
+                          className="announcements-btn-secondary"
+                          onClick={() => handleMoveMedia(idx, -1)}
+                          disabled={busy || idx === 0}
+                          aria-label={t`Move media left`}
+                          title={t`Move left`}
+                        >
+                          ←
+                        </button>
+                        <button
+                          type="button"
+                          className="announcements-btn-secondary"
+                          onClick={() => handleMoveMedia(idx, 1)}
+                          disabled={busy || idx === mediaCount - 1}
+                          aria-label={t`Move media right`}
+                          title={t`Move right`}
+                        >
+                          →
+                        </button>
+                        <button
+                          type="button"
+                          className="announcements-btn-danger-outline"
+                          onClick={() => handleRemoveMedia(idx)}
+                          disabled={busy}
+                          aria-label={t`Remove media`}
+                          title={t`Remove`}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         <div className="announcements-form-options">
           <label className="announcements-checkbox">
@@ -321,7 +640,7 @@ function AnnouncementTools({ onChanged = null }) {
                 ...prev,
                 pinned: evt.currentTarget.checked,
               }))}
-              disabled={submitting}
+              disabled={busy}
             />
             <span>{t`Pin to top`}</span>
           </label>
@@ -334,7 +653,7 @@ function AnnouncementTools({ onChanged = null }) {
                 ...prev,
                 active: evt.currentTarget.checked,
               }))}
-              disabled={submitting}
+              disabled={busy}
             />
             <span>{t`Show on game entry`}</span>
           </label>
@@ -344,7 +663,7 @@ function AnnouncementTools({ onChanged = null }) {
           <button
             type="submit"
             className="announcements-btn-primary"
-            disabled={submitting || cooldownLeft > 0}
+            disabled={busy || cooldownLeft > 0}
           >
             {cooldownLeft > 0
               ? t`Wait ${cooldownLeft}s`
@@ -357,7 +676,7 @@ function AnnouncementTools({ onChanged = null }) {
               type="button"
               className="announcements-btn-secondary"
               onClick={resetForm}
-              disabled={submitting}
+              disabled={busy}
             >
               {t`Cancel`}
             </button>
@@ -371,7 +690,7 @@ function AnnouncementTools({ onChanged = null }) {
           type="button"
           className="announcements-btn-secondary"
           onClick={loadAnnouncements}
-          disabled={loading || submitting}
+          disabled={loading || busy}
         >
           {t`Refresh`}
         </button>
@@ -395,7 +714,7 @@ function AnnouncementTools({ onChanged = null }) {
                     className="announcements-btn-secondary"
                     aria-label={`${t`Edit`} ${item.title}`}
                     onClick={() => handleEdit(item)}
-                    disabled={submitting}
+                    disabled={busy}
                   >
                     {t`Edit`}
                   </button>
@@ -404,7 +723,7 @@ function AnnouncementTools({ onChanged = null }) {
                     className="announcements-btn-secondary"
                     aria-label={`${item.pinned ? t`Unpin` : t`Pin`} ${item.title}`}
                     onClick={() => handleQuickUpdate(item, { pinned: !item.pinned })}
-                    disabled={submitting}
+                    disabled={busy}
                   >
                     {item.pinned ? t`Unpin` : t`Pin`}
                   </button>
@@ -413,7 +732,7 @@ function AnnouncementTools({ onChanged = null }) {
                     className="announcements-btn-secondary"
                     aria-label={`${item.active ? t`Hide` : t`Publish`} ${item.title}`}
                     onClick={() => handleQuickUpdate(item, { active: !item.active })}
-                    disabled={submitting}
+                    disabled={busy}
                   >
                     {item.active ? t`Hide` : t`Publish`}
                   </button>
@@ -425,7 +744,7 @@ function AnnouncementTools({ onChanged = null }) {
                         className="announcements-btn-danger"
                         aria-label={`${t`Confirm Delete`} ${item.title}`}
                         onClick={() => handleDelete(item.id)}
-                        disabled={submitting}
+                        disabled={busy}
                       >
                         {t`Confirm Delete`}
                       </button>
@@ -433,7 +752,7 @@ function AnnouncementTools({ onChanged = null }) {
                         type="button"
                         className="announcements-btn-secondary"
                         onClick={() => setConfirmDeleteId(null)}
-                        disabled={submitting}
+                        disabled={busy}
                       >
                         {t`Cancel`}
                       </button>
@@ -444,7 +763,7 @@ function AnnouncementTools({ onChanged = null }) {
                       className="announcements-btn-danger-outline"
                       aria-label={`${t`Delete`} ${item.title}`}
                       onClick={() => setConfirmDeleteId(item.id)}
-                      disabled={submitting}
+                      disabled={busy}
                     >
                       {t`Delete`}
                     </button>

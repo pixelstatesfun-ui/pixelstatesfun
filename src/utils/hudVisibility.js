@@ -125,14 +125,19 @@ export function computePaletteLayout(
   let flexDirection;
   let spanSize;
   let paletteCols;
-  if (windowWidth <= 380 || windowHeight <= 432) {
-    // Extra-compact grid for narrow phones and short landscape screens
-    spanSize = 22;
+  if (windowHeight <= 432 && windowWidth > 380) {
+    // Short landscape phones: wide low-profile grid that stays clear of top HUD
+    spanSize = 24;
+    paletteCols = 8;
+    flexDirection = 'row';
+  } else if (windowWidth <= 380 || windowHeight <= 432) {
+    // Narrow phones: proportional swatches (24x24px) in 5 columns
+    spanSize = 24;
     paletteCols = 5;
     flexDirection = 'row';
   } else if (windowWidth <= 604) {
-    // Compact horizontal grid for mobile viewports so palette stays clear of top HUD
-    spanSize = compactPalette ? 24 : 22;
+    // Standard mobile viewports: proportional swatches (26-28px) in 5 columns
+    spanSize = compactPalette ? 28 : 26;
     paletteCols = 5;
     flexDirection = 'row';
   } else if (compactPalette) {
@@ -164,11 +169,11 @@ export function computeMusicDockLeft({
   const isMobile = viewportWidth <= 604;
   const isNarrow = viewportWidth <= 380;
   const gap = isMobile ? 6 : 8;
-  const fallback = isNarrow ? 104 : (isMobile ? 116 : 190);
-  const minLeft = isNarrow ? 86 : (isMobile ? 96 : 148);
-  // Reserve space for bottom-right palette/chat/brush/coordination buttons + min player width
-  const reserveRight = isNarrow ? 136 : (isMobile ? 146 : 144);
-  const minDockWidth = isMobile ? 84 : 190;
+  const fallback = isNarrow ? 100 : (isMobile ? 112 : 190);
+  const minLeft = isNarrow ? 82 : (isMobile ? 92 : 148);
+  // Reserve space for 2-column bottom-right palette/chat buttons + dock width
+  const reserveRight = isNarrow ? 76 : (isMobile ? 85 : 144);
+  const minDockWidth = isNarrow ? 82 : (isMobile ? 90 : 190);
   const maxLeft = Math.max(minLeft, Math.floor(viewportWidth - reserveRight - minDockWidth));
 
   const rawLeft = coorRight > 0 ? Math.ceil(coorRight + gap) : fallback;

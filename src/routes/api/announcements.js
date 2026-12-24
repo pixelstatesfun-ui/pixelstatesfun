@@ -23,16 +23,17 @@ import {
   canManageAnnouncements,
   getAnnouncementCooldownMs,
   getAnnouncementRole,
+  parseAnnouncementMediaJson,
   validateAnnouncementInput,
 } from '../../utils/announcementRules.js';
 
 const router = express.Router();
 
-const ACTIVE_ANNOUNCEMENTS_CACHE_KEY = 'game:announcements:active:v2';
+const ACTIVE_ANNOUNCEMENTS_CACHE_KEY = 'game:announcements:active:v3';
 const ACTIVE_CACHE_TTL_SEC = 15;
 const COOLDOWN_KEY_PREFIX = 'game:announcements:cooldown:';
 
-const ANNOUNCEMENT_COLUMNS = 'id, title, content, category, pinned, active, '
+const ANNOUNCEMENT_COLUMNS = 'id, title, content, mediaJson, category, pinned, active, '
   + 'authorId, authorName, authorLvl, createdAt, updatedAt';
 
 // Fallback if Redis is not reachable: uid -> timestamp when cooldown ends
@@ -97,6 +98,7 @@ async function ensureAnnouncementsSchema() {
       + 'id int unsigned NOT NULL AUTO_INCREMENT,'
       + 'title varchar(160) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,'
       + 'content text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,'
+      + 'mediaJson mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,'
       + 'category varchar(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT \'general\','
       + 'pinned tinyint(1) NOT NULL DEFAULT 0,'
       + 'active tinyint(1) NOT NULL DEFAULT 1,'
@@ -116,6 +118,11 @@ async function ensureAnnouncementsSchema() {
       + 'ADD COLUMN IF NOT EXISTS authorLvl tinyint unsigned NOT NULL DEFAULT 100 '
       + 'AFTER authorName',
     );
+    await pool.query(
+      'ALTER TABLE GameAnnouncements '
+      + 'ADD COLUMN IF NOT EXISTS mediaJson mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL '
+      + 'AFTER content',
+    );
   })().catch((err) => {
     schemaPromise = null;
     throw err;
@@ -130,6 +137,7 @@ function serializeAnnouncement(row) {
     id: Number(row.id),
     title: String(row.title || ''),
     content: String(row.content || ''),
+    media: parseAnnouncementMediaJson(row.mediaJson),
     category: String(row.category || 'general'),
     pinned: Boolean(row.pinned),
     active: Boolean(row.active),
@@ -273,8 +281,9 @@ router.post('/announcements', ensureStaff, ensureSameOrigin, async (req, res, ne
     const validated = validateAnnouncementInput(req.body);
     failIf(!validated.ok, 400, validated.error);
     const {
-      title, content, category, pinned, active,
+      title, content, category, pinned, active, media,
     } = validated.value;
+    const mediaJson = media.length > 0 ? JSON.stringify(media) : null;
 
     await ensureAnnouncementsSchema();
     await enforceCooldown(req.user);
@@ -287,9 +296,12 @@ router.post('/announcements', ensureStaff, ensureSameOrigin, async (req, res, ne
     try {
       const result = await pool.query(
         'INSERT INTO GameAnnouncements '
-        + '(title, content, category, pinned, active, authorId, authorName, authorLvl) '
-        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        [title, content, category, pinned ? 1 : 0, active ? 1 : 0, authorId, authorName, authorLvl],
+        + '(title, content, mediaJson, category, pinned, active, authorId, authorName, authorLvl) '
+        + 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          title, content, mediaJson, category,
+          pinned ? 1 : 0, active ? 1 : 0, authorId, authorName, authorLvl,
+        ],
       );
       insertedId = Number(result.insertId);
     } catch (err) {
@@ -326,6 +338,7 @@ router.put('/announcements/:id', ensureStaff, ensureSameOrigin, async (req, res,
     const merged = {
       title: body.title !== undefined ? body.title : existing.title,
       content: body.content !== undefined ? body.content : existing.content,
+      media: body.media !== undefined ? body.media : existing.media,
       category: body.category !== undefined ? body.category : existing.category,
       pinned: body.pinned !== undefined ? body.pinned : existing.pinned,
       active: body.active !== undefined ? body.active : existing.active,
@@ -334,8 +347,9 @@ router.put('/announcements/:id', ensureStaff, ensureSameOrigin, async (req, res,
     const validated = validateAnnouncementInput(merged);
     failIf(!validated.ok, 400, validated.error);
     const {
-      title, content, category, pinned, active,
+      title, content, category, pinned, active, media,
     } = validated.value;
+    const mediaJson = media.length > 0 ? JSON.stringify(media) : null;
 
     // Hiding an announcement is always allowed right away. Everything else
     // makes the entry popup show again for players, so it has a cooldown.
@@ -346,9 +360,9 @@ router.put('/announcements/:id', ensureStaff, ensureSameOrigin, async (req, res,
 
     await pool.query(
       'UPDATE GameAnnouncements '
-      + 'SET title = ?, content = ?, category = ?, pinned = ?, active = ? '
+      + 'SET title = ?, content = ?, mediaJson = ?, category = ?, pinned = ?, active = ? '
       + 'WHERE id = ?',
-      [title, content, category, pinned ? 1 : 0, active ? 1 : 0, id],
+      [title, content, mediaJson, category, pinned ? 1 : 0, active ? 1 : 0, id],
     );
     await invalidateAnnouncementsCache();
     const updated = await loadAnnouncement(id);

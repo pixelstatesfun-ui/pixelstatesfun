@@ -130,6 +130,9 @@ function EntryAnnouncementsModal() {
     if (!open) return undefined;
     const onKeyDown = (evt) => {
       if (evt.key === 'Escape') {
+        if (document.querySelector('.announcement-lightbox-backdrop')) {
+          return;
+        }
         evt.stopPropagation();
         handleClose();
       }
