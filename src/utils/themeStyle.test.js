@@ -85,7 +85,7 @@ test('normalizeStyleName migrates removed arkeros/arkerite styles to pixelstates
   assert.equal(normalizeStyleName('nonexistent', styles), 'pixelstates');
 });
 
-test('all 8 stylesheets minify cleanly and enforce 55% quickaccess opacity and modern window header parity', () => {
+test('all 9 stylesheets minify cleanly and enforce 55% quickaccess opacity and modern window header parity', () => {
   const allSheets = [
     'default.css',
     'theme-light-round.css',
@@ -93,6 +93,7 @@ test('all 8 stylesheets minify cleanly and enforce 55% quickaccess opacity and m
     'theme-dark-round.css',
     'theme-dark-sstraight.css',
     'theme-dark-spooky.css',
+    'theme-midnight.css',
     'theme-oriental.css',
     'theme-pixelstates.css',
   ];
@@ -119,12 +120,13 @@ test('all 8 stylesheets minify cleanly and enforce 55% quickaccess opacity and m
   }
 });
 
-test('isDarkStyle identifies Oriental, PixelStates, aliases, and dark-* styles as dark mode', () => {
+test('isDarkStyle identifies Oriental, PixelStates, Midnight, aliases, and dark-* styles as dark mode', () => {
   assert.equal(isDarkStyle('oriental'), true);
   assert.equal(isDarkStyle('otag'), true);
   assert.equal(isDarkStyle('Otağ'), true);
   assert.equal(isDarkStyle('pixelstates'), true);
   assert.equal(isDarkStyle('arkeros'), true);
+  assert.equal(isDarkStyle('midnight'), true);
   assert.equal(isDarkStyle('dark'), true);
   assert.equal(isDarkStyle('dark-round'), true);
   assert.equal(isDarkStyle('dark-spooky'), true);
@@ -133,8 +135,21 @@ test('isDarkStyle identifies Oriental, PixelStates, aliases, and dark-* styles a
   assert.equal(isDarkStyle(''), false);
 });
 
-test('Oriental and PixelStates themes include dedicated chat input, dropdown, emoji picker, and readability rules', () => {
-  for (const sheet of ['theme-oriental.css', 'theme-pixelstates.css']) {
+test('all 8 themes are rebased on PixelStates/Otağ chat, GUI, and unique ethnic SVG pattern architecture', () => {
+  const themeSheets = [
+    'theme-oriental.css',
+    'theme-pixelstates.css',
+    'theme-light-round.css',
+    'theme-dark.css',
+    'theme-dark-round.css',
+    'theme-dark-sstraight.css',
+    'theme-dark-spooky.css',
+    'theme-midnight.css',
+  ];
+
+  const seenSvgPatterns = new Map();
+
+  for (const sheet of themeSheets) {
     const css = fs.readFileSync(path.join(stylesDir, sheet), 'utf8');
     assert.match(css, /\.chatinput\s*\{/, `${sheet} should style .chatinput cleanly`);
     assert.match(css, /\.chatinput\s+\.chtipt\s*\{/, `${sheet} should style .chatinput .chtipt`);
@@ -142,6 +157,20 @@ test('Oriental and PixelStates themes include dedicated chat input, dropdown, em
     assert.match(css, /\.channeldd-category\.selected\s*\{/, `${sheet} should enforce readable contrast on selected channel categories`);
     assert.match(css, /\.chat-faction-tag\s*\{/, `${sheet} should set readable contrast for chat faction tags`);
     assert.match(css, /\.chatts\s*\{/, `${sheet} should set readable contrast for chat timestamps`);
+    assert.match(css, /\.userarea-hero/, `${sheet} should style .userarea-hero with ethnic tapestry`);
+    assert.match(css, /\.faction-profile-card\s*\{/, `${sheet} should style .faction-profile-card with ethnic heraldry`);
+    assert.match(css, /\.inv-market-window\s*\{/, `${sheet} should style .inv-market-window with ethnic bazaar mosaic`);
+
+    const svgMatches = [...css.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)].map((m) => m[1]);
+    assert.ok(svgMatches.length >= 6, `${sheet} should define at least 6 custom ethnic SVG motifs (found ${svgMatches.length})`);
+    for (const svg of svgMatches) {
+      assert.equal(
+        seenSvgPatterns.has(svg),
+        false,
+        `${sheet} duplicates an ethnic SVG pattern already used in ${seenSvgPatterns.get(svg)}`,
+      );
+      seenSvgPatterns.set(svg, sheet);
+    }
   }
 });
 
@@ -158,17 +187,34 @@ test('#quickglobe stays strictly below #wm window manager stacking order', () =>
     `#quickglobe z-index (${globeZ}) must be lower than #wm z-index (${wmZ})`,
   );
 });
-test('Faction Config layout prevents inline strong stacking, spans economy/music cards, and maintains readable badges', () => {
+
+test('Faction Config layout prevents inline strong stacking, spans economy/music cards, and maintains readable badges across all 8 themes', () => {
   const defaultCss = fs.readFileSync(path.join(stylesDir, 'default.css'), 'utf8');
   assert.match(defaultCss, /\.faction-config-info\s*>\s*strong\s*\{/);
   assert.match(defaultCss, /\.faction-config-info\s+p\s+strong/);
   assert.match(defaultCss, /\.faction-economy-config-card\s*,\s*\.faction-music-config-card\s*\{\s*grid-column:\s*1\s*\/\s*-1/);
   assert.match(defaultCss, /\.window\s*,\s*\.win-content\s*\{\s*isolation:\s*isolate/);
 
-  for (const sheet of ['theme-oriental.css', 'theme-pixelstates.css']) {
+  const themeSheets = [
+    'theme-oriental.css',
+    'theme-pixelstates.css',
+    'theme-light-round.css',
+    'theme-dark.css',
+    'theme-dark-round.css',
+    'theme-dark-sstraight.css',
+    'theme-dark-spooky.css',
+    'theme-midnight.css',
+  ];
+  for (const sheet of themeSheets) {
     const css = fs.readFileSync(path.join(stylesDir, sheet), 'utf8');
     assert.match(css, /\.faction-badge\s*\{/, `${sheet} should style .faction-badge with readable contrast`);
     assert.match(css, /\.faction-config-card-danger\s*\{/, `${sheet} should style .faction-config-card-danger`);
     assert.match(css, /\.faction-member-name-button\s*\{/, `${sheet} should reset .faction-member-name-button`);
   }
+});
+
+test('default.css mobile HUD expands buttons by +20% (40px on <=604px, 36px on <=380px)', () => {
+  const defaultCss = fs.readFileSync(path.join(stylesDir, 'default.css'), 'utf8');
+  assert.match(defaultCss, /@media \(max-width:604px\)\{\s*\.actionbuttons[^}]*width:40px;height:40px;min-width:40px/);
+  assert.match(defaultCss, /@media \(max-width:380px\)\{\s*\.actionbuttons[^}]*width:36px;height:36px;min-width:36px/);
 });

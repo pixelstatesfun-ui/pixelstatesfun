@@ -3173,108 +3173,69 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                       const otherAvatar = resolveAvatarUrl(nap.otherFaction?.flagUrl);
 
                       return (
-                        <div
-                          key={nap.id}
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '12px',
-                            padding: '16px',
-                            background: 'var(--control-bg, #f9fafb)',
-                            border: '1px solid var(--border-seperator-color, #e5e7eb)',
-                            borderRadius: '12px',
-                            boxShadow: '0 2px 5px rgba(0,0,0,0.03)',
-                          }}
-                        >
-                          {/* Header: Faction details & Status Badge */}
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <div key={nap.id} className="nap-card">
+                          <div className="nap-card-head">
+                            <div className="nap-card-identity">
                               {otherAvatar ? (
                                 <img
                                   src={otherAvatar}
                                   alt=""
-                                  style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #d1d5db' }}
+                                  className="nap-card-avatar"
                                 />
                               ) : (
-                                <div
-                                  className="faction-home-avatar-placeholder"
-                                  style={{
-                                    width: '40px',
-                                    height: '40px',
-                                    borderRadius: '50%',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    background: '#3b82f6',
-                                    color: '#fff',
-                                    fontWeight: 'bold',
-                                    fontSize: '0.85rem',
-                                  }}
-                                >
+                                <div className="faction-home-avatar-placeholder nap-card-avatar-fallback">
                                   {nap.otherFaction?.tag || 'NAP'}
                                 </div>
                               )}
-                              <div>
-                                <div style={{ fontSize: '1.05rem', fontWeight: 'bold', color: 'var(--control-txt-color, #111827)' }}>
+                              <div className="nap-card-name-wrap">
+                                <div className="nap-card-name">
                                   [{nap.otherFaction?.tag}] {nap.otherFaction?.name}
                                 </div>
-                                <div style={{ fontSize: '0.8rem', color: 'var(--caption-txt-color, #6b7280)' }}>
+                                <div className="nap-card-id">
                                   {t`Faction ID`}: #{nap.otherFaction?.id}
                                 </div>
                               </div>
                             </div>
 
-                            <div>
+                            <div className="nap-card-status-wrap">
                               {nap.status === 'active' && (
-                                <div style={{ display: 'grid', justifyItems: 'end', gap: '5px' }}>
-                                  <span style={{ background: '#dcfce7', color: '#15803d', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <div className="nap-card-status-stack">
+                                  <span className="nap-status-badge is-active">
                                     ✓ {t`Active NAP`}
                                   </span>
                                   {(myBreakApproval || otherBreakApproval) && (
-                                    <small>
+                                    <small className="nap-term-note">
                                       {t`Termination approvals`}: {t`your faction`} {myBreakApproval ? '✓' : '—'} / {t`other faction`} {otherBreakApproval ? '✓' : '—'}
                                     </small>
                                   )}
                                 </div>
                               )}
                               {isIncoming && isPending && (
-                                <span style={{ background: '#fef3c7', color: '#b45309', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                  📩 {t`Incoming Proposal — Awaiting Your Approval`}
+                                <span className="nap-status-badge is-incoming">
+                                  📩 {t`Incoming Proposal`}
                                 </span>
                               )}
                               {isOutgoing && (
-                                <span style={{ background: '#e0e7ff', color: '#4338ca', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                  📤 {t`Sent — Awaiting Target Faction Approval`}
+                                <span className="nap-status-badge is-outgoing">
+                                  📤 {t`Awaiting Approval`}
                                 </span>
                               )}
                               {nap.status === 'rejected' && (
-                                <span style={{ background: '#fee2e2', color: '#b91c1c', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', fontSize: '0.8rem' }}>
+                                <span className="nap-status-badge is-rejected">
                                   ✕ {t`Denied`}
                                 </span>
                               )}
                               {nap.status === 'broken' && (
-                                <span style={{ background: '#fee2e2', color: '#b91c1c', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', fontSize: '0.8rem' }}>
+                                <span className="nap-status-badge is-rejected">
                                   {t`Terminated`}
                                 </span>
                               )}
                             </div>
                           </div>
 
-                          {/* Middle Info: Dates and Territory */}
-                          <div
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                              gap: '12px',
-                              padding: '12px 14px',
-                              background: 'var(--window-bg, #ffffff)',
-                              borderRadius: '8px',
-                              border: '1px solid var(--border-seperator-color, #f3f4f6)',
-                              fontSize: '0.85rem',
-                            }}
-                          >
-                            <div>
-                              <span style={{ color: 'var(--caption-txt-color, #6b7280)', display: 'block', fontSize: '0.78rem', marginBottom: '2px' }}>
+                          <div className="nap-meta-grid">
+                            <div className="nap-meta-cell">
+                              <span className="nap-meta-label">
                                 {t`Validity Period`}
                               </span>
                               <strong>
@@ -3282,12 +3243,12 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                               </strong>
                             </div>
 
-                            <div>
-                              <span style={{ color: 'var(--caption-txt-color, #6b7280)', display: 'block', fontSize: '0.78rem', marginBottom: '2px' }}>
+                            <div className="nap-meta-cell">
+                              <span className="nap-meta-label">
                                 {t`Protected Territory`}
                               </span>
                               {nap.territory ? (
-                                <strong style={{ color: '#2563eb' }}>
+                                <strong className="nap-meta-coords">
                                   {[
                                     nap.territory.proposerZone || nap.territory.myTerritory,
                                     nap.territory.targetZone || nap.territory.targetTerritory,
@@ -3304,14 +3265,14 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                                       : ''}
                                 </strong>
                               ) : (
-                                <span style={{ color: 'var(--caption-txt-color, #6b7280)' }}>
+                                <span className="nap-meta-muted">
                                   {t`Full active template territory`}
                                 </span>
                               )}
                             </div>
 
-                            <div>
-                              <span style={{ color: 'var(--caption-txt-color, #6b7280)', display: 'block', fontSize: '0.78rem', marginBottom: '2px' }}>
+                            <div className="nap-meta-cell">
+                              <span className="nap-meta-label">
                                 {t`Date Created`}
                               </span>
                               <span>{formatFactionDate(nap.createdAt)}</span>
@@ -3334,11 +3295,10 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                             </ul>
                           )}
 
-                          {/* Bottom Actions: View + Accept | Denied | Terminate */}
-                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px', flexWrap: 'wrap' }}>
+                          <div className="nap-card-actions">
                             <button
                               type="button"
-                              className="faction-nap-view-btn"
+                              className="faction-nap-view-btn nap-action-btn"
                               onClick={() => setInspectingNap(nap)}
                             >
                               {t`View`}
@@ -3347,10 +3307,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                               <>
                                 <button
                                   type="button"
-                                  className="faction-btn primary sm"
+                                  className="faction-btn primary sm nap-action-btn"
                                   onClick={async () => {
                                     try {
-                                      await requestJson(`/api/factions/naps/${nap.id}/approve`, { method: 'POST', body: '{}' });
+                                      const res = await requestJson(`/api/factions/naps/${nap.id}/approve`, { method: 'POST', body: '{}' });
+                                      if (res?.peaceAgreement) {
+                                        window.dispatchEvent(new CustomEvent('factionpeaceagreed', { detail: res.peaceAgreement }));
+                                      }
                                       window.dispatchEvent(new Event('factionnapupdate'));
                                       loadNaps();
                                     } catch (err) {
@@ -3362,7 +3325,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                                 </button>
                                 <button
                                   type="button"
-                                  className="faction-btn danger sm"
+                                  className="faction-btn danger sm nap-action-btn"
                                   onClick={async () => {
                                     try {
                                       await requestJson(`/api/factions/naps/${nap.id}/reject`, { method: 'POST', body: '{}' });
@@ -3380,7 +3343,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                             {canManageNaps && isOutgoing && (
                               <button
                                 type="button"
-                                className="faction-btn danger sm"
+                                className="faction-btn danger sm nap-action-btn"
                                 onClick={async () => {
                                   if (!window.confirm(t`Cancel this pending NAP proposal?`)) return;
                                   try {
@@ -3401,12 +3364,13 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                             {canManageNaps && nap.status === 'active' && (
                               <button
                                 type="button"
-                                className="faction-btn danger sm"
+                                className="faction-btn danger sm nap-action-btn"
                                 disabled={myBreakApproval}
                                 onClick={async () => {
+                                  const otherTag = nap.otherFaction?.tag || '';
                                   const message = otherBreakApproval
-                                    ? `The other faction has approved ending the NAP with [${nap.otherFaction?.tag}]. Approve termination?`
-                                    : `Request termination of the NAP with [${nap.otherFaction?.tag}]? The other faction must also approve.`;
+                                    ? t`The other faction has approved ending the NAP with [${otherTag}]. Approve termination?`
+                                    : t`Request termination of the NAP with [${otherTag}]? The other faction must also approve.`;
                                   if (!window.confirm(message)) return;
                                   try {
                                     await requestJson(`/api/factions/${myFactionDetails.id}/naps/${nap.id}`, {
@@ -3572,7 +3536,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
 
             {showNewNapModal && renderModalPortal(
               <div className="faction-modal-overlay" onClick={() => setShowNewNapModal(false)}>
-                <div className="faction-modal-window" onClick={(e) => e.stopPropagation()}>
+                <div className="faction-modal-window nap-propose-modal" onClick={(e) => e.stopPropagation()}>
                   <button type="button" className="faction-modal-close" onClick={() => setShowNewNapModal(false)}>✕</button>
                   <h3>{t`Propose Non-Aggression Pact (NAP)`}</h3>
                   {napModalError && (
@@ -3649,7 +3613,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                       )}
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    <div className="nap-date-row">
                       <div className="faction-modal-field">
                         <label>{t`Start Date`}</label>
                         <input
@@ -3669,6 +3633,23 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                           onChange={(e) => setNapEndDate(e.target.value)}
                         />
                       </div>
+                    </div>
+                    <div className="nap-duration-presets" role="group" aria-label={t`Quick duration`}>
+                      {[7, 14, 30, 90].map((days) => (
+                        <button
+                          key={days}
+                          type="button"
+                          className="nap-preset-btn"
+                          onClick={() => {
+                            const base = napStartDate ? new Date(`${napStartDate}T00:00:00Z`) : new Date();
+                            if (Number.isNaN(base.getTime())) return;
+                            const next = new Date(base.getTime() + days * 86400000);
+                            setNapEndDate(next.toISOString().slice(0, 10));
+                          }}
+                        >
+                          +{days}d
+                        </button>
+                      ))}
                     </div>
 
                     <div className="faction-modal-field">
@@ -3709,7 +3690,7 @@ const MyFactions = ({ mode = MENU_MODES.FACTIONS, embedded = false }) => {
                       })()}
                     </div>
 
-                    <div className="faction-modal-actions">
+                    <div className="faction-modal-actions nap-modal-actions">
                       <button type="button" className="faction-btn" onClick={() => setShowNewNapModal(false)}>
                         {t`Cancel`}
                       </button>

@@ -1,86 +1,94 @@
 :root {
-  --ps-navy-abyss: #000000;
-  --ps-navy-base: #050B0E;
-  --ps-navy-raised: #08151A;
-  --ps-navy-hover: #0D252D;
+  /* Tuareg & Berber Amazigh Saharan Void-Black, Electric Cyan & Desert Silver Palette */
+  --mn-void-abyss: #000000;
+  --mn-void-base: #040a0e;
+  --mn-void-raised: #09161e;
+  --mn-void-hover: #102836;
 
-  --ps-turq-bright: #42F5FF;
-  --ps-turq: #00D9EF;
-  --ps-turq-deep: #0097A7;
-  --ps-turq-tab: #063B46;
-  --ps-turq-tab-hover: #087080;
-  --ps-turq-ink: #000000;
+  --mn-cyan-bright: #42f5ff;
+  --mn-cyan: #00d9ef;
+  --mn-cyan-deep: #009fb3;
+  --mn-cyan-tab: #083c4a;
+  --mn-cyan-tab-hover: #0e5669;
+  --mn-cyan-ink: #011318;
 
-  --ps-gold: #00D9EF;
-  --ps-gold-bright: #42F5FF;
-  --ps-gold-soft: rgba(0, 217, 239, 0.45);
-  --ps-gold-glow: rgba(0, 229, 255, 0.35);
+  --mn-silver: #7cd8e8;
+  --mn-silver-bright: #c2f6ff;
+  --mn-silver-soft: rgba(0, 217, 239, 0.46);
+  --mn-silver-glow: rgba(66, 245, 255, 0.36);
 
-  /* Cyan Meander Frieze */
-  --ps-frieze-meander: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='11' viewBox='0 0 64 11'%3E%3Crect width='64' height='11' fill='%23000000'/%3E%3Crect y='0' width='64' height='1.1' fill='%2300D9EF'/%3E%3Crect y='9.9' width='64' height='1.1' fill='%2300D9EF'/%3E%3Cpath d='M2 8.2 H13 V2.8 H5.5 V6.2 H9.5 V4.6 H7.5 M13 8.2 H18 M46 8.2 H51 V2.8 H58.5 V6.2 H54.5 V4.6 H56.5 M51 8.2 H62' fill='none' stroke='%2300E5FF' stroke-width='1.2'/%3E%3Cpath d='M22 5.5 L26 2.6 L32 8.4 L38 2.6 L42 5.5 L38 8.4 L32 2.6 L26 8.4 Z' fill='none' stroke='%2342F5FF' stroke-width='1.15'/%3E%3C/svg%3E");
+  /* 1. Amazigh / Berber Diamond-Chevron & Yaz Desert Silverwork Header Frieze */
+  --mn-frieze-amazigh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='11' viewBox='0 0 64 11'%3E%3Crect width='64' height='11' fill='%23000000'/%3E%3Crect y='0' width='64' height='1.1' fill='%2300d9ef'/%3E%3Crect y='9.9' width='64' height='1.1' fill='%2300d9ef'/%3E%3Cpath d='M0 5.5 L6 2.2 L12 5.5 L6 8.8 Z M16 2.6 Q20 5.5 16 8.4 M24 2.6 Q20 5.5 24 8.4 M20 2 V9 M28 5.5 L34 2.2 L40 5.5 L34 8.8 Z M44 2.6 Q48 5.5 44 8.4 M52 2.6 Q48 5.5 52 8.4 M48 2 V9 M56 5.5 L62 2.2 L64 3.4 M56 5.5 L62 8.8 L64 7.6' fill='none' stroke='%2342f5ff' stroke-width='1.15'/%3E%3Ccircle cx='6' cy='5.5' r='1.2' fill='%23c2f6ff'/%3E%3Ccircle cx='34' cy='5.5' r='1.2' fill='%23c2f6ff'/%3E%3C/svg%3E");
 
-  /* Cyan Geometric Frieze */
-  --ps-frieze-slavic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='11' viewBox='0 0 48 11'%3E%3Crect width='48' height='11' fill='%23050B0E'/%3E%3Crect y='0' width='48' height='1.1' fill='%2300D9EF'/%3E%3Crect y='9.9' width='48' height='1.1' fill='%2300D9EF'/%3E%3Cpath d='M0 5.5 L6 2.5 L12 5.5 L6 8.5 Z M24 5.5 L30 2.5 L36 5.5 L30 8.5 Z M12 5.5 L18 2.5 L24 5.5 L18 8.5 Z M36 5.5 L42 2.5 L48 5.5 L42 8.5 Z' fill='none' stroke='%2342F5FF' stroke-width='1.2'/%3E%3C/svg%3E");
+  /* 2. Tuareg Agadez-Cross & Notched Saharan Zigzag Band Frieze */
+  --mn-frieze-tuareg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='11' viewBox='0 0 56 11'%3E%3Crect width='56' height='11' fill='%2303080c'/%3E%3Crect y='0' width='56' height='1.1' fill='%2300d9ef'/%3E%3Crect y='9.9' width='56' height='1.1' fill='%2300d9ef'/%3E%3Cpath d='M0 8 L7 3 L14 8 L21 3 L28 8 L35 3 L42 8 L49 3 L56 8' fill='none' stroke='%237cd8e8' stroke-width='1.1'/%3E%3Cpath d='M14 2.2 V8.8 M10.5 5.5 H17.5 M42 2.2 V8.8 M38.5 5.5 H45.5' stroke='%2342f5ff' stroke-width='1.2'/%3E%3Ccircle cx='28' cy='5.5' r='1.35' fill='%2342f5ff'/%3E%3C/svg%3E");
 
-  /* Cyan Star Tile */
-  --ps-tile-atlas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%2300E5FF' stroke-opacity='0.13' stroke-width='1.5'%3E%3Cpath d='M60 18 C72 28 72 44 60 60 C48 44 48 28 60 18 Z M60 102 C72 92 72 76 60 60 C48 76 48 92 60 102 Z M18 60 C28 48 44 48 60 60 C44 72 28 72 18 60 Z M102 60 C92 48 76 48 60 60 C76 72 92 72 102 60 Z'/%3E%3Ccircle cx='60' cy='60' r='9'/%3E%3Ccircle cx='60' cy='60' r='3' fill='%2342F5FF'/%3E%3C/g%3E%3C/svg%3E");
+  /* 3. Saharan Berber Diamond-and-Dot Weaver's Astral Window Tile */
+  --mn-tile-sahara: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='miter'%3E%3Cpath d='M56 8 L104 56 L56 104 L8 56 Z' stroke='%2300d9ef' stroke-width='1.25' stroke-opacity='0.12'/%3E%3Cpath d='M56 26 L86 56 L56 86 L26 56 Z' stroke='%237cd8e8' stroke-width='1.15' stroke-opacity='0.11'/%3E%3Cpath d='M56 42 L70 56 L56 70 L42 56 Z' stroke='%2342f5ff' stroke-width='1.2' stroke-opacity='0.14'/%3E%3Ccircle cx='56' cy='56' r='2.5' fill='%2342f5ff' fill-opacity='0.2'/%3E%3Ccircle cx='56' cy='18' r='2' fill='%237cd8e8' fill-opacity='0.18'/%3E%3Ccircle cx='56' cy='94' r='2' fill='%237cd8e8' fill-opacity='0.18'/%3E%3Ccircle cx='18' cy='56' r='2' fill='%237cd8e8' fill-opacity='0.18'/%3E%3Ccircle cx='94' cy='56' r='2' fill='%237cd8e8' fill-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
 
-  --ps-tile-iznik-tatar: var(--ps-tile-atlas);
-  --ps-tile-persian-star: var(--ps-tile-atlas);
-  --ps-tile-arab-bazaar: var(--ps-tile-atlas);
+  /* 4. Tuareg 8-Pointed Saharan Compass Star & Constellation Profile Hero Tapestry */
+  --mn-hero-astral: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='116' viewBox='0 0 144 116'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='miter'%3E%3Cpolygon points='72,14 80,44 110,58 80,72 72,102 64,72 34,58 64,44' stroke='%2342f5ff' stroke-width='1.6' stroke-opacity='0.24' fill='%2300d9ef' fill-opacity='0.04'/%3E%3Cpolygon points='72,28 84,46 102,58 84,70 72,88 60,70 42,58 60,46' stroke='%237cd8e8' stroke-width='1.3' stroke-opacity='0.2'/%3E%3Ccircle cx='72' cy='58' r='6' stroke='%23c2f6ff' stroke-width='1.4' stroke-opacity='0.28'/%3E%3Cpath d='M0 58 L24 34 L24 82 Z M144 58 L120 34 L120 82 Z' stroke='%2300d9ef' stroke-width='1.2' stroke-opacity='0.18'/%3E%3Ccircle cx='24' cy='24' r='2.2' fill='%2342f5ff' fill-opacity='0.28'/%3E%3Ccircle cx='120' cy='24' r='2.2' fill='%2342f5ff' fill-opacity='0.28'/%3E%3Ccircle cx='24' cy='92' r='2.2' fill='%2342f5ff' fill-opacity='0.28'/%3E%3Ccircle cx='120' cy='92' r='2.2' fill='%2342f5ff' fill-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
 
-  --control-bg: #08151A;
-  --control-bg-highlight: #0D252D;
-  --control-bg-selected: #00D9EF;
-  --control-txt-color: #42F5FF;
-  --caption-txt-color: #8BDCE8;
-  --error-txt-color: #FF536B;
+  /* 5. Berber Agadez Southern Cross Silver-Pendant Faction Heraldry */
+  --mn-tile-agadez: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='116' viewBox='0 0 136 116'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='miter'%3E%3Ccircle cx='68' cy='26' r='10' stroke='%2342f5ff' stroke-width='1.6' stroke-opacity='0.25'/%3E%3Cpath d='M68 36 L82 54 L68 98 L54 54 Z' stroke='%2300d9ef' stroke-width='1.7' stroke-opacity='0.26' fill='%2300d9ef' fill-opacity='0.05'/%3E%3Cpath d='M36 54 L54 46 L54 62 Z M100 54 L82 46 L82 62 Z' stroke='%237cd8e8' stroke-width='1.5' stroke-opacity='0.24'/%3E%3Ccircle cx='68' cy='54' r='4.5' fill='%23c2f6ff' fill-opacity='0.28'/%3E%3Cpath d='M10 18 L22 30 L10 42 M126 18 L114 30 L126 42 M10 74 L22 86 L10 98 M126 74 L114 86 L126 98' stroke='%237cd8e8' stroke-width='1.2' stroke-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
 
-  --border-seperator-color: #00D9EF;
-  --menu-bg: rgba(0, 0, 0, 0.97);
-  --button-bg-pressed: #007D8B;
-  --link-color: #42F5FF;
+  /* 6. Night-Sky Caravan Berber Diamond-Tiling Mosaic for Inventory / Bazaar */
+  --mn-tile-caravan: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke-linejoin='miter'%3E%3Cpolygon points='48,6 90,48 48,90 6,48' stroke='%2300d9ef' stroke-width='1.25' stroke-opacity='0.15'/%3E%3Cpolygon points='48,22 74,48 48,74 22,48' stroke='%237cd8e8' stroke-width='1.15' stroke-opacity='0.13'/%3E%3Cpath d='M0 24 L24 0 M72 0 L96 24 M0 72 L24 96 M72 96 L96 72' stroke='%2342f5ff' stroke-width='1.1' stroke-opacity='0.13'/%3E%3Ccircle cx='48' cy='48' r='3' fill='%2342f5ff' fill-opacity='0.2'/%3E%3C/g%3E%3C/svg%3E");
 
-  --pixelstates-surface: #050B0E;
-  --pixelstates-raised: #08151A;
-  --pixelstates-hover: #0D252D;
-  --pixelstates-border: #00D9EF;
-  --pixelstates-text: #DDFBFF;
-  --pixelstates-muted: #8BDCE8;
-  --pixelstates-accent: #42F5FF;
-  --pixelstates-cta-bg: #00D9EF;
-  --pixelstates-cta-ink: #000000;
+  --control-bg: #09161e;
+  --control-bg-highlight: #102836;
+  --control-bg-selected: #00d9ef;
+  --control-txt-color: #eafaff;
+  --caption-txt-color: #8cc9d9;
+  --error-txt-color: #ff6b78;
+  --border-seperator-color: #00d9ef;
+  --menu-bg: rgba(4, 10, 14, 0.97);
+  --button-bg-pressed: #009fb3;
+  --link-color: #42f5ff;
 
-  --settings-tab-bg: #063B46;
-  --settings-tab-hover: #087080;
-  --settings-tab-active: #00D9EF;
-  --settings-tab-indicator: #42F5FF;
+  --pixelstates-surface: #040a0e;
+  --pixelstates-raised: #09161e;
+  --pixelstates-hover: #102836;
+  --pixelstates-border: #00d9ef;
+  --pixelstates-text: #eafaff;
+  --pixelstates-muted: #8cc9d9;
+  --pixelstates-accent: #42f5ff;
+  --pixelstates-cta-bg: #00d9ef;
+  --pixelstates-cta-ink: #011318;
+
+  --settings-tab-bg: #083c4a;
+  --settings-tab-hover: #0e5669;
+  --settings-tab-active: #00d9ef;
+  --settings-tab-indicator: #42f5ff;
+  --herald-pattern: var(--mn-tile-agadez);
+  --herald-frieze: var(--mn-frieze-amazigh);
 }
 
-/* Typography & Links */
+/* Links & Typography */
 a:link,
 .modallink {
-  color: #00E5FF;
+  color: #42f5ff;
 }
 
 a:visited {
-  color: #80EFFF;
+  color: #82e0eb;
 }
 
 a:hover,
 .modallink:hover {
-  color: #FFFFFF;
-  text-shadow: 0 0 10px #00E5FF;
+  color: #ffffff;
 }
 
-h2, h3, h4, .win-title {
-  color: #42F5FF;
-  text-shadow: 0 0 8px rgba(0,229,255,0.25);
+h2,
+h3,
+h4,
+.win-title {
+  color: var(--mn-cyan-bright);
 }
 
 .userarea-identity .userarea-name,
 .templates-area > h2 {
-  color: #E5FCFF;
+  color: #f4feff;
 }
 
 .modaldesc,
@@ -91,11 +99,18 @@ h2, h3, h4, .win-title {
 .faction-economy-hint,
 .faction-cost-hint,
 .inv-wallet-label {
-  color: #8BDCE8;
+  color: var(--pixelstates-muted);
 }
 
 .modaldivider {
-  background-color: rgba(0,229,255,0.4);
+  background-color: var(--mn-silver-soft);
+}
+
+.statvalue,
+.inv-wallet-coins,
+.inv-card-qty,
+.faction-unified-stat-treasury .statvalue {
+  color: var(--mn-cyan-bright);
 }
 
 /* Radii */
@@ -129,7 +144,7 @@ textarea {
   border-radius: 12px;
 }
 
-/* Black Surfaces */
+/* Void-Black Obsidian Windows, Modals & Cards with Electric Cyan Framing */
 .window,
 .win-content,
 .modal,
@@ -159,11 +174,12 @@ textarea {
 .rtg-band-row,
 .rtg-art-row,
 .rtg-flag-loaded-row {
-  background-color: #050B0E;
-  border-color: #00D9EF;
-  color: #DDFBFF;
+  background-color: var(--mn-void-base);
+  border-color: var(--mn-cyan);
+  color: var(--pixelstates-text);
 }
 
+/* Saharan Berber Diamond-and-Dot Astral Lattice on Windows & Menus */
 .window,
 .modal,
 .popup-modal,
@@ -172,17 +188,18 @@ textarea {
 body .preview-inv-body,
 body .preview-window-body,
 body .preview-userarea-window {
-  background-color: #050B0E;
-  background-image: var(--ps-tile-atlas);
+  background-color: var(--mn-void-base);
+  background-image: var(--mn-tile-sahara);
   background-repeat: repeat;
-  background-size: 120px 120px;
+  background-size: 112px 112px;
 }
 
+/* Night-Sky Caravan Berber Mosaic for Inventory, Shop & Market Bazaar */
 .inv-market-window {
-  background-color: #050B0E;
-  background-image: var(--ps-tile-atlas);
+  background-color: var(--mn-void-base);
+  background-image: var(--mn-tile-caravan);
   background-repeat: repeat;
-  background-size: 120px 120px;
+  background-size: 96px 96px;
 }
 
 .window,
@@ -194,11 +211,11 @@ body .preview-userarea-window {
 body .preview-inv-window,
 body .preview-window-card,
 body .preview-userarea-window {
-  border: 1.5px solid #00D9EF;
+  border: 1.5px solid var(--mn-cyan);
   box-shadow:
-    0 0 0 1px rgba(0,229,255,0.25),
-    0 14px 36px rgba(0,0,0,0.85),
-    inset 0 1px 0 rgba(66,245,255,0.12);
+    0 0 0 1px rgba(66, 245, 255, 0.3),
+    0 14px 38px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(194, 246, 255, 0.22);
 }
 
 .userarea-panel,
@@ -210,131 +227,159 @@ body .preview-userarea-window {
 .market-row,
 .rtg-card,
 .setitem {
-  background-color: rgba(8,21,26,0.95);
-  border: 1px solid rgba(0,217,239,0.4);
-  box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+  background-color: rgba(9, 22, 30, 0.93);
+  border: 1px solid var(--mn-silver-soft);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
 }
 
-/* Window Headers */
+/* Amazigh / Berber Diamond-Chevron & Yaz Silverwork Frieze on Window Topbars */
 .win-topbar,
 .window > .win-topbar,
 .window.USERAREA > .win-topbar,
 body .preview-inv-topbar,
 body .preview-window-header {
-  background-color: #000000;
-  background-image: var(--ps-frieze-meander);
+  background-color: var(--mn-void-abyss);
+  background-image: var(--mn-frieze-amazigh);
   background-repeat: repeat-x;
   background-position: bottom center;
   background-size: 64px 11px;
   min-height: 54px;
   padding: 10px 12px 20px 16px;
-  border-bottom: 1px solid #00D9EF;
-  color: #42F5FF;
+  border-bottom: 1px solid var(--mn-cyan);
+  color: var(--mn-cyan-bright);
 }
 
 .window > .win-topbar > .win-title,
 .window.USERAREA > .win-topbar > .win-title {
-  color: #42F5FF;
+  color: var(--mn-cyan-bright);
+  letter-spacing: 0.01em;
 }
 
 .window > .win-topbar > .win-title::before,
 .window.USERAREA > .win-topbar > .win-title::before {
-  background: #00E5FF;
+  background: var(--mn-cyan);
 }
 
 body .preview-toolbar {
-  background-color: #000000;
-  background-image: var(--ps-frieze-meander);
+  background-color: var(--mn-void-abyss);
+  background-image: var(--mn-frieze-amazigh);
   background-repeat: repeat-x;
   background-position: bottom center;
   background-size: 64px 11px;
   padding-bottom: 15px;
-  border-bottom: 1px solid #00D9EF;
+  border-bottom: 1px solid var(--mn-cyan);
 }
 
-/* Player Hero */
+/* Player Profile Hero: Tuareg 8-Pointed Saharan Compass Star + Amazigh Frieze */
 .userarea-hero,
 .userarea-hero.vip,
 .userarea-hero.vip-plus,
 .userarea-hero.glow-gold,
 .userarea-hero.glow-silver,
 .userarea-hero.glow-aurora {
-  background-color: #050B0E;
+  background-color: #051018;
   background-image:
-    var(--ps-frieze-meander),
-    var(--ps-frieze-meander),
-    var(--ps-tile-iznik-tatar),
-    radial-gradient(ellipse at 50% 24%, rgba(0,217,239,0.2), rgba(0,0,0,0.8) 75%);
+    var(--mn-frieze-amazigh),
+    var(--mn-frieze-amazigh),
+    var(--mn-hero-astral),
+    radial-gradient(ellipse at 50% 24%, rgba(0, 217, 239, 0.2), rgba(0, 0, 0, 0.56) 75%);
   background-repeat: repeat-x, repeat-x, repeat, no-repeat;
   background-position: top center, bottom center, center, center;
   background-size: 64px 11px, 64px 11px, 144px 116px, cover;
-  border: 1.5px solid #00D9EF;
-  color: #DDFBFF;
+  border: 1.5px solid var(--mn-cyan);
+  color: var(--pixelstates-text);
   box-shadow:
-    0 12px 30px rgba(0,0,0,0.8),
-    0 0 16px rgba(0,229,255,0.15),
-    inset 0 1px 0 rgba(66,245,255,0.2);
+    0 12px 30px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(66, 245, 255, 0.24),
+    inset 0 1px 0 rgba(194, 246, 255, 0.24);
 }
 
-.userarea-hero.glow-gold,
+.userarea-hero.glow-gold {
+  border-color: var(--mn-silver-bright);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(194, 246, 255, 0.28),
+    inset 0 0 24px rgba(194, 246, 255, 0.12);
+}
+
 .userarea-hero.glow-aurora {
-  border-color: #42F5FF;
-  box-shadow: 0 0 24px rgba(0,229,255,0.3);
+  border-color: var(--mn-cyan-bright);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(66, 245, 255, 0.32),
+    inset 0 0 24px rgba(66, 245, 255, 0.14);
+}
+
+.userarea-banner-edit,
+.userarea-banner-edit:hover {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .userarea-avatar {
-  border: 2px solid #42F5FF;
-  background-color: #000000;
-  color: #42F5FF;
-  box-shadow: 0 0 0 2.5px rgba(0,217,239,0.65);
+  border: 2px solid var(--mn-cyan-bright);
+  background-color: var(--mn-void-abyss);
+  color: var(--mn-cyan-bright);
+  box-shadow: 0 0 0 2.5px rgba(0, 217, 239, 0.65);
 }
 
-/* Faction Card */
+/* Faction Profile Card: Berber Agadez Southern Cross + Tuareg Frieze */
 .faction-profile-card {
-  background-color: #050B0E;
+  background-color: #051018;
   background-image:
-    var(--ps-frieze-slavic),
-    var(--ps-frieze-slavic),
-    var(--ps-tile-persian-star);
+    var(--mn-frieze-tuareg),
+    var(--mn-frieze-tuareg),
+    var(--mn-tile-agadez);
   background-repeat: repeat-x, repeat-x, repeat;
   background-position: top center, bottom center, center;
-  background-size: 48px 11px, 48px 11px, 136px 116px;
-  border: 1.5px solid #00D9EF;
+  background-size: 56px 11px, 56px 11px, 136px 116px;
+  border: 1.5px solid var(--mn-cyan);
   box-shadow:
-    0 0 0 1px rgba(0,229,255,0.25),
-    0 12px 28px rgba(0,0,0,0.8);
+    0 0 0 1px rgba(66, 245, 255, 0.34),
+    0 12px 28px rgba(0, 0, 0, 0.7);
   padding-top: 32px;
   padding-bottom: 28px;
 }
 
-/* Overlay */
 .overlay {
-  background-color: rgba(0,0,0,0.85);
+  background-color: rgba(0, 0, 0, 0.8);
 }
 
 .inarea {
-  border-color: #00D9EF;
+  border-color: var(--mn-cyan);
 }
 
-/* Menus */
+.popup-fsbtn {
+  color: var(--mn-cyan-bright);
+  border-radius: 0 16px 0 0;
+  background: linear-gradient(45deg, transparent 0, transparent 50%, #000000 60%);
+}
+
+.popup-fsbtn:hover {
+  color: #ffffff;
+}
+
+/* Main Menu Items */
 .menu.MAIN > .menuelement {
-  background-color: #08151A;
-  border: 1px solid rgba(0,217,239,0.4);
-  color: #DDFBFF;
+  background-color: rgba(9, 22, 30, 0.94);
+  border: 1px solid var(--mn-silver-soft);
+  color: var(--pixelstates-text);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .menu.MAIN > .menuelement:not(:first-child) {
-  border-top: 1px solid rgba(0,217,239,0.4);
+  border-top: 1px solid var(--mn-silver-soft);
 }
 
 .menu.MAIN > .menuelement:hover,
 .menu.MAIN > .menuelement.selected {
-  background-color: #00D9EF;
-  border-color: #42F5FF;
-  color: #000000;
+  background-color: var(--mn-cyan);
+  border-color: var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
 }
 
-/* Buttons */
+/* Electric Cyan CTA Buttons & Obsidian-Cyan HUD Controls */
 button,
 .att-button,
 .channeldd-button,
@@ -356,34 +401,44 @@ button,
 .rtg-root .rtg-btn-success,
 .inv-btn-primary,
 .inv-refresh-btn {
-  background-color: #000000;
-  border: 1px solid #42F5FF;
-  color: #42f5ff;
+  background-color: var(--mn-cyan);
+  border: 1px solid var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
   font-weight: 700;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.2),
-    0 2px 8px rgba(0,0,0,0.5);
-  transition: all 0.15s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 10px rgba(0, 0, 0, 0.48);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.actionbuttons,
+.currency-hud-btn,
+.cooldownbox,
+.coorbox,
+.historyselect,
+.onlinebox {
+  background-color: rgba(4, 10, 14, 0.9);
+  border: 1px solid var(--mn-cyan);
+  color: var(--mn-cyan-bright);
 }
 
 .faction-btn.primary,
 .rtg-root .rtg-btn-primary,
 .rtg-root .rtg-btn-success,
 .inv-btn-primary {
-  background: linear-gradient(180deg,#42F5FF 0%,#00AFC2 100%);
-  border-color: #42F5FF;
-  color: #000000;
+  background: linear-gradient(180deg, #38f2ff 0%, #00c4d9 100%);
+  border-color: var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
 }
 
 button:hover:not(:disabled),
 .att-button:hover:not(:disabled),
 .channeldd-button:hover:not(:disabled),
-.actionbuttons:hover,
-.quickaccess-button.actionbuttons:hover,
-.currency-hud-btn:hover,
-.coorbox:hover,
-.onlinebox:hover,
-.historyselect:hover,
 .userarea-actions button:hover:not(:disabled),
 .faction-btn:hover:not(:disabled),
 .faction-btn.primary:hover:not(:disabled),
@@ -395,55 +450,106 @@ button:hover:not(:disabled),
 .rtg-root .rtg-btn-success:hover:not(:disabled),
 .inv-btn-primary:hover:not(:disabled),
 .inv-refresh-btn:hover:not(:disabled) {
-  background-color: #42F5FF;
-  border-color: #FFFFFF;
-  color: #000000;
+  background-color: var(--mn-cyan-bright);
+  border-color: #ffffff;
+  color: var(--mn-cyan-ink);
   box-shadow:
-    0 0 0 1px rgba(0,229,255,0.5),
-    0 0 18px rgba(0,229,255,0.4);
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 0 0 1px var(--mn-silver-glow),
+    0 4px 14px rgba(0, 217, 239, 0.34);
+}
+
+.actionbuttons:hover,
+.currency-hud-btn:hover,
+.coorbox:hover,
+.onlinebox:hover,
+.historyselect:hover {
+  background-color: var(--mn-void-hover);
+  border-color: var(--mn-cyan-bright);
+  color: #ffffff;
+}
+
+.faction-btn.primary:hover:not(:disabled),
+.rtg-root .rtg-btn-primary:hover:not(:disabled),
+.rtg-root .rtg-btn-success:hover:not(:disabled),
+.inv-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #6cf9ff 0%, #00d9ef 100%);
+  color: var(--mn-cyan-ink);
 }
 
 button:active:not(:disabled),
 .actionbuttons:active,
 .rtg-root .rtg-btn:active:not(:disabled) {
-  background-color: #0097A7;
+  background-color: var(--mn-cyan-deep);
+  color: var(--mn-cyan-ink);
 }
 
-button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* Quick Access */
-.quickaccess-buttons .quickaccess-button.actionbuttons,
-.quickaccess-standalone.quickaccess-button.actionbuttons {
+.quickaccess-buttons .quickaccess-button.actionbuttons {
   opacity: 1;
-  background-color: rgba(0,0,0,0.3);
-  border: 1.5px solid #00D9EF;
-  color: #42F5FF;
-  box-shadow: 0 0 8px rgba(0,0,0,0.15);
+  background-color: rgba(4, 14, 20, 0.55);
+  border: 1.5px solid var(--mn-cyan);
+  color: var(--mn-cyan-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(66, 245, 255, 0.2),
+    0 2px 8px rgba(0, 0, 0, 0.52);
 }
 
-.quickaccess-buttons .quickaccess-button.actionbuttons svg,
-.quickaccess-standalone.quickaccess-button.actionbuttons svg {
+.quickaccess-buttons .quickaccess-button.actionbuttons svg {
   opacity: 1;
-  color: #42F5FF;
-  filter: drop-shadow(0 0 4px rgba(0,229,255,0.6));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
 }
 
 .quickaccess-buttons .quickaccess-button.actionbuttons:hover,
-.quickaccess-standalone.quickaccess-button.actionbuttons:hover {
-  background-color: rgba(0,229,255,0.35);
-  border-color: #42F5FF;
-  color: #FFFFFF;
+.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible {
+  opacity: 1;
+  background-color: rgba(0, 217, 239, 0.92);
+  border-color: var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
 }
 
-/* Palette */
+.quickaccess-buttons .quickaccess-button.actionbuttons:hover svg,
+.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible svg {
+  filter: none;
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons {
+  opacity: 1;
+  background-color: rgba(4, 14, 20, 0.55);
+  border: 1.5px solid var(--mn-cyan);
+  color: var(--mn-cyan-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(66, 245, 255, 0.2),
+    0 2px 8px rgba(0, 0, 0, 0.52);
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons svg {
+  opacity: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons:hover,
+.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible {
+  opacity: 1;
+  background-color: rgba(0, 217, 239, 0.92);
+  border-color: var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons:hover svg,
+.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible svg {
+  filter: none;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
 #palettebox {
-  background-color: #050B0E;
-  border: 1.5px solid #00D9EF;
-  color: #42F5FF;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.8);
+  background-color: var(--mn-void-base);
+  border: 1.5px solid var(--mn-cyan);
+  color: var(--pixelstates-text);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
 }
 
 #palettebox button,
@@ -451,33 +557,33 @@ button:disabled {
 .rtg-root .rtg-swatch {
   background-image: none;
   box-shadow: none;
-  border-color: rgba(0,217,239,0.5);
+  border-color: rgba(0, 217, 239, 0.5);
 }
 
 .rtg-root .rtg-swatch.active {
-  border-color: #42F5FF;
-  box-shadow: 0 0 0 2px #42F5FF;
+  border-color: var(--mn-cyan-bright);
+  box-shadow: 0 0 0 2px var(--mn-cyan-bright);
 }
 
 #pencilbutton.ppencil {
-  background-color: #00D9EF;
-  border-color: #42F5FF;
-  color: #000000;
+  background-color: #00b8cc;
+  border-color: var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
 }
 
 #pencilbutton.phistory {
-  background-color: #075D72;
-  border-color: #00D9EF;
-  color: #FFFFFF;
+  background-color: #0f4f73;
+  border-color: var(--mn-cyan);
+  color: #eafaff;
 }
 
 #pencilbutton.poverlay {
-  background-color: #9E2334;
-  border-color: #42F5FF;
-  color: #FFFFFF;
+  background-color: #8f2336;
+  border-color: var(--mn-cyan);
+  color: #fff5f6;
 }
 
-/* Tabs */
+/* Navigation & Feature Tabs (Deep Abyssal-Teal inactive -> Electric Cyan active) */
 .userarea-tabs button,
 .faction-tabs button,
 .faction-subtabs button,
@@ -488,11 +594,12 @@ button:disabled {
 .rtg-root .rtg-mode-tab,
 .settings-category-tab,
 .tab-list-item {
-  background-color: #063B46;
+  background-color: var(--mn-cyan-tab);
   background-image: none;
-  border: 1px solid #00D9EF;
-  color: #DDFBFF;
+  border: 1px solid var(--mn-cyan);
+  color: #eafaff;
   font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .userarea-tabs button:hover:not(:disabled),
@@ -505,38 +612,46 @@ button:disabled {
 .rtg-root .rtg-mode-tab:hover:not(:disabled),
 .settings-category-tab:hover,
 .tab-list-item:not(.active):hover {
-  background-color: #087080;
-  border-color: #42F5FF;
-  color: #FFFFFF;
+  background-color: var(--mn-cyan-tab-hover);
+  border-color: var(--mn-cyan-bright);
+  color: #ffffff;
 }
 
 .userarea-tabs button.active,
+.userarea-tabs button.active:hover,
 .userarea-tabs button[aria-pressed="true"],
 .faction-tabs button.active,
+.faction-tabs button.active:hover,
 .faction-subtabs button.active,
+.faction-subtabs button.active:hover,
 .diplomacy-subtabs button.active,
+.diplomacy-subtabs button.active:hover,
 .statistics-tabs button.active,
 .vip-customize-tabs button.active,
 .inv-tab-btn.active,
 .rtg-root .rtg-mode-tab.active,
 .settings-category-tab.selected,
+.settings-category-tab.selected:hover,
 .tab-list-item.active {
-  background: linear-gradient(180deg,#42F5FF 0%,#00AFC2 100%);
-  border-color: #FFFFFF;
-  color: #000000;
-  box-shadow: 0 0 14px rgba(0,229,255,0.3);
+  background: linear-gradient(180deg, #42f5ff 0%, #00c8de 100%);
+  border-color: var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px var(--mn-silver-glow),
+    0 4px 12px rgba(0, 217, 239, 0.34);
 }
 
-/* Secondary Buttons */
+/* Secondary & Chip Buttons */
 .inv-btn-secondary,
 .inv-btn-ghost,
 .rtg-root .rtg-btn-secondary,
 .rtg-root .rtg-chip-btn,
 .faction-profile-tag {
-  background-color: #063B46;
+  background-color: var(--mn-cyan-tab);
   background-image: none;
-  border: 1px solid #00D9EF;
-  color: #DDFBFF;
+  border: 1px solid var(--mn-cyan);
+  color: #eafaff;
   font-weight: 700;
 }
 
@@ -545,9 +660,15 @@ button:disabled {
 .rtg-root .rtg-btn-secondary:hover:not(:disabled),
 .rtg-root .rtg-chip-btn:hover:not(:disabled),
 .faction-profile-tag:hover {
-  background-color: #00D9EF;
-  border-color: #42F5FF;
-  color: #000000;
+  background-color: var(--mn-cyan-bright);
+  border-color: #ffffff;
+  color: var(--mn-cyan-ink);
+}
+
+.inv-btn-confirm {
+  background-color: #00d9ef;
+  border-color: var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
 }
 
 /* Danger Buttons */
@@ -557,10 +678,10 @@ button:disabled {
 .inv-btn-danger,
 .rtg-root .rtg-danger-btn,
 .faction-coordination-clear {
-  background-color: #8F172B;
+  background-color: #9e1f30;
   background-image: none;
-  border: 1px solid #FF6379;
-  color: #FFFFFF;
+  border: 1px solid #f08a96;
+  color: #fff5f6;
 }
 
 .att-redbutton:hover:not(:disabled),
@@ -569,11 +690,12 @@ button:disabled {
 .inv-btn-danger:hover:not(:disabled),
 .rtg-root .rtg-danger-btn:hover:not(:disabled),
 .faction-coordination-clear:hover:not(:disabled) {
-  background-color: #C21F3B;
-  border-color: #42F5FF;
+  background-color: #c2253a;
+  border-color: #ffd0d6;
+  color: #ffffff;
 }
 
-/* Window Controls */
+/* Utility & Accordion Buttons */
 .win-topbtn,
 .window > .win-topbar > .win-topbtn,
 .window.USERAREA > .win-topbar > .win-topbtn,
@@ -581,7 +703,7 @@ button:disabled {
   background-color: transparent;
   background-image: none;
   border: 1px solid transparent;
-  color: #42F5FF;
+  color: var(--mn-cyan-bright);
   box-shadow: none;
 }
 
@@ -589,161 +711,162 @@ button:disabled {
 .window > .win-topbar > .win-topbtn:hover,
 .window.USERAREA > .win-topbar > .win-topbtn:hover,
 .preview-inv-close:hover {
-  background-color: rgba(0,217,239,0.2);
-  border-color: #00D9EF;
-  color: #FFFFFF;
-  box-shadow: 0 0 10px rgba(0,229,255,0.2);
+  background-color: rgba(0, 217, 239, 0.22);
+  border-color: var(--mn-cyan);
+  color: #ffffff;
+  box-shadow: none;
 }
 
-/* Accordion */
+.window > .win-topbar > .win-topbtn.close:hover,
+.window.USERAREA > .win-topbar > .win-topbtn.close:hover {
+  background-color: rgba(194, 37, 58, 0.36);
+  border-color: var(--mn-cyan-bright);
+  color: #ffffff;
+}
+
 .rtg-root .rtg-accordion-trigger {
   background-color: transparent;
+  background-image: none;
   border: 0;
-  color: #DDFBFF;
+  color: var(--pixelstates-text);
   box-shadow: none;
 }
 
 .rtg-root .rtg-accordion-trigger:hover {
-  background-color: #0D252D;
-  color: #42F5FF;
+  background-color: var(--mn-void-hover);
+  color: var(--mn-cyan-bright);
+  box-shadow: none;
 }
 
-.rtg-root .rtg-accordion-icon,
+.rtg-root .rtg-accordion-icon {
+  color: var(--mn-cyan-bright);
+}
+
 .rtg-root .rtg-accordion-chevron {
-  color: #42F5FF;
+  color: var(--mn-cyan);
 }
 
 .rtg-root .rtg-accordion-meta {
-  border-color: rgba(0,217,239,0.4);
-  background-color: #000000;
-  color: #42F5FF;
+  border-color: var(--mn-silver-soft);
+  background-color: var(--mn-void-abyss);
+  color: var(--mn-cyan-bright);
 }
 
 .rtg-root .rtg-band-select-btn,
 .rtg-root .rtg-art-row-main {
   background-color: transparent;
+  background-image: none;
   border: 0;
-  color: #DDFBFF;
+  color: var(--pixelstates-text);
   box-shadow: none;
 }
 
 .rtg-root .rtg-band-select-btn:hover,
 .rtg-root .rtg-art-row-main:hover {
   background-color: transparent;
-  color: #42F5FF;
+  color: var(--mn-cyan-bright);
+  box-shadow: none;
 }
 
 .rtg-root .rtg-result-item {
-  background-color: #000000;
-  border: 1px solid rgba(0,217,239,0.4);
-  color: #DDFBFF;
+  background-color: var(--mn-void-abyss);
+  background-image: none;
+  border: 1px solid var(--mn-silver-soft);
+  color: var(--pixelstates-text);
+  box-shadow: none;
 }
 
 .rtg-root .rtg-result-item:hover:not(:disabled) {
-  background-color: #0D252D;
-  border-color: #42F5FF;
+  background-color: var(--mn-void-hover);
+  border-color: var(--mn-cyan-bright);
+  color: #ffffff;
 }
 
 .rtg-root .rtg-font-chip-del,
 .rtg-root .rtg-region-chip button {
   background-color: transparent;
+  background-image: none;
   border: 0;
-  color: #FF6379;
+  color: #ff7a85;
   box-shadow: none;
 }
 
 .rtg-root .rtg-font-chip-del:hover,
 .rtg-root .rtg-region-chip button:hover {
   background-color: transparent;
-  color: #FFB3BA;
+  color: #ffb3ba;
+  box-shadow: none;
 }
 
 .rtg-root .rtg-art-resize-handle {
-  background-color: #42F5FF;
-  border-color: #000000;
+  background-color: var(--mn-cyan-bright);
+  background-image: none;
+  border-color: var(--mn-void-abyss);
+  box-shadow: none;
 }
 
 .rtg-selected-subregions-bar {
-  border-color: #00D9EF;
-  background-color: rgba(0,217,239,0.12);
+  border-color: var(--mn-cyan);
+  background-color: rgba(0, 217, 239, 0.14);
 }
 
 .rtg-band-row.active,
 .rtg-art-row.active,
 .rtg-subregion-row.selected {
-  border-color: #42F5FF;
-  background-color: #0D252D;
+  border-color: var(--mn-cyan-bright);
+  background-color: var(--mn-void-hover);
 }
 
 .rtg-font-chip,
 .rtg-region-chip {
-  background-color: #000000;
-  border-color: rgba(0,217,239,0.4);
-  color: #DDFBFF;
+  background-color: var(--mn-void-abyss);
+  border-color: var(--mn-silver-soft);
+  color: var(--pixelstates-text);
 }
 
-/* Inputs */
+/* Inputs, Selects, Textareas & Focus Rings */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 select,
 textarea,
 .market-controls select,
 .rtg-input {
-  background-color: #000000;
-  border: 1px solid #00D9EF;
-  color: #DDFBFF;
-  box-shadow: inset 0 1px 4px rgba(0,0,0,0.8);
+  background-color: var(--mn-void-abyss);
+  border: 1px solid var(--mn-cyan);
+  color: var(--pixelstates-text);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72);
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #5BABB8;
+  color: #629fb0;
 }
 
 input[type="checkbox"],
 input[type="radio"],
 input[type="range"] {
-  accent-color: #00D9EF;
+  accent-color: var(--mn-cyan);
 }
 
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #42F5FF;
+  outline: 2px solid var(--mn-cyan-bright);
   outline-offset: 2px;
 }
 
-/* Icons - Global Cyan */
-svg,
-.icon,
-[class*="icon"] {
-  color: #00D9EF;
-}
-
-svg {
-  stroke: currentColor;
-}
-
-/* Tables */
+/* Chat, Tables & Misc Indicators */
 tr:nth-child(2n) {
-  background-color: rgba(0,217,239,0.055);
+  background-color: rgba(16, 40, 54, 0.45);
 }
 
 th,
 td {
-  border-color: rgba(0,217,239,0.35);
+  border-color: var(--mn-silver-soft);
 }
 
-.statvalue,
-.inv-wallet-coins,
-.inv-card-qty,
-.faction-unified-stat-treasury .statvalue {
-  color: #42F5FF;
-}
-
-/* Chat */
 .chatarea {
-  background-color: rgba(0,0,0,0.5);
+  background-color: rgba(0, 0, 0, 0.44);
 }
 
 .chatinput {
@@ -752,9 +875,9 @@ td {
   align-items: center;
   gap: 5px;
   padding: 4px 6px;
-  background-color: #000000;
+  background-color: var(--mn-void-abyss);
   border: 0;
-  border-top: 1px solid rgba(0,217,239,0.4);
+  border-top: 1px solid var(--mn-silver-soft);
   border-radius: 0;
   box-shadow: none;
   box-sizing: border-box;
@@ -764,16 +887,16 @@ td {
   height: 28px;
   min-height: 28px;
   padding: 0 9px;
-  border: 1px solid rgba(0,217,239,0.4);
+  border: 1px solid var(--mn-silver-soft);
   border-radius: 7px;
-  background-color: #050B0E;
-  color: #DDFBFF;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  background-color: rgba(4, 14, 20, 0.92);
+  color: var(--pixelstates-text);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
   box-sizing: border-box;
 }
 
 .chatinput .chtipt:focus {
-  border-color: #42F5FF;
+  border-color: var(--mn-cyan-bright);
 }
 
 .chatinput .sendbtn,
@@ -825,11 +948,11 @@ td {
   right: 0;
   width: 162px;
   padding: 4px;
-  background-color: #000000;
-  border: 1.5px solid #00D9EF;
+  background-color: var(--mn-void-abyss);
+  border: 1.5px solid var(--mn-cyan);
   border-radius: 10px;
-  box-shadow: 0 12px 28px rgba(0,0,0,0.85);
-  color: #DDFBFF;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+  color: var(--pixelstates-text);
   z-index: 20;
 }
 
@@ -837,182 +960,220 @@ td {
   position: relative;
   margin: 2px 0;
   padding: 5px 22px 5px 8px;
-  border: 1px solid rgba(0,217,239,0.4);
+  border: 1px solid var(--mn-silver-soft);
   border-radius: 6px;
-  background-color: #08151A;
-  color: #DDFBFF;
+  background-color: var(--mn-void-raised);
+  color: var(--pixelstates-text);
 }
 
-.channeldd-category:hover,
-.channeldd-channel:hover {
-  background-color: #0D252D;
+.channeldd-category:hover {
+  background-color: var(--mn-void-hover);
+  border-color: var(--mn-cyan);
 }
 
-.channeldd-category.selected,
-.channeldd-channel.selected {
-  background-color: #00D9EF;
-  border-color: #42F5FF;
-  color: #000000;
+.channeldd-category.selected {
+  background-color: var(--mn-cyan);
+  border-color: var(--mn-silver-bright);
+  color: var(--mn-cyan-ink);
 }
 
 .channeldd-channel {
   align-items: center;
   border-radius: 6px;
   padding: 5px 6px;
-  color: #DDFBFF;
+  color: var(--pixelstates-text);
 }
 
-/* Emoji Picker */
+.channeldd-channel:hover {
+  background-color: var(--mn-void-hover);
+}
+
+.channeldd-channel.selected {
+  background-color: var(--mn-cyan);
+  color: var(--mn-cyan-ink);
+}
+
 .emoji-picker {
-  color: #DDFBFF;
-  background: rgba(0,0,0,0.98);
-  border: 1.5px solid #00D9EF;
-  box-shadow: 0 14px 36px rgba(0,0,0,0.9);
+  color: var(--pixelstates-text);
+  background: rgba(2, 6, 9, 0.98);
+  border: 1.5px solid var(--mn-cyan);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.88);
 }
 
 .emoji-picker-category-title {
-  border-bottom-color: rgba(0,217,239,0.4);
-  color: #42F5FF;
+  border-bottom-color: var(--mn-silver-soft);
+  color: var(--mn-cyan-bright);
 }
 
 .emoji-picker-empty {
-  color: #8BDCE8;
+  color: var(--pixelstates-muted);
 }
 
 .emoji-picker-item {
   background-color: transparent;
+  background-image: none;
   border: 1px solid transparent;
   border-radius: 6px;
-  color: #DDFBFF;
   box-shadow: none;
   font-weight: 400;
+  color: var(--pixelstates-text);
 }
 
 .emoji-picker-item:hover:not(:disabled) {
-  background-color: rgba(0,217,239,0.18);
-  border-color: rgba(0,217,239,0.4);
+  background-color: rgba(0, 217, 239, 0.22);
+  border-color: var(--mn-silver-soft);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.emoji-picker-item:active:not(:disabled) {
+  background-color: rgba(0, 217, 239, 0.36);
+  box-shadow: none;
 }
 
 .emoji-picker-item.selected,
 .emoji-picker-item[aria-pressed="true"] {
-  border-color: #42F5FF;
-  background-color: rgba(0,217,239,0.3);
+  border-color: var(--mn-cyan-bright);
+  background-color: rgba(0, 217, 239, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(66, 245, 255, 0.38);
 }
 
 .emoji-picker-movebar {
-  border-color: rgba(0,217,239,0.4);
-  background: #08151A;
+  border-color: var(--mn-silver-soft);
+  background: rgba(9, 22, 30, 0.94);
 }
 
 .emoji-picker-movebar span {
-  color: #42F5FF;
+  color: var(--mn-cyan-bright);
 }
 
 .emoji-picker-upload {
-  border-top-color: rgba(0,217,239,0.4);
+  border-top-color: var(--mn-silver-soft);
 }
 
-/* Chat Text */
 .chatname {
-  background-color: #08151A;
-  border: 1px solid rgba(0,217,239,0.4);
+  background-color: var(--mn-void-raised);
+  border: 1px solid var(--mn-silver-soft);
   border-radius: 5px;
   padding: 0 5px;
 }
 
-.chat-faction-tag,
+.chat-faction-tag {
+  color: var(--mn-cyan-bright);
+}
+
 .chatts {
-  color: #42F5FF;
+  color: var(--pixelstates-muted);
 }
 
 .chat-typing-indicator {
   padding: 2px 6px;
-  color: #8BDCE8;
-  background-color: rgba(0,0,0,0.7);
+  color: var(--pixelstates-muted);
+  background-color: rgba(0, 0, 0, 0.72);
 }
 
 .mention {
-  background-color: rgba(0,217,239,0.15);
+  background-color: rgba(0, 217, 239, 0.18);
 }
 
 .chatmsg:hover {
-  background-color: rgba(0,217,239,0.08);
+  background-color: rgba(16, 40, 54, 0.5);
 }
 
 .msg {
-  color: #DDFBFF;
+  color: var(--pixelstates-text);
 }
 
 .msg.info {
-  color: #FF9CB0;
+  color: #ff9cb0;
 }
 
 .msg.event {
-  color: #42F5FF;
+  color: #42f5ff;
 }
 
 .msg.greentext {
-  color: #7DF2B2;
+  color: #7df2b2;
 }
 
-.mdlink-button,
+.mdlink-button {
+  color: var(--mn-cyan-bright);
+}
+
 .chatlink {
-  color: #42F5FF;
+  color: var(--mn-silver-bright);
 }
 
-/* Inventory */
+.deletelistitem.selected {
+  background-color: #7a2634;
+}
+
+.deletelistitem.unselected:hover {
+  background-color: #5c2231;
+}
+
+.c-last-hour {
+  color: #42f5ff;
+}
+
 .inv-chest-reveal {
-  border-color: #42F5FF;
-  background: linear-gradient(135deg,rgba(0,217,239,0.2),rgba(0,0,0,0.5));
+  border-color: var(--mn-cyan-bright);
+  background: linear-gradient(135deg, rgba(0, 217, 239, 0.24), rgba(124, 216, 232, 0.14));
 }
 
 .inv-reveal-reward {
-  color: #42F5FF;
+  color: var(--mn-cyan-bright);
 }
 
 .inv-empty-state {
-  border-color: rgba(0,217,239,0.4);
-  background-color: rgba(0,0,0,0.6);
+  border-color: var(--mn-silver-soft);
+  background-color: rgba(0, 0, 0, 0.56);
 }
 
 .inv-market-header {
-  border-bottom-color: rgba(0,217,239,0.4);
+  border-bottom-color: var(--mn-silver-soft);
 }
 
-/* Faction Statistics */
+/* Faction Statistics Leaderboard */
 .fstats-segmented {
-  background: #000000;
-  border-color: rgba(0,217,239,0.4);
+  background: var(--mn-void-abyss);
+  border-color: var(--mn-silver-soft);
 }
 
 .fstats-segmented button {
   background: transparent;
-  color: #DDFBFF;
+  color: var(--pixelstates-text);
   border-color: transparent;
   box-shadow: none;
 }
 
 .fstats-segmented button:hover {
-  background: rgba(0,217,239,0.16);
-  color: #FFFFFF;
+  background: rgba(0, 217, 239, 0.16);
+  color: #ffffff;
 }
 
 .fstats-segmented button.active {
-  background: #00D9EF;
-  color: #000000;
-  border-color: #42F5FF;
+  background: var(--mn-cyan);
+  color: var(--mn-cyan-ink);
+  border-color: var(--mn-silver-bright);
+}
+
+.fstats-search {
+  background: var(--mn-void-abyss);
+  border-color: var(--mn-silver-soft);
+  color: var(--pixelstates-text);
 }
 
 .fstats-podium-card,
 .fstats-row-item {
-  background: #08151A;
-  border-color: rgba(0,217,239,0.4);
+  background: var(--mn-void-raised);
+  border-color: var(--mn-silver-soft);
 }
 
 .fstats-podium-trigger,
 .fstats-row-trigger {
   background: transparent;
-  color: #DDFBFF;
+  color: var(--pixelstates-text);
   border: none;
   box-shadow: none;
 }
@@ -1023,78 +1184,281 @@ td {
 }
 
 .fstats-podium-card.fstats-podium-rank-1 {
-  border-color: #42F5FF;
-  background: linear-gradient(165deg,rgba(0,217,239,0.16),#08151A 62%);
+  border-color: var(--mn-cyan-bright);
+  background: linear-gradient(165deg, rgba(66, 245, 255, 0.18), var(--mn-void-raised) 62%);
 }
 
 .fstats-row-item:hover {
-  background: #0D252D;
-  border-color: #42F5FF;
+  background: var(--mn-void-hover);
+  border-color: var(--mn-cyan-bright);
 }
 
 .fstats-primary-stat {
-  color: #42F5FF;
+  color: var(--mn-cyan-bright);
 }
 
 .fstats-bar-track {
-  background: rgba(0,217,239,0.14);
+  background: rgba(0, 217, 239, 0.16);
 }
 
 .fstats-bar-fill {
-  background: linear-gradient(90deg,#00D9EF,#42F5FF);
+  background: linear-gradient(90deg, var(--mn-cyan), var(--mn-silver-bright));
 }
 
 .fstats-roster {
-  background: rgba(0,0,0,0.7);
-  border-top-color: rgba(0,217,239,0.4);
+  background: rgba(0, 0, 0, 0.62);
+  border-top-color: var(--mn-silver-soft);
 }
 
 .fstats-roster-btn {
-  background: #000000;
-  color: #DDFBFF;
-  border-color: rgba(0,217,239,0.4);
+  background: var(--mn-void-abyss);
+  color: var(--pixelstates-text);
+  border-color: var(--mn-silver-soft);
 }
 
 .fstats-roster-btn:hover {
-  background: #00D9EF;
-  color: #000000;
-  border-color: #42F5FF;
+  background: var(--mn-cyan);
+  color: var(--mn-cyan-ink);
+  border-color: var(--mn-silver-bright);
 }
 
-/* Scrollbars */
+/* Faction Config & My Faction Contrast Polish */
+.faction-config-card {
+  background: var(--mn-void-raised);
+  border-color: var(--mn-silver-soft);
+}
+
+.faction-config-info > strong {
+  color: var(--mn-cyan-bright);
+}
+
+.faction-badge {
+  background: rgba(0, 217, 239, 0.18);
+  border-color: rgba(0, 217, 239, 0.45);
+  color: #e6fbff;
+}
+
+.faction-economy-stat {
+  background: rgba(0, 0, 0, 0.72);
+  border-color: var(--mn-silver-soft);
+  color: var(--pixelstates-text);
+}
+
+.faction-economy-stat-value {
+  color: var(--mn-cyan-bright);
+}
+
+.faction-config-card-danger {
+  background: rgba(127, 29, 29, 0.28);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.faction-config-card-danger .faction-config-info > strong,
+.faction-danger-text {
+  color: #fca5a5;
+}
+
+.faction-badge-danger {
+  background: rgba(220, 38, 38, 0.3);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fee2e2;
+}
+
+.faction-member-name-button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  color: var(--mn-cyan-bright);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faction-member-name-button:hover {
+  background: transparent;
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.faction-error-boundary {
+  background: rgba(127, 29, 29, 0.3);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: var(--pixelstates-text);
+}
+
+/* Scrollbar Polish */
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #000000;
+  background: var(--mn-void-abyss);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #087080;
-  border: 1px solid #00D9EF;
+  background: #0d4b59;
+  border: 1px solid var(--mn-cyan);
   border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #00D9EF;
-  border-color: #42F5FF;
+  background: var(--mn-cyan);
+  border-color: var(--mn-silver-bright);
 }
 
-/* Global Neon Glow */
-button:hover,
-.userarea-avatar,
-.faction-profile-card:hover {
-  transition: all 0.2s ease;
+/* Top Chat Channel Bar, DM Downslide Box & Chat Replying */
+.chat-channelbar {
+  background-color: var(--pixelstates-surface);
+  border-bottom: 1px solid var(--pixelstates-border);
 }
 
-::selection {
-  background: #00D9EF;
-  color: #000000;
+.chat-channel-tab,
+.chat-dm-toggle {
+  background-color: var(--pixelstates-raised);
+  border: 1px solid var(--pixelstates-border);
+  border-radius: 7px;
+  color: var(--pixelstates-text);
+  box-shadow: none;
 }
-.userarea-panel{
-    background-color: black;
-    border: 2px solid #42f5ff;
-    color: #42f5ff;
+
+.chat-channel-tab:hover:not(:disabled),
+.chat-dm-toggle:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-accent);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.chat-channel-tab.active,
+.chat-channel-tab.active:hover:not(:disabled),
+.chat-dm-toggle.active,
+.chat-dm-toggle.open,
+.chat-dm-toggle.active:hover:not(:disabled),
+.chat-dm-toggle.open:hover:not(:disabled) {
+  background-color: var(--settings-tab-active);
+  border-color: var(--mn-silver-bright);
+  color: var(--pixelstates-cta-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.chat-channel-tab.faction {
+  border-color: var(--mn-cyan);
+}
+
+.chat-settings-btn {
+  background-color: transparent;
+  border: 1px solid var(--pixelstates-border);
+  border-radius: 7px;
+  color: var(--pixelstates-accent);
+  box-shadow: none;
+}
+
+.chat-settings-btn:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-accent);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.chat-dm-dropdown {
+  background-color: var(--pixelstates-surface);
+  border-radius: 10px;
+  color: var(--pixelstates-text);
+  box-shadow: 0 14px 32px rgba(0, 6, 10, 0.85);
+}
+
+.chat-dm-dropdown.open {
+  border: 1.5px solid var(--mn-cyan);
+}
+
+.chat-dm-section-title {
+  color: var(--pixelstates-accent);
+}
+
+.chat-dm-item {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.chat-dm-item:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-border);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.chat-dm-item.active,
+.chat-dm-item.active:hover:not(:disabled) {
+  background-color: var(--settings-tab-active);
+  border-color: var(--mn-silver-bright);
+  color: var(--pixelstates-cta-ink);
+  box-shadow: none;
+}
+
+.chat-dm-empty {
+  color: var(--pixelstates-muted);
+}
+
+.chat-reply-bar {
+  background-color: var(--pixelstates-surface);
+  border-top: 1px solid var(--pixelstates-border);
+  border-left: 3px solid var(--settings-tab-active);
+  color: var(--pixelstates-text);
+}
+
+.chat-reply-bar-icon,
+.chat-reply-bar-author strong {
+  color: var(--pixelstates-accent);
+}
+
+.chat-reply-bar-snippet {
+  color: var(--pixelstates-muted);
+}
+
+.chat-reply-bar-cancel,
+.chatmsg-reply-btn {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--pixelstates-muted);
+  box-shadow: none;
+}
+
+.chat-reply-bar-cancel:hover:not(:disabled),
+.chatmsg-reply-btn:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-border);
+  color: var(--pixelstates-accent);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote {
+  background-color: rgba(10, 32, 42, 0.78);
+  border: 0;
+  border-left: 2px solid var(--settings-tab-active);
+  border-radius: 5px;
+  color: var(--pixelstates-muted);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-accent);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote.reply-to-self {
+  border-left-color: var(--pixelstates-accent);
+  background-color: rgba(66, 245, 255, 0.14);
+}
+
+.chatmsg-reply-quote-icon,
+.chatmsg-reply-quote-author {
+  color: var(--pixelstates-accent);
 }

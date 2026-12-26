@@ -1,1 +1,1478 @@
-:root{--control-bg-selected:#c1c1c1;--control-bg-highlight:#dedede;--control-bg:#a6a4a4;--caption-txt-color:#b1b1b1;--error-txt-color:#fe5a5a;--border-seperator-color:#68686a;--menu-bg:rgba(169, 169, 169, 0.95)}a:link{color:#91ffe0}a:visited{color:#b5d06d}a:hover{color:#d9f68a}.modallink{color:#91ffe0}.modallink:hover{color:#d9f68a}.menu,.menuelement{border-radius:10px}.inarea{border-color:#d5d5d5}.deletelistitem.selected{background-color:#8c5e5e}.deletelistitem.unselected:hover{background-color:#7d5f5f}.tab-list-item{color:#e2e2e2}.tab-list-item.active{background-color:#7b7b7b;color:#fff}.tab-list-item:not(.active):hover{background-color:#636363}tr:nth-child(2n){background-color:#505050}.window{background-color:rgba(59,59,59,.98);color:#f4f4f4}.window{border-radius:5px}.win-topbar{color:#000}.win-topbtn:hover{background-color:#8b8b8b}.channeldd-category{border-radius:3px}.channeldd{border-radius:5px}.actionbuttons,.cooldownbox,.coorbox,.historyselect,.onlinebox{background-color:rgba(59,59,59,.8);color:#f4f4f4;border-radius:21px}#pencilbutton.ppencil{background-color:rgba(131,147,19,.8)}#pencilbutton.phistory{background-color:rgba(31,84,111,.8)}#pencilbutton.poverlay{background-color:rgba(117,31,31,.8)}.Alert,.modal,.popup-modal{background:#444242 none repeat scroll 0 0;color:#f4f4f4}.modal,.popup-modal{border-radius:21px}.popup-fsbtn{color:#666363;border-radius:0 21px 0 0;background:linear-gradient(45deg,transparent 0,transparent 50%,#373636 60%)}.popup-fsbtn:hover{color:#bfb9b9}.Alert{border-radius:12px}.baninfo,.modal-content,.popup-content,.win-content{color:#f4f4f4}h3,h4{color:#d7e5fb}.modaldesc{color:hsla(220,100%,95.3%,.6)}.modaldivider{background-color:hsla(216,4%,74%,.3)}.modalinfo,.tmpitm-desc span{color:#ddd}.modalcvtext,.tmpitm-desc{color:hsla(220,100%,95.3%,.6)}.overlay{background-color:rgba(187,187,187,.75)}.chatname{background-color:#434648}.mention{background-color:#484643}.chatmsg:hover{background-color:#2525252b}.msg{color:#f3f3f3}.msg.info{color:#ff91a6}.msg.event{color:#9dc8ff}.msg.greentext{color:#94ff94}.mdlink-button{color:#fff4bd}.chatlink{color:#f9edde}.statvalue{color:#ecc9ff}.actionbuttons:hover,.coorbox:hover,.onlinebox:hover{background-color:#363637}.c-last-hour{color:#0f0}.att-button,.att-redbutton,.channeldd,.channeldd-button,.chatinput,.menu,.menuelement,.modal-content,.popup,.popup-content,.setitem,.window,button,input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:12px}.faction-requirement,.userarea-panel,.userarea-stat{border-radius:14px}:root{--control-bg:#272e38;--control-bg-highlight:#343e4c;--control-bg-selected:#39475a;--control-txt-color:#edf2f7;--caption-txt-color:#bdc7d2;--border-seperator-color:#485464;--menu-bg:rgba(31, 37, 46, 0.98);--button-bg-pressed:#415368;--pixelstates-surface:#20262f;--pixelstates-raised:#2a323e;--pixelstates-hover:#374252;--pixelstates-border:#485464;--pixelstates-text:#edf2f7;--pixelstates-muted:#bdc7d2;--pixelstates-accent:#8ccaff}.att-button,.att-redbutton,.channeldd,.channeldd-button,.chatinput,.menu,.menuelement,.setitem,button,input:not([type=checkbox]):not([type=radio]),select,textarea{background-color:var(--pixelstates-raised);border-color:var(--pixelstates-border);color:var(--pixelstates-text)}.Alert,.faction-requirement,.modal,.modal-content,.popup,.popup-content,.popup-modal,.userarea-panel,.userarea-stat,.win-content,.window{background-color:var(--pixelstates-surface);border-color:var(--pixelstates-border);color:var(--pixelstates-text)}#palettebox,.actionbuttons,.cooldownbox,.coorbox,.historyselect,.onlinebox{background-color:var(--pixelstates-raised);border:1px solid var(--pixelstates-border);color:var(--pixelstates-text)}.menu.MAIN{background:var(--pixelstates-surface);border:1px solid var(--pixelstates-border);color:var(--pixelstates-text)}.menu.MAIN>.menuelement{background:var(--pixelstates-raised);border-color:var(--pixelstates-border);color:var(--pixelstates-text)}.actionbuttons:hover,.coorbox:hover,.menu.MAIN>.menuelement.selected,.menu.MAIN>.menuelement:hover,.onlinebox:hover,button:hover{background-color:var(--pixelstates-hover)}.faction-tabs button.active,.tab-list-item.active,.userarea-tabs button.active{background-color:var(--pixelstates-hover);border-color:var(--pixelstates-accent);color:var(--pixelstates-text)}.userarea-hero{background:linear-gradient(135deg,var(--pixelstates-raised),var(--pixelstates-surface));color:var(--pixelstates-text)}.userarea-avatar{border-color:var(--pixelstates-border);background-color:var(--pixelstates-raised);color:var(--pixelstates-muted)}.modalcvtext,.modaldesc,.modalinfo,.tmpitm-desc,.tmpitm-desc span{color:var(--pixelstates-muted)}.win-title,h2,h3,h4{color:var(--pixelstates-accent)}input::placeholder,textarea::placeholder{color:var(--pixelstates-muted)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pixelstates-accent);outline-offset:2px}.userarea-identity .userarea-name{color:#fff}.templates-area>h2{color:#fff}:root{--settings-tab-bg:var(--pixelstates-raised);--settings-tab-hover:var(--pixelstates-hover);--settings-tab-active:var(--pixelstates-hover);--settings-tab-indicator:var(--pixelstates-accent)}.faction-subtabs button.active,.faction-tabs button.active,.settings-category-tab,.settings-category-tab.selected,.settings-category-tab.selected:hover,.statistics-tabs button.active,.tab-list-item.active,.userarea-tabs button.active,.vip-customize-tabs button.active{background-color:var(--pixelstates-hover);border-color:var(--pixelstates-accent);color:var(--pixelstates-text)}:root{--pixelstates-cta-bg:#8ccaff;--pixelstates-cta-ink:#0f172a}.quickaccess-buttons .quickaccess-button.actionbuttons{opacity:1;background-color:rgba(42,50,62,.55);border:1.5px solid var(--pixelstates-border);color:var(--pixelstates-text);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px rgba(0,0,0,.32)}.quickaccess-buttons .quickaccess-button.actionbuttons svg{opacity:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}.quickaccess-buttons .quickaccess-button.actionbuttons:hover,.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible{opacity:1;background-color:rgba(55,66,82,.92);border-color:var(--pixelstates-accent);color:#ffffff}.quickaccess-buttons .quickaccess-button.actionbuttons:hover svg,.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible svg{filter:none}.window>.win-topbar,.window.USERAREA>.win-topbar{background-color:rgba(42,50,62,.45);border-bottom:1px solid var(--pixelstates-border);color:var(--pixelstates-text)}.window>.win-topbar>.win-title,.window.USERAREA>.win-topbar>.win-title{color:var(--pixelstates-text)}.window>.win-topbar>.win-title::before,.window.USERAREA>.win-topbar>.win-title::before{background:var(--pixelstates-accent)}.window>.win-topbar>.win-topbtn,.window.USERAREA>.win-topbar>.win-topbtn{color:var(--pixelstates-muted)}.window>.win-topbar>.win-topbtn:hover,.window.USERAREA>.win-topbar>.win-topbtn:hover{background-color:var(--pixelstates-hover);border-color:var(--pixelstates-border);color:#ffffff}.fstats-bar-fill{background:linear-gradient(90deg,#5ba8f0,#8ccaff)}.quickaccess-standalone.quickaccess-button.actionbuttons{opacity:1;background-color:rgba(42,50,62,.55);border:1.5px solid var(--pixelstates-border);color:var(--pixelstates-text);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px rgba(0,0,0,.32)}.quickaccess-standalone.quickaccess-button.actionbuttons svg{opacity:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}.quickaccess-standalone.quickaccess-button.actionbuttons:hover,.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible{opacity:1;background-color:rgba(55,66,82,.92);border-color:var(--pixelstates-accent);color:#ffffff}.quickaccess-standalone.quickaccess-button.actionbuttons:hover svg,.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible svg{filter:none}
+:root {
+  /* Japanese Wagara Indigo-Charcoal, Mist-Azure & Kinpaku Gold Palette */
+  --dr-indigo-abyss: #101522;
+  --dr-indigo-base: #182030;
+  --dr-indigo-raised: #222d42;
+  --dr-indigo-hover: #2f3e59;
+
+  --dr-azure-bright: #a4d4ff;
+  --dr-azure: #78beff;
+  --dr-azure-deep: #539ee6;
+  --dr-azure-tab: #253d60;
+  --dr-azure-tab-hover: #325280;
+  --dr-azure-ink: #0a1426;
+
+  --dr-kinpaku: #d4b578;
+  --dr-kinpaku-bright: #f0d7a0;
+  --dr-kinpaku-soft: rgba(212, 181, 120, 0.45);
+  --dr-kinpaku-glow: rgba(120, 190, 255, 0.34);
+
+  /* 1. Japanese Seigaiha Layered Ocean-Wave Arc Header Frieze */
+  --dr-frieze-seigaiha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='11' viewBox='0 0 48 11'%3E%3Crect width='48' height='11' fill='%23101522'/%3E%3Crect y='0' width='48' height='1.1' fill='%23d4b578'/%3E%3Crect y='9.9' width='48' height='1.1' fill='%23d4b578'/%3E%3Cpath d='M0 9.6 A8 7 0 0 1 16 9.6 M16 9.6 A8 7 0 0 1 32 9.6 M32 9.6 A8 7 0 0 1 48 9.6' fill='none' stroke='%2378beff' stroke-width='1.15'/%3E%3Cpath d='M3 9.6 A5 4.4 0 0 1 13 9.6 M19 9.6 A5 4.4 0 0 1 29 9.6 M35 9.6 A5 4.4 0 0 1 45 9.6' fill='none' stroke='%23d4b578' stroke-width='1.05'/%3E%3Cpath d='M8 5.2 A8 6.5 0 0 1 24 5.2 M24 5.2 A8 6.5 0 0 1 40 5.2' fill='none' stroke='%23a4d4ff' stroke-width='1.05' stroke-opacity='0.78'/%3E%3C/svg%3E");
+
+  /* 2. Japanese Sayagata Interlocking Key-Fret Lattice Frieze */
+  --dr-frieze-sayagata: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='11' viewBox='0 0 56 11'%3E%3Crect width='56' height='11' fill='%23131a29'/%3E%3Crect y='0' width='56' height='1.1' fill='%23d4b578'/%3E%3Crect y='9.9' width='56' height='1.1' fill='%23d4b578'/%3E%3Cpath d='M2 8.4 L8 2.6 L14 8.4 M8 5.5 H20 L26 2.6 L32 8.4 M26 5.5 H38 L44 2.6 L50 8.4 M44 5.5 H56' fill='none' stroke='%2378beff' stroke-width='1.15' stroke-linecap='square'/%3E%3Ccircle cx='14' cy='5.5' r='1.15' fill='%23f0d7a0'/%3E%3Ccircle cx='32' cy='5.5' r='1.15' fill='%23f0d7a0'/%3E%3Ccircle cx='50' cy='5.5' r='1.15' fill='%23f0d7a0'/%3E%3C/svg%3E");
+
+  /* 3. Japanese Asanoha 6-Pointed Hemp-Leaf Star Window Tile */
+  --dr-tile-asanoha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='90' viewBox='0 0 104 90'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='52,6 98,32 98,58 52,84 6,58 6,32' stroke='%23d4b578' stroke-width='1.25' stroke-opacity='0.12'/%3E%3Cpath d='M52 6 V84 M6 32 L98 58 M98 32 L6 58 M52 45 L75 19 M52 45 L29 19 M52 45 L75 71 M52 45 L29 71' stroke='%2378beff' stroke-width='1.15' stroke-opacity='0.11'/%3E%3Ccircle cx='52' cy='45' r='3' fill='%23f0d7a0' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 4. Japanese Kumiko Lattice & Blossom Medallion Profile Hero Tapestry */
+  --dr-hero-kumiko: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='116' viewBox='0 0 144 116'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='72' cy='58' r='36' stroke='%2378beff' stroke-width='1.7' stroke-opacity='0.22'/%3E%3Ccircle cx='72' cy='58' r='22' stroke='%23d4b578' stroke-width='1.4' stroke-opacity='0.24'/%3E%3Cpath d='M72 22 C79 36 79 46 72 58 C65 46 65 36 72 22 Z M72 94 C79 80 79 70 72 58 C65 70 65 80 72 94 Z M36 58 C50 51 60 51 72 58 C60 65 50 65 36 58 Z M108 58 C94 51 84 51 72 58 C84 65 94 65 108 58 Z' stroke='%23f0d7a0' stroke-width='1.45' stroke-opacity='0.24'/%3E%3Cpath d='M0 58 A36 36 0 0 1 36 22 M144 58 A36 36 0 0 0 108 22 M0 58 A36 36 0 0 0 36 94 M144 58 A36 36 0 0 1 108 94' stroke='%2378beff' stroke-width='1.35' stroke-opacity='0.18'/%3E%3Ccircle cx='72' cy='58' r='4' fill='%2378beff' fill-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 5. Japanese Shippo-Tsunagi Seven-Treasures Cloisonne Faction Heraldry */
+  --dr-tile-shippo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none'%3E%3Ccircle cx='60' cy='60' r='42' stroke='%23d4b578' stroke-width='1.55' stroke-opacity='0.22'/%3E%3Ccircle cx='0' cy='60' r='42' stroke='%2378beff' stroke-width='1.45' stroke-opacity='0.2'/%3E%3Ccircle cx='120' cy='60' r='42' stroke='%2378beff' stroke-width='1.45' stroke-opacity='0.2'/%3E%3Ccircle cx='60' cy='0' r='42' stroke='%2378beff' stroke-width='1.45' stroke-opacity='0.2'/%3E%3Ccircle cx='60' cy='120' r='42' stroke='%2378beff' stroke-width='1.45' stroke-opacity='0.2'/%3E%3Ccircle cx='60' cy='60' r='5' fill='%23f0d7a0' fill-opacity='0.25'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 6. Japanese Kikko Tortoiseshell Hexagonal Bazaar Mosaic */
+  --dr-tile-kikko: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='84' viewBox='0 0 96 84'%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpolygon points='24,4 48,18 48,46 24,60 0,46 0,18' stroke='%2378beff' stroke-width='1.35' stroke-opacity='0.14'/%3E%3Cpolygon points='24,12 40,22 40,42 24,52 8,42 8,22' stroke='%23d4b578' stroke-width='1.15' stroke-opacity='0.14'/%3E%3Cpolygon points='72,4 96,18 96,46 72,60 48,46 48,18' stroke='%2378beff' stroke-width='1.35' stroke-opacity='0.14'/%3E%3Cpolygon points='72,12 88,22 88,42 72,52 56,42 56,22' stroke='%23d4b578' stroke-width='1.15' stroke-opacity='0.14'/%3E%3C/g%3E%3C/svg%3E");
+
+  --control-bg: #222d42;
+  --control-bg-highlight: #2f3e59;
+  --control-bg-selected: #78beff;
+  --control-txt-color: #eef4fc;
+  --caption-txt-color: #b4c4dc;
+  --error-txt-color: #ff6b78;
+  --border-seperator-color: #54698c;
+  --menu-bg: rgba(24, 32, 48, 0.96);
+  --button-bg-pressed: #539ee6;
+  --link-color: #8ccaff;
+
+  --pixelstates-surface: #182030;
+  --pixelstates-raised: #222d42;
+  --pixelstates-hover: #2f3e59;
+  --pixelstates-border: #63799e;
+  --pixelstates-text: #eef4fc;
+  --pixelstates-muted: #b4c4dc;
+  --pixelstates-accent: #8ccaff;
+  --pixelstates-cta-bg: #78beff;
+  --pixelstates-cta-ink: #0a1426;
+
+  --settings-tab-bg: #253d60;
+  --settings-tab-hover: #325280;
+  --settings-tab-active: #78beff;
+  --settings-tab-indicator: #f0d7a0;
+  --herald-pattern: var(--dr-tile-asanoha);
+  --herald-frieze: var(--dr-frieze-seigaiha);
+}
+
+/* Links & Typography */
+a:link,
+.modallink {
+  color: #8ccaff;
+}
+
+a:visited {
+  color: #b8cceb;
+}
+
+a:hover,
+.modallink:hover {
+  color: var(--dr-kinpaku-bright);
+}
+
+h2,
+h3,
+h4,
+.win-title {
+  color: var(--dr-kinpaku-bright);
+}
+
+.userarea-identity .userarea-name,
+.templates-area > h2 {
+  color: #f8fbff;
+}
+
+.modaldesc,
+.modalcvtext,
+.modalinfo,
+.tmpitm-desc,
+.tmpitm-desc span,
+.faction-economy-hint,
+.faction-cost-hint,
+.inv-wallet-label {
+  color: var(--pixelstates-muted);
+}
+
+.modaldivider {
+  background-color: var(--dr-kinpaku-soft);
+}
+
+.statvalue,
+.inv-wallet-coins,
+.inv-card-qty,
+.faction-unified-stat-treasury .statvalue {
+  color: var(--dr-kinpaku-bright);
+}
+
+/* Signature Rounded Radii (preserving Dark-Round silhouette) */
+.att-button,
+.att-redbutton,
+.channeldd,
+.channeldd-button,
+.chatinput,
+.menu,
+.menuelement,
+.modal-content,
+.popup,
+.popup-content,
+.setitem,
+.window,
+button,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 13px;
+}
+
+.modal,
+.popup-modal {
+  border-radius: 20px;
+}
+
+.actionbuttons,
+.cooldownbox,
+.coorbox,
+.historyselect,
+.onlinebox,
+.notifybox {
+  border-radius: 21px;
+}
+
+.faction-requirement,
+.userarea-panel,
+.userarea-stat,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.inv-card,
+.market-row,
+.rtg-card {
+  border-radius: 15px;
+}
+
+/* Deep Indigo-Charcoal Windows, Modals & Cards with Kinpaku Gold Borders */
+.window,
+.win-content,
+.modal,
+.modal-content,
+.popup,
+.popup-content,
+.popup-modal,
+.Alert,
+.menu,
+.menu.MAIN,
+.channeldd,
+.setitem,
+.userarea-panel,
+.userarea-stat,
+.faction-requirement,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.currency-hud-popover,
+.inv-market-window,
+.inv-card,
+.inv-active-boost-chip,
+.market-row,
+.rtg-card,
+.rtg-border-box,
+.rtg-font-box,
+.rtg-flag-box,
+.rtg-band-row,
+.rtg-art-row,
+.rtg-flag-loaded-row {
+  background-color: var(--dr-indigo-base);
+  border-color: var(--dr-kinpaku);
+  color: var(--pixelstates-text);
+}
+
+/* Japanese Asanoha Hemp-Leaf Lattice on Windows & Menus */
+.window,
+.modal,
+.popup-modal,
+.menu.MAIN,
+.currency-hud-popover,
+body .preview-inv-body,
+body .preview-window-body,
+body .preview-userarea-window {
+  background-color: var(--dr-indigo-base);
+  background-image: var(--dr-tile-asanoha);
+  background-repeat: repeat;
+  background-size: 104px 90px;
+}
+
+/* Japanese Kikko Hexagonal Tortoiseshell Mosaic for Inventory / Bazaar */
+.inv-market-window {
+  background-color: var(--dr-indigo-base);
+  background-image: var(--dr-tile-kikko);
+  background-repeat: repeat;
+  background-size: 96px 84px;
+}
+
+.window,
+.modal,
+.popup-modal,
+.Alert,
+.menu.MAIN,
+.currency-hud-popover,
+body .preview-inv-window,
+body .preview-window-card,
+body .preview-userarea-window {
+  border: 1.5px solid var(--dr-kinpaku);
+  box-shadow:
+    0 0 0 1px rgba(120, 190, 255, 0.3),
+    0 14px 36px rgba(5, 8, 18, 0.68),
+    inset 0 1px 0 rgba(240, 215, 160, 0.2);
+}
+
+.userarea-panel,
+.userarea-stat,
+.faction-requirement,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.inv-card,
+.market-row,
+.rtg-card,
+.setitem {
+  background-color: rgba(34, 45, 66, 0.92);
+  border: 1px solid var(--dr-kinpaku-soft);
+  box-shadow: 0 6px 18px rgba(5, 8, 18, 0.38);
+}
+
+/* Japanese Seigaiha Wave Frieze on Window Topbars & Headers */
+.win-topbar,
+.window > .win-topbar,
+.window.USERAREA > .win-topbar,
+body .preview-inv-topbar,
+body .preview-window-header {
+  background-color: var(--dr-indigo-abyss);
+  background-image: var(--dr-frieze-seigaiha);
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  background-size: 48px 11px;
+  min-height: 54px;
+  padding: 10px 12px 20px 16px;
+  border-bottom: 1px solid var(--dr-kinpaku);
+  color: var(--dr-kinpaku-bright);
+}
+
+.window > .win-topbar > .win-title,
+.window.USERAREA > .win-topbar > .win-title {
+  color: var(--dr-kinpaku-bright);
+  letter-spacing: 0.01em;
+}
+
+.window > .win-topbar > .win-title::before,
+.window.USERAREA > .win-topbar > .win-title::before {
+  background: var(--dr-azure);
+}
+
+body .preview-toolbar {
+  background-color: var(--dr-indigo-abyss);
+  background-image: var(--dr-frieze-seigaiha);
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  background-size: 48px 11px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--dr-kinpaku);
+}
+
+/* Player Profile Hero: Kumiko Lattice & Blossom Tapestry + Seigaiha Frieze */
+.userarea-hero,
+.userarea-hero.vip,
+.userarea-hero.vip-plus,
+.userarea-hero.glow-gold,
+.userarea-hero.glow-silver,
+.userarea-hero.glow-aurora {
+  background-color: #1c2538;
+  background-image:
+    var(--dr-frieze-seigaiha),
+    var(--dr-frieze-seigaiha),
+    var(--dr-hero-kumiko),
+    radial-gradient(ellipse at 50% 24%, rgba(120, 190, 255, 0.2), rgba(16, 21, 34, 0.5) 75%);
+  background-repeat: repeat-x, repeat-x, repeat, no-repeat;
+  background-position: top center, bottom center, center, center;
+  background-size: 48px 11px, 48px 11px, 144px 116px, cover;
+  border: 1.5px solid var(--dr-kinpaku);
+  color: var(--pixelstates-text);
+  box-shadow:
+    0 12px 30px rgba(5, 8, 18, 0.58),
+    0 0 0 1px rgba(240, 215, 160, 0.22),
+    inset 0 1px 0 rgba(240, 215, 160, 0.22);
+}
+
+.userarea-hero.glow-gold {
+  border-color: var(--dr-kinpaku-bright);
+  box-shadow:
+    0 12px 30px rgba(5, 8, 18, 0.58),
+    0 0 22px rgba(240, 215, 160, 0.28),
+    inset 0 0 24px rgba(240, 215, 160, 0.12);
+}
+
+.userarea-hero.glow-aurora {
+  border-color: var(--dr-azure-bright);
+  box-shadow:
+    0 12px 30px rgba(5, 8, 18, 0.58),
+    0 0 22px rgba(164, 212, 255, 0.28),
+    inset 0 0 24px rgba(164, 212, 255, 0.12);
+}
+
+.userarea-banner-edit,
+.userarea-banner-edit:hover {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.userarea-avatar {
+  border: 2px solid var(--dr-kinpaku-bright);
+  background-color: var(--dr-indigo-abyss);
+  color: var(--dr-kinpaku-bright);
+  box-shadow: 0 0 0 2.5px rgba(120, 190, 255, 0.65);
+}
+
+/* Faction Profile Card: Shippo-Tsunagi Cloisonne + Sayagata Frieze */
+.faction-profile-card {
+  background-color: #1c2538;
+  background-image:
+    var(--dr-frieze-sayagata),
+    var(--dr-frieze-sayagata),
+    var(--dr-tile-shippo);
+  background-repeat: repeat-x, repeat-x, repeat;
+  background-position: top center, bottom center, center;
+  background-size: 56px 11px, 56px 11px, 120px 120px;
+  border: 1.5px solid var(--dr-kinpaku);
+  box-shadow:
+    0 0 0 1px rgba(120, 190, 255, 0.32),
+    0 12px 28px rgba(5, 8, 18, 0.56);
+  padding-top: 32px;
+  padding-bottom: 28px;
+}
+
+.overlay {
+  background-color: rgba(8, 12, 22, 0.72);
+}
+
+.inarea {
+  border-color: var(--dr-kinpaku);
+}
+
+.popup-fsbtn {
+  color: var(--dr-kinpaku-bright);
+  border-radius: 0 20px 0 0;
+  background: linear-gradient(45deg, transparent 0, transparent 50%, #101522 60%);
+}
+
+.popup-fsbtn:hover {
+  color: var(--dr-azure-bright);
+}
+
+/* Main Menu Items */
+.menu.MAIN > .menuelement {
+  background-color: rgba(34, 45, 66, 0.94);
+  border: 1px solid var(--dr-kinpaku-soft);
+  color: var(--pixelstates-text);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.menu.MAIN > .menuelement:not(:first-child) {
+  border-top: 1px solid var(--dr-kinpaku-soft);
+}
+
+.menu.MAIN > .menuelement:hover,
+.menu.MAIN > .menuelement.selected {
+  background-color: var(--dr-azure);
+  border-color: var(--dr-kinpaku-bright);
+  color: var(--dr-azure-ink);
+}
+
+/* Mist-Azure CTA Buttons & Rounded Indigo HUD Controls */
+button,
+.att-button,
+.channeldd-button,
+.actionbuttons,
+.quickaccess-button.actionbuttons,
+.currency-hud-btn,
+.cooldownbox,
+.coorbox,
+.historyselect,
+.onlinebox,
+.userarea-actions button,
+.faction-btn,
+.faction-btn.primary,
+.faction-leave-btn,
+.faction-profile-card > button:not(.faction-profile-tag),
+.faction-section-title button,
+.rtg-root .rtg-btn,
+.rtg-root .rtg-btn-primary,
+.rtg-root .rtg-btn-success,
+.inv-btn-primary,
+.inv-refresh-btn {
+  background-color: var(--dr-azure);
+  border: 1px solid var(--dr-kinpaku);
+  color: var(--dr-azure-ink);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 8px rgba(5, 8, 18, 0.35);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.actionbuttons,
+.currency-hud-btn,
+.cooldownbox,
+.coorbox,
+.historyselect,
+.onlinebox {
+  background-color: rgba(34, 45, 66, 0.9);
+  border: 1px solid var(--dr-kinpaku);
+  color: var(--pixelstates-text);
+}
+
+.faction-btn.primary,
+.rtg-root .rtg-btn-primary,
+.rtg-root .rtg-btn-success,
+.inv-btn-primary {
+  background: linear-gradient(180deg, #91cdff 0%, #64aff2 100%);
+  border-color: var(--dr-kinpaku-bright);
+  color: var(--dr-azure-ink);
+}
+
+button:hover:not(:disabled),
+.att-button:hover:not(:disabled),
+.channeldd-button:hover:not(:disabled),
+.userarea-actions button:hover:not(:disabled),
+.faction-btn:hover:not(:disabled),
+.faction-btn.primary:hover:not(:disabled),
+.faction-leave-btn:hover:not(:disabled),
+.faction-profile-card > button:not(.faction-profile-tag):hover:not(:disabled),
+.faction-section-title button:hover:not(:disabled),
+.rtg-root .rtg-btn:hover:not(:disabled),
+.rtg-root .rtg-btn-primary:hover:not(:disabled),
+.rtg-root .rtg-btn-success:hover:not(:disabled),
+.inv-btn-primary:hover:not(:disabled),
+.inv-refresh-btn:hover:not(:disabled) {
+  background-color: var(--dr-azure-bright);
+  border-color: var(--dr-kinpaku-bright);
+  color: var(--dr-azure-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 0 0 1px var(--dr-kinpaku-glow),
+    0 4px 12px rgba(5, 8, 18, 0.44);
+}
+
+.actionbuttons:hover,
+.currency-hud-btn:hover,
+.coorbox:hover,
+.onlinebox:hover,
+.historyselect:hover {
+  background-color: var(--dr-indigo-hover);
+  border-color: var(--dr-azure);
+  color: #ffffff;
+}
+
+.faction-btn.primary:hover:not(:disabled),
+.rtg-root .rtg-btn-primary:hover:not(:disabled),
+.rtg-root .rtg-btn-success:hover:not(:disabled),
+.inv-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #b0dcff 0%, #78beff 100%);
+  color: var(--dr-azure-ink);
+}
+
+button:active:not(:disabled),
+.actionbuttons:active,
+.rtg-root .rtg-btn:active:not(:disabled) {
+  background-color: var(--dr-azure-deep);
+  color: var(--dr-azure-ink);
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons {
+  opacity: 1;
+  background-color: rgba(34, 45, 66, 0.55);
+  border: 1.5px solid var(--dr-kinpaku);
+  color: var(--pixelstates-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 8px rgba(5, 8, 18, 0.34);
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons svg {
+  opacity: 1;
+  filter: drop-shadow(0 1px 2px rgba(5, 8, 18, 0.72));
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons:hover,
+.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible {
+  opacity: 1;
+  background-color: rgba(47, 62, 89, 0.92);
+  border-color: var(--dr-azure);
+  color: #ffffff;
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons:hover svg,
+.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible svg {
+  filter: none;
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons {
+  opacity: 1;
+  background-color: rgba(34, 45, 66, 0.55);
+  border: 1.5px solid var(--dr-kinpaku);
+  color: var(--pixelstates-text);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 8px rgba(5, 8, 18, 0.34);
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons svg {
+  opacity: 1;
+  filter: drop-shadow(0 1px 2px rgba(5, 8, 18, 0.72));
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons:hover,
+.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible {
+  opacity: 1;
+  background-color: rgba(47, 62, 89, 0.92);
+  border-color: var(--dr-azure);
+  color: #ffffff;
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons:hover svg,
+.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible svg {
+  filter: none;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+#palettebox {
+  background-color: var(--dr-indigo-base);
+  border: 1.5px solid var(--dr-kinpaku);
+  color: var(--pixelstates-text);
+  box-shadow: 0 10px 26px rgba(5, 8, 18, 0.56);
+}
+
+#palettebox button,
+.palette-color,
+.rtg-root .rtg-swatch {
+  background-image: none;
+  box-shadow: none;
+  border-color: rgba(212, 181, 120, 0.48);
+}
+
+.rtg-root .rtg-swatch.active {
+  border-color: var(--dr-kinpaku-bright);
+  box-shadow: 0 0 0 2px var(--dr-kinpaku-bright);
+}
+
+#pencilbutton.ppencil {
+  background-color: #6c8020;
+  border-color: var(--dr-kinpaku-bright);
+  color: #ffffff;
+}
+
+#pencilbutton.phistory {
+  background-color: #205c82;
+  border-color: var(--dr-azure);
+  color: #eef4fc;
+}
+
+#pencilbutton.poverlay {
+  background-color: #8a2c38;
+  border-color: var(--dr-kinpaku);
+  color: #fff5f6;
+}
+
+/* Navigation & Feature Tabs */
+.userarea-tabs button,
+.faction-tabs button,
+.faction-subtabs button,
+.diplomacy-subtabs button,
+.statistics-tabs button,
+.vip-customize-tabs button,
+.inv-tab-btn,
+.rtg-root .rtg-mode-tab,
+.settings-category-tab,
+.tab-list-item {
+  background-color: var(--dr-azure-tab);
+  background-image: none;
+  border: 1px solid var(--dr-kinpaku);
+  color: #eef4fc;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.userarea-tabs button:hover:not(:disabled),
+.faction-tabs button:hover:not(:disabled),
+.faction-subtabs button:hover:not(:disabled),
+.diplomacy-subtabs button:hover:not(:disabled),
+.statistics-tabs button:hover:not(:disabled),
+.vip-customize-tabs button:hover:not(:disabled),
+.inv-tab-btn:hover:not(:disabled),
+.rtg-root .rtg-mode-tab:hover:not(:disabled),
+.settings-category-tab:hover,
+.tab-list-item:not(.active):hover {
+  background-color: var(--dr-azure-tab-hover);
+  border-color: var(--dr-kinpaku-bright);
+  color: #ffffff;
+}
+
+.userarea-tabs button.active,
+.userarea-tabs button.active:hover,
+.userarea-tabs button[aria-pressed="true"],
+.faction-tabs button.active,
+.faction-tabs button.active:hover,
+.faction-subtabs button.active,
+.faction-subtabs button.active:hover,
+.diplomacy-subtabs button.active,
+.diplomacy-subtabs button.active:hover,
+.statistics-tabs button.active,
+.vip-customize-tabs button.active,
+.inv-tab-btn.active,
+.rtg-root .rtg-mode-tab.active,
+.settings-category-tab.selected,
+.settings-category-tab.selected:hover,
+.tab-list-item.active {
+  background: linear-gradient(180deg, #98d0ff 0%, #68b2f2 100%);
+  border-color: var(--dr-kinpaku-bright);
+  color: var(--dr-azure-ink);
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px var(--dr-kinpaku-glow),
+    0 4px 12px rgba(120, 190, 255, 0.28);
+}
+
+/* Secondary & Chip Buttons */
+.inv-btn-secondary,
+.inv-btn-ghost,
+.rtg-root .rtg-btn-secondary,
+.rtg-root .rtg-chip-btn,
+.faction-profile-tag {
+  background-color: var(--dr-azure-tab);
+  background-image: none;
+  border: 1px solid var(--dr-kinpaku);
+  color: #eef4fc;
+  font-weight: 700;
+}
+
+.inv-btn-secondary:hover:not(:disabled),
+.inv-btn-ghost:hover:not(:disabled),
+.rtg-root .rtg-btn-secondary:hover:not(:disabled),
+.rtg-root .rtg-chip-btn:hover:not(:disabled),
+.faction-profile-tag:hover {
+  background-color: var(--dr-azure-bright);
+  border-color: var(--dr-kinpaku-bright);
+  color: var(--dr-azure-ink);
+}
+
+.inv-btn-confirm {
+  background-color: #78beff;
+  border-color: var(--dr-kinpaku-bright);
+  color: var(--dr-azure-ink);
+}
+
+/* Danger Buttons */
+.att-redbutton,
+.faction-btn.danger,
+.faction-leave-btn.confirm,
+.inv-btn-danger,
+.rtg-root .rtg-danger-btn,
+.faction-coordination-clear {
+  background-color: #9e2736;
+  background-image: none;
+  border: 1px solid #e68e98;
+  color: #fff5f6;
+}
+
+.att-redbutton:hover:not(:disabled),
+.faction-btn.danger:hover:not(:disabled),
+.faction-leave-btn.confirm:hover:not(:disabled),
+.inv-btn-danger:hover:not(:disabled),
+.rtg-root .rtg-danger-btn:hover:not(:disabled),
+.faction-coordination-clear:hover:not(:disabled) {
+  background-color: #bf3042;
+  border-color: var(--dr-kinpaku-bright);
+  color: #ffffff;
+}
+
+/* Utility & Accordion Buttons */
+.win-topbtn,
+.window > .win-topbar > .win-topbtn,
+.window.USERAREA > .win-topbar > .win-topbtn,
+.preview-inv-close {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  color: var(--dr-kinpaku-bright);
+  box-shadow: none;
+}
+
+.win-topbtn:hover,
+.window > .win-topbar > .win-topbtn:hover,
+.window.USERAREA > .win-topbar > .win-topbtn:hover,
+.preview-inv-close:hover {
+  background-color: rgba(120, 190, 255, 0.22);
+  border-color: var(--dr-kinpaku);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.window > .win-topbar > .win-topbtn.close:hover,
+.window.USERAREA > .win-topbar > .win-topbtn.close:hover {
+  background-color: rgba(191, 48, 66, 0.34);
+  border-color: var(--dr-kinpaku-bright);
+  color: #ffffff;
+}
+
+.rtg-root .rtg-accordion-trigger {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-accordion-trigger:hover {
+  background-color: var(--dr-indigo-hover);
+  color: var(--dr-kinpaku-bright);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-accordion-icon {
+  color: var(--dr-kinpaku-bright);
+}
+
+.rtg-root .rtg-accordion-chevron {
+  color: var(--dr-kinpaku);
+}
+
+.rtg-root .rtg-accordion-meta {
+  border-color: var(--dr-kinpaku-soft);
+  background-color: var(--dr-indigo-abyss);
+  color: var(--dr-kinpaku-bright);
+}
+
+.rtg-root .rtg-band-select-btn,
+.rtg-root .rtg-art-row-main {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-band-select-btn:hover,
+.rtg-root .rtg-art-row-main:hover {
+  background-color: transparent;
+  color: var(--dr-kinpaku-bright);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-result-item {
+  background-color: var(--dr-indigo-abyss);
+  background-image: none;
+  border: 1px solid var(--dr-kinpaku-soft);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-result-item:hover:not(:disabled) {
+  background-color: var(--dr-indigo-hover);
+  border-color: var(--dr-kinpaku-bright);
+  color: #ffffff;
+}
+
+.rtg-root .rtg-font-chip-del,
+.rtg-root .rtg-region-chip button {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: #ff7a85;
+  box-shadow: none;
+}
+
+.rtg-root .rtg-font-chip-del:hover,
+.rtg-root .rtg-region-chip button:hover {
+  background-color: transparent;
+  color: #ffb3ba;
+  box-shadow: none;
+}
+
+.rtg-root .rtg-art-resize-handle {
+  background-color: var(--dr-kinpaku-bright);
+  background-image: none;
+  border-color: var(--dr-indigo-abyss);
+  box-shadow: none;
+}
+
+.rtg-selected-subregions-bar {
+  border-color: var(--dr-kinpaku);
+  background-color: rgba(120, 190, 255, 0.14);
+}
+
+.rtg-band-row.active,
+.rtg-art-row.active,
+.rtg-subregion-row.selected {
+  border-color: var(--dr-kinpaku-bright);
+  background-color: var(--dr-indigo-hover);
+}
+
+.rtg-font-chip,
+.rtg-region-chip {
+  background-color: var(--dr-indigo-abyss);
+  border-color: var(--dr-kinpaku-soft);
+  color: var(--pixelstates-text);
+}
+
+/* Inputs, Selects, Textareas & Focus Rings */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea,
+.market-controls select,
+.rtg-input {
+  background-color: var(--dr-indigo-abyss);
+  border: 1px solid var(--dr-kinpaku);
+  color: var(--pixelstates-text);
+  box-shadow: inset 0 1px 4px rgba(4, 7, 16, 0.55);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8ba1c2;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--dr-azure);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--dr-kinpaku-bright);
+  outline-offset: 2px;
+}
+
+/* Chat, Tables & Misc Indicators */
+tr:nth-child(2n) {
+  background-color: rgba(47, 62, 89, 0.45);
+}
+
+th,
+td {
+  border-color: var(--dr-kinpaku-soft);
+}
+
+.chatarea {
+  background-color: rgba(16, 21, 34, 0.36);
+}
+
+.chatinput {
+  height: auto;
+  min-height: 36px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background-color: var(--dr-indigo-abyss);
+  border: 0;
+  border-top: 1px solid var(--dr-kinpaku-soft);
+  border-radius: 0;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.chatinput .chtipt {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--dr-kinpaku-soft);
+  border-radius: 9px;
+  background-color: rgba(24, 32, 48, 0.9);
+  color: var(--pixelstates-text);
+  box-shadow: inset 0 1px 3px rgba(4, 7, 16, 0.5);
+  box-sizing: border-box;
+}
+
+.chatinput .chtipt:focus {
+  border-color: var(--dr-kinpaku-bright);
+}
+
+.chatinput .sendbtn,
+.chatinput .fileupload-input-btn,
+.chatinput .channeldd-button {
+  height: 28px !important;
+  min-height: 28px;
+  padding: 0 6px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.chatinput .sendbtn {
+  padding: 0;
+  font-size: 14px;
+}
+
+.chatinput .fileupload-input-container {
+  height: 28px !important;
+  width: 28px !important;
+  flex: 0 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chatinput .fileupload-input-btn {
+  width: 28px;
+  padding: 0;
+}
+
+.chatinput .fileupload-input-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.chatinput .channeldd-button {
+  min-width: 38px;
+  font-size: 11px;
+}
+
+.channeldd {
+  bottom: calc(100% + 6px);
+  right: 0;
+  width: 162px;
+  padding: 4px;
+  background-color: var(--dr-indigo-abyss);
+  border: 1.5px solid var(--dr-kinpaku);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(4, 7, 16, 0.74);
+  color: var(--pixelstates-text);
+  z-index: 20;
+}
+
+.channeldd-category {
+  position: relative;
+  margin: 2px 0;
+  padding: 5px 22px 5px 8px;
+  border: 1px solid var(--dr-kinpaku-soft);
+  border-radius: 8px;
+  background-color: var(--dr-indigo-raised);
+  color: var(--pixelstates-text);
+}
+
+.channeldd-category:hover {
+  background-color: var(--dr-indigo-hover);
+  border-color: var(--dr-kinpaku);
+}
+
+.channeldd-category.selected {
+  background-color: var(--dr-azure);
+  border-color: var(--dr-kinpaku-bright);
+  color: var(--dr-azure-ink);
+}
+
+.channeldd-channel {
+  align-items: center;
+  border-radius: 8px;
+  padding: 5px 6px;
+  color: var(--pixelstates-text);
+}
+
+.channeldd-channel:hover {
+  background-color: var(--dr-indigo-hover);
+}
+
+.channeldd-channel.selected {
+  background-color: var(--dr-azure);
+  color: var(--dr-azure-ink);
+}
+
+.emoji-picker {
+  color: var(--pixelstates-text);
+  background: rgba(16, 21, 34, 0.97);
+  border: 1.5px solid var(--dr-kinpaku);
+  box-shadow: 0 14px 36px rgba(4, 7, 16, 0.78);
+}
+
+.emoji-picker-category-title {
+  border-bottom-color: var(--dr-kinpaku-soft);
+  color: var(--dr-kinpaku-bright);
+}
+
+.emoji-picker-empty {
+  color: var(--pixelstates-muted);
+}
+
+.emoji-picker-item {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  box-shadow: none;
+  font-weight: 400;
+  color: var(--pixelstates-text);
+}
+
+.emoji-picker-item:hover:not(:disabled) {
+  background-color: rgba(120, 190, 255, 0.2);
+  border-color: var(--dr-kinpaku-soft);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.emoji-picker-item:active:not(:disabled) {
+  background-color: rgba(120, 190, 255, 0.34);
+  box-shadow: none;
+}
+
+.emoji-picker-item.selected,
+.emoji-picker-item[aria-pressed="true"] {
+  border-color: var(--dr-kinpaku-bright);
+  background-color: rgba(120, 190, 255, 0.34);
+  box-shadow: inset 0 0 0 1px rgba(240, 215, 160, 0.35);
+}
+
+.emoji-picker-movebar {
+  border-color: var(--dr-kinpaku-soft);
+  background: rgba(34, 45, 66, 0.9);
+}
+
+.emoji-picker-movebar span {
+  color: var(--dr-kinpaku-bright);
+}
+
+.emoji-picker-upload {
+  border-top-color: var(--dr-kinpaku-soft);
+}
+
+.chatname {
+  background-color: var(--dr-indigo-raised);
+  border: 1px solid var(--dr-kinpaku-soft);
+  border-radius: 6px;
+  padding: 0 5px;
+}
+
+.chat-faction-tag {
+  color: var(--dr-kinpaku-bright);
+}
+
+.chatts {
+  color: var(--pixelstates-muted);
+}
+
+.chat-typing-indicator {
+  padding: 2px 6px;
+  color: var(--pixelstates-muted);
+  background-color: rgba(16, 21, 34, 0.6);
+}
+
+.mention {
+  background-color: rgba(212, 181, 120, 0.18);
+}
+
+.chatmsg:hover {
+  background-color: rgba(47, 62, 89, 0.45);
+}
+
+.msg {
+  color: var(--pixelstates-text);
+}
+
+.msg.info {
+  color: #ff9cb0;
+}
+
+.msg.event {
+  color: #9ad1ff;
+}
+
+.msg.greentext {
+  color: #88f2b0;
+}
+
+.mdlink-button {
+  color: var(--dr-kinpaku-bright);
+}
+
+.chatlink {
+  color: var(--dr-azure-bright);
+}
+
+.deletelistitem.selected {
+  background-color: #7a2634;
+}
+
+.deletelistitem.unselected:hover {
+  background-color: #5c2231;
+}
+
+.c-last-hour {
+  color: #88f2b0;
+}
+
+.inv-chest-reveal {
+  border-color: var(--dr-kinpaku-bright);
+  background: linear-gradient(135deg, rgba(212, 181, 120, 0.22), rgba(120, 190, 255, 0.14));
+}
+
+.inv-reveal-reward {
+  color: var(--dr-kinpaku-bright);
+}
+
+.inv-empty-state {
+  border-color: var(--dr-kinpaku-soft);
+  background-color: rgba(16, 21, 34, 0.48);
+}
+
+.inv-market-header {
+  border-bottom-color: var(--dr-kinpaku-soft);
+}
+
+/* Faction Statistics Leaderboard */
+.fstats-segmented {
+  background: var(--dr-indigo-abyss);
+  border-color: var(--dr-kinpaku-soft);
+}
+
+.fstats-segmented button {
+  background: transparent;
+  color: var(--pixelstates-text);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.fstats-segmented button:hover {
+  background: rgba(120, 190, 255, 0.16);
+  color: #ffffff;
+}
+
+.fstats-segmented button.active {
+  background: var(--dr-azure);
+  color: var(--dr-azure-ink);
+  border-color: var(--dr-kinpaku-bright);
+}
+
+.fstats-search {
+  background: var(--dr-indigo-abyss);
+  border-color: var(--dr-kinpaku-soft);
+  color: var(--pixelstates-text);
+}
+
+.fstats-podium-card,
+.fstats-row-item {
+  background: var(--dr-indigo-raised);
+  border-color: var(--dr-kinpaku-soft);
+}
+
+.fstats-podium-trigger,
+.fstats-row-trigger {
+  background: transparent;
+  color: var(--pixelstates-text);
+  border: none;
+  box-shadow: none;
+}
+
+.fstats-podium-trigger:hover,
+.fstats-row-trigger:hover {
+  background: transparent;
+}
+
+.fstats-podium-card.fstats-podium-rank-1 {
+  border-color: var(--dr-kinpaku-bright);
+  background: linear-gradient(165deg, rgba(240, 215, 160, 0.18), var(--dr-indigo-raised) 62%);
+}
+
+.fstats-row-item:hover {
+  background: var(--dr-indigo-hover);
+  border-color: var(--dr-kinpaku-bright);
+}
+
+.fstats-primary-stat {
+  color: var(--dr-kinpaku-bright);
+}
+
+.fstats-bar-track {
+  background: rgba(120, 190, 255, 0.16);
+}
+
+.fstats-bar-fill {
+  background: linear-gradient(90deg, #5ba8f0, var(--dr-kinpaku-bright));
+}
+
+.fstats-roster {
+  background: rgba(16, 21, 34, 0.56);
+  border-top-color: var(--dr-kinpaku-soft);
+}
+
+.fstats-roster-btn {
+  background: var(--dr-indigo-abyss);
+  color: var(--pixelstates-text);
+  border-color: var(--dr-kinpaku-soft);
+}
+
+.fstats-roster-btn:hover {
+  background: var(--dr-azure);
+  color: var(--dr-azure-ink);
+  border-color: var(--dr-kinpaku-bright);
+}
+
+/* Faction Config & My Faction Contrast Polish */
+.faction-config-card {
+  background: var(--dr-indigo-raised);
+  border-color: var(--dr-kinpaku-soft);
+}
+
+.faction-config-info > strong {
+  color: var(--dr-kinpaku-bright);
+}
+
+.faction-badge {
+  background: rgba(120, 190, 255, 0.18);
+  border-color: rgba(120, 190, 255, 0.45);
+  color: #e6f4ff;
+}
+
+.faction-economy-stat {
+  background: rgba(16, 21, 34, 0.65);
+  border-color: var(--dr-kinpaku-soft);
+  color: var(--pixelstates-text);
+}
+
+.faction-economy-stat-value {
+  color: var(--dr-kinpaku-bright);
+}
+
+.faction-config-card-danger {
+  background: rgba(127, 29, 29, 0.24);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.faction-config-card-danger .faction-config-info > strong,
+.faction-danger-text {
+  color: #fca5a5;
+}
+
+.faction-badge-danger {
+  background: rgba(220, 38, 38, 0.28);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fee2e2;
+}
+
+.faction-member-name-button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  color: var(--dr-kinpaku-bright);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faction-member-name-button:hover {
+  background: transparent;
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.faction-error-boundary {
+  background: rgba(127, 29, 29, 0.28);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: var(--pixelstates-text);
+}
+
+/* Scrollbar Polish */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--dr-indigo-abyss);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #365078;
+  border: 1px solid var(--dr-kinpaku);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dr-azure);
+  border-color: var(--dr-kinpaku-bright);
+}
+
+/* Top Chat Channel Bar, DM Downslide Box & Chat Replying */
+.chat-channelbar {
+  background-color: var(--pixelstates-surface);
+  border-bottom: 1px solid var(--pixelstates-border);
+}
+
+.chat-channel-tab,
+.chat-dm-toggle {
+  background-color: var(--pixelstates-raised);
+  border: 1px solid var(--pixelstates-border);
+  border-radius: 9px;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.chat-channel-tab:hover:not(:disabled),
+.chat-dm-toggle:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-accent);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.chat-channel-tab.active,
+.chat-channel-tab.active:hover:not(:disabled),
+.chat-dm-toggle.active,
+.chat-dm-toggle.open,
+.chat-dm-toggle.active:hover:not(:disabled),
+.chat-dm-toggle.open:hover:not(:disabled) {
+  background-color: var(--settings-tab-active);
+  border-color: var(--pixelstates-accent);
+  color: var(--pixelstates-cta-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.chat-channel-tab.faction {
+  border-color: var(--dr-kinpaku);
+}
+
+.chat-settings-btn {
+  background-color: transparent;
+  border: 1px solid var(--pixelstates-border);
+  border-radius: 9px;
+  color: var(--dr-kinpaku-bright);
+  box-shadow: none;
+}
+
+.chat-settings-btn:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--dr-kinpaku-bright);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.chat-dm-dropdown {
+  background-color: var(--pixelstates-surface);
+  border-radius: 12px;
+  color: var(--pixelstates-text);
+  box-shadow: 0 14px 32px rgba(4, 10, 22, 0.74);
+}
+
+.chat-dm-dropdown.open {
+  border: 1.5px solid var(--dr-kinpaku);
+}
+
+.chat-dm-section-title {
+  color: var(--dr-kinpaku-bright);
+}
+
+.chat-dm-item {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.chat-dm-item:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-border);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.chat-dm-item.active,
+.chat-dm-item.active:hover:not(:disabled) {
+  background-color: var(--settings-tab-active);
+  border-color: var(--pixelstates-accent);
+  color: var(--pixelstates-cta-ink);
+  box-shadow: none;
+}
+
+.chat-dm-empty {
+  color: var(--pixelstates-muted);
+}
+
+.chat-reply-bar {
+  background-color: var(--pixelstates-surface);
+  border-top: 1px solid var(--pixelstates-border);
+  border-left: 3px solid var(--settings-tab-active);
+  color: var(--pixelstates-text);
+}
+
+.chat-reply-bar-icon,
+.chat-reply-bar-author strong {
+  color: var(--dr-kinpaku-bright);
+}
+
+.chat-reply-bar-snippet {
+  color: var(--pixelstates-muted);
+}
+
+.chat-reply-bar-cancel,
+.chatmsg-reply-btn {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--pixelstates-muted);
+  box-shadow: none;
+}
+
+.chat-reply-bar-cancel:hover:not(:disabled),
+.chatmsg-reply-btn:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-border);
+  color: var(--dr-kinpaku-bright);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote {
+  background-color: rgba(34, 46, 70, 0.74);
+  border: 0;
+  border-left: 2px solid var(--settings-tab-active);
+  border-radius: 6px;
+  color: var(--pixelstates-muted);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote:hover:not(:disabled) {
+  background-color: var(--pixelstates-hover);
+  border-color: var(--pixelstates-accent);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote.reply-to-self {
+  border-left-color: var(--dr-kinpaku-bright);
+  background-color: rgba(212, 175, 55, 0.15);
+}
+
+.chatmsg-reply-quote-icon,
+.chatmsg-reply-quote-author {
+  color: var(--dr-kinpaku-bright);
+}

@@ -532,6 +532,97 @@ test('formatDiplomaticNewsItem maps 3-day inactivity auto-ended wars to war_ende
   assert.equal(manualPeace.autoWarEnd, null);
 });
 
+test('NAP activation war-resolution helpers handle symmetric pairs and conflicting wars', async () => {
+  const {
+    isSameFactionPair,
+    shouldEndWarOnNapActivation,
+    extractPeaceFocusCoords,
+    findActiveWarsConflictingWithNaps,
+  } = await import('./diplomacyRules.js');
+
+  assert.equal(isSameFactionPair(10, 20, 20, 10), true);
+  assert.equal(isSameFactionPair(10, 20, 10, 20), true);
+  assert.equal(isSameFactionPair(10, 20, 10, 30), false);
+  assert.equal(shouldEndWarOnNapActivation('war_declared'), true);
+  assert.equal(shouldEndWarOnNapActivation('peace_treaty'), false);
+  assert.equal(shouldEndWarOnNapActivation('nap_approved'), false);
+
+  assert.deepEqual(
+    extractPeaceFocusCoords({
+      canvasId: 0,
+      proposerZone: { canvasId: 0, x1: 100, y1: -200, x2: 200, y2: -100 },
+    }),
+    { canvasId: 0, x: 150, y: -150 },
+  );
+  assert.equal(extractPeaceFocusCoords(null), null);
+
+  const now = Date.parse('2026-12-26T00:00:00.000Z');
+  const conflicts = findActiveWarsConflictingWithNaps(
+    [
+      { id: 1, factionA: 10, factionB: 20 },
+      { id: 2, factionA: 30, factionB: 40 },
+    ],
+    [
+      { id: 9, factionA: 20, factionB: 10, status: 'active', startDate: '2026-12-20T00:00:00.000Z', endDate: '2026-12-30T00:00:00.000Z' },
+      { id: 10, factionA: 30, factionB: 40, status: 'active', endDate: '2026-12-01T00:00:00.000Z' },
+    ],
+    now,
+  );
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0].war.id, 1);
+  assert.equal(conflicts[0].nap.id, 9);
+});
+
+test('hasActiveNapBetween detects active unexpired NAPs symmetrically and ignores inactive ones', async () => {
+  const { hasActiveNapBetween } = await import('./diplomacyRules.js');
+  const now = Date.parse('2026-12-26T00:00:00.000Z');
+  const naps = [
+    {
+      id: 1,
+      factionA: 10,
+      factionB: 20,
+      status: 'active',
+      startDate: '2026-12-20T00:00:00.000Z',
+      endDate: '2026-12-30T00:00:00.000Z',
+    },
+    {
+      id: 2,
+      factionA: 10,
+      factionB: 30,
+      status: 'pending',
+    },
+    {
+      id: 3,
+      factionA: 10,
+      factionB: 40,
+      status: 'active',
+      endDate: '2026-12-01T00:00:00.000Z',
+    },
+    {
+      id: 4,
+      factionA: 10,
+      factionB: 50,
+      status: 'active',
+      startDate: '2026-12-28T00:00:00.000Z',
+    },
+    {
+      id: 5,
+      factionA: 10,
+      factionB: 60,
+      status: 'terminated',
+    },
+  ];
+  assert.equal(hasActiveNapBetween(10, 20, naps, now), true);
+  assert.equal(hasActiveNapBetween(20, 10, naps, now), true);
+  assert.equal(hasActiveNapBetween(10, 30, naps, now), false);
+  assert.equal(hasActiveNapBetween(10, 40, naps, now), false);
+  assert.equal(hasActiveNapBetween(10, 50, naps, now), false);
+  assert.equal(hasActiveNapBetween(10, 60, naps, now), false);
+  assert.equal(hasActiveNapBetween(10, 10, naps, now), false);
+  assert.equal(hasActiveNapBetween(null, 20, naps, now), false);
+});
+
+
 
 
 

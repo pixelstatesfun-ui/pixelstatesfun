@@ -10204,3 +10204,199 @@ msgstr "Война между ${ lblA } и ${ lblB } завершилась вн
 #: src/components/windows/DiplomaticNews.jsx
 msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
 msgstr "Автоматически завершена после 3 дней бездействия (${ atkPx } пкс против ${ defPx } пкс). Пакт о ненападении не заключён."
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "Вестник из"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "Мой король, ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "принял"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "наше щедрое"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "мирное предложение."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "Мой герцог, ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "заключил мир"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "со своими бывшими врагами"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "на следующих условиях"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "Ладно!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "Ладно! (ещё ${ remainingCount })"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "Флаг отправителя мира: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "Флаг получателя мира: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "Завоевание ${ defenderName } (${ attackerName })"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "ВОЙНА!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "Мой василевс, эти негодяи из"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } объявил войну"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "${ defenderName }! Готовьтесь к битве..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "Они ссылаются на"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "как на свой Casus Belli!"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "Выберите зону для правки"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "Выберите инструмент и отметьте на карте"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "Скрыть координаты"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "Перейти"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "Автозащита ${ ownTagLabel }"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "Завершить фигуру (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "Тяните для перемещения · Колесо или щипок для масштаба"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "Протяните по карте, чтобы нарисовать прямоугольник"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "Нажимайте углы на карте, чтобы обвести зону"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "Добавьте ещё ${ 3 - ptsCount } точ., чтобы замкнуть фигуру"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "Нажмите зелёную точку или Завершить фигуру ниже"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "Обведите зону петлёй"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "Автоматически защитите изображение шаблона ниже"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "Ожидает одобрения"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "Другая фракция одобрила прекращение NAP с [${ otherTag }]. Подтвердить расторжение?"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "Запросить расторжение NAP с [${ otherTag }]? Другая фракция также должна подтвердить."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "Выберите повод к войне (Casus Belli)"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "Повод к войне"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "Цель"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "Цель войны"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "Завоевание"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "Пограничный набег"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "Унижение соперника"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "Имперская гегемония"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "Объявление войны (${ selectedCb.label }) стоит ${ warDiplomaticCost } монет из казны фракции."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "Объявить войну — ${ selectedCb.label } (${ warDiplomaticCost } монет)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "Нельзя вступить в коалицию против фракции, с которой действует пакт о ненападении."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "Нельзя создать коалицию против фракции, с которой действует пакт о ненападении."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "Нельзя вступить в войну против фракции, с которой действует пакт о ненападении."

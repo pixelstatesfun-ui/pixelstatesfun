@@ -32,7 +32,19 @@ test('encodeWarDeclarationEvent and decodeWarDeclarationEvent round-trip cleanly
   const encoded = encodeWarDeclarationEvent(sample);
   assert.equal(decodeWarDeclarationEvent('Normal admin announcement'), null);
   const decoded = decodeWarDeclarationEvent(encoded);
-  assert.deepEqual(decoded, sample);
+  assert.deepEqual(decoded, { ...sample, casusBelli: 'Conquest' });
+
+  const customEncoded = encodeWarDeclarationEvent({
+    ...sample,
+    casusBelli: 'Imperialism',
+  });
+  assert.equal(decodeWarDeclarationEvent(customEncoded).casusBelli, 'Imperial Hegemony');
+
+  const raidEncoded = encodeWarDeclarationEvent({
+    ...sample,
+    casusBelli: 'raid',
+  });
+  assert.equal(decodeWarDeclarationEvent(raidEncoded).casusBelli, 'Border Raid');
 });
 
 test('formatWarDeclarationHeadline formats exact attacker/defender rank sentence', () => {

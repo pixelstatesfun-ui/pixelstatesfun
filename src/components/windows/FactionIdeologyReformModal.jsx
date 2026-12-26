@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 import { useEffect, useMemo, useState } from 'preact/compat';
 import { t } from 'ttag';
 import FactionGovernanceEmblem from '../FactionGovernanceEmblem.jsx';
@@ -162,13 +163,13 @@ const FactionIdeologyReformModal = ({
     ? selectedCulture.portraitUrl
     : selectedIdeology.portraitUrl;
   const heroPortraitPosition = showingCultureHero
-    ? selectedCulture.portraitPosition
-    : selectedIdeology.portraitPosition;
+    ? selectedCulture.portraitPosition || '50% 18%'
+    : selectedIdeology.portraitPosition || '50% 18%';
   const heroEmblemId = showingCultureHero
     ? selectedCulture.emblemId
     : selectedIdeology.emblemId;
   const heroAccent = showingCultureHero
-    ? selectedCulture.theme.gold
+    ? (selectedCulture.theme.gold || selectedCulture.theme.accent)
     : selectedIdeology.accent;
   const heroEyebrow = showingCultureHero
     ? t`Culture Heritage`
@@ -181,11 +182,15 @@ const FactionIdeologyReformModal = ({
     : selectedIdeology.tagline;
 
   return (
-    <div className="fc-reform-overlay" role="dialog" aria-modal="true" aria-label={t`Reform Faction Culture & Ideology`}>
-      <button
-        type="button"
+    <div
+      className="fc-reform-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t`Reform Faction Culture & Ideology`}
+    >
+      <div
         className="fc-reform-backdrop"
-        aria-label={t`Close reform dialog`}
+        aria-hidden="true"
         onClick={() => {
           if (!submitting) onClose?.();
         }}
@@ -195,59 +200,100 @@ const FactionIdeologyReformModal = ({
         style={cultureThemeStyle}
         data-faction-culture={selectedCulture.id}
       >
-        <div className="fc-reform-header">
-          <div className="fc-reform-header-copy">
-            <span className="fc-wizard-eyebrow">{t`One-Time Constitutional Reform`}</span>
-            <h3>{t`Reform Faction Culture & Ideology`}</h3>
-            <p>
-              {t`Current:`} <strong>{currentCulture.name}</strong> ·{' '}
-              <strong>{currentIdeology.name}</strong> ({currentSubIdeology.name}) ·{' '}
-              <strong>{currentGovernment.name}</strong>
-            </p>
-          </div>
-          <button
-            type="button"
-            className="fc-reform-close-btn"
-            aria-label={t`Close`}
-            disabled={submitting}
-            onClick={() => onClose?.()}
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="fc-reform-warning" role="note">
-          <strong>{t`Permanent One-Time Action:`}</strong>{' '}
-          {t`Each faction can reform its culture, ideology, and government only once in its entire lifetime. Review both Culture and Ideology tabs before confirming — any incompatible government or tax rates will adjust automatically.`}
-        </div>
-
-        <div className="fc-wizard-stage">
-          {/* Left Hero Preview + Sub-Ideology & Government Selection */}
-          <article className="fc-wizard-hero-card is-step-ideology">
-            <div className="fc-wizard-portrait-frame">
-              <img
-                src={heroPortraitUrl}
-                alt={heroTitle}
-                className="fc-wizard-portrait-img"
-                style={{ objectPosition: heroPortraitPosition }}
-              />
-              <div className="fc-wizard-portrait-scrim" aria-hidden="true" />
-              <div className="fc-wizard-portrait-crest" style={{ borderColor: heroAccent }}>
-                <FactionGovernanceEmblem
-                  emblemId={heroEmblemId}
-                  size={24}
-                  color={heroAccent}
-                />
-              </div>
+        {/* Pinned Top Chrome: Title, Warning & Section Tabs */}
+        <header className="fc-reform-top">
+          <div className="fc-reform-header">
+            <div className="fc-reform-header-copy">
+              <span className="fc-wizard-eyebrow">{t`One-Time Constitutional Reform`}</span>
+              <h3>{t`Reform Faction Culture & Ideology`}</h3>
+              <p>
+                {t`Current:`} <strong>{currentCulture.name}</strong> ·{' '}
+                <strong>{currentIdeology.name}</strong> ({currentSubIdeology.name}) ·{' '}
+                <strong>{currentGovernment.name}</strong>
+              </p>
             </div>
+            <button
+              type="button"
+              className="fc-reform-close-btn"
+              aria-label={t`Close`}
+              disabled={submitting}
+              onClick={() => onClose?.()}
+            >
+              ✕
+            </button>
+          </div>
 
-            <div className="fc-wizard-hero-body">
-              <div className="fc-wizard-hero-heading">
+          <div className="fc-reform-warning" role="note">
+            <strong>{t`Permanent One-Time Action:`}</strong>{' '}
+            {t`Each faction can reform its culture, ideology, and government only once. Review both tabs before confirming — incompatible governments or tax caps adjust automatically.`}
+          </div>
+
+          <div className="fc-reform-tab-bar" role="tablist" aria-label={t`Reform Sections`}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'culture'}
+              className={`fc-reform-tab-btn${activeTab === 'culture' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('culture')}
+            >
+              <FactionGovernanceEmblem
+                emblemId={selectedCulture.emblemId}
+                size={16}
+                color={selectedCulture.theme.gold || selectedCulture.theme.accent}
+              />
+              <span>{t`Culture`}</span>
+              <small>{selectedCulture.shortLabel || selectedCulture.name}</small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'ideology'}
+              className={`fc-reform-tab-btn${activeTab === 'ideology' ? ' is-active' : ''}`}
+              onClick={() => setActiveTab('ideology')}
+            >
+              <FactionGovernanceEmblem
+                emblemId={selectedIdeology.emblemId}
+                size={16}
+                color={selectedIdeology.accent}
+              />
+              <span>{t`Ideology & Gov`}</span>
+              <small>{selectedIdeology.name}</small>
+            </button>
+          </div>
+        </header>
+
+        {/* Scrollable Two-Column Stage (independent scroll panes on PC, unified smooth scroll on mobile) */}
+        <div className="fc-reform-body">
+          {/* Left Hero Preview + Sub-Ideology & Government Selection */}
+          <article
+            className={`fc-wizard-hero-card fc-reform-hero-card${showingCultureHero ? ' is-culture-hero' : ' is-step-ideology'}`}
+          >
+            <div className="fc-reform-hero-top">
+              <div className="fc-wizard-portrait-frame">
+                <img
+                  src={heroPortraitUrl}
+                  alt={heroTitle}
+                  className="fc-wizard-portrait-img"
+                  style={{ objectPosition: heroPortraitPosition }}
+                />
+                <div className="fc-wizard-portrait-scrim" aria-hidden="true" />
+                <div className="fc-wizard-portrait-crest" style={{ borderColor: heroAccent }}>
+                  <FactionGovernanceEmblem
+                    emblemId={heroEmblemId}
+                    size={22}
+                    color={heroAccent}
+                  />
+                </div>
+              </div>
+
+              <div className="fc-wizard-hero-heading fc-reform-hero-heading">
                 <span className="fc-wizard-eyebrow">{heroEyebrow}</span>
                 <h3 className="fc-wizard-system-title">{heroTitle}</h3>
                 <p className="fc-wizard-system-tagline">{heroTagline}</p>
               </div>
+            </div>
 
+            <div className="fc-wizard-hero-body">
               {showingCultureHero ? (
                 <div className="fc-wizard-detail-block">
                   {selectedCulture.bannerUrl ? (
@@ -308,10 +354,12 @@ const FactionIdeologyReformModal = ({
                               setLocalError('');
                             }}
                           >
-                            <span className="fc-subideology-option-name">{sub.name}</span>
-                            {sub.isLiberal ? (
-                              <span className="fc-subideology-tag">{t`45/d NAP`}</span>
-                            ) : null}
+                            <span className="fc-subideology-option-row">
+                              <span className="fc-subideology-option-name">{sub.name}</span>
+                              {sub.isLiberal ? (
+                                <span className="fc-subideology-tag">{t`45/d NAP`}</span>
+                              ) : null}
+                            </span>
                           </button>
                         );
                       })}
@@ -356,9 +404,12 @@ const FactionIdeologyReformModal = ({
 
                     {selectedGovernment.id === 'democracy' && (
                       <div className="fc-term-config">
-                        <label htmlFor="fc-reform-term-slider" className="fc-wizard-meta-label">
-                          {t`Election Term Length`}: <strong>{electionTermDays} {t`days`}</strong>
-                        </label>
+                        <div className="fc-term-config-head">
+                          <label htmlFor="fc-reform-term-slider" className="fc-wizard-meta-label">
+                            {t`Election Term Length`}
+                          </label>
+                          <strong>{electionTermDays} {t`days`}</strong>
+                        </div>
                         <input
                           id="fc-reform-term-slider"
                           type="range"
@@ -366,7 +417,12 @@ const FactionIdeologyReformModal = ({
                           max={MAX_DEMOCRACY_TERM_DAYS}
                           step={1}
                           value={electionTermDays}
-                          onChange={(e) => setElectionTermDays(clampElectionTermDays(e.target.value))}
+                          onInput={(e) => setElectionTermDays(
+                            clampElectionTermDays(e.currentTarget.value),
+                          )}
+                          onChange={(e) => setElectionTermDays(
+                            clampElectionTermDays(e.currentTarget.value),
+                          )}
                         />
                         <div className="fc-term-scale">
                           <span>{MIN_DEMOCRACY_TERM_DAYS}d</span>
@@ -378,82 +434,14 @@ const FactionIdeologyReformModal = ({
                   </div>
                 </>
               )}
-
-              {/* Live Reform Summary */}
-              <div className="fc-reform-summary-strip">
-                <span>
-                  {t`Selected:`} <strong>{selectedCulture.name}</strong> ·{' '}
-                  <strong>{selectedIdeology.name}</strong>
-                  {selectedSubIdeology ? ` (${selectedSubIdeology.name})` : ''} ·{' '}
-                  <strong>{selectedGovernment.name}</strong>
-                </span>
-              </div>
-
-              {displayedError ? (
-                <div className="fc-wizard-error" role="alert">
-                  {displayedError}
-                </div>
-              ) : null}
-
-              <div className="fc-wizard-actions">
-                <button
-                  type="button"
-                  className="fc-btn fc-btn-secondary"
-                  disabled={submitting}
-                  onClick={() => onClose?.()}
-                >
-                  {t`Cancel`}
-                </button>
-                <button
-                  type="button"
-                  className="fc-btn fc-btn-primary"
-                  disabled={submitting || !hasChanges || !selectedSubIdeology}
-                  onClick={handleConfirm}
-                >
-                  {submitting ? t`Applying Reform...` : t`Confirm One-Time Reform`}
-                </button>
-              </div>
             </div>
           </article>
 
-          {/* Right Selection Catalog with Culture / Ideology Switcher */}
-          <section className="fc-wizard-catalog">
-            <div className="fc-reform-tab-bar" role="tablist" aria-label={t`Reform Sections`}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'culture'}
-                className={`fc-reform-tab-btn${activeTab === 'culture' ? ' is-active' : ''}`}
-                onClick={() => setActiveTab('culture')}
-              >
-                <FactionGovernanceEmblem
-                  emblemId={selectedCulture.emblemId}
-                  size={16}
-                  color={selectedCulture.theme.gold}
-                />
-                <span>{t`Culture`}</span>
-                <small>{selectedCulture.shortLabel}</small>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'ideology'}
-                className={`fc-reform-tab-btn${activeTab === 'ideology' ? ' is-active' : ''}`}
-                onClick={() => setActiveTab('ideology')}
-              >
-                <FactionGovernanceEmblem
-                  emblemId={selectedIdeology.emblemId}
-                  size={16}
-                  color={selectedIdeology.accent}
-                />
-                <span>{t`Ideology & Gov`}</span>
-                <small>{selectedIdeology.name}</small>
-              </button>
-            </div>
-
+          {/* Right Selection Catalog */}
+          <section className="fc-wizard-picker fc-reform-picker">
             {activeTab === 'culture' ? (
               <>
-                <div className="fc-catalog-heading">
+                <div className="fc-picker-head">
                   <h4>{t`Choose Faction Culture`}</h4>
                   <span>{FACTION_CULTURES.length} {t`cultures`}</span>
                 </div>
@@ -467,28 +455,32 @@ const FactionIdeologyReformModal = ({
                         type="button"
                         role="radio"
                         aria-checked={isSelected}
-                        className={`fc-culture-card${isSelected ? ' is-selected' : ''}`}
+                        className={`fc-picker-card fc-culture-card${isSelected ? ' is-selected' : ''}`}
+                        style={getCultureThemeStyle(culture.id)}
                         onClick={() => handleSelectCulture(culture.id)}
                       >
-                        <div className="fc-culture-card-media">
+                        <div className="fc-picker-thumb">
                           <img
                             src={culture.portraitUrl}
-                            alt={culture.name}
+                            alt=""
                             loading="lazy"
-                            style={{ objectPosition: culture.portraitPosition }}
+                            style={{ objectPosition: culture.portraitPosition || '50% 18%' }}
                           />
-                          <div className="fc-culture-card-scrim" aria-hidden="true" />
-                          <span className="fc-culture-card-crest">
+                          <div className="fc-picker-thumb-scrim" aria-hidden="true" />
+                          {isCurrent ? (
+                            <span className="fc-default-tag fc-picker-thumb-tag">{t`Current`}</span>
+                          ) : null}
+                          <span className="fc-picker-thumb-emblem">
                             <FactionGovernanceEmblem
                               emblemId={culture.emblemId}
                               size={16}
-                              color={culture.theme.gold}
+                              color={culture.theme.gold || culture.theme.accent}
                             />
                           </span>
                         </div>
-                        <div className="fc-culture-card-footer">
-                          <strong>{culture.shortLabel}</strong>
-                          <small>{isCurrent ? t`Current` : culture.roles.owner}</small>
+                        <div className="fc-picker-card-copy">
+                          <strong>{culture.shortLabel || culture.name}</strong>
+                          <small>{isCurrent ? t`Current culture` : culture.roles.owner}</small>
                         </div>
                       </button>
                     );
@@ -497,7 +489,7 @@ const FactionIdeologyReformModal = ({
               </>
             ) : (
               <>
-                <div className="fc-catalog-heading">
+                <div className="fc-picker-head">
                   <h4>{t`Choose New Ideology`}</h4>
                   <span>{FACTION_IDEOLOGIES.length} {t`ideologies`}</span>
                 </div>
@@ -511,18 +503,22 @@ const FactionIdeologyReformModal = ({
                         type="button"
                         role="radio"
                         aria-checked={isSelected}
-                        className={`fc-ideology-card${isSelected ? ' is-selected' : ''}`}
+                        className={`fc-picker-card fc-ideology-card${isSelected ? ' is-selected' : ''}`}
+                        style={{ '--fc-card-accent': ideology.accent }}
                         onClick={() => handleSelectIdeology(ideology.id)}
                       >
-                        <div className="fc-ideology-card-media">
+                        <div className="fc-picker-thumb fc-picker-thumb-tall">
                           <img
                             src={ideology.portraitUrl}
-                            alt={ideology.name}
+                            alt=""
                             loading="lazy"
-                            style={{ objectPosition: ideology.portraitPosition }}
+                            style={{ objectPosition: ideology.portraitPosition || '50% 18%' }}
                           />
-                          <div className="fc-culture-card-scrim" aria-hidden="true" />
-                          <span className="fc-culture-card-crest" style={{ borderColor: ideology.accent }}>
+                          <div className="fc-picker-thumb-scrim" aria-hidden="true" />
+                          {isCurrent ? (
+                            <span className="fc-default-tag fc-picker-thumb-tag">{t`Current`}</span>
+                          ) : null}
+                          <span className="fc-picker-thumb-emblem" style={{ borderColor: ideology.accent }}>
                             <FactionGovernanceEmblem
                               emblemId={ideology.emblemId}
                               size={18}
@@ -530,13 +526,9 @@ const FactionIdeologyReformModal = ({
                             />
                           </span>
                         </div>
-                        <div className="fc-ideology-card-body">
-                          <div className="fc-ideology-card-title-row">
-                            <strong>{ideology.name}</strong>
-                            {isCurrent ? (
-                              <span className="fc-default-tag">{t`Current`}</span>
-                            ) : null}
-                          </div>
+                        <div className="fc-picker-card-copy">
+                          <strong>{ideology.name}</strong>
+                          <small>{ideology.subIdeologies.length} {t`branches`}</small>
                           <p>{ideology.tagline}</p>
                         </div>
                       </button>
@@ -547,6 +539,45 @@ const FactionIdeologyReformModal = ({
             )}
           </section>
         </div>
+
+        {/* Always-Reachable Pinned Action Footer */}
+        <footer className="fc-reform-footer">
+          {displayedError ? (
+            <div className="fc-wizard-error fc-reform-error" role="alert">
+              {displayedError}
+            </div>
+          ) : null}
+
+          <div className="fc-reform-footer-bar">
+            <div className="fc-reform-summary-strip">
+              <span>
+                {t`Selected:`} <strong>{selectedCulture.name}</strong> ·{' '}
+                <strong>{selectedIdeology.name}</strong>
+                {selectedSubIdeology ? ` (${selectedSubIdeology.name})` : ''} ·{' '}
+                <strong>{selectedGovernment.name}</strong>
+              </span>
+            </div>
+
+            <div className="fc-reform-actions">
+              <button
+                type="button"
+                className="fc-wizard-btn-secondary"
+                disabled={submitting}
+                onClick={() => onClose?.()}
+              >
+                {t`Cancel`}
+              </button>
+              <button
+                type="button"
+                className="fc-wizard-btn-confirm"
+                disabled={submitting || !hasChanges || !selectedSubIdeology}
+                onClick={handleConfirm}
+              >
+                {submitting ? t`Applying Reform...` : t`Confirm One-Time Reform`}
+              </button>
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );

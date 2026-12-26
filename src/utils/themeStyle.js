@@ -12,6 +12,7 @@ export const REMOVED_STYLE_ALIASES = Object.freeze({
 export const DARK_STYLE_NAMES = Object.freeze(new Set([
   'pixelstates',
   'oriental',
+  'midnight',
 ]));
 
 export function normalizeStyleName(style, availableStyles = null) {

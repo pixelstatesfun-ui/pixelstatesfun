@@ -11,10 +11,26 @@ import { escapeMd } from '../../core/utils.js';
 
 export default function userContextMenu(store, args) {
   const {
-    name, uid, setChannel, addToInput, msgId, channelId,
+    name, uid, setChannel, addToInput, msgId, channelId, msgText, onReply,
   } = args;
 
-  const items = [{
+  const items = [];
+  if (typeof onReply === 'function') {
+    items.push({
+      id: 'rp',
+      type: 'func',
+      func: () => {
+        onReply({
+          msgId,
+          author: name,
+          uid,
+          snippet: msgText || '',
+        });
+      },
+      text: t`Reply`,
+    });
+  }
+  items.push({
     id: 'pi',
     type: 'func',
     func: () => {
@@ -59,7 +75,7 @@ export default function userContextMenu(store, args) {
       store.dispatch(setUserBlock(uid, name, true));
     },
     text: t`Block`,
-  }];
+  });
 
   if (msgId && channelId && Number(uid) === store.getState().user.id) {
     items.push({

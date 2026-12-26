@@ -2455,3 +2455,231 @@ msgstr "Încheiat automat după 3 zile de inactivitate (${ atkPx } px vs ${ defP
 #~ msgctxt "keybinds"
 #~ msgid "C"
 #~ msgstr "C"
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "Herald din"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "Măria Ta, ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "a acceptat"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "generoasa noastră"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "ofertă de pace."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "Ducele meu, ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "a acceptat pacea"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "cu foștii lor inamici"
+
+#: src/components/diplomacy
+msgid "Terms"
+msgstr "Termeni"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "în următorii termeni"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "Bine!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "Bine! (${ remainingCount } în plus)"
+
+#: src/components/diplomacy
+msgid "Diplomacy"
+msgstr "Diplomație"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "Steagul facțiunii emitente: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "Steagul facțiunii țintă: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "Cucerirea ${ defenderName } de către ${ attackerName }"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "RĂZBOI!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "Basileus al meu, ticăloșii din"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } a declarat război"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "împotriva ${ defenderName }! Pregătiți-vă de luptă..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "Invocă"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "drept Casus Belli!"
+
+#: src/components/diplomacy
+msgid "OK (${ remainingCount } more)"
+msgstr "OK (${ remainingCount } în plus)"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "Alege zona de editat"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "Alege un instrument și marchează pe hartă"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "Ascunde coordonate"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "Sari"
+
+#: src/components/diplomacy
+msgid "Template"
+msgstr "Șablon"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "Auto-protejează ${ ownTagLabel }"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "Finalizează forma (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Undo"
+msgstr "Anulează"
+
+#: src/components/diplomacy
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "Trage pentru a muta · Derulează sau ciupește pentru zoom"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "Trage pe hartă pentru a desena un dreptunghi"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "Atinge colțurile pe hartă pentru a contura zona"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "Adaugă încă ${ 3 - ptsCount } punct(e) pentru a închide forma"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "Atinge punctul verde sau Finalizează forma mai jos"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "Desenează o buclă în jurul zonei"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "Protejează automat un șablon mai jos"
+
+#: src/components/diplomacy
+msgid "Incoming Proposal"
+msgstr "Propunere primită"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "Așteaptă aprobare"
+
+#: src/components/diplomacy
+msgid "Quick duration"
+msgstr "Durată rapidă"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "Cealaltă facțiune a aprobat încheierea NAP cu [${ otherTag }]. Confirmi?"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "Soliciți încheierea NAP cu [${ otherTag }]? Și cealaltă facțiune trebuie să aprobe."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "Alege Casus Belli"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "Casus Belli"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "Obiectiv"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "Obiectiv de război"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "Cucerire"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "Raid de frontieră"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "Umilește rivalul"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "Hegemonie imperială"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "Declararea războiului cu ${ selectedCb.label } costă ${ warDiplomaticCost } monede din trezorerie."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "Declară război — ${ selectedCb.label } (${ warDiplomaticCost } monede)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "Nu te poți alătura unei coaliții împotriva unei facțiuni cu care ai un pact de neagresiune activ."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "Nu poți crea o coaliție împotriva unei facțiuni cu care ai un pact de neagresiune activ."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "Nu te poți alătura unui război împotriva unei facțiuni cu care ai un pact de neagresiune activ."

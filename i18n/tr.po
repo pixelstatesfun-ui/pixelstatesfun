@@ -10711,3 +10711,203 @@ msgstr "Sunucuda PATREON_CREATOR_ACCESS_TOKEN tanımlandığında canlı paket a
 #~ msgctxt "keybinds"
 #~ msgid "C"
 #~ msgstr "C"
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "Elçi geldiği yer:"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "Hükümdarım, ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "kabul etti"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "cömert"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "barış teklifimizi."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "Düküm, ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "barışı kabul etti"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "eski düşmanlarıyla:"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "şu şartlar altında"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "Güzel!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "Güzel! (${ remainingCount } daha)"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "Barış gönderen örgüt bayrağı: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "Barış hedef örgüt bayrağı: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "${ attackerName } - ${ defenderName } Fethi"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "SAVAŞ!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "Basileusum, şu alçak domuzlar:"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } savaş ilan etti"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "${ defenderName } üzerine! Savaşa hazırlanın..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "Gerekçeleri:"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "Casus Belli olarak!"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "Düzenlenecek bölgeyi seçin"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "Bir araç seçin ve haritada işaretleyin"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "Koordinatları Gizle"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "Git"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "${ ownTagLabel } Otomatik Koru"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "Şekli Bitir (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "Haritayı kaydırmak için sürükle · Yakınlaştırmak için kaydır veya kıstır"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "Dikdörtgen bölge çizmek için haritada sürükle"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "Bölge sınırını çizmek için haritada köşelere dokun"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "Şekli kapatmak için ${ 3 - ptsCount } nokta daha ekle"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "Yeşil başlangıç noktasına veya aşağıdaki Şekli Bitir düğmesine dokun"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "Bölgenin etrafına bir döngü çiz"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "Aşağıda bir şablon görselini otomatik koru"
+
+#: src/components/diplomacy
+msgid "Incoming Proposal"
+msgstr "Gelen Teklif"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "Onay Bekleniyor"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "Diğer örgüt [${ otherTag }] ile NAP iptalini onayladı. İptali onaylıyor musunuz?"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "[${ otherTag }] ile NAP iptali talep edilsin mi? Diğer örgüt de onaylamalıdır."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "Savaş Sebebi Seç (Casus Belli)"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "Savaş Sebebi"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "Hedef"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "Savaş Hedefi"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "Fetih"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "Sınır Baskını"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "Rakibi Küçük Düşür"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "İmparatorluk Hegemonyası"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "${ selectedCb.label } ile savaş ilan etmek Örgüt Hazinenizden ${ warDiplomaticCost } coin harcar."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "Savaş İlan Et — ${ selectedCb.label } (${ warDiplomaticCost } Coin)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "Aktif Saldırmazlık Paktınız (NAP) bulunan bir örgüte karşı koalisyona katılamazsınız."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "Aktif Saldırmazlık Paktınız (NAP) bulunan bir örgütü hedef alan koalisyon oluşturamazsınız."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "Aktif Saldırmazlık Paktınız (NAP) bulunan bir örgüte karşı savaşa katılamazsınız."

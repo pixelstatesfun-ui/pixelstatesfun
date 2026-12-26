@@ -9,6 +9,13 @@ import {
   getEffectiveDiplomaticCost,
   getEffectiveUnionDuesPercent,
 } from '../../utils/factionGovernance.js';
+import {
+  DEFAULT_CASUS_BELLI_ID,
+  SELECTABLE_CASUS_BELLI,
+  getCasusBelliById,
+  getCasusBelliWarCost,
+} from '../../utils/casusBelli.js';
+import { hasActiveNapBetween } from '../../utils/diplomacyRules.js';
 
 async function factionRequest(path, options = {}) {
   const response = await fetch(`/api/factions${path}`, {
@@ -159,6 +166,7 @@ const FactionSystemTab = ({
   const [napTerritory, setNapTerritory] = useState(null);
   const [inspectingNap, setInspectingNap] = useState(null);
   const [warTarget, setWarTarget] = useState('');
+  const [warCasusBelli, setWarCasusBelli] = useState(DEFAULT_CASUS_BELLI_ID);
   const [allianceName, setAllianceName] = useState('');
   const [allianceTag, setAllianceTag] = useState('');
   const [allianceTerms, setAllianceTerms] = useState('');
@@ -519,7 +527,8 @@ const FactionSystemTab = ({
     ? (Number(data.viewFaction?.id) === Number(resolvedFaction?.id) ? data.viewFaction : {})
     : (data.viewFaction || faction);
   const factionIdeology = viewFaction?.ideology || faction?.ideology;
-  const warDiplomaticCost = getEffectiveDiplomaticCost(90, factionIdeology);
+  const selectedCb = getCasusBelliById(warCasusBelli);
+  const warDiplomaticCost = getCasusBelliWarCost(90, factionIdeology, selectedCb.id);
   const unionDiplomaticCost = getEffectiveDiplomaticCost(30, factionIdeology);
   const unionDuesPercent = getEffectiveUnionDuesPercent({
     founderIdeology: factionIdeology,
@@ -873,9 +882,11 @@ const FactionSystemTab = ({
                     submitJson('/diplomacy/declare-war', 'POST', {
                       factionId: faction.id,
                       targetFactionId: Number(warTarget),
+                      casusBelli: warCasusBelli,
                     }).then((result) => {
                       if (result) {
                         setWarTarget('');
+                        setWarCasusBelli(DEFAULT_CASUS_BELLI_ID);
                         if (result.warDeclaration) {
                           const evt = new CustomEvent('factionwardeclared', {
                             detail: result.warDeclaration,
@@ -897,7 +908,7 @@ const FactionSystemTab = ({
                 >
                   <h4>{t`Declare War`}</h4>
                   <p className="faction-cost-hint">
-                    {t`Declaring war costs ${warDiplomaticCost} coins from your Faction Treasury.`}
+                    {t`Declaring war with ${selectedCb.label} costs ${warDiplomaticCost} coins from your Faction Treasury.`}
                   </p>
                   <FactionTargetPicker
                     factionId={faction.id}
@@ -905,12 +916,41 @@ const FactionSystemTab = ({
                     value={warTarget}
                     onChange={setWarTarget}
                   />
+                  <fieldset className="cb-picker-fieldset">
+                    <legend className="cb-picker-legend">{t`Choose Casus Belli (War Justification)`}</legend>
+                    <div className="cb-picker-grid" role="radiogroup" aria-label={t`Casus Belli`}>
+                      {SELECTABLE_CASUS_BELLI.map((cb) => {
+                        const cbCost = getCasusBelliWarCost(90, factionIdeology, cb.id);
+                        const isSelected = selectedCb.id === cb.id;
+                        return (
+                          <button
+                            key={cb.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            className={`cb-card is-${cb.tone}${isSelected ? ' is-selected' : ''}`}
+                            onClick={() => setWarCasusBelli(cb.id)}
+                          >
+                            <span className="cb-card-head">
+                              <span className="cb-card-title">
+                                <span aria-hidden="true">{cb.icon}</span>{' '}
+                                {cb.label}
+                              </span>
+                              <span className="cb-card-cost">{t`${cbCost}c`}</span>
+                            </span>
+                            <span className="cb-card-desc">{cb.shortDesc}</span>
+                            <span className="cb-card-goal">{t`Goal`}: {cb.peaceGoal}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
                   <button
                     type="submit"
                     className="faction-btn danger"
                     disabled={!warTarget}
                   >
-                    {t`Declare War (${warDiplomaticCost} Coins)`}
+                    {t`Declare War — ${selectedCb.label} (${warDiplomaticCost} Coins)`}
                   </button>
                 </form>
               )}
@@ -1284,6 +1324,11 @@ const FactionSystemTab = ({
                       {data.warCalls.map((call) => {
                         const isUnionLeader = call.warType === 'union_leader';
                         const isUnionMember = call.warType === 'union_member';
+                        const hasNapWithEnemy = hasActiveNapBetween(
+                          allianceFactionId || faction?.id,
+                          call.enemyFactionId,
+                          data.naps,
+                        );
                         return (
                           <article key={call.id} className="faction-alliance-card war-call-card">
                             <div className="war-call-copy">
@@ -1300,12 +1345,18 @@ const FactionSystemTab = ({
                                     ? t`Your Union Leader approved entering this war. Accept to join the war, or leave the Union (you cannot rejoin until this war ends).`
                                     : t`Your ally is summoning your faction to join their active war.`}
                               </p>
+                              {hasNapWithEnemy && (
+                                <p className="errormessage" role="alert">
+                                  {t`Cannot join a war against a faction you have an active Non-Aggression Pact with.`}
+                                </p>
+                              )}
                             </div>
                             {leader && (
                               <div className="war-call-actions">
                                 <button
                                   type="button"
                                   className="faction-btn primary sm"
+                                  disabled={hasNapWithEnemy}
                                   onClick={() => submitJson(`/diplomacy/war-calls/${call.id}/respond`, 'POST', {
                                     decision: 'accept',
                                   })}
@@ -1499,6 +1550,8 @@ const FactionSystemTab = ({
                   const full = isBilateral && memberTotal >= 2;
                   const isTarget = alliance.allianceType === 'coalition'
                     && Number(alliance.targetFactionId) === Number(allianceFactionId);
+                  const hasNapWithTarget = alliance.allianceType === 'coalition'
+                    && hasActiveNapBetween(allianceFactionId, alliance.targetFactionId, data.naps);
                   const action = allianceAction?.id === alliance.id ? allianceAction : null;
                   const pending = requestPending || (action?.pending ?? false);
                   const accepted = Boolean(acceptedAllianceTerms[alliance.id]);
@@ -1616,9 +1669,14 @@ const FactionSystemTab = ({
                           )}
                           {full && !joined && <p>{t`This bilateral alliance already has two factions.`}</p>}
                           {isTarget && <p>{t`The coalition target cannot join the coalition.`}</p>}
+                          {!joined && !isTarget && hasNapWithTarget && (
+                            <p role="alert" className="errormessage">
+                              {t`Cannot join a coalition against a faction you have an active Non-Aggression Pact with.`}
+                            </p>
+                          )}
                           {action?.error && <p role="alert" className="errormessage">{action.error}</p>}
                           {action?.message && <p role="status">{action.message}</p>}
-                          {!joined && !action?.message && (invited || !pending) && leader && !inAnotherAlliance && !full && !isTarget && (
+                          {!joined && !action?.message && (invited || !pending) && leader && !inAnotherAlliance && !full && !isTarget && !hasNapWithTarget && (
                             <div className="faction-alliance-join">
                               <label>
                                 <input
@@ -2088,12 +2146,19 @@ const FactionSystemTab = ({
                 ))}
               </fieldset>
               {allianceType === 'coalition' && (
-                <FactionTargetPicker
-                  factionId={faction.id}
-                  label={t`Coalition target`}
-                  value={allianceTarget}
-                  onChange={setAllianceTarget}
-                />
+                <>
+                  <FactionTargetPicker
+                    factionId={faction.id}
+                    label={t`Coalition target`}
+                    value={allianceTarget}
+                    onChange={setAllianceTarget}
+                  />
+                  {allianceTarget && hasActiveNapBetween(faction.id, allianceTarget, data.naps) && (
+                    <p role="alert" className="errormessage">
+                      {t`Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with.`}
+                    </p>
+                  )}
+                </>
               )}
               <label>
                 {t`Pact name`}
@@ -2140,7 +2205,10 @@ const FactionSystemTab = ({
               <button
                 type="submit"
                 className="faction-btn primary"
-                disabled={allianceType === 'coalition' && !allianceTarget}
+                disabled={
+                  allianceType === 'coalition'
+                  && (!allianceTarget || hasActiveNapBetween(faction.id, allianceTarget, data.naps))
+                }
               >{t`Create Pact`}</button>
             </form>
           )}

@@ -14,6 +14,7 @@ import MovementControls from './buttons/MovementControls.jsx';
 import Palette from './Palette.jsx';
 import Alert from './Alert.jsx';
 import WarDeclarationPopup from './WarDeclarationPopup.jsx';
+import PeaceAgreementPopup from './PeaceAgreementPopup.jsx';
 import RareDropBanner from './RareDropBanner.jsx';
 import TemplatePlacementBar from './TemplatePlacementBar.jsx';
 import HistorySelect from './HistorySelect.jsx';
@@ -41,6 +42,7 @@ const UI = () => {
     <>
       <Alert />
       <WarDeclarationPopup />
+      <PeaceAgreementPopup />
       <RareDropBanner />
       <TemplatePlacementBar />
       <MovementControls />

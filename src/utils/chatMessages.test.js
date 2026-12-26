@@ -8,6 +8,11 @@ import {
   mergeChannelHistory,
   getChatMessageKey,
   buildChatViewChannelIds,
+  orderTopBarChannels,
+  formatReplyPreviewText,
+  encodeReplyMessage,
+  parseReplyMessage,
+  getReplyInputMaxLength,
 } from './chatMessages.js';
 
 function makeMsg(msgId, text, uid = 10, ts = 1700000000) {
@@ -93,3 +98,74 @@ test('buildChatViewChannelIds merges active channelViews with extra channelId wi
   const withExtra = buildChatViewChannelIds({ 1: 1 }, 12);
   assert.deepEqual(withExtra.sort((a, b) => a - b), [1, 12]);
 });
+
+test('orderTopBarChannels enforces en -> int -> art -> language -> faction order and sorts DMs separately', () => {
+  const channels = {
+    0: [
+      [4, 'tr', 100, null, true, null],
+      [3, 'art', 100, null, true, null],
+      [2, 'int', 100, null, true, null],
+      [1, 'en', 100, null, true, null],
+    ],
+    1: [
+      [20, 'OlderDM', 1000, 900, false, null],
+      [21, 'NewestDM', 2500, 1000, false, null],
+    ],
+    2: [
+      [30, 'SquadAlpha', 1800, 1800, false, null],
+    ],
+    3: [
+      [10, 'Golden Horde', 2200, 2000, false, null],
+      [11, 'Allied Command', 1900, 1900, false, null],
+    ],
+  };
+
+  const { barChannels, dmChannels, groupChannels } = orderTopBarChannels(channels);
+  assert.deepEqual(
+    barChannels.map((c) => c.name),
+    ['en', 'int', 'art', 'tr', 'Golden Horde', 'Allied Command'],
+  );
+  assert.deepEqual(
+    dmChannels.map((c) => c.name),
+    ['NewestDM', 'OlderDM'],
+  );
+  assert.deepEqual(
+    groupChannels.map((c) => c.name),
+    ['SquadAlpha'],
+  );
+  // Original DM array must not be mutated in place
+  assert.equal(channels[1][0][1], 'OlderDM');
+});
+
+test('encodeReplyMessage and parseReplyMessage round-trip cleanly within 200 chars and strip nested quotes', () => {
+  const encoded = encodeReplyMessage(
+    { msgId: 404, author: 'Aurelia', msg: 'Hold the (-120, 480) fort!' },
+    'On my way right now!',
+  );
+  assert.ok(encoded.length <= 200);
+  const parsed = parseReplyMessage(encoded);
+  assert.deepEqual(parsed.reply, {
+    msgId: 404,
+    author: 'Aurelia',
+    snippet: 'Hold the (-120, 480) fort!',
+  });
+  assert.equal(parsed.body, 'On my way right now!');
+
+  // Replying to a reply strips the nested prefix instead of stacking prefixes
+  const nestedPreview = formatReplyPreviewText(encoded);
+  assert.equal(nestedPreview, 'On my way right now!');
+
+  // Normal messages and greentext are untouched
+  const normal = parseReplyMessage('>greentext stays greentext');
+  assert.equal(normal.reply, null);
+  assert.equal(normal.body, '>greentext stays greentext');
+
+  // Remaining input length budget accounts for prefix length
+  const budget = getReplyInputMaxLength({
+    msgId: 999999,
+    author: 'Commander_LongName_Test',
+    msg: 'A very long original message that should be truncated cleanly inside the quote',
+  });
+  assert.ok(budget >= 20 && budget < 200);
+});
+

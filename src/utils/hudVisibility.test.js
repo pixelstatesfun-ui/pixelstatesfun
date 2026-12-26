@@ -152,15 +152,15 @@ test('computeMusicDockLeft positions music bar cleanly right of CoordinatesBox w
   });
   assert.equal(grown, 200);
 
-  // Mobile 390px viewport reserves room for 33px 2x2 bottom-right buttons + music dock
+  // Mobile 390px viewport reserves room for 40px 2x2 bottom-right buttons + music dock
   const mobileLeft = computeMusicDockLeft({ coorRight: 106, viewportWidth: 390 });
   assert.equal(mobileLeft, 112);
-  assert.ok(mobileLeft + 90 <= 390 - 85);
+  assert.ok(mobileLeft + 90 <= 390 - 100);
 
-  // Narrow 360px phone keeps music dock clear of 30px bottom-right buttons
+  // Narrow 360px phone keeps music dock clear of 36px bottom-right buttons
   const narrowLeft = computeMusicDockLeft({ coorRight: 94, viewportWidth: 360 });
   assert.equal(narrowLeft, 100);
-  assert.ok(narrowLeft + 82 <= 360 - 76);
+  assert.ok(narrowLeft + 82 <= 360 - 89);
 });
 
 test('getDefaultQuickAccessOpen collapses left quick-access column on mobile phones only', () => {

@@ -2710,3 +2710,235 @@ msgstr "انتهت الحرب بين ${ lblA } و${ lblB } بالتعادل"
 #: src/components/windows/DiplomaticNews.jsx
 msgid "Ended automatically after 3 days of inactivity (${ atkPx } px vs ${ defPx } px). No NAP was established."
 msgstr "انتهت تلقائياً بعد 3 أيام من عدم النشاط (${ atkPx } بكسل مقابل ${ defPx } بكسل). لم يتم إنشاء اتفاقية عدم اعتداء."
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "مبعوث من"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "مولاي الملك، ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "قبل"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "عرض السلام"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "السخي الخاص بنا."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "مولاي الدوق، ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "قبل السلام"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "مع أعدائهم السابقين"
+
+#: src/components/diplomacy
+msgid "Terms"
+msgstr "الشروط"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "وفقاً للشروط التالية"
+
+#: src/components/diplomacy
+msgid "Go to"
+msgstr "انتقل إلى"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "حسناً!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "حسناً! (${ remainingCount } أخرى)"
+
+#: src/components/diplomacy
+msgid "Diplomacy"
+msgstr "الدبلوماسية"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "علم الفصيل المرسل للسلام: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "علم الفصيل المستهدف: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "غزو ${ attackerName } لـ ${ defenderName }"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "حرب!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "مولاي الباسيليوس، الأوغاد في"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } أعلن الحرب"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "على ${ defenderName }! استعدوا للمعركة..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "يتذرعون بـ"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "كسبب للحرب!"
+
+#: src/components/diplomacy
+msgid "OK (${ remainingCount } more)"
+msgstr "موافق (${ remainingCount } أخرى)"
+
+#: src/components/diplomacy
+msgid "OK"
+msgstr "موافق"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "اختر المنطقة للتعديل"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "اختر أداة وحدد على الخريطة"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "إخفاء الإحداثيات"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "انتقال"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "حماية تلقائية لـ ${ ownTagLabel }"
+
+#: src/components/diplomacy
+msgid "Templates"
+msgstr "القوالب"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "إنهاء الشكل (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Undo"
+msgstr "تراجع"
+
+#: src/components/diplomacy
+msgid "Zoom"
+msgstr "تكبير"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "اسحب لتحريك الخريطة · مرّر أو اقرص للتكبير"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "اسحب على الخريطة لرسم مستطيل"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "اضغط الزوايا على الخريطة لتحديد المنطقة"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "أضف ${ 3 - ptsCount } نقطة أخرى لإغلاق الشكل"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "اضغط النقطة الخضراء أو إنهاء الشكل أدناه"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "ارسم حلقة حول المنطقة"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "احمِ صورة القالب تلقائياً أدناه"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "بانتظار الموافقة"
+
+#: src/components/diplomacy
+msgid "Quick duration"
+msgstr "مدة سريعة"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "وافق الفصيل الآخر على إنهاء معاهدة عدم الاعتداء مع [${ otherTag }]. هل توافق؟"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "هل تريد طلب إنهاء معاهدة عدم الاعتداء مع [${ otherTag }]؟ يجب أن يوافق الطرف الآخر أيضاً."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "اختر سبب الحرب (Casus Belli)"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "سبب الحرب"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "الهدف"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "هدف الحرب"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "فتح"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "غارة حدودية"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "إذلال المنافس"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "هيمنة إمبراطورية"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "إعلان الحرب بـ ${ selectedCb.label } يكلف ${ warDiplomaticCost } عملة من خزينة الفصيل."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "إعلان الحرب — ${ selectedCb.label } (${ warDiplomaticCost } عملة)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "لا يمكنك الانضمام إلى تحالف ضد فصيل لديك معه ميثاق عدم اعتداء نشط."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "لا يمكنك إنشاء تحالف يستهدف فصيلاً لديك معه ميثاق عدم اعتداء نشط."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "لا يمكنك الانضمام إلى حرب ضد فصيل لديك معه ميثاق عدم اعتداء نشط."

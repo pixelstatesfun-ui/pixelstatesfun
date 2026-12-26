@@ -2436,3 +2436,231 @@ msgstr "Zakończona automatycznie po 3 dniach bezczynności (${ atkPx } px vs ${
 
 #~ msgid "No Proxies Allowed :("
 #~ msgstr "Proxy jest niedozwolone"
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "Herold z"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "Mój Królu, ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "przyjął"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "naszą hojną"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "propozycję pokoju."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "Mój Książę, ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "zawarł pokój"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "ze swoimi dawnymi wrogami"
+
+#: src/components/diplomacy
+msgid "Terms"
+msgstr "Warunki"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "na następujących warunkach"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "Dobrze!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "Dobrze! (jeszcze ${ remainingCount })"
+
+#: src/components/diplomacy
+msgid "Diplomacy"
+msgstr "Dyplomacja"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "Flaga frakcji proponującej pokój: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "Flaga frakcji docelowej: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "${ attackerName } — podbój ${ defenderName }"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "WOJNA!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "Mój Basileusie, te łotry z"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } wypowiedział wojnę"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "${ defenderName }! Przygotujcie się do bitwy..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "Wskazują"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "jako swoje Casus Belli!"
+
+#: src/components/diplomacy
+msgid "OK (${ remainingCount } more)"
+msgstr "OK (jeszcze ${ remainingCount })"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "Wybierz strefę do edycji"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "Wybierz narzędzie i zaznacz na mapie"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "Ukryj współrzędne"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "Skocz"
+
+#: src/components/diplomacy
+msgid "Template"
+msgstr "Szablon"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "Autoochrona ${ ownTagLabel }"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "Zakończ kształt (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Undo"
+msgstr "Cofnij"
+
+#: src/components/diplomacy
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "Przeciągnij, aby przesunąć · Kółko lub szczypnięcie do powiększenia"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "Przeciągnij na mapie, aby narysować prostokąt"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "Klikaj rogi na mapie, aby obrysować strefę"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "Dodaj jeszcze ${ 3 - ptsCount } pkt, aby zamknąć"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "Kliknij zielony punkt lub Zakończ kształt poniżej"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "Narysuj pętlę wokół strefy"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "Automatycznie chroń obraz szablonu poniżej"
+
+#: src/components/diplomacy
+msgid "Incoming Proposal"
+msgstr "Przychodząca propozycja"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "Oczekuje na zgodę"
+
+#: src/components/diplomacy
+msgid "Quick duration"
+msgstr "Szybki czas"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "Druga frakcja zatwierdziła zakończenie NAP z [${ otherTag }]. Potwierdzić?"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "Zażądać zakończenia NAP z [${ otherTag }]? Druga frakcja musi również wyrazić zgodę."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "Wybierz Casus Belli (Powód wojny)"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "Casus Belli"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "Cel"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "Cel wojny"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "Podbój"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "Najazd graniczny"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "Upokorzenie rywala"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "Imperialna hegemonia"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "Wypowiedzenie wojny (${ selectedCb.label }) kosztuje ${ warDiplomaticCost } monet ze skarbca."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "Wypowiedz wojnę — ${ selectedCb.label } (${ warDiplomaticCost } monet)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "Nie możesz dołączyć do koalicji przeciwko frakcji, z którą masz aktywny pakt o nieagresji."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "Nie możesz utworzyć koalicji przeciwko frakcji, z którą masz aktywny pakt o nieagresji."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "Nie możesz dołączyć do wojny przeciwko frakcji, z którą masz aktywny pakt o nieagresji."

@@ -19,6 +19,7 @@ import {
 import WindowContext from './context/window.js';
 import COMPONENTS from './windows/index.js';
 import WarDeclarationPopup from './WarDeclarationPopup.jsx';
+import PeaceAgreementPopup from './PeaceAgreementPopup.jsx';
 
 const UIPopUp = () => {
   const windowType = useSelector(selectWindowType);
@@ -65,6 +66,7 @@ const UIPopUp = () => {
         </WindowContext.Provider>
       </div>
       <WarDeclarationPopup />
+      <PeaceAgreementPopup />
     </div>
   );
 };

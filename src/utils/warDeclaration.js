@@ -3,6 +3,8 @@
  * HOI4-style Faction War Declaration announcements over WebSocket.
  */
 
+import { getCasusBelliById } from './casusBelli.js';
+
 export const WAR_DECLARATION_PREFIX = '__WAR_DECLARED__:';
 
 export function encodeWarDeclarationEvent(payload) {
@@ -18,9 +20,12 @@ export function decodeWarDeclarationEvent(rawMessage) {
     if (!parsed || typeof parsed !== 'object' || !parsed.attacker || !parsed.defender) {
       return null;
     }
+    const rawCb = parsed.casusBelli ? String(parsed.casusBelli).trim().slice(0, 64) : '';
+    const cb = rawCb ? getCasusBelliById(rawCb) : null;
     return {
       id: String(parsed.id || `${parsed.attacker.id || 'a'}-${parsed.defender.id || 'd'}-${parsed.declaredAt || Date.now()}`),
       declaredAt: Number(parsed.declaredAt) || Date.now(),
+      casusBelli: cb ? (cb.id === 'conquest' && rawCb && rawCb.toLowerCase() !== 'conquest' ? rawCb : cb.label) : 'Conquest',
       attacker: {
         id: Number(parsed.attacker.id) || 0,
         tag: String(parsed.attacker.tag || ''),

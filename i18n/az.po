@@ -2458,3 +2458,231 @@ msgstr "3 gün fəaliyyətsizlikdən sonra avtomatik bitdi (${ atkPx } px - ${ d
 
 #~ msgid "your IP"
 #~ msgstr "sizin IP'niz"
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "Elçi gəldi:"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "Hökmdarım, ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "qəbul etdi"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "səxavətli"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "sülh təklifimizi."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "Hersoqum, ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "sülh bağladı"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "keçmiş düşmənləri ilə"
+
+#: src/components/diplomacy
+msgid "Terms"
+msgstr "Şərtlər"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "aşağıdakı şərtlərlə"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "Yaxşı!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "Yaxşı! (daha ${ remainingCount })"
+
+#: src/components/diplomacy
+msgid "Diplomacy"
+msgstr "Diplomatiya"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "Sülh göndərən tərəfin bayrağı: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "Hədəf tərəfin bayrağı: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "${ attackerName } tərəfindən ${ defenderName } fəthi"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "MÜHARİBƏ!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "Basileusum, alçaq"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } müharibə elan etdi"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "${ defenderName } üzərinə! Döyüşə hazırlaşın..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "Səbəb kimi"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "Casus Belli göstərirlər!"
+
+#: src/components/diplomacy
+msgid "OK (${ remainingCount } more)"
+msgstr "OK (daha ${ remainingCount })"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "Redaktə ediləcək zonanı seçin"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "Alət seçib xəritədə işarələyin"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "Koordinatları gizlət"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "Keç"
+
+#: src/components/diplomacy
+msgid "Template"
+msgstr "Şablon"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "${ ownTagLabel } avtomatik qoru"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "Formanı bitir (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Undo"
+msgstr "Geri al"
+
+#: src/components/diplomacy
+msgid "Zoom"
+msgstr "Yaxınlaşdır"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "Xəritəni sürüşdürün · Yaxınlaşdırmaq üçün fırladın və ya çimdikləyin"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "Düzbucaqlı zona çəkmək üçün xəritədə sürüşdürün"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "Zonanı çəkmək üçün xəritədə künclərə toxunun"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "Formanı bağlamaq üçün daha ${ 3 - ptsCount } nöqtə əlavə edin"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "Yaşıl başlanğıc nöqtəsinə və ya Formanı bitir düyməsinə toxunun"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "Zonanın ətrafında ilmə çəkin"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "Aşağıda şablon şəklini avtomatik qoruyun"
+
+#: src/components/diplomacy
+msgid "Incoming Proposal"
+msgstr "Gələn təklif"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "Təsdiq gözləyir"
+
+#: src/components/diplomacy
+msgid "Quick duration"
+msgstr "Sürətli müddət"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "Digər fraksiya [${ otherTag }] ilə NAP ləğvini təsdiqlədi. Təsdiqləyirsiniz?"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "[${ otherTag }] ilə NAP ləğvi tələb edilsin? Digər tərəf də təsdiqləməlidir."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "Müharibə Səbəbi Seç (Casus Belli)"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "Müharibə Səbəbi"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "Hədəf"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "Müharibə Hədəfi"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "Fəth"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "Sərhəd Basqını"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "Rəqibi Alçalt"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "İmperiya Hegemoniyası"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "${ selectedCb.label } ilə müharibə elan etmək xəzinədən ${ warDiplomaticCost } sikkə çıxır."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "Müharibə Elan Et — ${ selectedCb.label } (${ warDiplomaticCost } sikkə)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "Aktiv Hücum Etməmə Paktınız (NAP) olan bir qruplaşmaya qarşı koalisiyaya qoşula bilməzsiniz."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "Aktiv Hücum Etməmə Paktınız (NAP) olan bir qruplaşmaya qarşı koalisiya yarada bilməzsiniz."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "Aktiv Hücum Etməmə Paktınız (NAP) olan bir qruplaşmaya qarşı müharibəyə qoşula bilməzsiniz."

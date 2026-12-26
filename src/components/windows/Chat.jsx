@@ -22,12 +22,18 @@ import useLink from '../hooks/link.js';
 import useStayScrolled from '../hooks/stayScrolled.js';
 import ChatMessage from '../ChatMessage.jsx';
 import FileUpload from '../FileUpload.jsx';
-import ChannelDropDown from '../ChannelDropDown.jsx';
+import ChatChannelBar from '../ChatChannelBar.jsx';
 import {
   CHANNEL_TYPES, EVENT_USER_NAME, USERLVL,
 } from '../../core/constants.js';
 import { escapeMd } from '../../core/utils.js';
-import { getChatMessageKey } from '../../utils/chatMessages.js';
+import {
+  encodeReplyMessage,
+  formatReplyPreviewText,
+  getChatMessageKey,
+  getReplyInputMaxLength,
+  orderTopBarChannels,
+} from '../../utils/chatMessages.js';
 
 import {
   markChannelAsRead, sendChatMessage, sendChatTyping, refCountChatChannel,
@@ -52,9 +58,10 @@ const Chat = () => {
     stopTimeout: null,
   });
   const typingTimersRef = useRef(new Map());
+  const highlightTimerRef = useRef(null);
 
-  const [btnSize, setBtnSize] = useState(20);
   const [typingUsers, setTypingUsers] = useState({});
+  const [replyTarget, setReplyTarget] = useState(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [emojiCategory, setEmojiCategory] = useState('unsorted');
   const [emojis, setEmojis] = useState([]);
@@ -196,7 +203,7 @@ const Chat = () => {
   []);
 
   const [
-    channelName, channelType, channelMuted, channelAvatarId,
+    channelName, channelType, channelMuted,
   ] = useMemo(() => {
     let retValue;
     const types = Object.keys(channels);
@@ -206,7 +213,7 @@ const Chat = () => {
         const typeChannel = typeChannels[u];
         if (typeChannel[0] === chatChannel) {
           retValue = [
-            typeChannel[1], Number(types[i]), typeChannel[4], typeChannel[5],
+            typeChannel[1], Number(types[i]), typeChannel[4],
           ];
           break;
         }
@@ -215,22 +222,21 @@ const Chat = () => {
     if (retValue) {
       return retValue;
     }
-    return ['', CHANNEL_TYPES.PUBLIC, true, null];
+    return ['', CHANNEL_TYPES.PUBLIC, true];
   }, [chatChannel, channels]);
 
   const blockedIds = useMemo(() => blocked.map(([id]) => id), [blocked]);
 
   useEffect(() => {
-    if (channelName) {
-      setTitle(`${t`Channel`}: ${channelName}`);
-    } else {
+    setTitle(t`Chat`);
+    if (!channelName) {
       /*
-       * set channel if not exists
+       * set channel if not exists (prefer en -> int -> art -> language -> faction)
        */
-      let replacementChannel = channels[CHANNEL_TYPES.PUBLIC]?.[0];
-      if (!replacementChannel) {
-        replacementChannel = channels[CHANNEL_TYPES.FACTION]?.[0];
-      }
+      const { barChannels } = orderTopBarChannels(channels);
+      const replacementChannel = barChannels[0]?.channelArray
+        || channels[CHANNEL_TYPES.PUBLIC]?.[0]
+        || channels[CHANNEL_TYPES.FACTION]?.[0];
       if (replacementChannel) {
         setChannel(replacementChannel[0]);
       }
@@ -359,13 +365,82 @@ const Chat = () => {
     }
   }, [emojiMoveCategory, emojiMoving, selectedEmojiFilenames]);
 
-  const openUserCm = useCallback((x, y, userName, uid, msgId, channelId) => {
+  const handleReplyToMessage = useCallback((target) => {
+    if (!ownName || !target || !target.author) {
+      return;
+    }
+    setReplyTarget({
+      msgId: Number(target.msgId) || 0,
+      author: target.author,
+      uid: Number(target.uid) || 0,
+      snippet: formatReplyPreviewText(target.snippet ?? '', 48),
+    });
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [ownName]);
+
+  const handleCancelReply = useCallback(() => {
+    setReplyTarget(null);
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, []);
+
+  const handleJumpToReply = useCallback((targetMsgId) => {
+    const numericId = Number(targetMsgId);
+    if (!Number.isSafeInteger(numericId) || numericId <= 0 || !listRef.current) {
+      return;
+    }
+    const targetElem = listRef.current.querySelector(
+      `[data-msg-id="${numericId}"]`,
+    );
+    if (!targetElem) {
+      return;
+    }
+    targetElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const prevHighlighted = listRef.current.querySelectorAll(
+      '.chatmsg-reply-highlight',
+    );
+    prevHighlighted.forEach(
+      (el) => el.classList.remove('chatmsg-reply-highlight'),
+    );
+    // Force reflow so rapid repeated clicks re-trigger highlight animation
+    void targetElem.offsetWidth;
+    targetElem.classList.add('chatmsg-reply-highlight');
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = setTimeout(() => {
+      targetElem.classList.remove('chatmsg-reply-highlight');
+      highlightTimerRef.current = null;
+    }, 1600);
+  }, []);
+
+  const openChannelSettings = useCallback((evt) => {
+    openMenu(
+      'CHANNEL', evt.clientX, evt.clientY, {
+        cid: chatChannel, type: channelType, muted: channelMuted,
+      }, 'tr',
+    );
+  }, [openMenu, chatChannel, channelType, channelMuted]);
+
+  const openUserCm = useCallback((
+    x, y, userName, uid, msgId, channelId, msgText,
+  ) => {
     openMenu(
       'USER', x, y, {
-        name: userName, uid, setChannel, addToInput, msgId, channelId,
+        name: userName,
+        uid,
+        setChannel,
+        addToInput,
+        msgId,
+        channelId,
+        msgText,
+        onReply: ownName ? handleReplyToMessage : undefined,
       },
     );
-  }, [setChannel, addToInput, openMenu]);
+  }, [setChannel, addToInput, openMenu, ownName, handleReplyToMessage]);
 
   const { stayScrolled, scrollBottom } = useStayScrolled(listRef, {
     initialScroll: Infinity,
@@ -435,11 +510,14 @@ const Chat = () => {
   }, [stayScrolled]);
 
   useEffect(() => {
-    setTimeout(() => {
-      const fontSize = Math.round(targetRef.current.offsetHeight / 10);
-      setBtnSize(Math.min(28, fontSize));
-    }, 330);
-  }, [targetRef]);
+    setReplyTarget(null);
+  }, [chatChannel]);
+
+  useEffect(() => () => {
+    if (highlightTimerRef.current) {
+      clearTimeout(highlightTimerRef.current);
+    }
+  }, []);
 
   async function handleSubmit(evt) {
     evt.preventDefault();
@@ -465,11 +543,18 @@ const Chat = () => {
       if (!inptMsg) {
         return;
       }
+      const outgoingMsg = replyTarget
+        ? encodeReplyMessage(replyTarget, inptMsg, 200)
+        : inptMsg;
+      if (!outgoingMsg) {
+        return;
+      }
       // send message via websocket
       pendingOwnScrollRef.current = true;
-      dispatch(sendChatMessage(inptMsg, chatChannel));
+      dispatch(sendChatMessage(outgoingMsg, chatChannel));
       scrollBottom();
       inputRef.current.value = '';
+      setReplyTarget(null);
     } finally {
       waitingForUploadRef.current = false;
     }
@@ -480,6 +565,13 @@ const Chat = () => {
       ref={targetRef}
       className="chat-container"
     >
+      <ChatChannelBar
+        setChatChannel={setChannel}
+        chatChannel={chatChannel}
+        channelType={channelType}
+        channelName={channelName}
+        onOpenSettings={openChannelSettings}
+      />
       <ul
         className="chatarea"
         ref={listRef}
@@ -518,13 +610,40 @@ const Chat = () => {
                 pixelRankId={message[14]}
                 factionBannerUrl={message[15]}
                 key={getChatMessageKey(message, idx)}
+                ownName={ownName}
                 openCm={openUserCm}
+                onReply={ownName ? handleReplyToMessage : undefined}
+                onJumpToReply={handleJumpToReply}
                 scrollRef={scrollRef}
                 compact={chatCompact}
               />
             )))
         }
       </ul>
+      {ownName && replyTarget && (
+        <div className="chat-reply-bar" role="status" aria-live="polite">
+          <span className="chat-reply-bar-icon" aria-hidden="true">↩</span>
+          <div className="chat-reply-bar-content">
+            <span className="chat-reply-bar-author">
+              {t`Replying to`} <strong>{replyTarget.author}</strong>
+            </span>
+            {replyTarget.snippet && (
+              <span className="chat-reply-bar-snippet">
+                {replyTarget.snippet}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="chat-reply-bar-cancel"
+            title={t`Cancel reply`}
+            aria-label={t`Cancel reply`}
+            onClick={handleCancelReply}
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <div
         className="chatinput"
         key="iptfl"
@@ -709,13 +828,18 @@ const Chat = () => {
               onKeyDown={(evt) => {
                 if (evt.key === 'Enter') {
                   handleSubmit(evt);
+                } else if (evt.key === 'Escape' && replyTarget) {
+                  evt.preventDefault();
+                  setReplyTarget(null);
                 }
               }}
               autoComplete="off"
-              maxLength="200"
+              maxLength={getReplyInputMaxLength(replyTarget, 200)}
               type="text"
               className="chtipt"
-              placeholder={t`Chat here`}
+              placeholder={replyTarget
+                ? `${t`Reply to`} ${replyTarget.author}...`
+                : t`Chat here`}
             />
             <FileUpload
               key="fui"
@@ -751,14 +875,6 @@ const Chat = () => {
             {t`You must be logged in to chat`}
           </div>
         )}
-        <ChannelDropDown
-          key="cdd"
-          setChatChannel={setChannel}
-          chatChannel={chatChannel}
-          channelName={channelName}
-          channelType={channelType}
-          channelAvatarId={channelAvatarId}
-        />
       </div>
       {Object.values(typingUsers).length > 0 && (
         <div className="chat-typing-indicator" aria-live="polite">
@@ -767,25 +883,6 @@ const Chat = () => {
           ))}
         </div>
       )}
-      <div
-        className="chatlink"
-        style={{
-          fontSize: btnSize,
-        }}
-      >
-        <span
-          onClick={(evt) => {
-            openMenu(
-              'CHANNEL', evt.clientX, evt.clientY, {
-                cid: chatChannel, type: channelType, muted: channelMuted,
-              }, 'tr',
-            );
-          }}
-          role="button"
-          title={t`Channel settings`}
-          tabIndex={-1}
-        >⚙</span>
-      </div>
     </div>
   );
 };

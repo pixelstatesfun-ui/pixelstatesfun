@@ -41,8 +41,8 @@ import {
   pRefresh, pAlert, patchState,
 } from '../store/actions/index.js';
 import { fetchMe, notify } from '../store/actions/thunks.js';
-import detectMalware from '../core/malwareDetection.js';
 import { decodeWarDeclarationEvent } from '../utils/warDeclaration.js';
+import { decodePeaceAgreementEvent } from '../utils/peaceAgreement.js';
 import { decodeRareDropEvent } from '../utils/inventoryAndChests.js';
 import {
   buildChatViewChannelIds,
@@ -93,11 +93,6 @@ class SocketClient {
     this.onPageShow = this.onPageShow.bind(this);
 
     setInterval(this.checkHealth, 2000);
-    setInterval(() => {
-      if (this.isOpen() && !(typeof document !== 'undefined' && document.hidden)) {
-        detectMalware(this);
-      }
-    }, 60000);
 
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this.onVisibilityChange);
@@ -490,7 +485,6 @@ class SocketClient {
     // flush queue
     this.processMsgQueue();
     this.pixelTransferController?.onSocketOpen?.();
-    detectMalware(this);
   }
 
   setCanvas(canvasId) {
@@ -645,6 +639,13 @@ class SocketClient {
         if (warDeclaration) {
           window.dispatchEvent(new CustomEvent('factionwardeclared', {
             detail: warDeclaration,
+          }));
+          break;
+        }
+        const peaceAgreement = decodePeaceAgreementEvent(val);
+        if (peaceAgreement) {
+          window.dispatchEvent(new CustomEvent('factionpeaceagreed', {
+            detail: peaceAgreement,
           }));
           break;
         }

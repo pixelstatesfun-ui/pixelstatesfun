@@ -10138,3 +10138,203 @@ msgstr "Automatisch beëindigd na 3 dagen inactiviteit (${ atkPx } px vs ${ defP
 #~ msgctxt "keybinds"
 #~ msgid "C"
 #~ msgstr "C"
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "Heraut uit"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "Mijn Koning, ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "heeft geaccepteerd"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "ons royale"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "vredesaanbod."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "Mijn Hertog, ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "sloot vrede"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "met hun voormalige vijanden"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "onder de volgende voorwaarden"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "Prima!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "Prima! (${ remainingCount } meer)"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "Vlag vredesaanbieder: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "Vlag doelwitfactie: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "${ attackerName } verovering van ${ defenderName }"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "OORLOG!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "Mijn Basileus, het gespuis in"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } verklaarde de oorlog"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "aan ${ defenderName }! Maak u klaar voor de strijd..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "Zij noemen"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "als hun Casus Belli!"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "Kies te bewerken zone"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "Kies een tool en markeer op de kaart"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "Coördinaten verbergen"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "Spring"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "Bescherm ${ ownTagLabel } automatisch"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "Vorm voltooien (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "Sleep om te verplaatsen · Scroll of knijp om te zoomen"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "Sleep op de kaart om een rechthoek te tekenen"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "Tik hoeken aan om de zone te omlijnen"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "Voeg nog ${ 3 - ptsCount } punt(en) toe om te sluiten"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "Tik op de groene startpunt of Vorm voltooien hieronder"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "Teken een lus rond de zone"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "Bescherm hieronder automatisch een sjabloonafbeelding"
+
+#: src/components/diplomacy
+msgid "Incoming Proposal"
+msgstr "Inkomend voorstel"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "Wacht op goedkeuring"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "De andere factie heeft het beëindigen van het NAP met [${ otherTag }] goedgekeurd. Bevestigen?"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "Beëindiging van het NAP met [${ otherTag }] aanvragen? De andere factie moet ook instemmen."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "Kies Casus Belli (Oorlogsreden)"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "Casus Belli"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "Doel"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "Oorlogsdoel"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "Verovering"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "Grensaanval"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "Rivaal vernederen"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "Imperiale hegemonie"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "Oorlog verklaren met ${ selectedCb.label } kost ${ warDiplomaticCost } munten uit de schatkist."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "Oorlog verklaren — ${ selectedCb.label } (${ warDiplomaticCost } munten)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "Je kunt je niet aansluiten bij een coalitie tegen een factie waarmee je een actief niet-aanvalspact hebt."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "Je kunt geen coalitie oprichten tegen een factie waarmee je een actief niet-aanvalspact hebt."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "Je kunt niet deelnemen aan een oorlog tegen een factie waarmee je een actief niet-aanvalspact hebt."

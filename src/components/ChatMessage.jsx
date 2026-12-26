@@ -1,4 +1,5 @@
 import { memo } from 'preact/compat';
+import { t } from 'ttag';
 import { useSelector } from '../store/react-redux/index.js';
 
 import MdParagraph from './markdown/MdParagraph.jsx';
@@ -11,6 +12,7 @@ import { getUrlFromMediaIdAndName } from '../utils/media/utils.js';
 import { cdn } from '../utils/utag.js';
 import { getPixelRankById } from '../core/pixelRanks.js';
 import { getStaffIconName } from '../utils/flagMapping.js';
+import { parseReplyMessage } from '../utils/chatMessages.js';
 import PixelRankBadge from './PixelRankBadge.jsx';
 
 // ID 573 is the 100th registered account in the current user list.
@@ -35,7 +37,10 @@ function ChatMessage({
   flagLegit,
   avatarId,
   attachments,
+  ownName,
   openCm,
+  onReply,
+  onJumpToReply,
   scrollRef,
   compact,
 }) {
@@ -76,14 +81,16 @@ function ChatMessage({
     backgroundColor: isDarkMode ? '#111827' : '#fffaf2',
   } : undefined;
 
+  const { reply, body } = parseReplyMessage(msg);
+
   let className = 'msg';
   if (isInfo) {
     className += ' info';
   } else if (isEvent) {
     className += ' event';
-  } else if (msg.charAt(0) === '>') {
+  } else if (body.charAt(0) === '>') {
     className += ' greentext';
-  } else if (msg.charAt(0) === '<') {
+  } else if (body.charAt(0) === '<') {
     className += ' redtext';
   }
   if (vipTier >= 2) {
@@ -125,7 +132,9 @@ function ChatMessage({
         cursor: 'pointer',
       }}
       onClick={(event) => {
-        openCm(event.clientX, event.clientY, displayName, uid, msgId, channelId);
+        openCm(
+          event.clientX, event.clientY, displayName, uid, msgId, channelId, body,
+        );
       }}
     >
       <img
@@ -201,23 +210,80 @@ function ChatMessage({
     </span>
   );
 
+  const isReplyToSelf = Boolean(
+    reply && ownName && reply.author.toLowerCase() === ownName.toLowerCase(),
+  );
+
+  const replyQuote = reply && (
+    <button
+      type="button"
+      className={`chatmsg-reply-quote${isReplyToSelf ? ' reply-to-self' : ''}${
+        reply.msgId > 0 ? ' clickable' : ''
+      }`}
+      onClick={() => {
+        if (reply.msgId > 0 && typeof onJumpToReply === 'function') {
+          onJumpToReply(reply.msgId);
+        }
+      }}
+      title={reply.msgId > 0 ? t`Jump to replied message` : undefined}
+    >
+      <span className="chatmsg-reply-quote-icon" aria-hidden="true">↩</span>
+      <span className="chatmsg-reply-quote-author">{reply.author}</span>
+      {reply.snippet && (
+        <span className="chatmsg-reply-quote-snippet">{reply.snippet}</span>
+      )}
+    </button>
+  );
+
+  const replyButton = typeof onReply === 'function' && (
+    <button
+      type="button"
+      className="chatmsg-reply-btn"
+      title={t`Reply`}
+      aria-label={`${t`Reply`} ${displayName}`}
+      onClick={(evt) => {
+        evt.stopPropagation();
+        onReply({
+          msgId,
+          author: displayName,
+          uid,
+          snippet: body,
+        });
+      }}
+    >
+      ↩
+    </button>
+  );
+
   if (compact) {
     return (
-      <li className="chatmsg compact" style={factionBackground}>
-        {msgUser}
-        <MdParagraph
-          text={msg}
-          className={className}
-          attachmentInfo={attachments}
-          scrollRef={scrollRef}
-          compact
-        />
+      <li
+        className={`chatmsg compact${reply ? ' has-reply' : ''}`}
+        style={factionBackground}
+        data-msg-id={msgId > 0 ? msgId : undefined}
+      >
+        {replyQuote}
+        <div className="chatmsg-compact-line">
+          {msgUser}
+          <MdParagraph
+            text={body}
+            className={className}
+            attachmentInfo={attachments}
+            scrollRef={scrollRef}
+            compact
+          />
+          {replyButton}
+        </div>
       </li>
     );
   }
 
   return (
-    <li className="chatmsg full" style={factionBackground}>
+    <li
+      className={`chatmsg full${reply ? ' has-reply' : ''}`}
+      style={factionBackground}
+      data-msg-id={msgId > 0 ? msgId : undefined}
+    >
       <Avatar
         uid={uid}
         isDarkMode={isDarkMode}
@@ -226,14 +292,16 @@ function ChatMessage({
         avatarGlow={avatarGlow}
       />
       <div className="msgcontent">
+        {replyQuote}
         <div className="msgheader">
           {msgUser}
           <span className="chatts">
             {getDateTimeString(ts)}
           </span>
+          {replyButton}
         </div>
         <MdParagraph
-          text={msg}
+          text={body}
           className={className}
           attachmentInfo={attachments}
           scrollRef={scrollRef}

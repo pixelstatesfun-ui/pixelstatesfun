@@ -10105,3 +10105,203 @@ msgstr "Publik"
 
 #~ msgid "Give Everyone A Fish"
 #~ msgstr "Jepini të gjithëve një peshk"
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "Lajmëtari nga"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "Mbreti im, ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "pranoi"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "ofertën tonë bujare"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "për paqe."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "Duka im, ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "pranoi paqen"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "me armiqtë e tyre të dikurshëm"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "me kushtet e mëposhtme"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "Mirë!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "Mirë! (${ remainingCount } të tjera)"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "Flamuri i dërguesit të paqes: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "Flamuri i fraksionit të synuar: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "Pushtimi i ${ defenderName } nga ${ attackerName }"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "LUFTË!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "Basileusi im, të poshtrit në"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } shpalli luftë"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "kundër ${ defenderName }! Përgatituni për betejë..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "Ata përmendin"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "si Casus Belli të tyre!"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "Zgjidhni zonën për redaktim"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "Zgjidhni një mjet dhe shënoni në hartë"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "Fshih koordinatat"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "Shko"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "Mbroj automatikisht ${ ownTagLabel }"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "Përfundo formën (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "Tërhiq për të lëvizur · Rrotullo ose zmadho me gishta"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "Tërhiq në hartë për të vizatuar një drejtkëndësh"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "Prek qoshet në hartë për të skicuar zonën"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "Shto edhe ${ 3 - ptsCount } pikë për të mbyllur formën"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "Prek pikën e gjelbër të fillimit ose Përfundo formën"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "Vizato një lak rreth zonës"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "Mbroj automatikisht një shabllon më poshtë"
+
+#: src/components/diplomacy
+msgid "Incoming Proposal"
+msgstr "Propozim hyrës"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "Në pritje të miratimit"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "Fraksioni tjetër miratoi përfundimin e NAP me [${ otherTag }]. E miratoni?"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "Të kërkohet përfundimi i NAP me [${ otherTag }]? Edhe pala tjetër duhet ta miratojë."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "Zgjidh Casus Belli"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "Casus Belli"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "Qëllimi"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "Qëllimi i luftës"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "Pushtim"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "Sulm kufitar"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "Poshtëro rivalin"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "Hegjemoni perandorake"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "Shpallja e luftës me ${ selectedCb.label } kushton ${ warDiplomaticCost } monedha nga thesari."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "Shpall luftë — ${ selectedCb.label } (${ warDiplomaticCost } monedha)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "Nuk mund t’i bashkohesh një koalicioni kundër një fraksioni me të cilin ke një pakt aktiv mossulmi."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "Nuk mund të krijosh një koalicion kundër një fraksioni me të cilin ke një pakt aktiv mossulmi."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "Nuk mund t’i bashkohesh një lufte kundër një fraksioni me të cilin ke një pakt aktiv mossulmi."

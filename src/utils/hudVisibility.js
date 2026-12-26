@@ -171,8 +171,8 @@ export function computeMusicDockLeft({
   const gap = isMobile ? 6 : 8;
   const fallback = isNarrow ? 100 : (isMobile ? 112 : 190);
   const minLeft = isNarrow ? 82 : (isMobile ? 92 : 148);
-  // Reserve space for 2-column bottom-right palette/chat buttons + dock width
-  const reserveRight = isNarrow ? 76 : (isMobile ? 85 : 144);
+  // Reserve space for 2-column bottom-right palette/chat buttons (40px / 36px) + dock width
+  const reserveRight = isNarrow ? 89 : (isMobile ? 100 : 144);
   const minDockWidth = isNarrow ? 82 : (isMobile ? 90 : 190);
   const maxLeft = Math.max(minLeft, Math.floor(viewportWidth - reserveRight - minDockWidth));
 

@@ -9970,3 +9970,203 @@ msgstr "Tự động kết thúc sau 3 ngày không hoạt động (${ atkPx } p
 
 #~ msgid "Change your Mail Adress here:"
 #~ msgstr "Đổi thư mục điện tử của bạn ở đây:"
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "Sứ giả từ"
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "Thưa Đức Vua, ${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "đã chấp nhận"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "lời đề nghị hòa bình"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "rộng lượng của chúng ta."
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "Thưa Công tước, ${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "đã lập lại hòa bình"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "với kẻ thù cũ của họ"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "theo các điều khoản sau"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "Được!"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "Được! (còn ${ remainingCount })"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "Cờ phe gửi hòa ước: ${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "Cờ phe mục tiêu: ${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "${ attackerName } chinh phạt ${ defenderName }"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "CHIẾN TRANH!"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "Thưa Hoàng đế, lũ hèn nhát ở"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } đã tuyên chiến"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "với ${ defenderName }! Hãy chuẩn bị chiến đấu..."
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "Họ viện dẫn"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "làm cớ chiến tranh!"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "Chọn vùng cần chỉnh sửa"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "Chọn công cụ và đánh dấu trên bản đồ"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "Ẩn tọa độ"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "Chuyển"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "Tự bảo vệ ${ ownTagLabel }"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "Hoàn tất hình (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "Kéo để di chuyển · Cuộn hoặc chụm để thu phóng"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "Kéo trên bản đồ để vẽ vùng hình chữ nhật"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "Chạm các góc trên bản đồ để vẽ đường viền"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "Thêm ${ 3 - ptsCount } điểm nữa để khép kín"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "Chạm chấm xanh bắt đầu hoặc Hoàn tất hình bên dưới"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "Vẽ vòng quanh vùng cần chọn"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "Tự động bảo vệ ảnh mẫu ở bên dưới"
+
+#: src/components/diplomacy
+msgid "Incoming Proposal"
+msgstr "Đề xuất gửi đến"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "Đang chờ duyệt"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "Phe kia đã chấp thuận chấm dứt NAP với [${ otherTag }]. Bạn xác nhận chứ?"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "Yêu cầu chấm dứt NAP với [${ otherTag }]? Phe kia cũng phải đồng ý."
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "Chọn lý do chiến tranh (Casus Belli)"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "Lý do chiến tranh"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "Mục tiêu"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "Mục tiêu chiến tranh"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "Chinh phạt"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "Đột kích biên giới"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "Làm bẽ mặt đối thủ"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "Bá quyền đế chế"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "Tuyên chiến với ${ selectedCb.label } tốn ${ warDiplomaticCost } xu từ ngân khố."
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "Tuyên chiến — ${ selectedCb.label } (${ warDiplomaticCost } xu)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "Bạn không thể tham gia liên minh chống lại phe mà bạn đang có hiệp ước không xâm phạm còn hiệu lực."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "Bạn không thể lập liên minh nhắm vào phe mà bạn đang có hiệp ước không xâm phạm còn hiệu lực."
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "Bạn không thể tham gia chiến tranh chống lại phe mà bạn đang có hiệp ước không xâm phạm còn hiệu lực."

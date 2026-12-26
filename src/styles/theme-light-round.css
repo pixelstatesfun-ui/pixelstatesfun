@@ -1,1 +1,1512 @@
-.window{border-radius:5px}.channeldd-category{border-radius:3px}.channeldd{border-radius:5px}.menu,.menuelement{border-radius:10px}.actionbuttons,.cooldownbox,.coorbox,.historyselect,.onlinebox{border-radius:21px}.modal,.popup-modal{border-radius:21px}.popup-fsbtn{border-radius:0 21px 0 0}.Alert{border-radius:12px}.notifybox{border-radius:21px}.att-button,.att-redbutton,.channeldd,.channeldd-button,.chatinput,.menu,.menuelement,.modal-content,.popup,.popup-content,.setitem,.window,button,input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:12px}#palettebox,.actionbuttons,.cooldownbox,.coorbox,.historyselect,.onlinebox{background-color:#eaf4ff;border:1px solid #33485c;color:#172b3e}.menu.MAIN{background:#eaf4ff;border:1px solid #33485c;border-radius:14px;color:#172b3e}.menu.MAIN>.menuelement{margin:4px;border:1px solid #b9ccde;border-radius:9px;background:#f8fbff}.menu.MAIN>.menuelement.selected,.menu.MAIN>.menuelement:hover{background:#d5e9fb}.faction-tabs button.active,.userarea-tabs button.active{background:#d5e9fb;color:#172b3e}.userarea-hero{background:linear-gradient(135deg,#edf7ff,#fffaf4);color:#263a4e}.faction-requirement,.userarea-panel,.userarea-stat{border-radius:14px}:root{--control-bg:#fffaf2;--control-bg-highlight:#f3e8d8;--control-bg-selected:#f8ddc1;--control-txt-color:#43362d;--caption-txt-color:#77685c;--border-seperator-color:#ddc7ad;--menu-bg:rgba(255, 250, 242, 0.97);--settings-tab-bg:#fffaf2;--settings-tab-hover:#f3e8d8;--settings-tab-active:#fffaf2;--settings-tab-indicator:#d77a45}.Alert,.faction-requirement,.modal,.modal-content,.popup,.popup-content,.popup-modal,.setitem,.userarea-panel,.userarea-stat,.win-content,.window{border-color:#ddc7ad;background-color:#fffaf2;color:#43362d}.att-button,.att-redbutton,.channeldd,.channeldd-button,.chatinput,.menu,.menuelement,button,input:not([type=checkbox]):not([type=radio]),select,textarea{border-color:#ddc7ad;background-color:#fffaf2;color:#43362d}.menu.MAIN{border-color:#ddc7ad;background:#fff6e9;color:#43362d}.menu.MAIN>.menuelement{border-color:#ead7c1;background:#fffaf2;color:#43362d}.menu.MAIN>.menuelement.selected,.menu.MAIN>.menuelement:hover,button:hover{background-color:#f3e8d8}.faction-tabs button.active,.userarea-tabs button.active{border-color:#d77a45;background:#f8ddc1;color:#43362d}.userarea-hero{background:linear-gradient(135deg,#f8ddc1,#fffaf2);color:#43362d}:root{--pixelstates-surface:#fffaf2;--pixelstates-raised:#fff4e4;--pixelstates-hover:#f3e8d8;--pixelstates-border:#ddc7ad;--pixelstates-text:#43362d;--pixelstates-muted:#77685c;--pixelstates-accent:#d77a45;--pixelstates-cta-bg:#c4652f;--pixelstates-cta-ink:#ffffff}.quickaccess-buttons .quickaccess-button.actionbuttons{opacity:1;background-color:rgba(255,250,242,.55);border:1.5px solid #ddc7ad;color:#43362d;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(67,54,45,.16)}.quickaccess-buttons .quickaccess-button.actionbuttons svg{opacity:1;filter:drop-shadow(0 1px 1px rgba(255,250,242,.75))}.quickaccess-buttons .quickaccess-button.actionbuttons:hover,.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible{opacity:1;background-color:rgba(243,232,216,.92);border-color:#d77a45;color:#43362d}.quickaccess-buttons .quickaccess-button.actionbuttons:hover svg,.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible svg{filter:none}.window>.win-topbar,.window.USERAREA>.win-topbar{background-color:#fff6e9;border-bottom:1px solid #ddc7ad;color:#43362d}.window>.win-topbar>.win-title,.window.USERAREA>.win-topbar>.win-title{color:#43362d}.window>.win-topbar>.win-title::before,.window.USERAREA>.win-topbar>.win-title::before{background:#d77a45}.window>.win-topbar>.win-topbtn,.window.USERAREA>.win-topbar>.win-topbtn{color:#77685c}.window>.win-topbar>.win-topbtn:hover,.window.USERAREA>.win-topbar>.win-topbtn:hover{background-color:#f3e8d8;border-color:#ddc7ad;color:#43362d}.fstats-segmented button.active{background-color:#f8ddc1;border-color:#d77a45;color:#43362d}.fstats-bar-fill{background:linear-gradient(90deg,#d77a45,#e59c6b)}.quickaccess-standalone.quickaccess-button.actionbuttons{opacity:1;background-color:rgba(255,250,242,.55);border:1.5px solid #ddc7ad;color:#43362d;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 8px rgba(67,54,45,.16)}.quickaccess-standalone.quickaccess-button.actionbuttons svg{opacity:1;filter:drop-shadow(0 1px 1px rgba(255,250,242,.75))}.quickaccess-standalone.quickaccess-button.actionbuttons:hover,.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible{opacity:1;background-color:rgba(248,221,193,.92);border-color:#d77a45;color:#2c221b}.quickaccess-standalone.quickaccess-button.actionbuttons:hover svg,.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible svg{filter:none}
+:root {
+  /* Mediterranean / Andalusian Parchment, Terracotta & Azulejo Cobalt Palette */
+  --lr-parchment-deep: #f2dfc6;
+  --lr-parchment-base: #fffaf2;
+  --lr-parchment-raised: #fff3e2;
+  --lr-parchment-hover: #f3e2cc;
+
+  --lr-terra-bright: #dd733b;
+  --lr-terra: #c65d28;
+  --lr-terra-deep: #a5491b;
+  --lr-terra-tab: #e9d2b5;
+  --lr-terra-tab-hover: #dfc09b;
+  --lr-terra-ink: #ffffff;
+
+  --lr-cobalt: #25648a;
+  --lr-cobalt-soft: rgba(37, 100, 138, 0.24);
+  --lr-ochre: #c68c3e;
+  --lr-ochre-bright: #9d5c1e;
+  --lr-ochre-soft: rgba(198, 140, 62, 0.48);
+  --lr-ochre-glow: rgba(198, 93, 40, 0.26);
+
+  /* 1. Andalusian Azulejo Scallop-Arch & Ceramic Diamond Header Frieze */
+  --lr-frieze-azulejo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='11' viewBox='0 0 64 11'%3E%3Crect width='64' height='11' fill='%23f2dfc6'/%3E%3Crect y='0' width='64' height='1.1' fill='%23c68c3e'/%3E%3Crect y='9.9' width='64' height='1.1' fill='%23c68c3e'/%3E%3Cpath d='M0 9.2 A8 6 0 0 1 16 9.2 A8 6 0 0 1 32 9.2 A8 6 0 0 1 48 9.2 A8 6 0 0 1 64 9.2' fill='none' stroke='%2325648a' stroke-width='1.2'/%3E%3Cpolygon points='8,3 10.6,5.6 8,8.2 5.4,5.6' fill='%23c65d28'/%3E%3Cpolygon points='24,3 26.6,5.6 24,8.2 21.4,5.6' fill='%2325648a'/%3E%3Cpolygon points='40,3 42.6,5.6 40,8.2 37.4,5.6' fill='%23c65d28'/%3E%3Cpolygon points='56,3 58.6,5.6 56,8.2 53.4,5.6' fill='%2325648a'/%3E%3Ccircle cx='16' cy='4' r='1.1' fill='%23c68c3e'/%3E%3Ccircle cx='32' cy='4' r='1.1' fill='%23c68c3e'/%3E%3Ccircle cx='48' cy='4' r='1.1' fill='%23c68c3e'/%3E%3C/svg%3E");
+
+  /* 2. Classical Mediterranean Laurel Chevron & Rosette Frieze */
+  --lr-frieze-laurel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='11' viewBox='0 0 56 11'%3E%3Crect width='56' height='11' fill='%23efe0cb'/%3E%3Crect y='0' width='56' height='1.1' fill='%23c68c3e'/%3E%3Crect y='9.9' width='56' height='1.1' fill='%23c68c3e'/%3E%3Cpath d='M2 5.5 Q9 1.8 16 5.5 Q9 9.2 2 5.5 Z M30 5.5 Q37 1.8 44 5.5 Q37 9.2 30 5.5 Z' fill='none' stroke='%2325648a' stroke-width='1.15'/%3E%3Cpath d='M18 5.5 L23 2.5 L28 5.5 L23 8.5 Z M46 5.5 L51 2.5 L56 5.5 L51 8.5 Z' fill='none' stroke='%23c65d28' stroke-width='1.15'/%3E%3Ccircle cx='9' cy='5.5' r='1.2' fill='%23c65d28'/%3E%3Ccircle cx='23' cy='5.5' r='1.2' fill='%2325648a'/%3E%3Ccircle cx='37' cy='5.5' r='1.2' fill='%23c65d28'/%3E%3Ccircle cx='51' cy='5.5' r='1.2' fill='%2325648a'/%3E%3C/svg%3E");
+
+  /* 3. Iberian Azulejo Quatrefoil Ceramic Lattice Window Tile */
+  --lr-tile-mosaic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M56 14 C64 26 70 36 56 56 C42 36 48 26 56 14 Z M56 98 C64 86 70 76 56 56 C42 76 48 86 56 98 Z M14 56 C26 48 36 42 56 56 C36 70 26 64 14 56 Z M98 56 C86 48 76 42 56 56 C76 70 86 64 98 56 Z' stroke='%2325648a' stroke-width='1.35' stroke-opacity='0.09'/%3E%3Ccircle cx='56' cy='56' r='14' stroke='%23c65d28' stroke-width='1.2' stroke-opacity='0.1' stroke-dasharray='3 3'/%3E%3Ccircle cx='56' cy='56' r='3.2' fill='%23c68c3e' fill-opacity='0.15'/%3E%3Cpath d='M0 24 Q24 24 24 0 M112 24 Q88 24 88 0 M0 88 Q24 88 24 112 M112 88 Q88 88 88 112' stroke='%23c68c3e' stroke-width='1.25' stroke-opacity='0.13'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 4. Alhambra Scalloped Arch & Venetian Filigree Profile Hero Tapestry */
+  --lr-hero-alhambra: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='116' viewBox='0 0 144 116'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 98 Q36 18 72 98 Q108 18 144 98' stroke='%23c65d28' stroke-width='1.6' stroke-opacity='0.2'/%3E%3Cpath d='M72 16 Q96 34 96 62 Q96 84 72 100 Q48 84 48 62 Q48 34 72 16 Z' stroke='%2325648a' stroke-width='1.8' stroke-opacity='0.2' fill='%2325648a' fill-opacity='0.04'/%3E%3Cpath d='M72 28 L82 46 L100 58 L82 70 L72 88 L62 70 L44 58 L62 46 Z' stroke='%23c68c3e' stroke-width='1.4' stroke-opacity='0.24'/%3E%3Ccircle cx='72' cy='58' r='6' stroke='%23c65d28' stroke-width='1.4' stroke-opacity='0.24'/%3E%3Ccircle cx='22' cy='38' r='8' stroke='%23c68c3e' stroke-width='1.2' stroke-opacity='0.18'/%3E%3Ccircle cx='122' cy='38' r='8' stroke='%23c68c3e' stroke-width='1.2' stroke-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 5. Mediterranean 8-Petal Majolica Compass-Star Faction Heraldry */
+  --lr-tile-majolica: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='116' viewBox='0 0 136 116'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolygon points='68,14 78,36 102,34 88,54 108,64 86,74 96,96 74,86 68,104 62,86 40,96 50,74 28,64 48,54 34,34 58,36' stroke='%2325648a' stroke-width='1.5' stroke-opacity='0.18' fill='%2325648a' fill-opacity='0.04'/%3E%3Ccircle cx='68' cy='58' r='18' stroke='%23c65d28' stroke-width='1.5' stroke-opacity='0.22'/%3E%3Ccircle cx='68' cy='58' r='6' fill='%23c68c3e' fill-opacity='0.24'/%3E%3Cpath d='M12 20 L24 20 L24 32 M124 20 L112 20 L112 32 M12 96 L24 96 L24 84 M124 96 L112 96 L112 84' stroke='%23c68c3e' stroke-width='1.4' stroke-opacity='0.22'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 6. Andalusian Zellige Honeycomb Tilework for Inventory / Bazaar */
+  --lr-tile-zellige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='84' viewBox='0 0 96 84'%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpolygon points='24,6 48,20 48,48 24,62 0,48 0,20' stroke='%23c68c3e' stroke-width='1.3' stroke-opacity='0.15'/%3E%3Cpolygon points='72,6 96,20 96,48 72,62 48,48 48,20' stroke='%2325648a' stroke-width='1.3' stroke-opacity='0.12'/%3E%3Cpolygon points='48,48 72,62 72,84 24,84 24,62' stroke='%23c65d28' stroke-width='1.2' stroke-opacity='0.13'/%3E%3Ccircle cx='24' cy='34' r='4' stroke='%23c65d28' stroke-width='1.1' stroke-opacity='0.16'/%3E%3Ccircle cx='72' cy='34' r='4' stroke='%2325648a' stroke-width='1.1' stroke-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
+
+  --control-bg: #fff3e2;
+  --control-bg-highlight: #f3e2cc;
+  --control-bg-selected: #f5d6b6;
+  --control-txt-color: #362820;
+  --caption-txt-color: #6d594b;
+  --error-txt-color: #b91c1c;
+  --border-seperator-color: #d6b68d;
+  --menu-bg: rgba(255, 250, 242, 0.97);
+  --button-bg-pressed: #a5491b;
+  --link-color: #1f5c82;
+
+  --pixelstates-surface: #fffaf2;
+  --pixelstates-raised: #fff3e2;
+  --pixelstates-hover: #f3e2cc;
+  --pixelstates-border: #d6b68d;
+  --pixelstates-text: #362820;
+  --pixelstates-muted: #6d594b;
+  --pixelstates-accent: #c65d28;
+  --pixelstates-cta-bg: #c65d28;
+  --pixelstates-cta-ink: #ffffff;
+
+  --settings-tab-bg: #efe0cb;
+  --settings-tab-hover: #e5cca9;
+  --settings-tab-active: #c65d28;
+  --settings-tab-indicator: #c65d28;
+  --herald-pattern: var(--lr-tile-zellige);
+  --herald-frieze: var(--lr-frieze-azulejo);
+}
+
+/* Links & Typography */
+a:link,
+.modallink {
+  color: #1f5c82;
+}
+
+a:visited {
+  color: #5b4b7a;
+}
+
+a:hover,
+.modallink:hover {
+  color: var(--lr-terra);
+}
+
+h2,
+h3,
+h4,
+.win-title {
+  color: #7c3714;
+}
+
+.userarea-identity .userarea-name,
+.templates-area > h2 {
+  color: #2b1d14;
+}
+
+.modaldesc,
+.modalcvtext,
+.modalinfo,
+.tmpitm-desc,
+.tmpitm-desc span,
+.faction-economy-hint,
+.faction-cost-hint,
+.inv-wallet-label {
+  color: var(--pixelstates-muted);
+}
+
+.modaldivider {
+  background-color: var(--lr-ochre-soft);
+}
+
+.statvalue,
+.inv-wallet-coins,
+.inv-card-qty,
+.faction-unified-stat-treasury .statvalue {
+  color: #9e4316;
+}
+
+/* Signature Rounded Radii (preserving Light-Round silhouette) */
+.att-button,
+.att-redbutton,
+.channeldd,
+.channeldd-button,
+.chatinput,
+.menu,
+.menuelement,
+.modal-content,
+.popup,
+.popup-content,
+.setitem,
+.window,
+button,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 12px;
+}
+
+.modal,
+.popup-modal {
+  border-radius: 18px;
+}
+
+.actionbuttons,
+.cooldownbox,
+.coorbox,
+.historyselect,
+.onlinebox,
+.notifybox {
+  border-radius: 21px;
+}
+
+.faction-requirement,
+.userarea-panel,
+.userarea-stat,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.inv-card,
+.market-row,
+.rtg-card {
+  border-radius: 14px;
+}
+
+/* Warm Ivory Parchment Windows, Modals & Cards with Terracotta-Ochre Framing */
+.window,
+.win-content,
+.modal,
+.modal-content,
+.popup,
+.popup-content,
+.popup-modal,
+.Alert,
+.menu,
+.menu.MAIN,
+.channeldd,
+.setitem,
+.userarea-panel,
+.userarea-stat,
+.faction-requirement,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.currency-hud-popover,
+.inv-market-window,
+.inv-card,
+.inv-active-boost-chip,
+.market-row,
+.rtg-card,
+.rtg-border-box,
+.rtg-font-box,
+.rtg-flag-box,
+.rtg-band-row,
+.rtg-art-row,
+.rtg-flag-loaded-row {
+  background-color: var(--lr-parchment-base);
+  border-color: var(--lr-ochre);
+  color: var(--pixelstates-text);
+}
+
+/* Iberian Azulejo Lattice on Windows & Menus */
+.window,
+.modal,
+.popup-modal,
+.menu.MAIN,
+.currency-hud-popover,
+body .preview-inv-body,
+body .preview-window-body,
+body .preview-userarea-window {
+  background-color: var(--lr-parchment-base);
+  background-image: var(--lr-tile-mosaic);
+  background-repeat: repeat;
+  background-size: 112px 112px;
+}
+
+/* Andalusian Zellige Honeycomb Mosaic for Inventory, Shop & Market Bazaar */
+.inv-market-window {
+  background-color: var(--lr-parchment-base);
+  background-image: var(--lr-tile-zellige);
+  background-repeat: repeat;
+  background-size: 96px 84px;
+}
+
+.window,
+.modal,
+.popup-modal,
+.Alert,
+.menu.MAIN,
+.currency-hud-popover,
+body .preview-inv-window,
+body .preview-window-card,
+body .preview-userarea-window {
+  border: 1.5px solid var(--lr-ochre);
+  box-shadow:
+    0 0 0 1px rgba(37, 100, 138, 0.22),
+    0 14px 36px rgba(67, 45, 28, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.userarea-panel,
+.userarea-stat,
+.faction-requirement,
+.diplomacy-record-card,
+.diplomacy-composer-form,
+.inv-card,
+.market-row,
+.rtg-card,
+.setitem {
+  background-color: rgba(255, 245, 230, 0.94);
+  border: 1px solid var(--lr-ochre-soft);
+  box-shadow: 0 5px 16px rgba(74, 48, 28, 0.1);
+}
+
+/* Andalusian Azulejo Ceramic Frieze on Window Topbars & Headers */
+.win-topbar,
+.window > .win-topbar,
+.window.USERAREA > .win-topbar,
+body .preview-inv-topbar,
+body .preview-window-header {
+  background-color: var(--lr-parchment-deep);
+  background-image: var(--lr-frieze-azulejo);
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  background-size: 64px 11px;
+  min-height: 54px;
+  padding: 10px 12px 20px 16px;
+  border-bottom: 1px solid var(--lr-ochre);
+  color: #5d2b12;
+}
+
+.window > .win-topbar > .win-title,
+.window.USERAREA > .win-topbar > .win-title {
+  color: #4d220d;
+  letter-spacing: 0.01em;
+}
+
+.window > .win-topbar > .win-title::before,
+.window.USERAREA > .win-topbar > .win-title::before {
+  background: var(--lr-terra);
+}
+
+body .preview-toolbar {
+  background-color: var(--lr-parchment-deep);
+  background-image: var(--lr-frieze-azulejo);
+  background-repeat: repeat-x;
+  background-position: bottom center;
+  background-size: 64px 11px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--lr-ochre);
+}
+
+/* Player Profile Hero: Alhambra Scalloped Arch & Venetian Filigree Tapestry */
+.userarea-hero,
+.userarea-hero.vip,
+.userarea-hero.vip-plus,
+.userarea-hero.glow-gold,
+.userarea-hero.glow-silver,
+.userarea-hero.glow-aurora {
+  background-color: #f8e9d4;
+  background-image:
+    var(--lr-frieze-azulejo),
+    var(--lr-frieze-azulejo),
+    var(--lr-hero-alhambra),
+    radial-gradient(ellipse at 50% 24%, rgba(255, 250, 242, 0.72), rgba(242, 223, 198, 0.35) 75%);
+  background-repeat: repeat-x, repeat-x, repeat, no-repeat;
+  background-position: top center, bottom center, center, center;
+  background-size: 64px 11px, 64px 11px, 144px 116px, cover;
+  border: 1.5px solid var(--lr-ochre);
+  color: var(--pixelstates-text);
+  box-shadow:
+    0 10px 26px rgba(74, 48, 28, 0.16),
+    0 0 0 1px rgba(198, 140, 62, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.userarea-hero.glow-gold {
+  border-color: var(--lr-terra);
+  box-shadow:
+    0 10px 26px rgba(74, 48, 28, 0.18),
+    0 0 20px rgba(198, 140, 62, 0.32),
+    inset 0 0 22px rgba(198, 140, 62, 0.14);
+}
+
+.userarea-hero.glow-aurora {
+  border-color: var(--lr-cobalt);
+  box-shadow:
+    0 10px 26px rgba(74, 48, 28, 0.18),
+    0 0 20px rgba(37, 100, 138, 0.24),
+    inset 0 0 22px rgba(37, 100, 138, 0.1);
+}
+
+.userarea-banner-edit,
+.userarea-banner-edit:hover {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.userarea-avatar {
+  border: 2px solid var(--lr-terra);
+  background-color: var(--lr-parchment-base);
+  color: var(--lr-terra);
+  box-shadow: 0 0 0 2.5px rgba(37, 100, 138, 0.45);
+}
+
+/* Faction Profile Card: Majolica Compass-Star Medallion + Laurel Frieze */
+.faction-profile-card {
+  background-color: #f8e9d4;
+  background-image:
+    var(--lr-frieze-laurel),
+    var(--lr-frieze-laurel),
+    var(--lr-tile-majolica);
+  background-repeat: repeat-x, repeat-x, repeat;
+  background-position: top center, bottom center, center;
+  background-size: 56px 11px, 56px 11px, 136px 116px;
+  border: 1.5px solid var(--lr-ochre);
+  box-shadow:
+    0 0 0 1px rgba(37, 100, 138, 0.25),
+    0 10px 24px rgba(74, 48, 28, 0.16);
+  padding-top: 32px;
+  padding-bottom: 28px;
+}
+
+.overlay {
+  background-color: rgba(45, 31, 20, 0.48);
+}
+
+.inarea {
+  border-color: var(--lr-ochre);
+}
+
+.popup-fsbtn {
+  color: var(--lr-ochre-bright);
+  border-radius: 0 18px 0 0;
+  background: linear-gradient(45deg, transparent 0, transparent 50%, #f2dfc6 60%);
+}
+
+.popup-fsbtn:hover {
+  color: var(--lr-cobalt);
+}
+
+/* Main Menu Items */
+.menu.MAIN > .menuelement {
+  background-color: rgba(255, 246, 232, 0.96);
+  border: 1px solid var(--lr-ochre-soft);
+  color: var(--pixelstates-text);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.menu.MAIN > .menuelement:not(:first-child) {
+  border-top: 1px solid var(--lr-ochre-soft);
+}
+
+.menu.MAIN > .menuelement:hover,
+.menu.MAIN > .menuelement.selected {
+  background-color: var(--lr-terra);
+  border-color: var(--lr-ochre-bright);
+  color: var(--lr-terra-ink);
+}
+
+/* Terracotta CTA Buttons & Warm Parchment HUD Controls */
+button,
+.att-button,
+.channeldd-button,
+.actionbuttons,
+.quickaccess-button.actionbuttons,
+.currency-hud-btn,
+.cooldownbox,
+.coorbox,
+.historyselect,
+.onlinebox,
+.userarea-actions button,
+.faction-btn,
+.faction-btn.primary,
+.faction-leave-btn,
+.faction-profile-card > button:not(.faction-profile-tag),
+.faction-section-title button,
+.rtg-root .rtg-btn,
+.rtg-root .rtg-btn-primary,
+.rtg-root .rtg-btn-success,
+.inv-btn-primary,
+.inv-refresh-btn {
+  background-color: var(--lr-terra);
+  border: 1px solid var(--lr-ochre-bright);
+  color: var(--lr-terra-ink);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 8px rgba(74, 48, 28, 0.2);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.actionbuttons,
+.currency-hud-btn,
+.cooldownbox,
+.coorbox,
+.historyselect,
+.onlinebox {
+  background-color: rgba(255, 248, 236, 0.92);
+  border: 1.5px solid var(--lr-ochre);
+  color: var(--pixelstates-text);
+}
+
+.faction-btn.primary,
+.rtg-root .rtg-btn-primary,
+.rtg-root .rtg-btn-success,
+.inv-btn-primary {
+  background: linear-gradient(180deg, #d86e37 0%, #b8511e 100%);
+  border-color: #8f3d14;
+  color: var(--lr-terra-ink);
+}
+
+button:hover:not(:disabled),
+.att-button:hover:not(:disabled),
+.channeldd-button:hover:not(:disabled),
+.userarea-actions button:hover:not(:disabled),
+.faction-btn:hover:not(:disabled),
+.faction-btn.primary:hover:not(:disabled),
+.faction-leave-btn:hover:not(:disabled),
+.faction-profile-card > button:not(.faction-profile-tag):hover:not(:disabled),
+.faction-section-title button:hover:not(:disabled),
+.rtg-root .rtg-btn:hover:not(:disabled),
+.rtg-root .rtg-btn-primary:hover:not(:disabled),
+.rtg-root .rtg-btn-success:hover:not(:disabled),
+.inv-btn-primary:hover:not(:disabled),
+.inv-refresh-btn:hover:not(:disabled) {
+  background-color: var(--lr-terra-bright);
+  border-color: #8f3d14;
+  color: var(--lr-terra-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 1px var(--lr-ochre-glow),
+    0 4px 12px rgba(74, 48, 28, 0.25);
+}
+
+.actionbuttons:hover,
+.currency-hud-btn:hover,
+.coorbox:hover,
+.onlinebox:hover,
+.historyselect:hover {
+  background-color: #f6e4cc;
+  border-color: var(--lr-terra);
+  color: #2b1d14;
+}
+
+.faction-btn.primary:hover:not(:disabled),
+.rtg-root .rtg-btn-primary:hover:not(:disabled),
+.rtg-root .rtg-btn-success:hover:not(:disabled),
+.inv-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #e57c45 0%, #c65d28 100%);
+  color: var(--lr-terra-ink);
+}
+
+button:active:not(:disabled),
+.actionbuttons:active,
+.rtg-root .rtg-btn:active:not(:disabled) {
+  background-color: var(--lr-terra-deep);
+  color: var(--lr-terra-ink);
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons {
+  opacity: 1;
+  background-color: rgba(255, 250, 242, 0.55);
+  border: 1.5px solid var(--lr-ochre);
+  color: #362820;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 2px 8px rgba(67, 54, 45, 0.18);
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons svg {
+  opacity: 1;
+  filter: drop-shadow(0 1px 1px rgba(255, 250, 242, 0.8));
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons:hover,
+.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible {
+  opacity: 1;
+  background-color: rgba(243, 226, 204, 0.94);
+  border-color: var(--lr-terra);
+  color: #2b1d14;
+}
+
+.quickaccess-buttons .quickaccess-button.actionbuttons:hover svg,
+.quickaccess-buttons .quickaccess-button.actionbuttons:focus-visible svg {
+  filter: none;
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons {
+  opacity: 1;
+  background-color: rgba(255, 250, 242, 0.55);
+  border: 1.5px solid var(--lr-ochre);
+  color: #362820;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 2px 8px rgba(67, 54, 45, 0.18);
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons svg {
+  opacity: 1;
+  filter: drop-shadow(0 1px 1px rgba(255, 250, 242, 0.8));
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons:hover,
+.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible {
+  opacity: 1;
+  background-color: rgba(243, 226, 204, 0.94);
+  border-color: var(--lr-terra);
+  color: #2b1d14;
+}
+
+.quickaccess-standalone.quickaccess-button.actionbuttons:hover svg,
+.quickaccess-standalone.quickaccess-button.actionbuttons:focus-visible svg {
+  filter: none;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+#palettebox {
+  background-color: var(--lr-parchment-base);
+  border: 1.5px solid var(--lr-ochre);
+  color: var(--pixelstates-text);
+  box-shadow: 0 10px 26px rgba(67, 45, 28, 0.24);
+}
+
+#palettebox button,
+.palette-color,
+.rtg-root .rtg-swatch {
+  background-image: none;
+  box-shadow: none;
+  border-color: rgba(198, 140, 62, 0.5);
+}
+
+.rtg-root .rtg-swatch.active {
+  border-color: var(--lr-terra);
+  box-shadow: 0 0 0 2px var(--lr-terra);
+}
+
+#pencilbutton.ppencil {
+  background-color: #c65d28;
+  border-color: #8f3d14;
+  color: #ffffff;
+}
+
+#pencilbutton.phistory {
+  background-color: #25648a;
+  border-color: #194661;
+  color: #ffffff;
+}
+
+#pencilbutton.poverlay {
+  background-color: #a63434;
+  border-color: #7c2323;
+  color: #ffffff;
+}
+
+/* Navigation & Feature Tabs (Warm Sandstone inactive -> Terracotta active) */
+.userarea-tabs button,
+.faction-tabs button,
+.faction-subtabs button,
+.diplomacy-subtabs button,
+.statistics-tabs button,
+.vip-customize-tabs button,
+.inv-tab-btn,
+.rtg-root .rtg-mode-tab,
+.settings-category-tab,
+.tab-list-item {
+  background-color: var(--lr-terra-tab);
+  background-image: none;
+  border: 1px solid var(--lr-ochre);
+  color: #3a261a;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.userarea-tabs button:hover:not(:disabled),
+.faction-tabs button:hover:not(:disabled),
+.faction-subtabs button:hover:not(:disabled),
+.diplomacy-subtabs button:hover:not(:disabled),
+.statistics-tabs button:hover:not(:disabled),
+.vip-customize-tabs button:hover:not(:disabled),
+.inv-tab-btn:hover:not(:disabled),
+.rtg-root .rtg-mode-tab:hover:not(:disabled),
+.settings-category-tab:hover,
+.tab-list-item:not(.active):hover {
+  background-color: var(--lr-terra-tab-hover);
+  border-color: var(--lr-terra);
+  color: #2b1d14;
+}
+
+.userarea-tabs button.active,
+.userarea-tabs button.active:hover,
+.userarea-tabs button[aria-pressed="true"],
+.faction-tabs button.active,
+.faction-tabs button.active:hover,
+.faction-subtabs button.active,
+.faction-subtabs button.active:hover,
+.diplomacy-subtabs button.active,
+.diplomacy-subtabs button.active:hover,
+.statistics-tabs button.active,
+.vip-customize-tabs button.active,
+.inv-tab-btn.active,
+.rtg-root .rtg-mode-tab.active,
+.settings-category-tab.selected,
+.settings-category-tab.selected:hover,
+.tab-list-item.active {
+  background: linear-gradient(180deg, #d86e37 0%, #bd5420 100%);
+  border-color: #8f3d14;
+  color: #ffffff;
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px var(--lr-ochre-glow),
+    0 4px 12px rgba(198, 93, 40, 0.26);
+}
+
+/* Secondary & Chip Buttons */
+.inv-btn-secondary,
+.inv-btn-ghost,
+.rtg-root .rtg-btn-secondary,
+.rtg-root .rtg-chip-btn,
+.faction-profile-tag {
+  background-color: var(--lr-terra-tab);
+  background-image: none;
+  border: 1px solid var(--lr-ochre);
+  color: #3a261a;
+  font-weight: 700;
+}
+
+.inv-btn-secondary:hover:not(:disabled),
+.inv-btn-ghost:hover:not(:disabled),
+.rtg-root .rtg-btn-secondary:hover:not(:disabled),
+.rtg-root .rtg-chip-btn:hover:not(:disabled),
+.faction-profile-tag:hover {
+  background-color: var(--lr-terra);
+  border-color: #8f3d14;
+  color: #ffffff;
+}
+
+.inv-btn-confirm {
+  background-color: #25648a;
+  border-color: #194661;
+  color: #ffffff;
+}
+
+/* Danger Buttons */
+.att-redbutton,
+.faction-btn.danger,
+.faction-leave-btn.confirm,
+.inv-btn-danger,
+.rtg-root .rtg-danger-btn,
+.faction-coordination-clear {
+  background-color: #b52b34;
+  background-image: none;
+  border: 1px solid #8c1e26;
+  color: #ffffff;
+}
+
+.att-redbutton:hover:not(:disabled),
+.faction-btn.danger:hover:not(:disabled),
+.faction-leave-btn.confirm:hover:not(:disabled),
+.inv-btn-danger:hover:not(:disabled),
+.rtg-root .rtg-danger-btn:hover:not(:disabled),
+.faction-coordination-clear:hover:not(:disabled) {
+  background-color: #cf343e;
+  border-color: #70161c;
+  color: #ffffff;
+}
+
+/* Utility & Accordion Buttons */
+.win-topbtn,
+.window > .win-topbar > .win-topbtn,
+.window.USERAREA > .win-topbar > .win-topbtn,
+.preview-inv-close {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  color: #6b4122;
+  box-shadow: none;
+}
+
+.win-topbtn:hover,
+.window > .win-topbar > .win-topbtn:hover,
+.window.USERAREA > .win-topbar > .win-topbtn:hover,
+.preview-inv-close:hover {
+  background-color: rgba(198, 93, 40, 0.16);
+  border-color: var(--lr-ochre);
+  color: #362820;
+  box-shadow: none;
+}
+
+.window > .win-topbar > .win-topbtn.close:hover,
+.window.USERAREA > .win-topbar > .win-topbtn.close:hover {
+  background-color: rgba(181, 43, 52, 0.18);
+  border-color: #b52b34;
+  color: #8c1e26;
+}
+
+.rtg-root .rtg-accordion-trigger {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-accordion-trigger:hover {
+  background-color: var(--lr-parchment-hover);
+  color: var(--lr-terra);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-accordion-icon {
+  color: var(--lr-terra);
+}
+
+.rtg-root .rtg-accordion-chevron {
+  color: var(--lr-ochre-bright);
+}
+
+.rtg-root .rtg-accordion-meta {
+  border-color: var(--lr-ochre-soft);
+  background-color: var(--lr-parchment-deep);
+  color: #5d2b12;
+}
+
+.rtg-root .rtg-band-select-btn,
+.rtg-root .rtg-art-row-main {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-band-select-btn:hover,
+.rtg-root .rtg-art-row-main:hover {
+  background-color: transparent;
+  color: var(--lr-terra);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-result-item {
+  background-color: var(--lr-parchment-raised);
+  background-image: none;
+  border: 1px solid var(--lr-ochre-soft);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.rtg-root .rtg-result-item:hover:not(:disabled) {
+  background-color: var(--lr-parchment-hover);
+  border-color: var(--lr-terra);
+  color: #2b1d14;
+}
+
+.rtg-root .rtg-font-chip-del,
+.rtg-root .rtg-region-chip button {
+  background-color: transparent;
+  background-image: none;
+  border: 0;
+  color: #b52b34;
+  box-shadow: none;
+}
+
+.rtg-root .rtg-font-chip-del:hover,
+.rtg-root .rtg-region-chip button:hover {
+  background-color: transparent;
+  color: #8c1e26;
+  box-shadow: none;
+}
+
+.rtg-root .rtg-art-resize-handle {
+  background-color: var(--lr-terra);
+  background-image: none;
+  border-color: var(--lr-parchment-base);
+  box-shadow: none;
+}
+
+.rtg-selected-subregions-bar {
+  border-color: var(--lr-ochre);
+  background-color: rgba(37, 100, 138, 0.1);
+}
+
+.rtg-band-row.active,
+.rtg-art-row.active,
+.rtg-subregion-row.selected {
+  border-color: var(--lr-terra);
+  background-color: var(--lr-parchment-hover);
+}
+
+.rtg-font-chip,
+.rtg-region-chip {
+  background-color: var(--lr-parchment-deep);
+  border-color: var(--lr-ochre-soft);
+  color: var(--pixelstates-text);
+}
+
+/* Inputs, Selects, Textareas & Focus Rings */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea,
+.market-controls select,
+.rtg-input {
+  background-color: #fffdf9;
+  border: 1px solid var(--lr-ochre);
+  color: var(--pixelstates-text);
+  box-shadow: inset 0 1px 3px rgba(74, 48, 28, 0.12);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8c7767;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--lr-terra);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--lr-cobalt);
+  outline-offset: 2px;
+}
+
+/* Chat, Tables & Misc Indicators (Unified PixelStates / Otag Structure for Light Mode) */
+tr:nth-child(2n) {
+  background-color: rgba(235, 214, 186, 0.45);
+}
+
+th,
+td {
+  border-color: var(--lr-ochre-soft);
+}
+
+.chatarea {
+  background-color: rgba(255, 248, 236, 0.65);
+}
+
+.chatinput {
+  height: auto;
+  min-height: 36px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  background-color: var(--lr-parchment-deep);
+  border: 0;
+  border-top: 1px solid var(--lr-ochre);
+  border-radius: 0;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.chatinput .chtipt {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--lr-ochre);
+  border-radius: 7px;
+  background-color: #fffdf9;
+  color: var(--pixelstates-text);
+  box-shadow: inset 0 1px 2px rgba(74, 48, 28, 0.1);
+  box-sizing: border-box;
+}
+
+.chatinput .chtipt:focus {
+  border-color: var(--lr-terra);
+}
+
+.chatinput .sendbtn,
+.chatinput .fileupload-input-btn,
+.chatinput .channeldd-button {
+  height: 28px !important;
+  min-height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.chatinput .sendbtn {
+  padding: 0;
+  font-size: 14px;
+}
+
+.chatinput .fileupload-input-container {
+  height: 28px !important;
+  width: 28px !important;
+  flex: 0 0 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chatinput .fileupload-input-btn {
+  width: 28px;
+  padding: 0;
+}
+
+.chatinput .fileupload-input-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.chatinput .channeldd-button {
+  min-width: 38px;
+  font-size: 11px;
+}
+
+.channeldd {
+  bottom: calc(100% + 6px);
+  right: 0;
+  width: 162px;
+  padding: 4px;
+  background-color: var(--lr-parchment-base);
+  border: 1.5px solid var(--lr-ochre);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(67, 45, 28, 0.28);
+  color: var(--pixelstates-text);
+  z-index: 20;
+}
+
+.channeldd-category {
+  position: relative;
+  margin: 2px 0;
+  padding: 5px 22px 5px 8px;
+  border: 1px solid var(--lr-ochre-soft);
+  border-radius: 6px;
+  background-color: var(--lr-parchment-raised);
+  color: var(--pixelstates-text);
+}
+
+.channeldd-category:hover {
+  background-color: var(--lr-parchment-hover);
+  border-color: var(--lr-terra);
+}
+
+.channeldd-category.selected {
+  background-color: var(--lr-terra);
+  border-color: #8f3d14;
+  color: #ffffff;
+}
+
+.channeldd-channel {
+  align-items: center;
+  border-radius: 6px;
+  padding: 5px 6px;
+  color: var(--pixelstates-text);
+}
+
+.channeldd-channel:hover {
+  background-color: var(--lr-parchment-hover);
+}
+
+.channeldd-channel.selected {
+  background-color: var(--lr-terra);
+  color: #ffffff;
+}
+
+.emoji-picker {
+  color: var(--pixelstates-text);
+  background: rgba(255, 250, 242, 0.98);
+  border: 1.5px solid var(--lr-ochre);
+  box-shadow: 0 14px 36px rgba(67, 45, 28, 0.26);
+}
+
+.emoji-picker-category-title {
+  border-bottom-color: var(--lr-ochre-soft);
+  color: #7c3714;
+}
+
+.emoji-picker-empty {
+  color: var(--pixelstates-muted);
+}
+
+.emoji-picker-item {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: none;
+  font-weight: 400;
+  color: var(--pixelstates-text);
+}
+
+.emoji-picker-item:hover:not(:disabled) {
+  background-color: rgba(198, 93, 40, 0.16);
+  border-color: var(--lr-ochre);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.emoji-picker-item:active:not(:disabled) {
+  background-color: rgba(198, 93, 40, 0.28);
+  box-shadow: none;
+}
+
+.emoji-picker-item.selected,
+.emoji-picker-item[aria-pressed="true"] {
+  border-color: var(--lr-terra);
+  background-color: rgba(198, 93, 40, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(198, 93, 40, 0.35);
+}
+
+.emoji-picker-movebar {
+  border-color: var(--lr-ochre-soft);
+  background: rgba(242, 223, 198, 0.92);
+}
+
+.emoji-picker-movebar span {
+  color: #7c3714;
+}
+
+.emoji-picker-upload {
+  border-top-color: var(--lr-ochre-soft);
+}
+
+.chatname {
+  background-color: var(--lr-parchment-deep);
+  border: 1px solid var(--lr-ochre-soft);
+  border-radius: 5px;
+  padding: 0 5px;
+  color: #2b1d14;
+}
+
+.chat-faction-tag {
+  color: #9e4316;
+}
+
+.chatts {
+  color: #6d594b;
+}
+
+.chat-typing-indicator {
+  padding: 2px 6px;
+  color: var(--pixelstates-muted);
+  background-color: rgba(242, 223, 198, 0.72);
+}
+
+.mention {
+  background-color: rgba(198, 93, 40, 0.16);
+}
+
+.chatmsg:hover {
+  background-color: rgba(235, 214, 186, 0.52);
+}
+
+.msg {
+  color: var(--pixelstates-text);
+}
+
+.msg.info {
+  color: #a61e2e;
+}
+
+.msg.event {
+  color: #1c587c;
+}
+
+.msg.greentext {
+  color: #1f6b3a;
+}
+
+.mdlink-button {
+  color: #9e4316;
+}
+
+.chatlink {
+  color: #1f5c82;
+}
+
+.deletelistitem.selected {
+  background-color: #f3c2c4;
+}
+
+.deletelistitem.unselected:hover {
+  background-color: #f7dada;
+}
+
+.c-last-hour {
+  color: #1f6b3a;
+}
+
+.inv-chest-reveal {
+  border-color: var(--lr-terra);
+  background: linear-gradient(135deg, rgba(242, 200, 148, 0.45), rgba(37, 100, 138, 0.12));
+}
+
+.inv-reveal-reward {
+  color: #9e4316;
+}
+
+.inv-empty-state {
+  border-color: var(--lr-ochre-soft);
+  background-color: rgba(242, 223, 198, 0.5);
+}
+
+.inv-market-header {
+  border-bottom-color: var(--lr-ochre-soft);
+}
+
+/* Faction Statistics Leaderboard */
+.fstats-segmented {
+  background: var(--lr-parchment-deep);
+  border-color: var(--lr-ochre-soft);
+}
+
+.fstats-segmented button {
+  background: transparent;
+  color: var(--pixelstates-text);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.fstats-segmented button:hover {
+  background: rgba(198, 93, 40, 0.14);
+  color: #2b1d14;
+}
+
+.fstats-segmented button.active {
+  background: var(--lr-terra);
+  color: #ffffff;
+  border-color: #8f3d14;
+}
+
+.fstats-search {
+  background: #fffdf9;
+  border-color: var(--lr-ochre);
+  color: var(--pixelstates-text);
+}
+
+.fstats-podium-card,
+.fstats-row-item {
+  background: var(--lr-parchment-raised);
+  border-color: var(--lr-ochre-soft);
+}
+
+.fstats-podium-trigger,
+.fstats-row-trigger {
+  background: transparent;
+  color: var(--pixelstates-text);
+  border: none;
+  box-shadow: none;
+}
+
+.fstats-podium-trigger:hover,
+.fstats-row-trigger:hover {
+  background: transparent;
+}
+
+.fstats-podium-card.fstats-podium-rank-1 {
+  border-color: var(--lr-terra);
+  background: linear-gradient(165deg, rgba(245, 206, 150, 0.42), var(--lr-parchment-raised) 62%);
+}
+
+.fstats-row-item:hover {
+  background: var(--lr-parchment-hover);
+  border-color: var(--lr-terra);
+}
+
+.fstats-primary-stat {
+  color: #9e4316;
+}
+
+.fstats-bar-track {
+  background: rgba(198, 140, 62, 0.22);
+}
+
+.fstats-bar-fill {
+  background: linear-gradient(90deg, var(--lr-terra), var(--lr-ochre));
+}
+
+.fstats-roster {
+  background: rgba(242, 223, 198, 0.6);
+  border-top-color: var(--lr-ochre-soft);
+}
+
+.fstats-roster-btn {
+  background: var(--lr-parchment-base);
+  color: var(--pixelstates-text);
+  border-color: var(--lr-ochre);
+}
+
+.fstats-roster-btn:hover {
+  background: var(--lr-terra);
+  color: #ffffff;
+  border-color: #8f3d14;
+}
+
+/* Faction Config & My Faction Contrast Polish */
+.faction-config-card {
+  background: var(--lr-parchment-raised);
+  border-color: var(--lr-ochre-soft);
+}
+
+.faction-config-info > strong {
+  color: #7c3714;
+}
+
+.faction-badge {
+  background: rgba(37, 100, 138, 0.14);
+  border-color: rgba(37, 100, 138, 0.4);
+  color: #194661;
+}
+
+.faction-economy-stat {
+  background: rgba(242, 223, 198, 0.55);
+  border-color: var(--lr-ochre-soft);
+  color: var(--pixelstates-text);
+}
+
+.faction-economy-stat-value {
+  color: #9e4316;
+}
+
+.faction-config-card-danger {
+  background: rgba(185, 28, 28, 0.08);
+  border-color: rgba(185, 28, 28, 0.4);
+}
+
+.faction-config-card-danger .faction-config-info > strong,
+.faction-danger-text {
+  color: #991b1b;
+}
+
+.faction-badge-danger {
+  background: rgba(185, 28, 28, 0.14);
+  border-color: rgba(185, 28, 28, 0.42);
+  color: #991b1b;
+}
+
+.faction-member-name-button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  color: #9e4316;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.faction-member-name-button:hover {
+  background: transparent;
+  color: #5d2b12;
+  text-decoration: underline;
+}
+
+.faction-error-boundary {
+  background: rgba(185, 28, 28, 0.1);
+  border-color: rgba(185, 28, 28, 0.42);
+  color: #7f1d1d;
+}
+
+/* Scrollbar Polish */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--lr-parchment-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cfa274;
+  border: 1px solid var(--lr-ochre);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--lr-terra);
+  border-color: #8f3d14;
+}
+
+/* Top Chat Channel Bar, DM Downslide Box & Chat Replying */
+.chat-channelbar {
+  background-color: var(--lr-parchment-deep);
+  border-bottom: 1px solid var(--lr-ochre-soft);
+}
+
+.chat-channel-tab,
+.chat-dm-toggle {
+  background-color: var(--lr-parchment-base);
+  border: 1px solid var(--lr-ochre-soft);
+  border-radius: 9px;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.chat-channel-tab:hover:not(:disabled),
+.chat-dm-toggle:hover:not(:disabled) {
+  background-color: var(--lr-parchment-hover);
+  border-color: var(--lr-ochre);
+  color: #2b1d14;
+  box-shadow: none;
+}
+
+.chat-channel-tab.active,
+.chat-channel-tab.active:hover:not(:disabled),
+.chat-dm-toggle.active,
+.chat-dm-toggle.open,
+.chat-dm-toggle.active:hover:not(:disabled),
+.chat-dm-toggle.open:hover:not(:disabled) {
+  background-color: var(--lr-terra);
+  border-color: var(--lr-terra-deep);
+  color: var(--lr-terra-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.chat-channel-tab.faction {
+  border-color: var(--lr-cobalt);
+}
+
+.chat-settings-btn {
+  background-color: transparent;
+  border: 1px solid var(--lr-ochre-soft);
+  border-radius: 9px;
+  color: #7c3714;
+  box-shadow: none;
+}
+
+.chat-settings-btn:hover:not(:disabled) {
+  background-color: var(--lr-parchment-hover);
+  border-color: var(--lr-terra);
+  color: var(--lr-terra-deep);
+  box-shadow: none;
+}
+
+.chat-dm-dropdown {
+  background-color: var(--lr-parchment-base);
+  border-radius: 12px;
+  color: var(--pixelstates-text);
+  box-shadow: 0 12px 28px rgba(54, 40, 32, 0.22);
+}
+
+.chat-dm-dropdown.open {
+  border: 1.5px solid var(--lr-ochre);
+}
+
+.chat-dm-section-title {
+  color: #7c3714;
+}
+
+.chat-dm-item {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.chat-dm-item:hover:not(:disabled) {
+  background-color: var(--lr-parchment-hover);
+  border-color: var(--lr-ochre-soft);
+  color: #2b1d14;
+  box-shadow: none;
+}
+
+.chat-dm-item.active,
+.chat-dm-item.active:hover:not(:disabled) {
+  background-color: var(--lr-terra);
+  border-color: var(--lr-terra-deep);
+  color: var(--lr-terra-ink);
+  box-shadow: none;
+}
+
+.chat-dm-empty {
+  color: var(--pixelstates-muted);
+}
+
+.chat-reply-bar {
+  background-color: var(--lr-parchment-deep);
+  border-top: 1px solid var(--lr-ochre-soft);
+  border-left: 3px solid var(--lr-terra);
+  color: var(--pixelstates-text);
+}
+
+.chat-reply-bar-icon,
+.chat-reply-bar-author strong {
+  color: var(--lr-terra-deep);
+}
+
+.chat-reply-bar-snippet {
+  color: var(--pixelstates-muted);
+}
+
+.chat-reply-bar-cancel,
+.chatmsg-reply-btn {
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--pixelstates-muted);
+  box-shadow: none;
+}
+
+.chat-reply-bar-cancel:hover:not(:disabled),
+.chatmsg-reply-btn:hover:not(:disabled) {
+  background-color: var(--lr-parchment-hover);
+  border-color: var(--lr-ochre-soft);
+  color: var(--lr-terra-deep);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote {
+  background-color: rgba(198, 140, 62, 0.14);
+  border: 0;
+  border-left: 2px solid var(--lr-terra);
+  border-radius: 6px;
+  color: var(--pixelstates-muted);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote:hover:not(:disabled) {
+  background-color: rgba(198, 93, 40, 0.18);
+  border-color: var(--lr-terra-deep);
+  color: var(--pixelstates-text);
+  box-shadow: none;
+}
+
+.chatmsg-reply-quote.reply-to-self {
+  border-left-color: var(--lr-cobalt);
+  background-color: rgba(37, 100, 138, 0.12);
+}
+
+.chatmsg-reply-quote-icon,
+.chatmsg-reply-quote-author {
+  color: var(--lr-terra-deep);
+}
+
+/* High-contrast light-mode NAP status badges */
+.nap-status-badge.is-active {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(21, 128, 61, 0.45);
+  color: #166534;
+}
+
+.nap-status-badge.is-incoming {
+  background: rgba(217, 119, 6, 0.15);
+  border-color: rgba(180, 83, 9, 0.45);
+  color: #92400e;
+}
+
+.nap-status-badge.is-outgoing {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(29, 78, 216, 0.42);
+  color: #1e40af;
+}
+
+.nap-status-badge.is-rejected {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(185, 28, 28, 0.42);
+  color: #991b1b;
+}
+
+.cb-card-cost {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(180, 83, 9, 0.45);
+  color: #92400e;
+}

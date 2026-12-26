@@ -9692,3 +9692,203 @@ msgstr "因连续3天无活动自动结束（${ atkPx } 像素 对 ${ defPx } �
 
 #~ msgid "Close Menu"
 #~ msgstr "关闭菜单"
+
+#: src/components/diplomacy
+msgid "Herald from"
+msgstr "来自使者的消息："
+
+#: src/components/diplomacy
+msgid "My King, ${ targetName }"
+msgstr "陛下，${ targetName }"
+
+#: src/components/diplomacy
+msgid "accepted"
+msgstr "已接受"
+
+#: src/components/diplomacy
+msgid "our generous"
+msgstr "我们慷慨的"
+
+#: src/components/diplomacy
+msgid "peace offer."
+msgstr "和平提议。"
+
+#: src/components/diplomacy
+msgid "My Duke, ${ senderName }"
+msgstr "公爵阁下，${ senderName }"
+
+#: src/components/diplomacy
+msgid "accepted peace"
+msgstr "已达成和平"
+
+#: src/components/diplomacy
+msgid "with their former enemies"
+msgstr "与其昔日宿敌"
+
+#: src/components/diplomacy
+msgid "on the following terms"
+msgstr "条件如下"
+
+#: src/components/diplomacy
+msgid "Fine!"
+msgstr "好的！"
+
+#: src/components/diplomacy
+msgid "Fine! (${ remainingCount } more)"
+msgstr "好的！（还有 ${ remainingCount } 条）"
+
+#: src/components/diplomacy
+msgid "Peace sender faction flag: ${ senderName }"
+msgstr "媾和发起方旗帜：${ senderName }"
+
+#: src/components/diplomacy
+msgid "Peace target faction flag: ${ targetName }"
+msgstr "媾和目标方旗帜：${ targetName }"
+
+#: src/components/diplomacy
+msgid "${ attackerName } Conquest of ${ defenderName }"
+msgstr "${ attackerName } 征服 ${ defenderName }"
+
+#: src/components/diplomacy
+msgid "WAR!"
+msgstr "战争！"
+
+#: src/components/diplomacy
+msgid "My Basileus, the rotten swine in"
+msgstr "陛下，卑鄙的"
+
+#: src/components/diplomacy
+msgid "${ attackerName } declared war"
+msgstr "${ attackerName } 宣战了"
+
+#: src/components/diplomacy
+msgid "upon ${ defenderName }! Prepare for battle..."
+msgstr "目标：${ defenderName }！准备迎战……"
+
+#: src/components/diplomacy
+msgid "They cite"
+msgstr "他们以"
+
+#: src/components/diplomacy
+msgid "as their Casus Belli!"
+msgstr "作为战争借口！"
+
+#: src/components/diplomacy
+msgid "Choose which zone to edit"
+msgstr "选择要编辑的区域"
+
+#: src/components/diplomacy
+msgid "Pick a tool & mark on map"
+msgstr "选择工具并在地图上标记"
+
+#: src/components/diplomacy
+msgid "Hide Coords"
+msgstr "隐藏坐标"
+
+#: src/components/diplomacy
+msgid "Jump"
+msgstr "跳转"
+
+#: src/components/diplomacy
+msgid "Auto-Protect ${ ownTagLabel }"
+msgstr "自动保护 ${ ownTagLabel }"
+
+#: src/components/diplomacy
+msgid "Finish Shape (${ ptsCount })"
+msgstr "完成形状 (${ ptsCount })"
+
+#: src/components/diplomacy
+msgid "Drag to move map · Scroll or pinch to zoom"
+msgstr "拖动移动地图 · 滚轮或双指缩放"
+
+#: src/components/diplomacy
+msgid "Drag on the map to draw a rectangular zone"
+msgstr "在地图上拖动以绘制矩形区域"
+
+#: src/components/diplomacy
+msgid "Tap corners on the map to outline the zone"
+msgstr "在地图上点击顶点以勾勒区域"
+
+#: src/components/diplomacy
+msgid "Add ${ 3 - ptsCount } more point(s) to close the shape"
+msgstr "再添加 ${ 3 - ptsCount } 个点即可闭合形状"
+
+#: src/components/diplomacy
+msgid "Tap green start dot or Finish Shape below"
+msgstr "点击绿色起点或下方的“完成形状”"
+
+#: src/components/diplomacy
+msgid "Draw a loop around the zone"
+msgstr "围绕区域绘制一圈"
+
+#: src/components/diplomacy
+msgid "Auto-protect a template image below"
+msgstr "在下方自动保护模板图片"
+
+#: src/components/diplomacy
+msgid "Incoming Proposal"
+msgstr "收到提议"
+
+#: src/components/diplomacy
+msgid "Awaiting Approval"
+msgstr "等待批准"
+
+#: src/components/diplomacy
+msgid "The other faction has approved ending the NAP with [${ otherTag }]. Approve termination?"
+msgstr "对方已批准终止与 [${ otherTag }] 的互不侵犯条约。确认终止？"
+
+#: src/components/diplomacy
+msgid "Request termination of the NAP with [${ otherTag }]? The other faction must also approve."
+msgstr "请求终止与 [${ otherTag }] 的互不侵犯条约？对方也必须同意。"
+
+#: src/components/casusBelli
+msgid "Choose Casus Belli (War Justification)"
+msgstr "选择宣战理由 (Casus Belli)"
+
+#: src/components/casusBelli
+msgid "Casus Belli"
+msgstr "宣战理由"
+
+#: src/components/casusBelli
+msgid "Goal"
+msgstr "目标"
+
+#: src/components/casusBelli
+msgid "War Goal"
+msgstr "战争目标"
+
+#: src/components/casusBelli
+msgid "Conquest"
+msgstr "征服"
+
+#: src/components/casusBelli
+msgid "Border Raid"
+msgstr "边境劫掠"
+
+#: src/components/casusBelli
+msgid "Humiliate Rival"
+msgstr "羞辱宿敌"
+
+#: src/components/casusBelli
+msgid "Imperial Hegemony"
+msgstr "帝国霸权"
+
+#: src/components/casusBelli
+msgid "Declaring war with ${ selectedCb.label } costs ${ warDiplomaticCost } coins from your Faction Treasury."
+msgstr "使用「${ selectedCb.label }」宣战将花费帮派国库 ${ warDiplomaticCost } 金币。"
+
+#: src/components/casusBelli
+msgid "Declare War — ${ selectedCb.label } (${ warDiplomaticCost } Coins)"
+msgstr "宣战 — ${ selectedCb.label } (${ warDiplomaticCost } 金币)"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a coalition against a faction you have an active Non-Aggression Pact with."
+msgstr "你不能加入针对已签署生效互不侵犯条约阵营的联盟。"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with."
+msgstr "你不能创建针对已签署生效互不侵犯条约阵营的联盟。"
+
+#: src/components/windows/FactionSystemTab.jsx
+msgid "Cannot join a war against a faction you have an active Non-Aggression Pact with."
+msgstr "你不能加入针对已签署生效互不侵犯条约阵营的战争。"

@@ -1086,5 +1086,96 @@ export function isBannedFromUnionRejoin(banRecords = [], activeWarLogIds = []) {
   return banRecords.some((ban) => activeSet.has(Number(ban.warLogId ?? ban)));
 }
 
+/**
+ * Returns true when two faction IDs represent the same unordered pair.
+ */
+export function isSameFactionPair(a1, b1, a2, b2) {
+  const x1 = Number(a1);
+  const y1 = Number(b1);
+  const x2 = Number(a2);
+  const y2 = Number(b2);
+  if (!Number.isSafeInteger(x1) || !Number.isSafeInteger(y1) || x1 <= 0 || y1 <= 0) {
+    return false;
+  }
+  return (x1 === x2 && y1 === y2) || (x1 === y2 && y1 === x2);
+}
+
+/**
+ * Determines whether activating a NAP between two factions must conclude an active war.
+ * Works symmetrically regardless of which faction originally declared war.
+ */
+export function shouldEndWarOnNapActivation(latestLogEventType) {
+  return String(latestLogEventType || '').trim().toLowerCase() === 'war_declared';
+}
+
+/**
+ * Extracts a center point (canvasId, x, y) from a NAP territory object so the
+ * sender's "Go to" button on the Peace Agreement popup can jump straight to the treaty area.
+ */
+export function extractPeaceFocusCoords(territory) {
+  if (!territory) return null;
+  let parsed = territory;
+  if (typeof parsed === 'string') {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      return null;
+    }
+  }
+  if (!parsed || typeof parsed !== 'object') return null;
+  const zone = parsed.proposerZone || parsed.myTerritory || parsed.targetZone || parsed.ceaseActivityZone || parsed;
+  if (!zone || typeof zone !== 'object') return null;
+  const canvasId = Number(zone.canvasId ?? parsed.canvasId ?? 0) || 0;
+  if (Number.isFinite(Number(zone.x1)) && Number.isFinite(Number(zone.x2))
+    && Number.isFinite(Number(zone.y1)) && Number.isFinite(Number(zone.y2))) {
+    return {
+      canvasId,
+      x: Math.round((Number(zone.x1) + Number(zone.x2)) / 2),
+      y: Math.round((Number(zone.y1) + Number(zone.y2)) / 2),
+    };
+  }
+  return null;
+}
+
+/**
+ * Finds all active war pairs that are contradicted by an active, unexpired NAP.
+ */
+export function findActiveWarsConflictingWithNaps(activeWars = [], activeNaps = [], nowMs = Date.now()) {
+  if (!Array.isArray(activeWars) || !Array.isArray(activeNaps)) return [];
+  const validNaps = activeNaps.filter((nap) => {
+    if (!nap || nap.status !== 'active') return false;
+    if (nap.startDate && new Date(nap.startDate).getTime() > nowMs) return false;
+    if (nap.endDate && new Date(nap.endDate).getTime() < nowMs) return false;
+    return true;
+  });
+  return activeWars
+    .map((war) => {
+      const matchingNap = validNaps.find((nap) => isSameFactionPair(
+        war.factionA, war.factionB, nap.factionA, nap.factionB,
+      ));
+      return matchingNap ? { war, nap: matchingNap } : null;
+    })
+    .filter(Boolean);
+}
+
+/**
+ * Returns true if two factions share an active, currently effective NAP.
+ */
+export function hasActiveNapBetween(factionIdA, factionIdB, naps = [], nowMs = Date.now()) {
+  const a = Number(factionIdA);
+  const b = Number(factionIdB);
+  if (!Number.isInteger(a) || a <= 0 || !Number.isInteger(b) || b <= 0 || a === b) {
+    return false;
+  }
+  if (!Array.isArray(naps) || !naps.length) return false;
+  return naps.some((nap) => {
+    if (!nap || nap.status !== 'active') return false;
+    if (nap.startDate && new Date(nap.startDate).getTime() > nowMs) return false;
+    if (nap.endDate && new Date(nap.endDate).getTime() < nowMs) return false;
+    return isSameFactionPair(a, b, nap.factionA, nap.factionB);
+  });
+}
+
+
 
 

@@ -37,6 +37,7 @@ import {
   canSignSeparatePeace,
   evaluateNapDecisionAccess,
   evaluateWarDeclarationCooldown,
+  extractPeaceFocusCoords,
   formatDiplomaticNewsItem,
   isBannedFromUnionRejoin,
   normalizeAllianceTag,
@@ -44,6 +45,7 @@ import {
   normalizeTerritoryPayload,
   normalizeTreatyTerms,
   resolveNapTerms,
+  shouldEndWarOnNapActivation,
 } from '../../utils/diplomacyRules.js';
 import {
   evaluateFactionKick,
@@ -83,6 +85,11 @@ import {
   validateFactionGovernanceSelection,
 } from '../../utils/factionGovernance.js';
 import {
+  extractCasusBelliFromTermsJson,
+  getCasusBelliWarCost,
+  normalizeCasusBelli,
+} from '../../utils/casusBelli.js';
+import {
   creditFactionCoins,
   creditUserCoins,
   debitFactionCoins,
@@ -95,6 +102,7 @@ import {
 import { getMaxFactionsForUser } from '../../utils/vipLayeredExpiry.js';
 import { isAutoEndedWarPayload } from '../../utils/warInactivityRules.js';
 import { encodeWarDeclarationEvent } from '../../utils/warDeclaration.js';
+import { encodePeaceAgreementEvent } from '../../utils/peaceAgreement.js';
 import { createTtlSingleFlightCache } from '../../utils/serverPerf.js';
 import factionEconomyAndWarRouter from './factionEconomyAndWar.js';
 
@@ -921,7 +929,7 @@ router.get('/diplomacy/recent-wars', async (req, res) => {
   let rows = [];
   try {
     rows = await pool.query(
-      'SELECT l.id, l.factionA, l.factionB, l.createdAt, '
+      'SELECT l.id, l.factionA, l.factionB, l.createdAt, l.terms, '
       + 'a.tag AS tagA, a.title AS titleA, a.flagUrl AS flagUrlA, '
       + 'CONCAT(ma.shortId, \':\', ma.extension) AS avatarIdA, '
       + 'rta.title AS rankA, '
@@ -941,7 +949,7 @@ router.get('/diplomacy/recent-wars', async (req, res) => {
     );
   } catch {
     rows = await pool.query(
-      'SELECT l.id, l.factionA, l.factionB, l.createdAt, '
+      'SELECT l.id, l.factionA, l.factionB, l.createdAt, l.terms, '
       + 'a.tag AS tagA, a.title AS titleA, b.tag AS tagB, b.title AS titleB '
       + 'FROM FactionDiplomacyLogs l '
       + 'INNER JOIN Factions a ON a.id = l.factionA '
@@ -955,6 +963,7 @@ router.get('/diplomacy/recent-wars', async (req, res) => {
     wars: rows.map((row) => ({
       id: `war-${row.id}`,
       declaredAt: row.createdAt ? new Date(row.createdAt).getTime() : Date.now(),
+      casusBelli: extractCasusBelliFromTermsJson(row.terms) || 'Conquest',
       attacker: {
         id: Number(row.factionA),
         tag: row.tagA || '',
@@ -975,6 +984,176 @@ router.get('/diplomacy/recent-wars', async (req, res) => {
   };
   try {
     await redis.set(RECENT_WARS_CACHE_KEY, JSON.stringify(payload), { EX: 3 });
+  } catch {
+    // Non-fatal cache write error.
+  }
+  res.json(payload);
+});
+
+const RECENT_PEACE_CACHE_KEY = 'faction:peace:recent:feed:v1';
+
+async function loadFactionEmblemInfo(factionAId, factionBId) {
+  let infoRows = [];
+  try {
+    infoRows = await pool.query(
+      'SELECT f.id, f.tag, f.title, f.flagUrl, '
+      + 'CONCAT(m.shortId, \':\', m.extension) AS avatarId, '
+      + 'rt.title AS rankTitle '
+      + 'FROM Factions f '
+      + 'LEFT JOIN Media m ON m.id = f.avatar '
+      + 'LEFT JOIN FactionRankThresholds rt ON rt.rankCode = f.rankCode '
+      + 'WHERE f.id IN (?, ?)',
+      [factionAId, factionBId],
+    );
+  } catch (richQueryErr) {
+    console.warn('Peace agreement rich lookup fallback:', richQueryErr?.message);
+    infoRows = await pool.query(
+      'SELECT id, tag, title FROM Factions WHERE id IN (?, ?)',
+      [factionAId, factionBId],
+    );
+  }
+  const byId = new Map(infoRows.map((row) => [Number(row.id), row]));
+  const mapRow = (id) => {
+    const row = byId.get(Number(id)) || {};
+    return {
+      id: Number(id),
+      tag: row.tag || '',
+      name: row.title || `Faction #${id}`,
+      rank: row.rankTitle || 'Chiefdom',
+      flagUrl: row.flagUrl || null,
+      avatarId: row.avatarId || null,
+    };
+  };
+  return { sender: mapRow(factionAId), target: mapRow(factionBId) };
+}
+
+async function broadcastPeaceAgreementEvent({
+  peaceLogId = null,
+  senderFactionId,
+  targetFactionId,
+  source = 'peace_treaty',
+  napId = null,
+  terms = [],
+  notes = '',
+  casusBelli = '',
+  territory = null,
+}) {
+  try {
+    const { sender, target } = await loadFactionEmblemInfo(senderFactionId, targetFactionId);
+    const payload = {
+      id: peaceLogId ? `peace-${peaceLogId}` : `peace-${senderFactionId}-${targetFactionId}-${Date.now()}`,
+      endedAt: Date.now(),
+      source,
+      napId: napId ? Number(napId) : null,
+      casusBelli: casusBelli || (source === 'nap' ? 'Non-Aggression Pact' : 'Conquest'),
+      notes: String(notes || '').trim().slice(0, 1000),
+      terms: Array.isArray(terms) ? terms : [],
+      focusCoords: extractPeaceFocusCoords(territory),
+      sender,
+      target,
+    };
+    await redis.del(RECENT_PEACE_CACHE_KEY).catch(() => {});
+    const encoded = encodePeaceAgreementEvent(payload);
+    if (typeof socketEvents.broadcastAnnouncement === 'function') {
+      socketEvents.broadcastAnnouncement(encoded);
+    } else if (typeof socketEvents.emit === 'function') {
+      socketEvents.emit('announcement', encoded);
+    }
+    return payload;
+  } catch (broadcastErr) {
+    console.error('Could not broadcast global peace agreement:', broadcastErr);
+    return null;
+  }
+}
+
+router.get('/diplomacy/recent-peace', async (req, res) => {
+  try {
+    const cached = await redis.get(RECENT_PEACE_CACHE_KEY);
+    if (cached) {
+      res.json(JSON.parse(cached));
+      return;
+    }
+  } catch {
+    // Fall back to direct query if Redis is unavailable.
+  }
+  await ensureDiplomacySchema();
+  let rows = [];
+  try {
+    rows = await pool.query(
+      'SELECT l.id, l.factionA, l.factionB, l.napId, l.terms, l.createdAt, '
+      + 'a.tag AS tagA, a.title AS titleA, a.flagUrl AS flagUrlA, '
+      + 'CONCAT(ma.shortId, \':\', ma.extension) AS avatarIdA, '
+      + 'rta.title AS rankA, '
+      + 'b.tag AS tagB, b.title AS titleB, b.flagUrl AS flagUrlB, '
+      + 'CONCAT(mb.shortId, \':\', mb.extension) AS avatarIdB, '
+      + 'rtb.title AS rankB, '
+      + 'n.territory AS napTerritory '
+      + 'FROM FactionDiplomacyLogs l '
+      + 'INNER JOIN Factions a ON a.id = l.factionA '
+      + 'INNER JOIN Factions b ON b.id = l.factionB '
+      + 'LEFT JOIN Media ma ON ma.id = a.avatar '
+      + 'LEFT JOIN Media mb ON mb.id = b.avatar '
+      + 'LEFT JOIN FactionRankThresholds rta ON rta.rankCode = a.rankCode '
+      + 'LEFT JOIN FactionRankThresholds rtb ON rtb.rankCode = b.rankCode '
+      + 'LEFT JOIN FactionNaps n ON n.id = l.napId '
+      + 'WHERE l.eventType = \'peace_treaty\' '
+      + 'AND l.createdAt >= NOW() - INTERVAL 90 SECOND '
+      + 'ORDER BY l.id DESC LIMIT 10',
+    );
+  } catch {
+    rows = await pool.query(
+      'SELECT l.id, l.factionA, l.factionB, l.napId, l.terms, l.createdAt, '
+      + 'a.tag AS tagA, a.title AS titleA, b.tag AS tagB, b.title AS titleB '
+      + 'FROM FactionDiplomacyLogs l '
+      + 'INNER JOIN Factions a ON a.id = l.factionA '
+      + 'INNER JOIN Factions b ON b.id = l.factionB '
+      + 'WHERE l.eventType = \'peace_treaty\' '
+      + 'AND l.createdAt >= NOW() - INTERVAL 90 SECOND '
+      + 'ORDER BY l.id DESC LIMIT 10',
+    );
+  }
+  const peaceAgreements = rows
+    .filter((row) => !isAutoEndedWarPayload(row.terms))
+    .map((row) => {
+      const parsedPayload = parseJson(row.terms, {});
+      const isObj = parsedPayload && typeof parsedPayload === 'object' && !Array.isArray(parsedPayload);
+      const terms = isObj ? (Array.isArray(parsedPayload.terms) ? parsedPayload.terms : []) : (Array.isArray(parsedPayload) ? parsedPayload : []);
+      const notes = isObj ? String(parsedPayload.notes || '') : '';
+      const source = (isObj && parsedPayload.endedByNap) || row.napId
+        ? 'nap'
+        : (isObj && parsedPayload.coalitionPeace)
+          ? 'coalition'
+          : 'peace_treaty';
+      return {
+        id: `peace-${row.id}`,
+        endedAt: row.createdAt ? new Date(row.createdAt).getTime() : Date.now(),
+        source,
+        napId: row.napId ? Number(row.napId) : null,
+        casusBelli: source === 'nap' ? 'Non-Aggression Pact' : 'Conquest',
+        notes,
+        terms,
+        focusCoords: extractPeaceFocusCoords(row.napTerritory),
+        sender: {
+          id: Number(row.factionA),
+          tag: row.tagA || '',
+          name: row.titleA || `Faction #${row.factionA}`,
+          rank: row.rankA || 'Chiefdom',
+          flagUrl: row.flagUrlA || null,
+          avatarId: row.avatarIdA || null,
+        },
+        target: {
+          id: Number(row.factionB),
+          tag: row.tagB || '',
+          name: row.titleB || `Faction #${row.factionB}`,
+          rank: row.rankB || 'Chiefdom',
+          flagUrl: row.flagUrlB || null,
+          avatarId: row.avatarIdB || null,
+        },
+      };
+    });
+  const payload = { peaceAgreements };
+  try {
+    await redis.set(RECENT_PEACE_CACHE_KEY, JSON.stringify(payload), { EX: 3 });
   } catch {
     // Non-fatal cache write error.
   }
@@ -1645,13 +1824,125 @@ router.post('/naps/:id/approve', ensureAuthenticated, async (req, res) => {
         notifValues,
       ).catch(() => {});
     }
+    // End any active war between factionA and factionB atomically when the NAP is signed.
+    const latestWarCheck = await connection.query(
+      'SELECT eventType FROM FactionDiplomacyLogs '
+      + 'WHERE eventType IN (\'war_declared\', \'peace_treaty\') '
+      + 'AND ((factionA = ? AND factionB = ?) OR (factionA = ? AND factionB = ?)) '
+      + 'ORDER BY id DESC LIMIT 1 FOR UPDATE',
+      [proposal.factionA, proposal.factionB, proposal.factionB, proposal.factionA],
+    );
+    let warEnded = false;
+    let peaceLogId = null;
+    if (shouldEndWarOnNapActivation(latestWarCheck[0]?.eventType)) {
+      warEnded = true;
+      const serializedPeace = JSON.stringify({
+        terms,
+        notes: 'Concluded by Non-Aggression Pact.',
+        endedByNap: true,
+        napId,
+      });
+      const peaceIns = await connection.query(
+        'INSERT INTO FactionDiplomacyLogs (factionA, factionB, napId, actorId, eventType, terms) '
+        + 'VALUES (?, ?, ?, ?, \'peace_treaty\', ?)',
+        [proposal.factionA, proposal.factionB, napId, req.user.id, serializedPeace],
+      );
+      peaceLogId = Number(peaceIns.insertId) || null;
+      await connection.query(
+        'UPDATE WarCalls SET status = \'cancelled\', decidedAt = NOW() '
+        + 'WHERE status = \'pending\' AND ('
+        + '(callerFactionId = ? AND enemyFactionId = ?) OR (callerFactionId = ? AND enemyFactionId = ?) '
+        + 'OR (targetAllyFactionId = ? AND enemyFactionId = ?) OR (targetAllyFactionId = ? AND enemyFactionId = ?)'
+        + ')',
+        [
+          proposal.factionA, proposal.factionB, proposal.factionB, proposal.factionA,
+          proposal.factionA, proposal.factionB, proposal.factionB, proposal.factionA,
+        ],
+      ).catch(() => {});
+      // Clean up any coalition targeting the other faction if all members are now at peace.
+      const coalitions = await connection.query(
+        'SELECT a.id, am.factionId AS memberId FROM FactionAllianceMembers am '
+        + 'INNER JOIN FactionAlliances a ON a.id = am.allianceId '
+        + 'WHERE a.status = \'active\' AND a.allianceType = \'coalition\' '
+        + 'AND ((am.factionId = ? AND a.targetFactionId = ?) OR (am.factionId = ? AND a.targetFactionId = ?)) '
+        + 'FOR UPDATE',
+        [proposal.factionA, proposal.factionB, proposal.factionB, proposal.factionA],
+      );
+      for (const coal of coalitions) {
+        const otherTargetId = Number(coal.memberId) === Number(proposal.factionA)
+          ? Number(proposal.factionB)
+          : Number(proposal.factionA);
+        // eslint-disable-next-line no-await-in-loop
+        await connection.query(
+          'DELETE FROM FactionAllianceMembers WHERE allianceId = ? AND factionId = ?',
+          [coal.id, coal.memberId],
+        );
+        // eslint-disable-next-line no-await-in-loop
+        const remaining = await connection.query(
+          'SELECT factionId FROM FactionAllianceMembers WHERE allianceId = ?',
+          [coal.id],
+        );
+        let anyStillAtWar = false;
+        for (const rem of remaining) {
+          // eslint-disable-next-line no-await-in-loop
+          const remStatus = await connection.query(
+            'SELECT eventType FROM FactionDiplomacyLogs '
+            + 'WHERE eventType IN (\'war_declared\', \'peace_treaty\') '
+            + 'AND ((factionA = ? AND factionB = ?) OR (factionA = ? AND factionB = ?)) '
+            + 'ORDER BY id DESC LIMIT 1',
+            [rem.factionId, otherTargetId, otherTargetId, rem.factionId],
+          );
+          if (remStatus[0]?.eventType === 'war_declared') {
+            anyStillAtWar = true;
+            break;
+          }
+        }
+        if (!anyStillAtWar) {
+          // eslint-disable-next-line no-await-in-loop
+          await connection.query('UPDATE FactionAlliances SET status = \'disbanded\' WHERE id = ?', [coal.id]);
+          // eslint-disable-next-line no-await-in-loop
+          await connection.query('DELETE FROM FactionAllianceMembers WHERE allianceId = ?', [coal.id]);
+          // eslint-disable-next-line no-await-in-loop
+          await connection.query('DELETE FROM FactionAllianceRequests WHERE allianceId = ?', [coal.id]);
+        }
+      }
+    }
+
     await writeAudit(connection, proposal.factionB, req.user.id, 'nap.approve', napId, {
       otherFactionId: proposal.factionA,
+      warEnded,
+      peaceLogId,
     });
-    return proposal;
+    return {
+      ...proposal,
+      approvedTerms: terms,
+      warEnded,
+      peaceLogId,
+    };
   });
-  await notifyFactionNapUpdate(nap.factionA, nap.factionB, 'NAP approved by target faction and enacted.');
-  res.json({ success: true });
+  invalidateWarGraphCache();
+  await notifyFactionNapUpdate(
+    nap.factionA,
+    nap.factionB,
+    nap.warEnded
+      ? 'NAP approved by target faction and active war ended.'
+      : 'NAP approved by target faction and enacted.',
+  );
+  let peaceAgreement = null;
+  if (nap.warEnded) {
+    peaceAgreement = await broadcastPeaceAgreementEvent({
+      peaceLogId: nap.peaceLogId,
+      senderFactionId: Number(nap.factionA),
+      targetFactionId: Number(nap.factionB),
+      source: 'nap',
+      napId,
+      terms: nap.approvedTerms,
+      notes: 'Concluded by Non-Aggression Pact.',
+      casusBelli: 'Non-Aggression Pact',
+      territory: nap.territory,
+    });
+  }
+  res.json({ success: true, warEnded: Boolean(nap.warEnded), peaceAgreement });
 });
 
 router.post('/naps/:id/reject', ensureAuthenticated, async (req, res) => {
@@ -1808,6 +2099,14 @@ router.post('/alliances/create', ensureAuthenticated, async (req, res) => {
       );
       const eligibility = canFactionJoinOrCreateAlliance(existingMemberships, allianceType);
       failIf(!eligibility.ok, eligibility.status, eligibility.error);
+
+      if (allianceType === 'coalition' && targetFactionId) {
+        failIf(
+          await hasActiveNapInDb(connection, factionId, targetFactionId),
+          409,
+          'Cannot create a coalition targeting a faction you have an active Non-Aggression Pact with.',
+        );
+      }
 
       if (allianceType === 'union') {
         const effectiveUnionCost = getEffectiveDiplomaticCost(
@@ -1991,12 +2290,32 @@ async function lockActiveAlliance(connection, id) {
   return alliances[0];
 }
 
+async function hasActiveNapInDb(connection, factionIdA, factionIdB) {
+  if (!FACTION_NAPS_ENABLED || !factionIdA || !factionIdB) return false;
+  const rows = await connection.query(
+    'SELECT 1 FROM FactionNaps WHERE status = \'active\' '
+    + 'AND (startDate IS NULL OR startDate <= NOW()) '
+    + 'AND (endDate IS NULL OR endDate >= NOW()) '
+    + 'AND ((factionA = ? AND factionB = ?) OR (factionA = ? AND factionB = ?)) '
+    + 'LIMIT 1',
+    [factionIdA, factionIdB, factionIdB, factionIdA],
+  );
+  return rows.length > 0;
+}
+
 async function ensureCanJoinAlliance(connection, alliance, factionId) {
   await ensureDiplomacySchema();
   failIf(
     alliance.allianceType === 'coalition' && Number(alliance.targetFactionId) === factionId,
     409, 'The coalition target cannot join the coalition.',
   );
+  if (alliance.allianceType === 'coalition' && alliance.targetFactionId) {
+    failIf(
+      await hasActiveNapInDb(connection, factionId, Number(alliance.targetFactionId)),
+      409,
+      'Cannot join a coalition against a faction you have an active Non-Aggression Pact with.',
+    );
+  }
   // The faction row serializes joins and creation for a particular faction.
   const factions = await connection.query(
     'SELECT id FROM Factions WHERE id = ? FOR UPDATE', [factionId],
@@ -2587,6 +2906,13 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
       [participants, otherFactionId, participants, otherFactionId],
     );
     failIf(activeNap.length, 409, 'An active non-aggression pact prevents this declaration of war.');
+    const resolvedCb = coalition.length
+      ? normalizeCasusBelli('coalition', { allowCoalition: true })
+      : normalizeCasusBelli(req.body?.casusBelli);
+    const cbTermsJson = JSON.stringify({
+      casusBelli: resolvedCb.id,
+      casusBelliLabel: resolvedCb.label,
+    });
     let declared = 0;
     let primaryLogId = null;
     for (const participantId of participants) {
@@ -2604,9 +2930,9 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
       if (latestStatus[0]?.eventType !== 'war_declared') {
         // eslint-disable-next-line no-await-in-loop
         const ins = await connection.query(
-          'INSERT INTO FactionDiplomacyLogs (factionA, factionB, actorId, eventType) '
-          + 'VALUES (?, ?, ?, \'war_declared\')',
-          [participantId, otherFactionId, req.user.id],
+          'INSERT INTO FactionDiplomacyLogs (factionA, factionB, actorId, eventType, terms) '
+          + 'VALUES (?, ?, ?, \'war_declared\', ?)',
+          [participantId, otherFactionId, req.user.id, cbTermsJson],
         );
         if (participantId === factionId || primaryLogId === null) {
           primaryLogId = Number(ins.insertId);
@@ -2620,16 +2946,17 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
       'SELECT ideology FROM Factions WHERE id = ? LIMIT 1',
       [factionId],
     );
-    const effectiveWarCost = getEffectiveDiplomaticCost(
+    const effectiveWarCost = getCasusBelliWarCost(
       COST_DECLARE_WAR,
       declarerGov?.ideology,
+      resolvedCb.id,
     );
     const warPaid = await debitFactionCoins(
       connection,
       factionId,
       effectiveWarCost,
       'war_declare',
-      `Declared war on faction #${otherFactionId}`,
+      `Declared war (${resolvedCb.label}) on faction #${otherFactionId}`,
       req.user.id,
       { toSystemTreasury: true },
     );
@@ -2735,8 +3062,12 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
       }
     }
 
-    await writeAudit(connection, factionId, req.user.id, 'diplomacy.war', otherFactionId);
-    return primaryLogId;
+    await writeAudit(connection, factionId, req.user.id, 'diplomacy.war', otherFactionId, {
+      casusBelli: resolvedCb.id,
+      casusBelliLabel: resolvedCb.label,
+      cost: effectiveWarCost,
+    });
+    return { primaryLogId, casusBelli: resolvedCb };
   });
   invalidateWarGraphCache();
   let warDeclaration = null;
@@ -2763,9 +3094,12 @@ router.post('/diplomacy/declare-war', ensureAuthenticated, async (req, res) => {
     const byId = new Map(infoRows.map((row) => [Number(row.id), row]));
     const attackerRow = byId.get(factionId) || {};
     const defenderRow = byId.get(otherFactionId) || {};
+    const cbInfo = declaredLogId?.casusBelli || normalizeCasusBelli(req.body?.casusBelli);
+    const logNumericId = declaredLogId?.primaryLogId ?? declaredLogId;
     warDeclaration = {
-      id: declaredLogId ? `war-${declaredLogId}` : `${factionId}-${otherFactionId}-${Date.now()}`,
+      id: logNumericId ? `war-${logNumericId}` : `${factionId}-${otherFactionId}-${Date.now()}`,
       declaredAt: Date.now(),
+      casusBelli: cbInfo.label,
       attacker: {
         id: factionId,
         tag: attackerRow.tag || '',
@@ -2808,6 +3142,8 @@ router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
   const terms = normalizeTreatyTerms(req.body?.terms, notes);
   failIf(!terms.length && !notes, 400, 'Add at least one peace treaty condition or note.');
   failIf(factionId === otherFactionId, 400, 'A faction cannot make peace with itself.');
+  let createdPeaceLogId = null;
+  let inheritedCasusBelli = null;
   await transaction(async (connection) => {
     const membership = await requireMembership(req.user.id, factionId, connection);
     requireFactionLeader(membership);
@@ -2817,13 +3153,14 @@ router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
     );
     failIf(factions.length !== 2, 404, 'Target faction not found.');
     const currentWarStatus = await connection.query(
-      'SELECT eventType FROM FactionDiplomacyLogs '
+      'SELECT eventType, terms FROM FactionDiplomacyLogs '
       + 'WHERE eventType IN (\'war_declared\', \'peace_treaty\') '
       + 'AND ((factionA = ? AND factionB = ?) OR (factionA = ? AND factionB = ?)) '
       + 'ORDER BY id DESC LIMIT 1 FOR UPDATE',
       [factionId, otherFactionId, otherFactionId, factionId],
     );
     failIf(currentWarStatus[0]?.eventType !== 'war_declared', 409, 'These factions are not currently at war.');
+    inheritedCasusBelli = extractCasusBelliFromTermsJson(currentWarStatus[0]?.terms);
 
     // Block Coalition Leader from signing a separate peace when other coalition members remain
     const activeCoalitions = await connection.query(
@@ -2857,6 +3194,19 @@ router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
       [factionId, otherFactionId, req.user.id, serializedPeace],
     );
     const peaceLogId = Number(peaceInsert.insertId);
+    createdPeaceLogId = peaceLogId;
+
+    await connection.query(
+      'UPDATE WarCalls SET status = \'cancelled\', decidedAt = NOW() '
+      + 'WHERE status = \'pending\' AND ('
+      + '(callerFactionId = ? AND enemyFactionId = ?) OR (callerFactionId = ? AND enemyFactionId = ?) '
+      + 'OR (targetAllyFactionId = ? AND enemyFactionId = ?) OR (targetAllyFactionId = ? AND enemyFactionId = ?)'
+      + ')',
+      [
+        factionId, otherFactionId, otherFactionId, factionId,
+        factionId, otherFactionId, otherFactionId, factionId,
+      ],
+    ).catch(() => {});
 
     // Enact daily Tribute (Haraç) if included in peace terms (max 25 coins/day)
     await ensureEconomyAndWarSchema();
@@ -2981,7 +3331,18 @@ router.post('/diplomacy/peace', ensureAuthenticated, async (req, res) => {
     await writeAudit(connection, factionId, req.user.id, 'diplomacy.peace', otherFactionId, { terms, notes });
   });
   invalidateWarGraphCache();
-  res.status(201).json({ success: true });
+  const peaceAgreement = await broadcastPeaceAgreementEvent({
+    peaceLogId: createdPeaceLogId,
+    senderFactionId: factionId,
+    targetFactionId: otherFactionId,
+    source: 'peace_treaty',
+    terms,
+    notes,
+    casusBelli: typeof req.body?.casusBelli === 'string' && req.body.casusBelli.trim()
+      ? req.body.casusBelli.trim().slice(0, 64)
+      : (inheritedCasusBelli || 'Conquest'),
+  });
+  res.status(201).json({ success: true, peaceAgreement });
 });
 
 async function requireUnionCoordinationAccess(req, allianceId, requireDraw = false) {

@@ -2058,6 +2058,60 @@ export async function settleInactiveWars(force = false) {
       if (settled) settledCount += 1;
     }
 
+    // Also reconcile any active wars contradicted by an already-active unexpired NAP
+    try {
+      const napConflicts = await pool.query(
+        'SELECT l.id AS warLogId, l.factionA, l.factionB, n.id AS napId, n.terms AS napTerms '
+        + 'FROM FactionDiplomacyLogs l '
+        + 'INNER JOIN FactionNaps n ON n.status = \'active\' '
+        + 'AND (n.startDate IS NULL OR n.startDate <= NOW()) '
+        + 'AND (n.endDate IS NULL OR n.endDate >= NOW()) '
+        + 'AND ((n.factionA = l.factionA AND n.factionB = l.factionB) '
+        + 'OR (n.factionA = l.factionB AND n.factionB = l.factionA)) '
+        + 'WHERE l.eventType = \'war_declared\' '
+        + 'AND NOT EXISTS (SELECT newer.id FROM FactionDiplomacyLogs newer '
+        + 'WHERE newer.eventType IN (\'war_declared\', \'peace_treaty\') '
+        + 'AND ((newer.factionA = l.factionA AND newer.factionB = l.factionB) '
+        + 'OR (newer.factionA = l.factionB AND newer.factionB = l.factionA)) '
+        + 'AND newer.id > l.id)',
+      );
+      for (const conflict of napConflicts) {
+        let parsedTerms = [];
+        try {
+          parsedTerms = conflict.napTerms ? JSON.parse(conflict.napTerms) : [];
+        } catch {
+          parsedTerms = [];
+        }
+        // eslint-disable-next-line no-await-in-loop
+        await pool.query(
+          'INSERT INTO FactionDiplomacyLogs (factionA, factionB, napId, actorId, eventType, terms) '
+          + 'VALUES (?, ?, ?, NULL, \'peace_treaty\', ?)',
+          [
+            conflict.factionA,
+            conflict.factionB,
+            conflict.napId,
+            JSON.stringify({
+              terms: Array.isArray(parsedTerms) ? parsedTerms : [],
+              notes: 'Concluded automatically by active Non-Aggression Pact.',
+              endedByNap: true,
+              napId: Number(conflict.napId),
+            }),
+          ],
+        );
+        // eslint-disable-next-line no-await-in-loop
+        await pool.query(
+          'UPDATE WarCalls SET status = \'cancelled\', decidedAt = NOW() '
+          + 'WHERE status = \'pending\' AND ('
+          + '(callerFactionId = ? AND enemyFactionId = ?) OR (callerFactionId = ? AND enemyFactionId = ?)'
+          + ')',
+          [conflict.factionA, conflict.factionB, conflict.factionB, conflict.factionA],
+        ).catch(() => {});
+        settledCount += 1;
+      }
+    } catch {
+      // Ignore if FactionNaps table is not initialized yet
+    }
+
     if (settledCount > 0) {
       invalidateWarGraphCache();
     }

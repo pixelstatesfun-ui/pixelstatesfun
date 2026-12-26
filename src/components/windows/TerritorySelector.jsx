@@ -127,12 +127,13 @@ const TerritorySelector = ({
   const activePointersRef = useRef(new Map());
   const pinchStateRef = useRef(null);
 
-  const [tool, setTool] = useState('polygon');
+  const [tool, setTool] = useState('pan');
   const [activeZone, setActiveZone] = useState('proposerZone');
   const [ceaseParty, setCeaseParty] = useState(() => value?.ceaseActivityParty || 'both');
   const [canvasId, setCanvasId] = useState(initialCanvasId);
   const [renderTick, setRenderTick] = useState(0);
   const [showTemplates, setShowTemplates] = useState(true);
+  const [showCoordsPanel, setShowCoordsPanel] = useState(false);
 
   const selectedCanvasMeta = useMemo(
     () => canvasOptions.find((entry) => entry.id === Number(canvasId))
@@ -806,7 +807,7 @@ const TerritorySelector = ({
     if (tool === 'polygon') {
       if (polygonWorldPts.length >= 3) {
         const firstScreen = worldToScreenPt(polygonWorldPts[0]);
-        if (Math.hypot(pt.x - firstScreen.x, pt.y - firstScreen.y) < 16) {
+        if (Math.hypot(pt.x - firstScreen.x, pt.y - firstScreen.y) < 22) {
           commitWorldPolygon(polygonWorldPts, 'polygon');
           setPolygonWorldPts([]);
           return;
@@ -929,8 +930,26 @@ const TerritorySelector = ({
   const targetZoneVal = value?.targetZone || null;
   const ceaseZoneVal = value?.ceaseActivityZone || null;
 
+  const toolHintText = tool === 'pan'
+    ? t`Drag to move map · Scroll or pinch to zoom`
+    : tool === 'rect'
+      ? t`Drag on the map to draw a rectangular zone`
+      : tool === 'polygon'
+        ? (ptsCount === 0
+            ? t`Tap corners on the map to outline the zone`
+            : ptsCount < 3
+              ? t`Add ${3 - ptsCount} more point(s) to close the shape`
+              : t`Tap green start dot or Finish Shape below`)
+        : tool === 'freehand'
+          ? t`Draw a loop around the zone`
+          : t`Auto-protect a template image below`;
+
   return (
     <div className="faction-system-section territory-selector">
+      <div className="territory-step-head">
+        <span className="territory-step-badge">1</span>
+        <strong>{t`Choose which zone to edit`}</strong>
+      </div>
       <div className="territory-zone-picker" role="radiogroup" aria-label={t`Zone purpose`}>
         <button
           type="button"
@@ -939,7 +958,7 @@ const TerritorySelector = ({
         >
           <span className="territory-zone-dot dot-blue" />
           <span>{t`Proposer's Territory`}</span>
-          {proposerZoneVal && <span className="territory-zone-check">✓</span>}
+          {proposerZoneVal && <span className="territory-zone-check" aria-hidden="true">✓</span>}
         </button>
         <button
           type="button"
@@ -948,7 +967,7 @@ const TerritorySelector = ({
         >
           <span className="territory-zone-dot dot-red" />
           <span>{t`Counterparty's Territory`}</span>
-          {targetZoneVal && <span className="territory-zone-check">✓</span>}
+          {targetZoneVal && <span className="territory-zone-check" aria-hidden="true">✓</span>}
         </button>
         <button
           type="button"
@@ -957,7 +976,7 @@ const TerritorySelector = ({
         >
           <span className="territory-zone-dot dot-amber" />
           <span>{t`Cease-Activity Zone`}</span>
-          {ceaseZoneVal && <span className="territory-zone-check">✓</span>}
+          {ceaseZoneVal && <span className="territory-zone-check" aria-hidden="true">✓</span>}
         </button>
       </div>
 
@@ -983,89 +1002,110 @@ const TerritorySelector = ({
         </div>
       )}
 
-      <div className="faction-alliance-tabs territory-tool-bar" role="toolbar" aria-label={t`Territory selection tools`}>
+      <div className="territory-step-head">
+        <span className="territory-step-badge">2</span>
+        <strong>{t`Pick a tool & mark on map`}</strong>
         <button
           type="button"
-          className={tool === 'polygon' ? 'selected active' : ''}
-          onClick={() => setTool('polygon')}
+          className={`territory-coords-toggle${showCoordsPanel ? ' active' : ''}`}
+          onClick={() => setShowCoordsPanel((prev) => !prev)}
+          aria-expanded={showCoordsPanel}
         >
-          {t`Polygon Click`}
+          {showCoordsPanel ? t`Hide Coords` : `${t`Canvas`} #${canvasId} · ${t`Jump`}`}
         </button>
+      </div>
+
+      <div className="territory-tool-bar" role="toolbar" aria-label={t`Territory selection tools`}>
         <button
           type="button"
-          className={tool === 'freehand' ? 'selected active' : ''}
-          onClick={() => setTool('freehand')}
+          className={tool === 'pan' ? 'selected active' : ''}
+          onClick={() => setTool('pan')}
         >
-          {t`Freehand Lasso`}
+          <span aria-hidden="true">✥</span>
+          <span>{t`Pan Map`}</span>
         </button>
         <button
           type="button"
           className={tool === 'rect' ? 'selected active' : ''}
           onClick={() => setTool('rect')}
         >
-          {t`Rectangle`}
+          <span aria-hidden="true">▭</span>
+          <span>{t`Rectangle`}</span>
         </button>
         <button
           type="button"
-          className={tool === 'pan' ? 'selected active' : ''}
-          onClick={() => setTool('pan')}
+          className={tool === 'polygon' ? 'selected active' : ''}
+          onClick={() => setTool('polygon')}
         >
-          {t`Pan Map`}
+          <span aria-hidden="true">⬠</span>
+          <span>{t`Polygon Click`}</span>
+        </button>
+        <button
+          type="button"
+          className={tool === 'freehand' ? 'selected active' : ''}
+          onClick={() => setTool('freehand')}
+        >
+          <span aria-hidden="true">✎</span>
+          <span>{t`Freehand Lasso`}</span>
         </button>
         <button
           type="button"
           className={tool === 'template' ? 'selected active' : ''}
           onClick={() => setTool('template')}
         >
-          {t`Template Auto-Protect`}
+          <span aria-hidden="true">⊞</span>
+          <span>{t`Template`}</span>
         </button>
       </div>
 
-      <div className="territory-coords-bar">
-        <label>
-          <span>{t`Canvas`}</span>
-          <select
-            aria-label={t`Canvas`}
-            value={String(canvasId)}
-            onChange={(e) => handleCanvasSelectChange(e.currentTarget.value)}
+      {showCoordsPanel && (
+        <div className="territory-coords-bar">
+          <label>
+            <span>{t`Canvas`}</span>
+            <select
+              aria-label={t`Canvas`}
+              value={String(canvasId)}
+              onChange={(e) => handleCanvasSelectChange(e.currentTarget.value)}
+            >
+              {canvasOptions.map((entry) => (
+                <option key={entry.id} value={String(entry.id)}>
+                  #{entry.id} — {entry.title}{entry.ident ? ` (${entry.ident})` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>{t`Go to X`}</span>
+            <input
+              type="number"
+              value={jumpX}
+              onInput={(e) => setJumpX(Number(e.currentTarget.value) || 0)}
+            />
+          </label>
+          <label>
+            <span>{t`Go to Y`}</span>
+            <input
+              type="number"
+              value={jumpY}
+              onInput={(e) => setJumpY(Number(e.currentTarget.value) || 0)}
+            />
+          </label>
+          <button
+            type="button"
+            className="territory-jump-btn"
+            onClick={() => setView((prev) => clampView(jumpX, jumpY, Math.min(prev.spanW, 2048)))}
           >
-            {canvasOptions.map((entry) => (
-              <option key={entry.id} value={String(entry.id)}>
-                #{entry.id} — {entry.title}{entry.ident ? ` (${entry.ident})` : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>{t`Go to X`}</span>
-          <input
-            type="number"
-            value={jumpX}
-            onInput={(e) => setJumpX(Number(e.currentTarget.value) || 0)}
-          />
-        </label>
-        <label>
-          <span>{t`Go to Y`}</span>
-          <input
-            type="number"
-            value={jumpY}
-            onInput={(e) => setJumpY(Number(e.currentTarget.value) || 0)}
-          />
-        </label>
-        <button
-          type="button"
-          className="territory-jump-btn"
-          onClick={() => setView((prev) => clampView(jumpX, jumpY, Math.min(prev.spanW, 2048)))}
-        >
-          {t`Go`}
-        </button>
-      </div>
+            {t`Go`}
+          </button>
+        </div>
+      )}
 
       <div className="territory-map-controls">
         <div className="territory-map-zoom-group">
           <button
             type="button"
             title={t`Zoom in`}
+            aria-label={t`Zoom in`}
             onClick={() => setView((prev) => clampView(prev.centerX, prev.centerY, prev.spanW * 0.6))}
           >
             +
@@ -1073,6 +1113,7 @@ const TerritorySelector = ({
           <button
             type="button"
             title={t`Zoom out`}
+            aria-label={t`Zoom out`}
             onClick={() => setView((prev) => clampView(prev.centerX, prev.centerY, prev.spanW * 1.6))}
           >
             −
@@ -1099,6 +1140,24 @@ const TerritorySelector = ({
               {t`Focus ${targetTagLabel}`}
             </button>
           )}
+          {ownOnCanvas && ownTemplateReady && (
+            <button
+              type="button"
+              className="territory-autoprotect-chip"
+              onClick={() => {
+                setActiveZone('proposerZone');
+                extractAutoTemplateMask(
+                  ownTemplateImgRef.current,
+                  canvasId,
+                  Number(activeTemplate.x) || 0,
+                  Number(activeTemplate.y) || 0,
+                );
+                focusTemplate(activeTemplate, ownTemplateImgRef.current);
+              }}
+            >
+              {t`Auto-Protect ${ownTagLabel}`}
+            </button>
+          )}
         </div>
         <label className="territory-template-toggle">
           <input
@@ -1106,7 +1165,7 @@ const TerritorySelector = ({
             checked={showTemplates}
             onChange={(e) => setShowTemplates(e.currentTarget.checked)}
           />
-          <span>{t`Show Faction Templates`}</span>
+          <span>{t`Templates`}</span>
         </label>
       </div>
 
@@ -1115,6 +1174,7 @@ const TerritorySelector = ({
           {ownOnCanvas && ownTemplateReady && (
             <button
               type="button"
+              className="faction-btn primary sm"
               onClick={() => {
                 extractAutoTemplateMask(
                   ownTemplateImgRef.current,
@@ -1179,52 +1239,62 @@ const TerritorySelector = ({
       )}
 
       <div className="territory-canvas-wrap">
-        <canvas
-          ref={canvasRef}
-          width={CANVAS_W}
-          height={CANVAS_H}
-          style={{ touchAction: 'none' }}
-          className={`territory-canvas${tool === 'pan' ? (isPanning ? ' grabbing' : ' grab') : ''}`}
-          onWheel={handleWheel}
-          onContextMenu={(e) => e.preventDefault()}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onPointerLeave={() => setCursorWorld(null)}
-        />
+        <div className="territory-canvas-stage">
+          <canvas
+            ref={canvasRef}
+            width={CANVAS_W}
+            height={CANVAS_H}
+            style={{ touchAction: 'none' }}
+            className={`territory-canvas${tool === 'pan' ? (isPanning ? ' grabbing' : ' grab') : ''}`}
+            onWheel={handleWheel}
+            onContextMenu={(e) => e.preventDefault()}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            onPointerLeave={() => setCursorWorld(null)}
+          />
+          <div className="territory-mode-chip" aria-live="polite">
+            {toolHintText}
+          </div>
+          {tool === 'polygon' && ptsCount > 0 && (
+            <div className="territory-floating-poly-bar">
+              <button
+                type="button"
+                className="territory-poly-finish"
+                disabled={ptsCount < 3}
+                onClick={() => {
+                  commitWorldPolygon(polygonWorldPts, 'polygon');
+                  setPolygonWorldPts([]);
+                }}
+              >
+                {t`Finish Shape (${ptsCount})`}
+              </button>
+              <button
+                type="button"
+                className="territory-poly-undo"
+                onClick={() => setPolygonWorldPts((prev) => prev.slice(0, -1))}
+              >
+                {t`Undo`}
+              </button>
+            </div>
+          )}
+        </div>
         <div className="territory-map-statusbar">
           <span>
             {selectedCanvasLabel}
             {cursorWorld ? ` · (${cursorWorld[0]}, ${cursorWorld[1]})` : ''}
           </span>
-          <span>{t`Scroll or pinch to zoom · Right-drag or Pan tool to move`}</span>
+          <span>
+            {t`Zoom`}: {Math.round((canvasSize / Math.max(1, view.spanW)) * 100)}%
+          </span>
         </div>
       </div>
 
       <div className="territory-actions-row">
-        {tool === 'polygon' && ptsCount > 0 && (
-          <>
-            <button
-              type="button"
-              disabled={ptsCount < 3}
-              onClick={() => {
-                commitWorldPolygon(polygonWorldPts, 'polygon');
-                setPolygonWorldPts([]);
-              }}
-            >
-              {t`Close Polygon (${ptsCount} pts)`}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPolygonWorldPts((prev) => prev.slice(0, -1))}
-            >
-              {t`Undo Point`}
-            </button>
-          </>
-        )}
         <button
           type="button"
+          className="territory-clear-btn"
           onClick={() => {
             setPolygonWorldPts([]);
             setFreehandWorldPts([]);
@@ -1238,6 +1308,7 @@ const TerritorySelector = ({
         </button>
         <button
           type="button"
+          className="territory-clear-btn"
           onClick={() => {
             setPolygonWorldPts([]);
             setFreehandWorldPts([]);

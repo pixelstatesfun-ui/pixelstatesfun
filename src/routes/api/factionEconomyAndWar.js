@@ -9,6 +9,8 @@ import pool from '../../data/sql/mariadb.js';
 import redis from '../../data/redis/client.js';
 import canvases from '../../core/canvases.js';
 import socketEvents from '../../socket/socketEvents.js';
+import { FACTION_NAPS_ENABLED } from '../../core/config.js';
+import { encodePeaceAgreementEvent } from '../../utils/peaceAgreement.js';
 import {
   reconcileUserVipCooldownAllCanvases,
 } from '../../core/CooldownManager.js';
@@ -1372,6 +1374,19 @@ router.get('/diplomacy/war-calls', ensureAuth, async (req, res) => {
   res.json({ calls: rows });
 });
 
+async function hasActiveNapBetweenFactions(conn, factionIdA, factionIdB) {
+  if (!FACTION_NAPS_ENABLED || !factionIdA || !factionIdB) return false;
+  const rows = await conn.query(
+    'SELECT 1 FROM FactionNaps WHERE status = \'active\' '
+    + 'AND (startDate IS NULL OR startDate <= NOW()) '
+    + 'AND (endDate IS NULL OR endDate >= NOW()) '
+    + 'AND ((factionA = ? AND factionB = ?) OR (factionA = ? AND factionB = ?)) '
+    + 'LIMIT 1',
+    [factionIdA, factionIdB, factionIdB, factionIdA],
+  );
+  return rows.length > 0;
+}
+
 router.post('/diplomacy/call-allies', ensureAuth, async (req, res) => {
   await ensureEconomyAndWarSchema();
   const factionId = parseId(req.body?.factionId, 'factionId');
@@ -1422,6 +1437,10 @@ router.post('/diplomacy/call-allies', ensureAuth, async (req, res) => {
         [allyFid, enemyFactionId, enemyFactionId, allyFid],
       );
       if (alreadyWar[0]?.eventType === 'war_declared') continue;
+
+      // Skip if ally has an active NAP with the enemy faction
+      // eslint-disable-next-line no-await-in-loop
+      if (await hasActiveNapBetweenFactions(conn, allyFid, enemyFactionId)) continue;
 
       // Skip duplicate pending call
       // eslint-disable-next-line no-await-in-loop
@@ -1480,6 +1499,14 @@ router.post('/diplomacy/war-calls/:id/respond', ensureAuth, async (req, res) => 
 
     const mem = await getMemberRole(conn, req.user.id, targetFid);
     failIf(!mem || !mem.isLeader, 403, 'Only faction leaders can respond to a Call to Arms.');
+
+    if (decision === 'accept') {
+      failIf(
+        await hasActiveNapBetweenFactions(conn, targetFid, enemyFid),
+        409,
+        'Cannot join a war against a faction you have an active Non-Aggression Pact with.',
+      );
+    }
 
     // Case A: Union Leader deciding whether Union enters war
     if (call.warType === 'union_leader' && allianceId) {
@@ -1764,6 +1791,14 @@ async function enactCoalitionPeace(conn, proposal, memberIds, actorUserId) {
         [mFid, targetId, proposal.allianceId, actorUserId, serializedPeace],
       );
       if (mFid === leaderId || peaceLogId === null) peaceLogId = Number(ins.insertId);
+      // eslint-disable-next-line no-await-in-loop
+      await conn.query(
+        'UPDATE WarCalls SET status = \'cancelled\', decidedAt = NOW() '
+        + 'WHERE status = \'pending\' AND ('
+        + '(callerFactionId = ? AND enemyFactionId = ?) OR (callerFactionId = ? AND enemyFactionId = ?)'
+        + ')',
+        [mFid, targetId, targetId, mFid],
+      ).catch(() => {});
     }
   }
 
@@ -1798,6 +1833,57 @@ async function enactCoalitionPeace(conn, proposal, memberIds, actorUserId) {
     'DELETE FROM FactionAllianceRequests WHERE allianceId = ?',
     [proposal.allianceId],
   );
+  return { peaceLogId, senderFactionId: leaderId, targetFactionId: targetId, terms, notes };
+}
+
+async function broadcastCoalitionPeacePopup(peaceMeta) {
+  if (!peaceMeta?.senderFactionId || !peaceMeta?.targetFactionId) return;
+  try {
+    const infoRows = await pool.query(
+      'SELECT f.id, f.tag, f.title, f.flagUrl, '
+      + 'CONCAT(m.shortId, \':\', m.extension) AS avatarId, '
+      + 'rt.title AS rankTitle '
+      + 'FROM Factions f '
+      + 'LEFT JOIN Media m ON m.id = f.avatar '
+      + 'LEFT JOIN FactionRankThresholds rt ON rt.rankCode = f.rankCode '
+      + 'WHERE f.id IN (?, ?)',
+      [peaceMeta.senderFactionId, peaceMeta.targetFactionId],
+    );
+    const byId = new Map(infoRows.map((row) => [Number(row.id), row]));
+    const mapRow = (id) => {
+      const row = byId.get(Number(id)) || {};
+      return {
+        id: Number(id),
+        tag: row.tag || '',
+        name: row.title || `Faction #${id}`,
+        rank: row.rankTitle || 'Chiefdom',
+        flagUrl: row.flagUrl || null,
+        avatarId: row.avatarId || null,
+      };
+    };
+    const payload = {
+      id: peaceMeta.peaceLogId
+        ? `peace-${peaceMeta.peaceLogId}`
+        : `peace-coal-${peaceMeta.senderFactionId}-${peaceMeta.targetFactionId}-${Date.now()}`,
+      endedAt: Date.now(),
+      source: 'coalition',
+      casusBelli: 'Coalition',
+      notes: peaceMeta.notes || '',
+      terms: Array.isArray(peaceMeta.terms) ? peaceMeta.terms : [],
+      focusCoords: null,
+      sender: mapRow(peaceMeta.senderFactionId),
+      target: mapRow(peaceMeta.targetFactionId),
+    };
+    await redis.del('faction:peace:recent:feed:v1').catch(() => {});
+    const encoded = encodePeaceAgreementEvent(payload);
+    if (typeof socketEvents.broadcastAnnouncement === 'function') {
+      socketEvents.broadcastAnnouncement(encoded);
+    } else if (typeof socketEvents.emit === 'function') {
+      socketEvents.emit('announcement', encoded);
+    }
+  } catch (err) {
+    console.error('Could not broadcast coalition peace agreement:', err);
+  }
 }
 
 router.post('/diplomacy/coalition-peace/propose', ensureAuth, async (req, res) => {
@@ -1853,13 +1939,13 @@ router.post('/diplomacy/coalition-peace/propose', ensureAuth, async (req, res) =
     );
 
     if (memberIds.length === 1) {
-      await enactCoalitionPeace(
+      const peaceMeta = await enactCoalitionPeace(
         conn,
         { id: proposalId, allianceId, targetFactionId: targetId, proposerFactionId: factionId, terms: JSON.stringify(terms), notes },
         memberIds,
         req.user.id,
       );
-      return { proposalId, enacted: true };
+      return { proposalId, enacted: true, peaceMeta };
     }
 
     const [targetRow] = await conn.query('SELECT tag, title FROM Factions WHERE id = ?', [targetId]);
@@ -1876,8 +1962,11 @@ router.post('/diplomacy/coalition-peace/propose', ensureAuth, async (req, res) =
     return { proposalId, enacted: false };
   });
 
-  if (out.enacted) invalidateWarGraphCache();
-  res.status(201).json({ success: true, ...out });
+  if (out.enacted) {
+    invalidateWarGraphCache();
+    await broadcastCoalitionPeacePopup(out.peaceMeta);
+  }
+  res.status(201).json({ success: true, proposalId: out.proposalId, enacted: out.enacted });
 });
 
 router.post('/diplomacy/coalition-peace/:id/vote', ensureAuth, async (req, res) => {
@@ -1921,8 +2010,8 @@ router.post('/diplomacy/coalition-peace/:id/vote', ensureAuth, async (req, res) 
     const evaluation = evaluateCoalitionPeaceVotes(memberIds, voteMap);
 
     if (evaluation.allAccepted) {
-      await enactCoalitionPeace(conn, proposal, memberIds, req.user.id);
-      return { enacted: true, voteStatus: evaluation };
+      const peaceMeta = await enactCoalitionPeace(conn, proposal, memberIds, req.user.id);
+      return { enacted: true, voteStatus: evaluation, peaceMeta };
     }
 
     if (vote === 'reject') {
@@ -1938,8 +2027,11 @@ router.post('/diplomacy/coalition-peace/:id/vote', ensureAuth, async (req, res) 
     return { enacted: false, voteStatus: evaluation };
   });
 
-  if (out.enacted) invalidateWarGraphCache();
-  res.json({ success: true, ...out });
+  if (out.enacted) {
+    invalidateWarGraphCache();
+    await broadcastCoalitionPeacePopup(out.peaceMeta);
+  }
+  res.json({ success: true, enacted: out.enacted, voteStatus: out.voteStatus });
 });
 
 // ---------------------------------------------------------------------------
